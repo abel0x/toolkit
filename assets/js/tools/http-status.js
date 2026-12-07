@@ -36,7 +36,7 @@
     { code: 401, name: 'Unauthorized', short: 'Authentication required.', cat: '4xx',
       desc: 'The request has not been applied because it lacks valid authentication credentials. Client should authenticate itself to get the requested response.' },
     { code: 403, name: 'Forbidden', short: 'Server refuses the request.', cat: '4xx',
-      desc: 'The client does not have access rights to the content — the server refuses to authorize it. Unlike 401, the client\'s identity is known to the server.' },
+      desc: 'The client does not have access rights to the content: the server refuses to authorize it. Unlike 401, the client\'s identity is known to the server.' },
     { code: 404, name: 'Not Found', short: 'Resource not found.', cat: '4xx',
       desc: 'The server cannot find the requested resource. Links that lead to a 404 page are often called broken or dead links. The most famous HTTP status code.' },
     { code: 405, name: 'Method Not Allowed', short: 'HTTP method not supported.', cat: '4xx',

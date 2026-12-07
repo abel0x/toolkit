@@ -45,7 +45,7 @@
     "Close tool finder": "Araç bulucuyu kapat",
     "Try “JSON”, “password”, or “QR”…": "“JSON”, “parola” veya “QR” arayın…",
     "Matching tools": "Eşleşen araçlar",
-    "Recently used tools — stored only in this browser": "Son kullanılan araçlar — yalnızca bu tarayıcıda saklanır",
+    "Recently used tools: stored only in this browser": "Son kullanılan araçlar: yalnızca bu tarayıcıda saklanır",
     "No tools found. Try a different keyword.": "Araç bulunamadı. Başka bir anahtar kelime deneyin.",
     "No matching tools": "Eşleşen araç yok",
     "Loading tools…": "Araçlar yükleniyor…",
@@ -93,7 +93,7 @@
     "URL": "URL",
     "Example": "Örnek",
     "Back": "Geri",
-    "Copy failed — please copy manually": "Kopyalama başarısız oldu — lütfen elle kopyalayın",
+    "Copy failed, please copy manually": "Kopyalama başarısız oldu, lütfen elle kopyalayın",
     "Nothing to copy": "Kopyalanacak bir şey yok",
     "Nothing to download": "İndirilecek bir şey yok",
     "Encrypt": "Şifrele",
@@ -615,8 +615,8 @@
     if (match) return `${match[1]} kaydedildi: ${match[2]} (orijinalin %${match[3]}’i).`;
     match = key.match(/^“(.+)” is not a page or a range like 2-5\.$/);
     if (match) return `“${match[1]}” bir sayfa ya da 2-5 gibi bir aralık değil.`;
-    match = key.match(/^Pages (.+) are outside 1–(\d+)\.$/);
-    if (match) return `${match[1]} sayfaları 1–${match[2]} aralığının dışında.`;
+    match = key.match(/^Pages (.+) are outside 1-(\d+)\.$/);
+    if (match) return `${match[1]} sayfaları 1-${match[2]} aralığının dışında.`;
     match = key.match(/^(\d+) pages from (\d+) files\.$/);
     if (match) return `${match[2]} dosyadan ${match[1]} sayfa.`;
     match = key.match(/^Saved (.+\.(?:pdf|zip)): (.+)\.$/);
@@ -694,7 +694,7 @@
       ['Parse error: ', 'Ayrıştırma hatası: '],
       ['Invalid JSON: ', 'Geçersiz JSON: '],
       ['Invalid regex: ', 'Geçersiz düzenli ifade: '],
-      ['Invalid percent-encoded string — ', 'Geçersiz yüzde kodlu dizge — '],
+      ['Invalid percent-encoded string: ', 'Geçersiz yüzde kodlu dizge: '],
       ['XML parse error: ', 'XML ayrıştırma hatası: '],
       ['JSON A is invalid: ', 'JSON A geçersiz: '],
       ['JSON B is invalid: ', 'JSON B geçersiz: '],

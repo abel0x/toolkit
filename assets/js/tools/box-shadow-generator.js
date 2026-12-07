@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/box-shadow-generator.js
+/* TOOLKIT: assets/js/tools/box-shadow-generator.js
    Layered box-shadow editor with a live preview, presets and the CSS to
    copy. Styles are applied through the CSSOM (the page's CSP forbids style
    attributes). */

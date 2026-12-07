@@ -1,4 +1,4 @@
-/* hex-codec.js — Toolkit */
+/* Toolkit: hex-codec.js */
 (function initHexCodec() {
   'use strict';
 
@@ -23,7 +23,7 @@
     }
   }
 
-  // ─── Encode ────────────────────────────────────────────────────────────────
+  // Encode
   function textToHex(str) {
     var sep  = spacesChk.checked ? ' ' : '';
     var hex  = [];
@@ -34,7 +34,7 @@
     return hex.join(sep);
   }
 
-  // ─── Decode ────────────────────────────────────────────────────────────────
+  // Decode
   function hexToText(hex) {
     // "48 65", "48:65", "0x48, 0x65" and "\x48\x65" are all read as bytes.
     hex = hex.replace(/0x|\\x/gi, '').replace(/[\s,:;-]+/g, '');
@@ -47,7 +47,7 @@
     return decodeUtf8(bytes);
   }
 
-  // ─── Events ────────────────────────────────────────────────────────────────
+  // Events
   encodeBtn.addEventListener('click', function() {
     var val = inputEl.value;
     if (!val) { showToast('Input is empty.', 'error'); return; }

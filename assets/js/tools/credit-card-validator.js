@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/credit-card-validator.js
+/* TOOLKIT: assets/js/tools/credit-card-validator.js
    Reads what a payment card number itself says: the network from its
    first digits, whether the length suits it, and the Luhn check digit.
    Nothing is sent anywhere; the number is not stored or shared. */
@@ -165,7 +165,7 @@
     verdict.textContent = t(valid ? 'The number is well formed. That does not show that the card exists or works.' : 'This is not a valid card number.');
     checksEl.replaceChildren(verdict, ...checks);
 
-    facts.push(fact('Industry (first digit)', `${digits[0]} — ${t(INDUSTRY[digits[0]])}`));
+    facts.push(fact('Industry (first digit)', `${digits[0]}: ${t(INDUSTRY[digits[0]])}`));
     if (digits.length >= 6) facts.push(fact('Issuer number (BIN, first 6 digits)', digits.slice(0, 6)));
     if (digits.length >= 8) facts.push(fact('Issuer number (8-digit BIN)', digits.slice(0, 8)));
     if (digits.length >= 8) facts.push(fact('Account number part', digits.slice(6, -1)));

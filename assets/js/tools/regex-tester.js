@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/regex-tester.js */
+/* TOOLKIT: assets/js/tools/regex-tester.js */
 (function initRegexTester() {
   'use strict';
 
@@ -71,7 +71,7 @@
 
     // Stats
     stats.innerHTML = `<span class="match-count-badge">${count} match${count !== 1 ? 'es' : ''}</span>`;
-    if (count === 0) stats.innerHTML += `<span class="ix-fa8d43"> — no matches found</span>`;
+    if (count === 0) stats.innerHTML += ' · <span class="ix-fa8d43">no matches found</span>';
 
     // Groups
     if (count > 0 && matches[0].length > 1) {

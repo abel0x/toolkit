@@ -18,7 +18,7 @@
   let current = null;
   let previewUrl = null;
 
-  /* ── Reading ─────────────────────────────────────────────────
+  /* Reading
      Everything is read from the file's bytes in this page: EXIF (TIFF
      IFDs) from JPEG APP1, PNG eXIf and WebP EXIF chunks; XMP, IPTC, ICC
      and comments are reported as present. */
@@ -179,7 +179,7 @@
     return found;
   }
 
-  /* ── Showing ─────────────────────────────────────────────────── */
+  /* Showing */
 
   const ORIENTATION = { 1: 'Normal', 2: 'Mirrored', 3: 'Rotated 180°', 4: 'Mirrored and rotated 180°',
     5: 'Mirrored and rotated 90° counter-clockwise', 6: 'Rotated 90° clockwise', 7: 'Mirrored and rotated 90° clockwise', 8: 'Rotated 90° counter-clockwise' };
@@ -271,7 +271,7 @@
     metaEl.hidden = false;
   }
 
-  /* ── Removing ────────────────────────────────────────────────
+  /* Removing
      Lossless: the image data is copied untouched and only metadata
      blocks are left out. A JPEG keeps its orientation in a tiny EXIF block
      so it is not shown sideways. */
@@ -335,7 +335,7 @@
     return null;
   }
 
-  /* ── Writing ─────────────────────────────────────────────────
+  /* Writing
      A little-endian TIFF with IFD0, an Exif IFD and a GPS IFD, built from
      scratch: the fields of the form plus the camera details, orientation
      and software already in the file (and, for 1.8.9, a signature). */
@@ -485,7 +485,7 @@
     return null;
   }
 
-  /* ── Signing ─────────────────────────────────────────────────
+  /* Signing
      An ECDSA P-256 signature over the picture data (the file without its
      metadata blocks) and a header naming the signer, the time and the
      public key. It lives in the EXIF UserComment, so it survives metadata
@@ -572,7 +572,7 @@
     }
   }
 
-  /* ── Page ────────────────────────────────────────────────────── */
+  /* Page */
 
   function handleFile(file) {
     if (!file || !file.type.startsWith('image/')) {

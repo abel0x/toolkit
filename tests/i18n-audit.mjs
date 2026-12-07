@@ -172,7 +172,7 @@ for (const [source, translated] of Object.entries(expectedPatterns)) {
 
 for (const file of readdirSync(join(root, 'tools')).filter((name) => name.endsWith('.html'))) {
   const html = readFileSync(join(root, 'tools', file), 'utf8');
-  const title = html.match(/<title>(.*?) — Toolkit<\/title>/)?.[1];
+  const title = html.match(/<title>(.*?) \| Toolkit<\/title>/)?.[1];
   assert(title, `${file} has no conventional Toolkit title.`);
   assert.notEqual(runtime.t(title), title, `${file} has no Turkish document-title translation for ${title}.`);
 }

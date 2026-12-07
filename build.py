@@ -1,5 +1,5 @@
 """
-build.py — Toolkit build helper
+build.py: Toolkit build helper
 =====================================
 Every task is idempotent: running it twice leaves the tree unchanged.
 
@@ -80,7 +80,7 @@ UNPUBLISHED_SUFFIXES = ('.md',)
 
 
 # ---------------------------------------------------------------------------
-# Tool registry — _data/tools.json is the single source of the tool list
+# Tool registry: _data/tools.json is the single source of the tool list
 # ---------------------------------------------------------------------------
 
 _RELATED_COUNT = 4
@@ -242,7 +242,7 @@ def _remove(path):
 
 
 # ---------------------------------------------------------------------------
-# Expansion pages — static shell, local shared implementation
+# Expansion pages: static shell, local shared implementation
 # ---------------------------------------------------------------------------
 
 def _expansion_page(tool):
@@ -266,15 +266,15 @@ def _expansion_page(tool):
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="{safe_meta}" />
   <link rel="canonical" href="{url}" />
-  <meta property="og:title" content="{safe_title} — Toolkit" />
+  <meta property="og:title" content="{safe_title} | Toolkit" />
   <meta property="og:description" content="{safe_meta}" />
   <meta property="og:url" content="{url}" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Toolkit" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="{safe_title} — Toolkit" />
+  <meta name="twitter:title" content="{safe_title} | Toolkit" />
   <meta name="twitter:description" content="{safe_meta}" />
-  <title>{safe_title} — Toolkit</title>
+  <title>{safe_title} | Toolkit</title>
   <link rel="stylesheet" href="../assets/css/core.css" />
   <link rel="stylesheet" href="../assets/css/components.css" />
   <link rel="stylesheet" href="../assets/css/compatibility.css" />
@@ -837,9 +837,9 @@ def _with_catalogue_metadata(html, tool, relative):
     name = html_lib.escape(tool['name'], quote=True)
     meta = html_lib.escape(tool.get('meta', tool['desc']), quote=True)
     for pattern, replacement in (
-        (r'<title>[^<]*</title>', f'<title>{name} — Toolkit</title>'),
-        (r'<meta property="og:title" content="[^"]*" />', f'<meta property="og:title" content="{name} — Toolkit" />'),
-        (r'<meta name="twitter:title" content="[^"]*" />', f'<meta name="twitter:title" content="{name} — Toolkit" />'),
+        (r'<title>[^<]*</title>', f'<title>{name} | Toolkit</title>'),
+        (r'<meta property="og:title" content="[^"]*" />', f'<meta property="og:title" content="{name} | Toolkit" />'),
+        (r'<meta name="twitter:title" content="[^"]*" />', f'<meta name="twitter:title" content="{name} | Toolkit" />'),
         (r'<meta name="description" content="[^"]*" />', f'<meta name="description" content="{meta}" />'),
         (r'<meta property="og:description" content="[^"]*" />', f'<meta property="og:description" content="{meta}" />'),
         (r'<meta name="twitter:description" content="[^"]*" />', f'<meta name="twitter:description" content="{meta}" />'),
@@ -915,7 +915,7 @@ def _structured_data(relative, language, title, description):
     prefix = TR_PREFIX if language == 'tr' else ''
     home = SITE_BASE + prefix
     url = SITE_BASE + prefix + _page_location(relative)
-    name = re.sub(r' — Toolkit$', '', title)
+    name = re.sub(r' \| Toolkit$', '', title)
     website = {'@type': 'WebSite', 'name': 'Toolkit', 'url': home}
     if relative == 'index.html':
         data = {'@context': 'https://schema.org', **website,
@@ -976,7 +976,7 @@ def run_page_metadata():
 
 
 # ---------------------------------------------------------------------------
-# Turkish pages — /tr/ copies with Turkish metadata for search engines
+# Turkish pages: /tr/ copies with Turkish metadata for search engines
 # ---------------------------------------------------------------------------
 #
 # Every English page gets a generated twin under tr/. The twin ships a
@@ -1417,7 +1417,7 @@ def run_turkish_pages():
     print(f'  OK    {len(localized)} Turkish pages, {removed} stale removed.')
 
 # ---------------------------------------------------------------------------
-# Related tools — a row of links under every tool
+# Related tools: a row of links under every tool
 # ---------------------------------------------------------------------------
 #
 # Each tool page ends with a row of four related tools and a link to its
@@ -1500,7 +1500,7 @@ def run_related_tools():
 
 
 # ---------------------------------------------------------------------------
-# Licence page — LICENSE, one line per block
+# Licence page: LICENSE, one line per block
 # ---------------------------------------------------------------------------
 #
 # The licence page shows LICENSE exactly, but each line is its own block with

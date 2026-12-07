@@ -1,4 +1,4 @@
-/* rot13.js — Toolkit */
+/* Toolkit: rot13.js */
 (function initRot13() {
   'use strict';
 
@@ -11,7 +11,7 @@
 
   if (!inputEl) return;
 
-  // ─── ROT13 algorithm ───────────────────────────────────────────────────────
+  // ROT13 algorithm
   function rot13(str) {
     return str.replace(/[a-zA-Z]/g, function(c) {
       var base = c <= 'Z' ? 65 : 97;
@@ -19,7 +19,7 @@
     });
   }
 
-  // ─── Live update ───────────────────────────────────────────────────────────
+  // Live update
   inputEl.addEventListener('input', function() {
     outputEl.value = rot13(inputEl.value);
   });
@@ -31,7 +31,7 @@
     showToast('ROT13 applied!', 'success');
   });
 
-  // ─── Swap input / output ───────────────────────────────────────────────────
+  // Swap input / output
   swapBtn.addEventListener('click', function() {
     var tmp        = inputEl.value;
     inputEl.value  = outputEl.value;

@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/html-to-markdown.js
+/* TOOLKIT: assets/js/tools/html-to-markdown.js
    HTML (typed, opened or pasted as formatted text) to CommonMark with GitHub
    tables, strikethrough and task lists. The HTML is parsed with DOMParser,
    which runs no scripts and loads nothing. */
@@ -20,7 +20,7 @@
   const BLOCKS = new Set(['P', 'DIV', 'SECTION', 'ARTICLE', 'HEADER', 'FOOTER', 'MAIN', 'ASIDE', 'NAV', 'FIGURE', 'FIGCAPTION', 'ADDRESS', 'DETAILS', 'SUMMARY',
     'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'PRE', 'HR', 'TABLE', 'DL', 'DT', 'DD', 'FORM', 'FIELDSET', 'CENTER']);
 
-  /* ── Conversion ─────────────────────────────────────────────── */
+  /* Conversion */
 
   // Characters that would start Markdown syntax inside running text.
   const escapeInline = (text) => text.replace(/[\\`*_[\]]/g, '\\$&').replace(/<(?=[A-Za-z/!?])/g, '\\<');
@@ -204,7 +204,7 @@
     return markdown.replace(/\n{3,}/g, '\n\n').trim();
   }
 
-  /* ── Page ───────────────────────────────────────────────────── */
+  /* Page */
 
   const options = () => ({ bullet: bulletEl.value, em: emphasisEl.value, strong: emphasisEl.value.repeat(2) });
 

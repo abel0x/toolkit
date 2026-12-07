@@ -13,24 +13,24 @@
   if (!m1x) return;
 
   function fmt(n) {
-    if (isNaN(n) || !isFinite(n)) return '—';
+    if (isNaN(n) || !isFinite(n)) return '-';
     return +n.toFixed(8) + '';
   }
 
   function calcMode1() {
     const x = parseFloat(m1x.value), y = parseFloat(m1y.value);
-    m1res.textContent = (isNaN(x) || isNaN(y)) ? '—' : fmt((x / 100) * y);
+    m1res.textContent = (isNaN(x) || isNaN(y)) ? '-' : fmt((x / 100) * y);
   }
 
   function calcMode2() {
     const x = parseFloat(m2x.value), y = parseFloat(m2y.value);
-    if (isNaN(x) || isNaN(y) || y === 0) { m2res.textContent = '—'; return; }
+    if (isNaN(x) || isNaN(y) || y === 0) { m2res.textContent = '-'; return; }
     m2res.textContent = fmt((x / y) * 100) + '%';
   }
 
   function calcMode3() {
     const x = parseFloat(m3x.value), y = parseFloat(m3y.value);
-    if (isNaN(x) || isNaN(y) || x === 0) { m3res.textContent = '—'; return; }
+    if (isNaN(x) || isNaN(y) || x === 0) { m3res.textContent = '-'; return; }
     const change = ((y - x) / Math.abs(x)) * 100;
     const sign = change > 0 ? '+' : '';
     m3res.textContent = sign + fmt(change) + '%';

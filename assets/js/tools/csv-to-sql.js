@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/csv-to-sql.js
+/* TOOLKIT: assets/js/tools/csv-to-sql.js
    CSV or JSON rows to SQL INSERT statements for PostgreSQL, MySQL, SQLite
    and SQL Server, with an optional CREATE TABLE whose column types are
    inferred from the data. Quoting and escaping follow each dialect. */
@@ -17,7 +17,7 @@
 
   class InputError extends Error {}
 
-  /* ── Reading ────────────────────────────────────────────────── */
+  /* Reading */
 
   // The delimiter that appears most often outside quotes on the first line.
   function detectDelimiter(text) {
@@ -101,7 +101,7 @@
     return { source: 'csv', columns, rows: body };
   }
 
-  /* ── Types ──────────────────────────────────────────────────── */
+  /* Types */
 
   const INTEGER = /^-?(0|[1-9]\d*)$/;
   const DECIMAL = /^-?(0|[1-9]\d*)(\.\d+)?([eE][-+]?\d+)?$/;
@@ -150,7 +150,7 @@
     sqlserver: { integer: 'INT', bigint: 'BIGINT', decimal: 'FLOAT', boolean: 'BIT', date: 'DATE', timestamp: 'DATETIME2', timestamptz: 'DATETIMEOFFSET', json: 'NVARCHAR(MAX)', text: (length) => (length <= 4000 ? `NVARCHAR(${Math.max(1, Math.min(4000, 2 ** Math.ceil(Math.log2(Math.max(length, 16)))))})` : 'NVARCHAR(MAX)') }
   };
 
-  /* ── Writing ────────────────────────────────────────────────── */
+  /* Writing */
 
   function quoteName(name, dialect) {
     return name.split('.').map((part) => {
@@ -247,7 +247,7 @@
     return { sql: lines.join('\n'), kinds };
   }
 
-  /* ── Page ───────────────────────────────────────────────────── */
+  /* Page */
 
   function options() {
     const batch = field('c2sBatch').value;

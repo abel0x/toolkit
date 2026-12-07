@@ -56,7 +56,7 @@ await withFirefox(async (page) => {
 
   await page.navigate('/tr/tools/base64.html');
   const tool = await inspect();
-  assert.equal(tool.title, 'Base64 Kodlama / Kod Çözme — Toolkit', 'The Turkish tool title is wrong.');
+  assert.equal(tool.title, 'Base64 Kodlama / Kod Çözme | Toolkit', 'The Turkish tool title is wrong.');
   assert.equal(tool.heading, 'Base64 Kodlama / Kod Çözme', 'The Turkish tool body was not translated.');
   assert.deepEqual(tool.failed, [], `The Turkish tool page requested missing files: ${tool.failed.join(', ')}`);
 
@@ -102,7 +102,7 @@ await withFirefox(async (page) => {
 
   await page.navigate('/tr/license/index.html');
   const license = await inspect();
-  assert.equal(license.title, 'Lisans — Toolkit', 'The Turkish license page title is wrong.');
+  assert.equal(license.title, 'Lisans | Toolkit', 'The Turkish license page title is wrong.');
   assert.deepEqual(license.failed, [], `The Turkish license page requested missing files: ${license.failed.join(', ')}`);
 
   // The static Turkish body must equal what i18n.js makes of the English body,

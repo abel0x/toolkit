@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/json-schema-generator.js
+/* TOOLKIT: assets/js/tools/json-schema-generator.js
    Infers a JSON Schema (draft 2020-12 or draft-07) from one or more sample
    documents: types, object properties and required keys, array items
    merged across elements, nullable values and common string formats. */
@@ -37,7 +37,7 @@
 
   const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
-  /* ── Inference ──────────────────────────────────────────────── */
+  /* Inference */
 
   // A schema per sample value. Objects keep the order of their keys.
   function infer(value, options) {
@@ -152,7 +152,7 @@
     return { $schema: DRAFTS[options.draft], ...polish(schema, options) };
   }
 
-  /* ── Page ───────────────────────────────────────────────────── */
+  /* Page */
 
   function options() {
     return { draft: draftEl.value, required: requiredEl.value, formats: formatsEl.checked, strict: strictEl.checked,

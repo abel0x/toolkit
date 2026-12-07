@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/pdf-to-images.js
+/* TOOLKIT: assets/js/tools/pdf-to-images.js
    Each page of a PDF as a PNG or JPEG at the chosen resolution, drawn by the
    self-hosted pdf.js (loaded when a file is opened). Single pages download on
    their own; all of them as one ZIP. Nothing leaves the browser. */
@@ -41,7 +41,7 @@
       if (!match) throw new Error(`“${part}” is not a page or a range like 2-5.`);
       const from = match[3] ? Number(match[3]) : (match[1] ? Number(match[1]) : 1);
       const to = match[3] ? Number(match[3]) : (match[2] ? Number(match[2]) : count);
-      if (from < 1 || to > count || from > to) throw new Error(`Pages ${part} are outside 1–${count}.`);
+      if (from < 1 || to > count || from > to) throw new Error(`Pages ${part} are outside 1-${count}.`);
       for (let page = from; page <= to; page += 1) if (!pages.includes(page)) pages.push(page);
     }
     return pages;

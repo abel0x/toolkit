@@ -51,7 +51,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "The request has not been applied because it lacks valid authentication credentials. Client should authenticate itself to get the requested response.": "Geçerli kimlik doğrulama bilgileri eksik olduğundan istek uygulanmadı. İstemcinin istenen yanıtı alabilmesi için kimliğini doğrulaması gerekir.",
     "Forbidden": "Yasak",
     "Server refuses the request.": "Sunucu isteği reddediyor.",
-    "The client does not have access rights to the content — the server refuses to authorize it. Unlike 401, the client's identity is known to the server.": "İstemcinin içeriğe erişim hakları yok; sunucu buna yetki vermeyi reddediyor. 401'den farklı olarak istemcinin kimliği sunucu tarafından bilinir.",
+    "The client does not have access rights to the content: the server refuses to authorize it. Unlike 401, the client's identity is known to the server.": "İstemcinin içeriğe erişim hakları yok; sunucu buna yetki vermeyi reddediyor. 401'den farklı olarak istemcinin kimliği sunucu tarafından bilinir.",
     "Not Found": "Bulunamadı",
     "Resource not found.": "Kaynak bulunamadı.",
     "The server cannot find the requested resource. Links that lead to a 404 page are often called broken or dead links. The most famous HTTP status code.": "Sunucu istenen kaynağı bulamıyor. 404 sayfasına yönlendiren bağlantılara genellikle bozuk veya ölü bağlantılar denir. En ünlü HTTP durum kodu.",

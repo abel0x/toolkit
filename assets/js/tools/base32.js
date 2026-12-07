@@ -1,4 +1,4 @@
-/* base32.js — Toolkit */
+/* Toolkit: base32.js */
 (function initBase32() {
   'use strict';
 
@@ -24,7 +24,7 @@
     }
   }
 
-  // ─── Encode ────────────────────────────────────────────────────────────────
+  // Encode
   function base32Encode(str) {
     var bytes = encoder.encode(str);
 
@@ -51,7 +51,7 @@
     return output;
   }
 
-  // ─── Decode ────────────────────────────────────────────────────────────────
+  // Decode
   function base32Decode(str) {
     str = str.toLocaleUpperCase('en-US').replace(/\s+/g, '').replace(/=+$/, '');
 
@@ -77,7 +77,7 @@
     return decodeUtf8(bytes);
   }
 
-  // ─── Event handlers ────────────────────────────────────────────────────────
+  // Event handlers
   encodeBtn.addEventListener('click', function() {
     var val = inputEl.value;
     if (!val) { showToast('Input is empty.', 'error'); return; }

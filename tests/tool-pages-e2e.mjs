@@ -392,7 +392,7 @@ async function inspectPageLayout(bidi, context, page, layout) {
     const edge = box(header);
     const area = box(row);
     if (!near(area.left, edge.left) || !near(area.right, edge.right)) {
-      problems.push('related row spans ' + Math.round(area.left) + '–' + Math.round(area.right) + ' instead of ' + Math.round(edge.left) + '–' + Math.round(edge.right));
+      problems.push('related row spans ' + Math.round(area.left) + '-' + Math.round(area.right) + ' instead of ' + Math.round(edge.left) + '-' + Math.round(edge.right));
     }
     let previous = row.previousElementSibling;
     while (previous && !box(previous).height) previous = previous.previousElementSibling;

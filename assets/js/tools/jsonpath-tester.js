@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/jsonpath-tester.js
+/* TOOLKIT: assets/js/tools/jsonpath-tester.js
    JSONPath as standardised in RFC 9535: names, wildcards, indexes, slices,
    unions, descendants and filters with comparisons, logic and the
    length(), count(), match(), search() and value() functions. Results are
@@ -20,7 +20,7 @@
     constructor(message, at) { super(message); this.at = at; }
   }
 
-  /* ── Parser ─────────────────────────────────────────────────── */
+  /* Parser */
 
   // Returns an AST: { root: '$' | '@', segments: [{ descendant, selectors: [...] }] }.
   function parse(source) {
@@ -244,7 +244,7 @@
   const singular = (query) => query.segments.every((segment) => !segment.descendant && segment.selectors.length === 1
     && (segment.selectors[0].type === 'name' || segment.selectors[0].type === 'index'));
 
-  /* ── Evaluation ─────────────────────────────────────────────── */
+  /* Evaluation */
 
   const NOTHING = Symbol('nothing');
   const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -428,7 +428,7 @@
     return run(ast, null, { value: json, path: [] }).map((node) => ({ value: node.value, path: normalizedPath(node.path) }));
   }
 
-  /* ── Page ───────────────────────────────────────────────────── */
+  /* Page */
 
   function showError(message) {
     errorEl.textContent = message;

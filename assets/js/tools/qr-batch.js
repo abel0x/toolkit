@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/qr-batch.js */
+/* TOOLKIT: assets/js/tools/qr-batch.js */
 (function initQrBatch() {
   'use strict';
 
@@ -95,7 +95,7 @@
 
   function generate() {
     if (typeof window.qrcode !== 'function') {
-      showToast('QR library not loaded yet — please try again', 'error');
+      showToast('QR library not loaded yet, please try again', 'error');
       return;
     }
 

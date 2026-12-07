@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/password.js */
+/* TOOLKIT: assets/js/tools/password.js */
 (function initPasswordGenerator() {
   'use strict';
 
@@ -102,7 +102,7 @@
   }
 
   // Passphrases: words from the site's own CC0 lists of the 1,000 most
-  // common words, kept to 3–10 letters so they are easy to type and read.
+  // common words, kept to 3-10 letters so they are easy to type and read.
   async function loadWords(language) {
     if (!wordLists.has(language)) {
       wordLists.set(language, fetch(new URL(`${language}/common-1000.json`, wordsRoot))

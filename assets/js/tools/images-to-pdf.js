@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/images-to-pdf.js
+/* TOOLKIT: assets/js/tools/images-to-pdf.js
    Several images into one PDF, one image per page, in the order chosen.
    Each image is drawn on a canvas first, so photos come out the right way
    up (EXIF orientation) and every format the browser can open works. Uses

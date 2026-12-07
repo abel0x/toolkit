@@ -1,9 +1,9 @@
-/* ═══════════════════════════════════════════════════════════
-   TOOLKIT — core.css
+/*
+   TOOLKIT: core.css
    CSS Custom Properties · Reset · Base
-   ═══════════════════════════════════════════════════════════ */
+ */
 
-/* ── 0. Self-hosted Fonts ──────────────────────────────────── */
+/* 0. Self-hosted Fonts */
 /* Interface text uses the system font. JetBrains Mono is only for code,
    subset to Latin (with Turkish), punctuation, arrows and box drawing;
    other characters fall back to the system monospace font. */
@@ -17,7 +17,7 @@
     U+2122, U+2190-21FF, U+2212, U+2260-2265, U+2500-257F, U+25A0-25FF, U+2713, U+2715, U+2717, U+FFFD;
 }
 
-/* ── 1. CSS Custom Properties ─────────────────────────────── */
+/* 1. CSS Custom Properties */
 /* Monochrome: one light accent on near-black. Colour is reserved for
    meaning (success, warning, error). */
 :root {
@@ -72,7 +72,7 @@
   --shadow-card: none;
 }
 
-/* ── 2. Reset & Base ──────────────────────────────────────── */
+/* 2. Reset & Base */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 [hidden] { display: none !important; }
@@ -105,7 +105,7 @@ button   { font-family: inherit; }
   outline-offset: 2px;
 }
 
-/* ── 3. Screen-reader only ────────────────────────────────── */
+/* 3. Screen-reader only */
 .sr-only {
   position: absolute;
   width: 1px; height: 1px;
@@ -116,13 +116,13 @@ button   { font-family: inherit; }
   border-width: 0;
 }
 
-/* ── 5. Selection ─────────────────────────────────────────── */
+/* 5. Selection */
 ::selection {
   background: rgba(255, 255, 255, 0.125);
   color: var(--text-primary);
 }
 
-/* ── 6. Scrollbar ─────────────────────────────────────────── */
+/* 6. Scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg-base); }
 ::-webkit-scrollbar-thumb {
@@ -131,7 +131,7 @@ button   { font-family: inherit; }
 }
 ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.15); }
 
-/* ── 7. Focus & Accessibility ─────────────────────────────── */
+/* 7. Focus & Accessibility */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;

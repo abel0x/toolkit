@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/url-codec.js */
+/* TOOLKIT: assets/js/tools/url-codec.js */
 (function initURLCodec() {
   const input    = document.getElementById('urlInput');
   const output   = document.getElementById('urlOutput');
@@ -24,7 +24,7 @@
     const val = input.value.trim();
     if (!val) { errorEl.textContent = 'Input is empty.'; errorEl.hidden = false; return; }
     try { output.value = decodeURIComponent(val); }
-    catch (e) { errorEl.textContent = 'Invalid percent-encoded string — ' + e.message; errorEl.hidden = false; output.value = ''; }
+    catch (e) { errorEl.textContent = 'Invalid percent-encoded string: ' + e.message; errorEl.hidden = false; output.value = ''; }
   });
 
   copyBtn.addEventListener('click', () => copyToClipboard(output.value, 'URL'));

@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/env-checker.js
+/* TOOLKIT: assets/js/tools/env-checker.js
    Reads a .env file the way dotenv does (export, quotes, multi-line double
    quotes, inline comments, ${VAR} references) and reports what breaks or
    surprises other loaders: shells, Docker, Compose. Can compare it with a
@@ -23,7 +23,7 @@
   const PORTABLE_KEY = /^[A-Za-z_][A-Za-z0-9_]*$/;
   const DOTENV_KEY = /^[A-Za-z0-9_.-]+$/;
 
-  /* ── Parsing ────────────────────────────────────────────────── */
+  /* Parsing */
 
   // { vars: [{ key, value, line, quote }], issues: [{ line, level, message }] }
   function parse(text) {
@@ -121,7 +121,7 @@
     };
   }
 
-  /* ── Export ─────────────────────────────────────────────────── */
+  /* Export */
 
   const singleQuoted = (value) => `'${value.replace(/'/g, "'\\''")}'`;
   // YAML double-quoted strings accept JSON's escapes.
@@ -175,7 +175,7 @@
     }
   }
 
-  /* ── Page ───────────────────────────────────────────────────── */
+  /* Page */
 
   const LEVEL = { error: '✕', warning: '!', info: 'i' };
 
@@ -184,7 +184,7 @@
     row.className = `env-issue env-issue--${level}`;
     const where = document.createElement('td');
     where.className = 'font-mono';
-    where.textContent = line ? String(line) : '—';
+    where.textContent = line ? String(line) : '-';
     const kind = document.createElement('td');
     kind.textContent = `${LEVEL[level]} ${t(level === 'error' ? 'Error' : level === 'warning' ? 'Warning' : 'Note')}`;
     const text = document.createElement('td');

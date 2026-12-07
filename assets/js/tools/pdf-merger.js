@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/pdf-merger.js
+/* TOOLKIT: assets/js/tools/pdf-merger.js
    Joins PDFs in the order given, each with all its pages or a chosen
    range ("1-3, 5, 8-"). Uses the self-hosted pdf-lib; files never leave
    the browser. */
@@ -33,7 +33,7 @@
         from = match[1] ? Number(match[1]) : 1;
         to = match[2] ? Number(match[2]) : count;
       }
-      if (from < 1 || to > count || from > to) throw new PageRangeError(`Pages ${part} are outside 1–${count}.`);
+      if (from < 1 || to > count || from > to) throw new PageRangeError(`Pages ${part} are outside 1-${count}.`);
       for (let page = from; page <= to; page += 1) pages.push(page - 1);
     }
     return pages;

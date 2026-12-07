@@ -1,5 +1,5 @@
-/* ═══════════════════════════════════════════════════════════
-   Toolkit — share a tool's input as a link
+/*
+   Toolkit: share a tool's input as a link
    A tool whose header has a "Copy link" button lists its fields in
    data-share-fields (and the button that runs it in data-share-action).
    The button copies a link whose fragment, #share=1.<base64url JSON>,
@@ -7,7 +7,7 @@
    server, so the input stays between the people who pass the link on.
    Opening such a link fills the fields and runs the tool. A broken or
    foreign fragment changes nothing; values only ever reach .value.
-   ═══════════════════════════════════════════════════════════ */
+ */
 
 (function initShareLink() {
   'use strict';

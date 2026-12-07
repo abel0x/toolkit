@@ -1,7 +1,7 @@
-/* ═══════════════════════════════════════════════════════════
-   TOOLKIT — shared page behaviour
+/*
+   TOOLKIT: shared page behaviour
    Compact header, reveal animation, sliders and offline setup.
-   ═══════════════════════════════════════════════════════════ */
+ */
 
 (function initStickyHeader() {
   'use strict';

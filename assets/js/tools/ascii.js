@@ -1,4 +1,4 @@
-/* ascii.js — Toolkit */
+/* Toolkit: ascii.js */
 (function initAscii() {
   'use strict';
 
@@ -16,7 +16,7 @@
 
   var ROW_LIMIT = 500;
 
-  // ─── Text → code point table ───────────────────────────────────────────────
+  // Text → code point table
   function renderTable(str) {
     var chars = Array.from(str).slice(0, ROW_LIMIT);
     var rows  = '';
@@ -51,7 +51,7 @@
     if (tableWrap.style.display !== 'none') renderTable(inputEl.value);
   });
 
-  // ─── Code point → character ────────────────────────────────────────────────
+  // Code point → character
   reverseBtn.addEventListener('click', function() {
     var raw  = codeInputEl.value.trim();
     var base = parseInt(baseSelect.value, 10);

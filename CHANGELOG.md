@@ -2,7 +2,7 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
-## [1.11.2] — 2026-11-15
+## [1.11.2] - 2026-11-15
 
 Two new categories split up the crowded Dev Tools tab, ready for the next tools.
 
@@ -16,7 +16,7 @@ Two new categories split up the crowded Dev Tools tab, ready for the next tools.
 
 - The home page test checks that no category tab is cut off at 1024 px, that both languages fit on one line at full width, and that there is one tab per category.
 
-## [1.11.1] — 2026-11-15
+## [1.11.1] - 2026-11-15
 
 A "New in Toolkit" row on the home page, a faster Country Time Zones page, and maintenance work.
 
@@ -36,7 +36,7 @@ A "New in Toolkit" row on the home page, a faster Country Time Zones page, and m
 - The tool-vectors suite waits for the meeting planner before checking it.
 - The QR generator suite sets English again before its wide-screen check, so a Turkish preference left by the phone checks can no longer redirect that page.
 
-## [1.11.0] — 2026-11-15
+## [1.11.0] - 2026-11-15
 
 Two new PDF tools bring the catalogue to 121, and eight of the recent tools grow.
 
@@ -60,7 +60,7 @@ Two new PDF tools bring the catalogue to 121, and eight of the recent tools grow
 
 - Known answers for every addition, including meeting hours across Istanbul, London and New York, a VLSM plan, the four upsert syntaxes, and page numbers and a watermark checked by drawing the saved pages with pdf.js, also on a turned page; the PDF tools also in Chromium.
 
-## [1.10.0] — 2026-11-15
+## [1.10.0] - 2026-11-15
 
 New abilities for six of the new tools, and share links for two older ones.
 
@@ -79,7 +79,7 @@ New abilities for six of the new tools, and share links for two older ones.
 
 - Known answers for every addition, including the RFC 7638 example thumbprint and a JWT Decoder opened from a share link.
 
-## [1.9.2] — 2026-11-15
+## [1.9.2] - 2026-11-15
 
 Fixes and speed-ups for the new tools, after measuring them with large inputs.
 
@@ -98,7 +98,7 @@ Fixes and speed-ups for the new tools, after measuring them with large inputs.
 
 - Known answers for opening a second PDF during previews, an owner-password PDF, a browser with a canvas limit (simulated), and large CSV input that waits for a pause.
 
-## [1.9.1] — 2026-11-15
+## [1.9.1] - 2026-11-15
 
 Page previews in the PDF Page Editor, and up-to-date descriptions.
 
@@ -115,7 +115,7 @@ Page previews in the PDF Page Editor, and up-to-date descriptions.
 
 - Known answers for the previews in Firefox and Chromium: pdf.js is not fetched before it is asked for, every page is drawn (checked by pixel), previews turn with the page and no warning is shown. The test servers serve `.mjs` files as JavaScript.
 
-## [1.9.0] — 2026-11-15
+## [1.9.0] - 2026-11-15
 
 Fifteen new tools bring the catalogue to 119.
 
@@ -141,13 +141,13 @@ Fifteen new tools bring the catalogue to 119.
 
 - Known answers for every new tool, including RFC 9535 and RFC 5952 examples, signatures verified with Web Crypto and Node's crypto, pixel checks of converted images and page-by-page checks of generated PDFs; `VECTORS_ONLY` runs the known answers of chosen tools.
 
-## [1.8.10] — 2026-11-15
+## [1.8.10] - 2026-11-15
 
 A new tool, Port Reference, brings the catalogue to 104 tools.
 
 ### Added
 
-- **Port Reference** (Dev Tools): about 130 common ports and the services behind them (SSH, DNS, mail, databases, VPNs, Docker and Kubernetes, dev servers such as Vite, Angular and Jupyter, games), searchable by number or name and filtered by kind; ranges such as IRC 6665–6669 match any port inside them.
+- **Port Reference** (Dev Tools): about 130 common ports and the services behind them (SSH, DNS, mail, databases, VPNs, Docker and Kubernetes, dev servers such as Vite, Angular and Jupyter, games), searchable by number or name and filtered by kind; ranges such as IRC 6665-6669 match any port inside them.
 - Typing a port number explains it: its IANA range (system, user or dynamic), whether Linux and BSD need root to listen on it, whether Linux, Windows or macOS use it for outgoing connections, and whether browsers refuse it (the Fetch standard's 83 bad ports).
 - A web page cannot see which ports are open on the computer, so the page says so and gives the Linux, macOS and Windows commands to check that port.
 
@@ -155,7 +155,7 @@ A new tool, Port Reference, brings the catalogue to 104 tools.
 
 - Known answers for PostgreSQL on 5432, root and browser blocking on 22, a port inside the IRC range, the dynamic range and outgoing-connection ranges, an out-of-range number, search by name, the category filter and the bad-port list.
 
-## [1.8.9] — 2026-11-15
+## [1.8.9] - 2026-11-15
 
 The Image Metadata Viewer signs images and checks their signatures.
 
@@ -168,7 +168,7 @@ The Image Metadata Viewer signs images and checks their signatures.
 
 - Known answers for the key file, the fingerprint shown, the signed copy's name, the check on opening it, a signature that stays valid after a metadata edit, a changed byte in the picture reported as changed, and a cleaned file with no signature.
 
-## [1.8.8] — 2026-11-15
+## [1.8.8] - 2026-11-15
 
 The Image Metadata Viewer writes metadata too, and cleans many images at once.
 
@@ -181,7 +181,7 @@ The Image Metadata Viewer writes metadata too, and cleans many images at once.
 
 - Known answers for the editor's starting values, the written description, author and copyright, a new location (with a decimal comma), the kept camera details and orientation, and a three-file cleaning ZIP; an axe state with an image loaded. A Pillow check during development read every written field back.
 
-## [1.8.7] — 2026-11-15
+## [1.8.7] - 2026-11-15
 
 The Image Compressor handles several images at once and can aim for a file size.
 
@@ -193,7 +193,7 @@ The Image Compressor handles several images at once and can aim for a file size.
 
 - Two 800 × 600 images under a 300 px height limit and a 20 KB target, their file names, the ZIP button and the before and after slider.
 
-## [1.8.6] — 2026-11-15
+## [1.8.6] - 2026-11-15
 
 The Favicon Generator makes a complete favicon set.
 
@@ -209,7 +209,7 @@ The Favicon Generator makes a complete favicon set.
 
 - Known answers for the ICO directory (16, 32 and 48 px PNG images), the manifest, the ZIP's nine files, the HTML snippet, an image filling the icon, a transparent circle's empty corner and the always-opaque Apple icon.
 
-## [1.8.5] — 2026-11-15
+## [1.8.5] - 2026-11-15
 
 A new Country Time Zones tool.
 
@@ -225,7 +225,7 @@ A new Country Time Zones tool.
 
 - Known answers for offsets (Istanbul, New York in winter and summer, India, Nepal, Newfoundland), the 2026 US clock change on 8 March at 07:00 UTC, Istanbul noon in UTC, and the tool's tables for the United States and Türkiye.
 
-## [1.8.4] — 2026-11-15
+## [1.8.4] - 2026-11-15
 
 A new Credit Card Validator.
 
@@ -238,7 +238,7 @@ A new Credit Card Validator.
 
 - Known answers for every network's prefixes, the Luhn check, a mistyped digit, American Express grouping and security code, an expired date and Troy's national industry digit. The browser smoke suite now takes the tool count from the catalogue.
 
-## [1.8.3] — 2026-11-14
+## [1.8.3] - 2026-11-14
 
 Six tools that overlapped with another one now do something of their own.
 
@@ -262,7 +262,7 @@ Six tools that overlapped with another one now do something of their own.
 
 - `tests/tool-vectors.mjs` checks 54 tools with 237 known answers, including a schema with six kinds of problem, JSONC, rule lists, the Open Graph checks with a local 1200 × 630 image (and no request to the image URL), EXIF from a Pillow-made JPEG and its cleaned copy, and the QR ZIP's file names. The axe audit adds the schema problem list and a second replace rule.
 
-## [1.8.2] — 2026-11-14
+## [1.8.2] - 2026-11-14
 
 Every tool is now named and described in one place, and every description says what the tool does today.
 
@@ -281,7 +281,7 @@ Every tool is now named and described in one place, and every description says w
 
 - `tests/site-audit.mjs` checks that every tool page's title, `<h1>`, breadcrumb, description line and meta tags, and its home page card, match the catalogue.
 
-## [1.8.1] — 2026-11-14
+## [1.8.1] - 2026-11-14
 
 Bug fixes from a review of all 101 tools, each tried with real-world and edge-case input.
 
@@ -309,7 +309,7 @@ Bug fixes from a review of all 101 tools, each tried with real-world and edge-ca
 
 - `tests/tool-vectors.mjs` checks 50 tools with 213 known answers, including every fix above; the tool count is now counted, not written by hand. `tests/conversion-regressions.mjs` covers the new YAML, CSS and HTML behaviour.
 
-## [1.8.0] — 2026-11-14
+## [1.8.0] - 2026-11-14
 
 Four tools grow up (Text Diff, JSON Formatter, Regex Tester, Markdown Previewer), and every page now passes an automated accessibility audit.
 
@@ -340,7 +340,7 @@ Four tools grow up (Text Diff, JSON Formatter, Regex Tester, Markdown Previewer)
 
 - The README keeps only the last three releases and links to this changelog. README, CONTRIBUTING and SECURITY describe the privacy page, the update notice, the axe audit and the `.field-actions[data-for]` hook.
 
-## [1.7.6] — 2026-11-14
+## [1.7.6] - 2026-11-14
 
 A privacy page that says exactly what stays in your browser, and a notice when a new version is ready.
 
@@ -355,7 +355,7 @@ A privacy page that says exactly what stays in your browser, and a notice when a
 - `tests/offline-e2e.mjs` publishes a pretend next release to the installed site: the notice appears, Reload reloads, and neither the first install nor a worker of the page's own release shows it.
 - The privacy pages join the layout, accessibility, Turkish and offline checks.
 
-## [1.7.5] — 2026-11-14
+## [1.7.5] - 2026-11-14
 
 Six tools learn something new: check a JWT's signature, scan a QR code with the camera, MD5, UUID v7, passphrases and OKLCH.
 
@@ -378,7 +378,7 @@ Six tools learn something new: check a JWT's signature, scan a QR code with the 
 
 - `tests/tool-vectors.mjs` now checks 41 tools with 149 known answers, including 15 JWT cases signed by Node's own crypto (valid keys of every family, wrong keys, a tampered payload, `alg: none` and the HMAC/public-key confusion), RFC 1321 MD5 vectors, ordered v7 UUIDs, OKLCH against CSS Color 4 values, passphrases, and a QR code shown to the camera as a canvas stream.
 
-## [1.7.4] — 2026-11-14
+## [1.7.4] - 2026-11-14
 
 Open files straight into the tools, and copy or download every result.
 
@@ -396,7 +396,7 @@ Open files straight into the tools, and copy or download every result.
 
 - New `tests/tool-io-e2e.mjs` (in CI) drops and opens files into every field that takes them, including the 5 MB limit, and checks that every Copy and Download hands over the exact result under the configured name, in English and Turkish.
 
-## [1.7.3] — 2026-11-14
+## [1.7.3] - 2026-11-14
 
 A lighter home page, clearer names for screen readers and voice control, and an up-to-date bcrypt.
 
@@ -419,7 +419,7 @@ A lighter home page, clearer names for screen readers and voice control, and an 
 - `tests/tool-vectors.mjs` checks bcrypt against OpenBSD/jBCrypt vectors under every prefix, the `$2b$` default and the 72-byte warning.
 - `tests/audit-regressions.mjs` checks that the home page leaves the catalogue to the finder; `tests/site-audit.mjs` pins the new library's checksum.
 
-## [1.7.2] — 2026-11-14
+## [1.7.2] - 2026-11-14
 
 Every tool now has an icon of its own.
 
@@ -432,7 +432,7 @@ Every tool now has an icon of its own.
 
 - `tests/site-audit.mjs` fails when two tools share an icon or a home page card shows another icon than the catalogue; `tests/shortcuts-share-e2e.mjs` checks that all 101 home cards show different icons.
 
-## [1.7.1] — 2026-11-14
+## [1.7.1] - 2026-11-14
 
 Every tool has its own icon, "?" lists the keyboard shortcuts, and ten tools can be shared as a link.
 
@@ -450,7 +450,7 @@ Every tool has its own icon, "?" lists the keyboard shortcuts, and ten tools can
 - New `tests/shortcuts-share-e2e.mjs` (in CI) presses real keys in Firefox: "?" on the home, tool, licence, 404 and Turkish pages with focus and Esc checks, never while typing; shares each of the ten tools and reopens it from the link; refuses ten kinds of broken or hostile links and keeps markup as plain text; and checks that no request carries the shared input. It also checks that all 101 home cards have an icon.
 - `tests/site-audit.mjs` checks the share buttons against `_data/tools.json`, that the new icons are unique, and that every core script a page loads is available offline.
 
-## [1.7.0] — 2026-11-14
+## [1.7.0] - 2026-11-14
 
 Every tool now leads to the next one.
 
@@ -467,7 +467,7 @@ Every tool now leads to the next one.
 - `tests/tool-pages-e2e.mjs` measures every tool page in English and Turkish at 1440 px and 390 px: the header, breadcrumb and related-tools row share one column, the row sits between the tool and the footer, its links stay inside it on one line without overlapping, the category link has its own line, no breadcrumb item breaks, and nothing scrolls sideways.
 - `tests/site-audit.mjs` checks that every English and Turkish tool page has one labelled related-tools row linking the four tools from `_data/tools.json` and its category.
 
-## [1.6.7] — 2026-11-14
+## [1.6.7] - 2026-11-14
 
 More tools show what they do in one click, every tool runs from the keyboard, and the Turkish "page not found" page is finally Turkish.
 
@@ -488,7 +488,7 @@ More tools show what they do in one click, every tool runs from the keyboard, an
 - `tests/offline-e2e.mjs` opens a missing `/tr/` address with no stored language and checks the Turkish heading and links.
 - `tests/site-audit.mjs` lists the 24 new sample buttons, expects 128 example names, and checks that the licence block holds only line spans and still reads as `LICENSE`.
 
-## [1.6.6] — 2026-11-14
+## [1.6.6] - 2026-11-14
 
 The licence text reads cleanly on phones.
 
@@ -501,7 +501,7 @@ The licence text reads cleanly on phones.
 - `tests/site-audit.mjs` allows only the title span inside the licence block and still compares the text with `LICENSE`.
 - `tests/tool-pages-e2e.mjs` checks that the licence title takes three lines on both licence pages at 1280 px and 390 px.
 
-## [1.6.5] — 2026-11-14
+## [1.6.5] - 2026-11-14
 
 The licence page now matches the tool pages.
 
@@ -513,7 +513,7 @@ The licence page now matches the tool pages.
 
 - `tests/tool-pages-e2e.mjs` checks the header alignment of `license/` and `tr/license/` at 1280 px and 390 px along with the tool pages, and clears the stored language after a Turkish page so the English pages checked next are not redirected.
 
-## [1.6.4] — 2026-11-14
+## [1.6.4] - 2026-11-14
 
 The QR Code Generator's live preview is now in view on phones.
 
@@ -526,7 +526,7 @@ The QR Code Generator's live preview is now in view on phones.
 
 - `tests/qr-generator-e2e.mjs` checks the layout in English and Turkish at 390 px and 320 px, with an empty form, a readable code and a code with notes: the preview is in the first screen under the content picker, what stands beside it fits its height, nothing scrolls sideways, and the tab order never jumps back up the screen. At 1280 px it checks that the preview, check and downloads still form a column beside the form.
 
-## [1.6.3] — 2026-11-14
+## [1.6.3] - 2026-11-14
 
 A much more capable QR Code Generator that checks its own output.
 
@@ -539,7 +539,7 @@ A much more capable QR Code Generator that checks its own output.
 - Downloads are named after their content, for example `qr-wifi-cafe-istanbul.png`, instead of `toolkit-qr.png`.
 - New content types: contact card (vCard 3.0), calendar event (iCalendar, timed or all-day) and location (`geo:`). Wi-Fi gains WPA3 (SAE), a show/hide password button, and leaves the password out of open networks.
 - Style options: round dots and rounded corner markers. Finder and alignment patterns stay solid, so decoders still lock on.
-- Optional logo in the middle, read in the browser and never uploaded. Choosing one switches error correction to H. It covers 14% or 16% of the code width. Tests in Firefox and Chromium found that jsQR and ZXing read logos up to 30%, but ZBar fails from 18%, once the logo hides the middle alignment pattern of version 7–13 codes.
+- Optional logo in the middle, read in the browser and never uploaded. Choosing one switches error correction to H. It covers 14% or 16% of the code width. Tests in Firefox and Chromium found that jsQR and ZXing read logos up to 30%, but ZBar fails from 18%, once the logo hides the middle alignment pattern of version 7-13 codes.
 
 ### Fixed
 
@@ -551,13 +551,13 @@ A much more capable QR Code Generator that checks its own output.
 ### Tests
 
 - New `tests/qr-generator-e2e.mjs`, also run in CI:
-  - checks the byte-capacity table (160 values) and the alignment-pattern positions (799 patterns, versions 2–40) against the QR library;
+  - checks the byte-capacity table (160 values) and the alignment-pattern positions (799 patterns, versions 2-40) against the QR library;
   - checks every content type's payload, decoded back from the page;
   - decodes the PNG and SVG exports of every style, colour, logo and size, including a 64-image size sweep and version 40 at 2048 px, with jsQR, ZBar and ZXing-C++;
   - checks the warnings for unreadable codes, the overflow message, download names and sizes, the logo picker and the Turkish page.
 - CI installs ZBar and librsvg for this suite.
 
-## [1.6.2] — 2026-11-14
+## [1.6.2] - 2026-11-14
 
 Every tool page now has the same column, so the header stays put when you move between tools.
 
@@ -567,7 +567,7 @@ Every tool page now has the same column, so the header stays put when you move b
 - Random Name Generator, Random Number Generator and Slug Generator drew their tool in a narrower, centred box under a full-width header; they now use the full column like every other tool.
 - `tests/tool-pages-e2e.mjs` checks on every tool page, on desktop and mobile, that the breadcrumb, the icon, the "Try a sample" button and the tool share the header's left and right edges, and the site audit fails if a tool page uses the wide container.
 
-## [1.6.1] — 2026-11-13
+## [1.6.1] - 2026-11-13
 
 ### Fixed
 
@@ -575,7 +575,7 @@ Every tool page now has the same column, so the header stays put when you move b
 - The service worker fills a new cache with fresh copies instead of ones the browser kept for up to ten minutes, so a release can no longer be precached with files from the release before.
 - `tests/offline-e2e.mjs` checks that every page links its assets with the current version, that the precache answers versioned links offline, and that a newer release's asset comes from the network and is not cached. The typing test's hand-written `?v=43` and `?v=42` links are replaced by the shared version, and sitemap `lastmod` dates ignore the version so releases do not touch every page's date.
 
-## [1.6.0] — 2026-11-13
+## [1.6.0] - 2026-11-13
 
 Tool pages get the same left-aligned look as the home page. No tool is added or changed.
 
@@ -587,23 +587,23 @@ Tool pages get the same left-aligned look as the home page. No tool is added or 
 - The new `build.py --tool-headers` step (part of `--all`) generates the breadcrumb and header of every tool page from `_data/tools.json`, so the icon and category always match the catalogue, and the expansion-tool template uses it too. The site audit checks every page's header, icon and category link, and a browser test follows the category link to the home page.
 - README screenshots of the password generator, the Turkish JSON formatter and the phone layout show the new header.
 
-## [1.5.1] — 2026-11-13
+## [1.5.1] - 2026-11-13
 
 Lighter tool pages and a more descriptive home page title. No tool is added or changed.
 
 ### Changed
 
-- The home page title names what the site is: "Toolkit — 101 Free Developer Tools in Your Browser", and "Toolkit — 101 Ücretsiz Geliştirici Aracı" on `/tr/`. `og:title` and `twitter:title` follow it, and `build.py --tool-count` keeps the number in step with the catalogue.
+- The home page title names what the site is: "Toolkit | 101 Free Developer Tools in Your Browser", and "Toolkit | 101 Ücretsiz Geliştirici Aracı" on `/tr/`. `og:title` and `twitter:title` follow it, and `build.py --tool-count` keeps the number in step with the catalogue.
 - Only the home page loads the tool catalogue (`tools-data.js` and `extra-tools-data.js`) up front. On every other page `command-palette.js` fetches it the first time the tool finder is about to open (hovering or focusing the "Find tools" button, or Ctrl/Cmd + K), shows "Loading tools…" meanwhile, and says so if the list cannot be loaded. The tool names and descriptions move out of the shared Turkish pack into their own `assets/js/i18n/tr/catalogue.js`, which `/tr/` pages fetch together with the catalogue. An English tool page loads about 46 KB less JavaScript (10 KB compressed), and a Turkish one about 71 KB less (18 KB compressed).
 - New browser tests check that tool pages leave the catalogue out until the finder opens, that the finder then lists and searches every tool and remembers the current one, and that a Turkish tool page fetches the Turkish catalogue pack and shows the finder in Turkish.
 
-## [1.5.0] — 2026-11-13
+## [1.5.0] - 2026-11-13
 
 A calmer, monochrome look, and pages roughly half the size of 1.4.0 on a first visit. No tool is added or removed.
 
 ### Changed
 
-- New visual design on every page: near-black background, one light accent, flat surfaces and the system font. The cyan–purple gradients, background grid, glows, glass blur and neon badges are gone; colour is kept for meaning (success, warning, error, password strength). The colour tokens are renamed by role (`--accent`, `--accent-dim`, `--accent-ring`, `--accent-text`).
+- New visual design on every page: near-black background, one light accent, flat surfaces and the system font. The cyan-purple gradients, background grid, glows, glass blur and neon badges are gone; colour is kept for meaning (success, warning, error, password strength). The colour tokens are renamed by role (`--accent`, `--accent-dim`, `--accent-ring`, `--accent-text`).
 - The home page opens with a left-aligned headline, the tool search and a GitHub link, followed straight away by category tabs with tool counts and the tool cards. The "The Ultimate Toolkit" hero, the badge and the statistics box are removed, and cards show an icon, the name and the description. The card tilt effect is gone. New Turkish copy for the headline and subline.
 - The logo keeps its shield but is drawn in flat light grey. The favicons and app icons put it on a dark rounded tile, and the social preview images (`og-en.png`, `og-tr.png`) and README screenshots are redrawn in the new style. The theme colour is `#0a0a0a`.
 - Space Grotesk and the italic JetBrains Mono are no longer shipped, and JetBrains Mono is subset to Latin (with Turkish), punctuation, arrows and box drawing (73 KB to 48 KB). A first visit transfers about 100 KB instead of 185 KB on English pages and 115 KB instead of 230 KB on Turkish tool pages.
@@ -616,7 +616,7 @@ A calmer, monochrome look, and pages roughly half the size of 1.4.0 on a first v
 
 - Gradient Generator: the tooltip of the remove-stop button stayed in English on the Turkish page after a colour stop was added or removed.
 
-## [1.4.0] — 2026-11-13
+## [1.4.0] - 2026-11-13
 
 The Turkish pages are Turkish in their HTML, and English pages stop downloading Turkish copy. No tool is added or changed.
 
@@ -628,7 +628,7 @@ The Turkish pages are Turkish in their HTML, and English pages stop downloading 
 - A visitor who chose Turkish and opens an English address is sent to its `/tr/` page by the new `assets/js/core/language-redirect.js`, which runs in `<head>` before anything is drawn and keeps the query string and fragment. Offline, when the service worker can only offer the English twin of an unvisited `/tr/` page, a per-tab guard in `sessionStorage` stops the two from redirecting to each other, and that page shows in English. `build.py --turkish` adds the redirect script to English pages and the dictionaries to the `/tr/` pages.
 - Choosing Turkish on an English page always opens its `/tr/` twin; only `404.html` still translates in place. The browser tests that switched an English page to Turkish in place now open the `/tr/` page instead, and check that English pages load no Turkish dictionary, that the redirect works online and stops offline, and that the typing test keeps practice text untranslated and formats results in Turkish on its Turkish page.
 
-## [1.3.1] — 2026-11-13
+## [1.3.1] - 2026-11-13
 
 ### Added
 
@@ -636,7 +636,7 @@ The Turkish pages are Turkish in their HTML, and English pages stop downloading 
 - JSON-LD structured data on every indexable page, in its own language: `WebSite` for the home page, `WebApplication` with a two-step `BreadcrumbList` for each tool, and `WebPage` for the license page. It is a non-executable data block, so the Content-Security-Policy is unchanged.
 - `build.py --metadata` (part of `--all`) generates both. The site and Turkish SEO audits check the tags, parse the JSON-LD, and check the images' format, size, and dimensions.
 
-## [1.3.0] — 2026-11-12
+## [1.3.0] - 2026-11-12
 
 Makes the Turkish interface visible to search engines: every page now has a Turkish address with Turkish metadata, linked to its English twin. No tool is added or changed.
 
@@ -658,7 +658,7 @@ Makes the Turkish interface visible to search engines: every page now has a Turk
 
 - `.githooks/pre-commit` is tracked as executable. It was stored as a plain file, so git ignored the hook in fresh clones even after `core.hooksPath` was set.
 
-## [1.2.2] — 2026-11-07
+## [1.2.2] - 2026-11-07
 
 Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and deployment produced; 1.2.2 removes the hand-synchronised lists and manual steps that let those faults happen.
 
@@ -677,7 +677,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 
 - `robots.txt`. Crawlers read it only at the host root, so the copy under `/toolkit/` was never used; submit the sitemap through the search engines' webmaster tools instead.
 
-## [1.2.1] — 2026-11-07
+## [1.2.1] - 2026-11-07
 
 ### Fixed
 
@@ -691,7 +691,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - Added `build.py --site`, which assembles only the published files in `_site/` and verifies that every page reference and precache entry resolves. GitHub Pages now deploys `_site/`, so tests, build tooling and documentation are no longer served.
 - The build-and-test workflow now also runs on pull requests (deployment remains `main`-only), and the offline test runs against the assembled `_site/`.
 
-## [1.2.0] — 2026-10-04
+## [1.2.0] - 2026-10-04
 
 ### Added
 
@@ -767,12 +767,12 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - Text Reverser's status message names the mode in the interface language.
 - Typing Speed Test: with strict Turkish diacritics turned off, only the accent is forgiven (ç↔c, İ↔I, ı↔i, …); a wrong letter case now counts as a mistake, as it does in strict mode and English.
 - Typing Speed Test: characters skipped by pressing Space early now lower accuracy instead of leaving it at 100%.
-- UUID Validator accepts RFC 9562 versions 6–8 and the nil and max UUIDs, and no longer labels one RFC variant as two.
+- UUID Validator accepts RFC 9562 versions 6-8 and the nil and max UUIDs, and no longer labels one RFC variant as two.
 - URL Builder percent-encodes path segments without double-encoding existing escapes.
 - XML Formatter keeps text-only elements on one line (their text is no longer changed) and no longer splits comments or CDATA that contain `>`.
 - Removed an invalid `outline-radius` declaration that browsers reported as a CSS error on every page.
 
-## [1.1.0] — 2026-08-13
+## [1.1.0] - 2026-08-13
 
 ### Added
 
@@ -793,7 +793,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - Normalised shared footer behaviour and layout across existing and generated tool pages.
 - Isolated browser E2E checks from service-worker precache timing so functional tests are deterministic.
 
-## [1.0.0] — 2026-03-15
+## [1.0.0] - 2026-03-15
 
 ### Added
 

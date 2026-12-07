@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/qr-reader.js */
+/* TOOLKIT: assets/js/tools/qr-reader.js */
 (function initQRReader() {
   'use strict';
 
@@ -35,9 +35,9 @@
       });
       resultHTML += `<div class="qr-wifi-details ix-a54304">
         <div class="ix-0a5dcd">Wi-Fi Details</div>
-        <div class="wifi-row"><span class="wifi-label">SSID</span><span class="wifi-val" data-i18n-skip>${escapeHTML(parts['S'] || '—')}</span></div>
+        <div class="wifi-row"><span class="wifi-label">SSID</span><span class="wifi-val" data-i18n-skip>${escapeHTML(parts['S'] || '-')}</span></div>
         <div class="wifi-row"><span class="wifi-label">Password</span><span class="wifi-val" data-i18n-skip>${escapeHTML(parts['P'] || '(none)')}</span></div>
-        <div class="wifi-row"><span class="wifi-label">Security</span><span class="wifi-val" data-i18n-skip>${escapeHTML(parts['T'] || '—')}</span></div>
+        <div class="wifi-row"><span class="wifi-label">Security</span><span class="wifi-val" data-i18n-skip>${escapeHTML(parts['T'] || '-')}</span></div>
         <div class="wifi-row"><span class="wifi-label">Hidden</span><span class="wifi-val">${parts['H'] === 'true' ? 'Yes' : 'No'}</span></div>
       </div>`;
     }
@@ -89,7 +89,7 @@
     reader.readAsDataURL(file);
   }
 
-  /* ── Camera: read frames in this browser until a code appears ── */
+  /* Camera: read frames in this browser until a code appears */
   const cameraButton = document.getElementById('qrCameraBtn');
   const stopButton   = document.getElementById('qrCameraStop');
   const cameraBox    = document.getElementById('qrCamera');

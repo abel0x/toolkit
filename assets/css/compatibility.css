@@ -1,8 +1,8 @@
-/* ═══════════════════════════════════════════════════════════
-   TOOLKIT — compatibility.css
+/*
+   TOOLKIT: compatibility.css
    Semantic aliases shared by the older tool pages and the
    browser-only expansion tools. Keep new UI on native classes.
-   ═══════════════════════════════════════════════════════════ */
+ */
 
 .font-mono { font-family: var(--font-mono) !important; }
 .text-muted { color: var(--text-muted) !important; }

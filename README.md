@@ -48,7 +48,7 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Web Utilities | 11 | URL, meta tags, CSP, cURL, HTTP headers, sitemap |
 | Media | 14 | Image conversion, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon |
 
-### Latest release — 1.11.2
+### Latest release: 1.11.2
 
 New **Data** and **CSS & Color** categories split up Dev Tools, which held 36 tools; the category tabs now come from the catalogue and always stay in view.
 
@@ -237,46 +237,46 @@ The browser checks start and stop their own local server and require a current F
 
 ```text
 toolkit/
-├── index.html                    # Hub, filters, and tool catalogue
-├── 404.html                      # Page-not-found page (English and Turkish)
-├── tools/                        # 121 individual static tool pages
-├── license/ · privacy/           # Licence and privacy pages
-├── tr/                           # Turkish copies of every page (generated)
-├── words/                        # Reusable bilingual word-list data
-├── _includes/_nav.html           # Shared navigation source
-├── _includes/og-card.html        # Source of the social preview images
-├── _data/tools.json              # Single source of the tool catalogue
-├── _data/lastmod.json            # Page hashes behind sitemap lastmod dates
-├── _data/seo-tr.json             # Turkish titles and descriptions for tr/
-├── _data/vendor.json             # Pinned vendor library versions (monthly audit)
-├── _scripts/translate.mjs        # Build helper that translates the tr/ pages
-├── _scripts/serve.py             # Local preview of _site/ as GitHub Pages serves it
-├── _scripts/test_all.sh          # Every CI test suite in one run
-├── _scripts/*.py, *.sh, *.mjs    # Maintainer helpers (new tool, translations, release)
-├── .github/social-preview.png    # Repository social preview (upload in Settings)
-├── .githooks/pre-commit          # Optional generated-file check
-├── .github/workflows/            # Build, test and deploy; WebKit smoke test; vendor audit
-├── assets/
-│   ├── css/
-│   │   ├── core.css              # Tokens, reset, base rules
-│   │   ├── components.css        # Shared controls and components
-│   │   ├── compatibility.css     # Legacy tool compatibility rules
-│   │   ├── inline-styles.css     # Former inline styles, as classes (CSP)
-│   │   ├── pages/                # Home and tool page layouts
-│   │   ├── features/             # Expansion tools and typing test styles
-│   │   └── tools/                # Rules for a single tool page
-│   ├── js/
-│   │   ├── core/                 # Navigation, i18n, finder, file I/O, share links
-│   │   ├── i18n/tr/              # Turkish string packs for tr/ (generated)
-│   │   ├── pages/                # Page-specific controllers
-│   │   ├── tools/                # Tool implementations
-│   │   └── vendor/               # Self-hosted browser libraries
-│   ├── fonts/                    # JetBrains Mono, subset, for code areas
-│   └── images/                   # Logo, icons, link previews and screenshots
-├── tests/                        # Static audit and browser E2E checks
-├── build.py                      # Repeatable maintenance tasks
-├── sw.js                         # Offline cache worker
-└── sitemap.xml                   # Published URL index (generated)
+  index.html                    # Hub, filters, and tool catalogue
+  404.html                      # Page-not-found page (English and Turkish)
+  tools/                        # 121 individual static tool pages
+  license/ · privacy/           # Licence and privacy pages
+  tr/                           # Turkish copies of every page (generated)
+  words/                        # Reusable bilingual word-list data
+  _includes/_nav.html           # Shared navigation source
+  _includes/og-card.html        # Source of the social preview images
+  _data/tools.json              # Single source of the tool catalogue
+  _data/lastmod.json            # Page hashes behind sitemap lastmod dates
+  _data/seo-tr.json             # Turkish titles and descriptions for tr/
+  _data/vendor.json             # Pinned vendor library versions (monthly audit)
+  _scripts/translate.mjs        # Build helper that translates the tr/ pages
+  _scripts/serve.py             # Local preview of _site/ as GitHub Pages serves it
+  _scripts/test_all.sh          # Every CI test suite in one run
+  _scripts/*.py, *.sh, *.mjs    # Maintainer helpers (new tool, translations, release)
+  .github/social-preview.png    # Repository social preview (upload in Settings)
+  .githooks/pre-commit          # Optional generated-file check
+  .github/workflows/            # Build, test and deploy; WebKit smoke test; vendor audit
+  assets/
+      css/
+          core.css              # Tokens, reset, base rules
+          components.css        # Shared controls and components
+          compatibility.css     # Legacy tool compatibility rules
+          inline-styles.css     # Former inline styles, as classes (CSP)
+          pages/                # Home and tool page layouts
+          features/             # Expansion tools and typing test styles
+          tools/                # Rules for a single tool page
+      js/
+          core/                 # Navigation, i18n, finder, file I/O, share links
+          i18n/tr/              # Turkish string packs for tr/ (generated)
+          pages/                # Page-specific controllers
+          tools/                # Tool implementations
+          vendor/               # Self-hosted browser libraries
+      fonts/                    # JetBrains Mono, subset, for code areas
+      images/                   # Logo, icons, link previews and screenshots
+  tests/                        # Static audit and browser E2E checks
+  build.py                      # Repeatable maintenance tasks
+  sw.js                         # Offline cache worker
+  sitemap.xml                   # Published URL index (generated)
 ```
 
 ### Localisation model
@@ -291,7 +291,7 @@ Contributions are welcome if they keep tool input local, the site usable offline
 
 ## License
 
-Copyright © 2024–2026 abel0x. Toolkit is licensed under the [Apache License 2.0](LICENSE). The published copy is available at [/license/](https://abel0x.github.io/toolkit/license/).
+Copyright © 2024-2026 abel0x. Toolkit is licensed under the [Apache License 2.0](LICENSE). The published copy is available at [/license/](https://abel0x.github.io/toolkit/license/).
 
 <div align="center">
 

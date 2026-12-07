@@ -1,995 +1,995 @@
 {
   "index.html": {
-    "title": "Toolkit — {{count}} Ücretsiz Geliştirici Aracı",
-    "description": "Toolkit — {{count}} ücretsiz geliştirici aracı: JSON, JWT, regex, hash ve şifreleme, Base64, QR kod, görsel dönüştürme, PDF birleştirme ve bölme, CSS üreteçleri, alt ağ hesaplama ve dahası. Tamamen tarayıcınızda çalışır, izleme yok.",
+    "title": "Toolkit | {{count}} Ücretsiz Geliştirici Aracı",
+    "description": "Toolkit, {{count}} ücretsiz geliştirici aracı sunar: JSON, JWT, regex, hash ve şifreleme, Base64, QR kod, görsel dönüştürme, PDF birleştirme ve bölme, CSS üreteçleri, alt ağ hesaplama ve dahası. Tamamen tarayıcınızda çalışır, izleme yok.",
     "ogDescription": "{{count}} ücretsiz geliştirici aracı: JSON, JWT, regex, şifreleme, QR kod, görsel dönüştürme, PDF birleştirme ve bölme, CSS üreteçleri ve dahası. Tamamen tarayıcınızda çalışır, izleme yok.",
     "source": {
-      "title": "Toolkit — {{count}} Free Developer Tools in Your Browser",
-      "description": "Toolkit — {{count}} free developer utilities: JSON, JWT, regex, hashes and encryption, Base64, QR codes, image conversion, PDF merging and splitting, CSS generators, subnets and more. 100% client-side, zero tracking.",
+      "title": "Toolkit | {{count}} Free Developer Tools in Your Browser",
+      "description": "Toolkit offers {{count}} free developer utilities: JSON, JWT, regex, hashes and encryption, Base64, QR codes, image conversion, PDF merging and splitting, CSS generators, subnets and more. 100% client-side, zero tracking.",
       "ogDescription": "{{count}} free developer utilities: JSON, JWT, regex, encryption, QR codes, image conversion, PDF merging and splitting, CSS generators and more. 100% client-side, zero tracking."
     }
   },
   "license/index.html": {
-    "title": "Lisans — Toolkit",
+    "title": "Lisans | Toolkit",
     "description": "Toolkit için geçerli olan Apache Lisansı 2.0 metnini okuyun.",
     "source": {
-      "title": "License — Toolkit",
+      "title": "License | Toolkit",
       "description": "Read the Apache License 2.0 that applies to Toolkit."
     }
   },
   "privacy/index.html": {
-    "title": "Gizlilik — Toolkit",
+    "title": "Gizlilik | Toolkit",
     "description": "Toolkit'in tarayıcınızda neleri sakladığı, nelerin asla oradan çıkmadığı ve sitenin barındırıcısının neler görebildiği.",
     "source": {
-      "title": "Privacy — Toolkit",
+      "title": "Privacy | Toolkit",
       "description": "What Toolkit keeps in your browser, what never leaves it, and what the website host can see."
     }
   },
   "tools/aes-gcm.html": {
-    "title": "AES-GCM Şifreleyici — Toolkit",
+    "title": "AES-GCM Şifreleyici | Toolkit",
     "description": "Metni AES-GCM ve parola ile yerel olarak şifreleyin veya çözün.",
     "source": {
-      "title": "AES-GCM Encryptor — Toolkit",
+      "title": "AES-GCM Encryptor | Toolkit",
       "description": "Encrypt or decrypt text locally with AES-GCM and a passphrase."
     }
   },
   "tools/ascii.html": {
-    "title": "ASCII Dönüştürücü — Toolkit",
+    "title": "ASCII Dönüştürücü | Toolkit",
     "description": "Karakterleri ASCII / Unicode kod noktalarına ve geriye dönüştürün (ondalık, onaltılık, sekizli, ikili).",
     "source": {
-      "title": "ASCII Converter — Toolkit",
-      "description": "Convert characters to their ASCII / Unicode code points and back — decimal, hex, octal, binary."
+      "title": "ASCII Converter | Toolkit",
+      "description": "Convert characters to their ASCII / Unicode code points and back: decimal, hex, octal, binary."
     }
   },
   "tools/aspect-ratio.html": {
-    "title": "En-Boy Oranı Hesaplayıcı — Toolkit",
+    "title": "En-Boy Oranı Hesaplayıcı | Toolkit",
     "description": "En boy oranlarını hesaplayın, oranları koruyarak boyutları yeniden boyutlandırın.",
     "source": {
-      "title": "Aspect Ratio Calculator — Toolkit",
+      "title": "Aspect Ratio Calculator | Toolkit",
       "description": "Calculate aspect ratios, resize dimensions while preserving proportions."
     }
   },
   "tools/base32.html": {
-    "title": "Base32 Kodlayıcı / Kod Çözücü — Toolkit",
+    "title": "Base32 Kodlayıcı / Kod Çözücü | Toolkit",
     "description": "Metni Base32 RFC 4648 formatına kodlayın veya Base32 dizelerinin kodunu tekrar metne dönüştürün.",
     "source": {
-      "title": "Base32 Encoder / Decoder — Toolkit",
+      "title": "Base32 Encoder / Decoder | Toolkit",
       "description": "Encode text to Base32 RFC 4648 format or decode Base32 strings back to text."
     }
   },
   "tools/base64-to-image.html": {
-    "title": "Base64’ten Görüntü Dönüştürücü — Toolkit",
+    "title": "Base64’ten Görüntü Dönüştürücü | Toolkit",
     "description": "Bir Base64 dizgesi veya data URI yapıştırın; çözülen görüntüyü anında önizleyin ve indirin.",
     "source": {
-      "title": "Base64 to Image Decoder — Toolkit",
+      "title": "Base64 to Image Decoder | Toolkit",
       "description": "Paste a Base64 string or data URI and instantly preview and download the decoded image."
     }
   },
   "tools/base64.html": {
-    "title": "Base64 Kodlama / Kod Çözme — Toolkit",
+    "title": "Base64 Kodlama / Kod Çözme | Toolkit",
     "description": "Metni Base64’e kodlayın ya da Base64’ü metne çözün; dolgusuz URL uyumlu Base64 dahil. Unicode uyumlu, tamamen tarayıcıda.",
     "source": {
-      "title": "Base64 Encode / Decode — Toolkit",
+      "title": "Base64 Encode / Decode | Toolkit",
       "description": "Encode text to Base64 or decode Base64 back to text, including URL-safe Base64 without padding. Unicode-safe, fully client-side."
     }
   },
   "tools/bcrypt.html": {
-    "title": "Bcrypt Hash Oluşturucu — Toolkit",
-    "description": "Tarayıcınızda bcrypt parola hash'leri oluşturun ve doğrulayın. 4–31 arası maliyet faktörü seçin. Verileriniz cihazınızdan ayrılmaz.",
+    "title": "Bcrypt Hash Oluşturucu | Toolkit",
+    "description": "Tarayıcınızda bcrypt parola hash'leri oluşturun ve doğrulayın. 4-31 arası maliyet faktörü seçin. Verileriniz cihazınızdan ayrılmaz.",
     "source": {
-      "title": "Bcrypt Hash Generator — Toolkit",
-      "description": "Generate and verify bcrypt password hashes in your browser. Choose cost factor 4–31. No data ever leaves your device."
+      "title": "Bcrypt Hash Generator | Toolkit",
+      "description": "Generate and verify bcrypt password hashes in your browser. Choose cost factor 4-31. No data ever leaves your device."
     }
   },
   "tools/binary-text.html": {
-    "title": "İkili Metin Dönüştürücü — Toolkit",
+    "title": "İkili Metin Dönüştürücü | Toolkit",
     "description": "Metni ikiliye (0'lar ve 1'ler) ve ikili dizeleri tekrar metne dönüştürün.",
     "source": {
-      "title": "Binary Text Converter — Toolkit",
+      "title": "Binary Text Converter | Toolkit",
       "description": "Convert text to binary (0s and 1s) and binary strings back to text."
     }
   },
   "tools/bytes.html": {
-    "title": "Bayt Dönüştürücü — Toolkit",
+    "title": "Bayt Dönüştürücü | Toolkit",
     "description": "Baytlar, KB, MB, GB, TB ve bunların ikili eşdeğerleri (KiB, MiB, GiB) arasında dönüştürün.",
     "source": {
-      "title": "Bytes Converter — Toolkit",
+      "title": "Bytes Converter | Toolkit",
       "description": "Convert between bytes, KB, MB, GB, TB and their binary equivalents (KiB, MiB, GiB)."
     }
   },
   "tools/case-converter.html": {
-    "title": "Büyük/Küçük Harf Dönüştürücü — Toolkit",
+    "title": "Büyük/Küçük Harf Dönüştürücü | Toolkit",
     "description": "Metni camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, BÜYÜK HARF ve daha fazlasına dönüştürün; Türkçe İ ve ı doğru işlenir. Tamamen tarayıcıda.",
     "source": {
-      "title": "Case Converter — Toolkit",
+      "title": "Case Converter | Toolkit",
       "description": "Transform text between camelCase, PascalCase, snake_case, kebab-case, CONSTANT_CASE, UPPER CASE and more, with correct Turkish İ and ı. 100% client-side."
     }
   },
   "tools/certificate-inspector.html": {
-    "title": "Sertifika İnceleyici — Toolkit",
+    "title": "Sertifika İnceleyici | Toolkit",
     "description": "Bir X.509 PEM sertifikasını yerel olarak okunabilir ASN.1 ağacı biçiminde inceleyin.",
     "source": {
-      "title": "Certificate Inspector — Toolkit",
+      "title": "Certificate Inspector | Toolkit",
       "description": "Inspect an X.509 PEM certificate locally as a readable ASN.1 tree."
     }
   },
   "tools/color-contrast.html": {
-    "title": "Renk Kontrast Denetleyici — Toolkit",
+    "title": "Renk Kontrast Denetleyici | Toolkit",
     "description": "Ön plan ve arka plan renkleri için WCAG kontrast oranlarını denetleyin.",
     "source": {
-      "title": "Color Contrast Checker — Toolkit",
+      "title": "Color Contrast Checker | Toolkit",
       "description": "Check WCAG contrast ratios for foreground and background colors."
     }
   },
   "tools/color-converter.html": {
-    "title": "Renk Dönüştürücü — Toolkit",
+    "title": "Renk Dönüştürücü | Toolkit",
     "description": "Bir CSS rengini (hex, rgb(), hsl() ya da ad, saydamlık dahil) HEX, RGB, HSL, OKLCH ve HWB arasında canlı önizleme ve renk seçiciyle dönüştürün. Tamamen tarayıcıda.",
     "source": {
-      "title": "Color Converter — Toolkit",
+      "title": "Color Converter | Toolkit",
       "description": "Convert a CSS colour (hex, rgb(), hsl() or a name, with alpha) between HEX, RGB, HSL, OKLCH and HWB with a live preview swatch and picker. 100% client-side."
     }
   },
   "tools/color-palette.html": {
-    "title": "Renk Paleti Oluşturucu — Toolkit",
+    "title": "Renk Paleti Oluşturucu | Toolkit",
     "description": "Uyumlu renk paletleri oluşturun (tamamlayıcı, üçlü, benzer, dörtlü).",
     "source": {
-      "title": "Color Palette Generator — Toolkit",
-      "description": "Generate harmonious color palettes — complementary, triadic, analogous, tetradic."
+      "title": "Color Palette Generator | Toolkit",
+      "description": "Generate harmonious color palettes: complementary, triadic, analogous, tetradic."
     }
   },
   "tools/country-time-zones.html": {
-    "title": "Ülke Saat Dilimleri — Toolkit",
+    "title": "Ülke Saat Dilimleri | Toolkit",
     "description": "Her ülke ve bölgenin saat dilimlerine bakın: şu anki yerel saat, UTC farkı, kısaltma, yaz saati ve bir sonraki saat değişikliği, aynı farkı paylaşan ülkeler ve dilimler arası saat dönüştürücü. IANA tz veritabanı, tarayıcınızda.",
     "source": {
-      "title": "Country Time Zones — Toolkit",
+      "title": "Country Time Zones | Toolkit",
       "description": "Look up the time zones of every country and territory: local time now, UTC offset, abbreviation, daylight saving and the next clock change, which countries share the offset, and a converter between zones. Uses the IANA tz database, in your browser."
     }
   },
   "tools/credit-card-validator.html": {
-    "title": "Kredi Kartı Doğrulayıcı — Toolkit",
+    "title": "Kredi Kartı Doğrulayıcı | Toolkit",
     "description": "Visa, Mastercard, American Express, Troy ve diğer kart numaralarını tarayıcınızda denetleyin: ağ, uzunluk, Luhn kontrol hanesi, son kullanma tarihi ve güvenlik kodu uzunluğu. Numara cihazınızdan hiç çıkmaz.",
     "source": {
-      "title": "Credit Card Validator — Toolkit",
+      "title": "Credit Card Validator | Toolkit",
       "description": "Check a Visa, Mastercard, American Express, Troy or other card number in your browser: the network, the length, the Luhn check digit, the expiry date and the security code length. The number never leaves your device."
     }
   },
   "tools/cron-assistant.html": {
-    "title": "Cron İfadesi Yardımcısı — Toolkit",
+    "title": "Cron İfadesi Yardımcısı | Toolkit",
     "description": "Beş alanlı cron ifadesini açıklayın ve yaklaşan çalıştırmaları yerel olarak hesaplayın.",
     "source": {
-      "title": "Cron Expression Assistant — Toolkit",
+      "title": "Cron Expression Assistant | Toolkit",
       "description": "Explain a five-field cron expression and calculate upcoming runs locally."
     }
   },
   "tools/csp-generator.html": {
-    "title": "CSP Oluşturucu — Toolkit",
+    "title": "CSP Oluşturucu | Toolkit",
     "description": "Yönerge değerlerinden bir Content-Security-Policy başlığı oluşturun.",
     "source": {
-      "title": "CSP Generator — Toolkit",
+      "title": "CSP Generator | Toolkit",
       "description": "Build a Content-Security-Policy header from directive values."
     }
   },
   "tools/css-clamp.html": {
-    "title": "CSS Clamp Hesaplayıcı — Toolkit",
+    "title": "CSS Clamp Hesaplayıcı | Toolkit",
     "description": "Boyut ve görüntü alanı aralıklarından duyarlı bir CSS clamp() ifadesi üretin.",
     "source": {
-      "title": "CSS Clamp Calculator — Toolkit",
+      "title": "CSS Clamp Calculator | Toolkit",
       "description": "Generate a responsive CSS clamp() expression from size and viewport ranges."
     }
   },
   "tools/css-minifier.html": {
-    "title": "CSS Küçültücü — Toolkit",
+    "title": "CSS Küçültücü | Toolkit",
     "description": "Dosya boyutunu küçültmek için CSS'ten boşlukları ve yorumları kaldırın.",
     "source": {
-      "title": "CSS Minifier — Toolkit",
+      "title": "CSS Minifier | Toolkit",
       "description": "Remove whitespace and comments from CSS to reduce file size."
     }
   },
   "tools/css-specificity.html": {
-    "title": "CSS Özgüllük Hesaplayıcı — Toolkit",
+    "title": "CSS Özgüllük Hesaplayıcı | Toolkit",
     "description": "CSS seçici özgüllüğünü incelenebilir bir A-B-C puanıyla hesaplayın.",
     "source": {
-      "title": "CSS Specificity Calculator — Toolkit",
+      "title": "CSS Specificity Calculator | Toolkit",
       "description": "Calculate CSS selector specificity with an inspectable A-B-C score."
     }
   },
   "tools/csv-to-json.html": {
-    "title": "CSV'den JSON'ye dönüştürücü — Toolkit",
+    "title": "CSV'den JSON'ye dönüştürücü | Toolkit",
     "description": "Virgül, noktalı virgül, sekme ya da dikey çizgiyle ayrılmış CSV’yi okuyun ve başlık satırını anahtar yaparak JSON nesne dizisine dönüştürün.",
     "source": {
-      "title": "CSV to JSON Converter — Toolkit",
+      "title": "CSV to JSON Converter | Toolkit",
       "description": "Parse CSV with comma, semicolon, tab or pipe delimiters and convert it to a JSON array of objects, using the header row as keys."
     }
   },
   "tools/csv-viewer.html": {
-    "title": "CSV Görüntüleyici — Toolkit",
+    "title": "CSV Görüntüleyici | Toolkit",
     "description": "CSV verisini aranabilir yerel tablo olarak önizleyin.",
     "source": {
-      "title": "CSV Viewer — Toolkit",
+      "title": "CSV Viewer | Toolkit",
       "description": "Preview CSV data as a searchable local table."
     }
   },
   "tools/curl-builder.html": {
-    "title": "cURL Oluşturucu — Toolkit",
+    "title": "cURL Oluşturucu | Toolkit",
     "description": "Yöntem, URL, başlıklar ve gövdeden kabukta güvenle kullanılabilecek bir cURL komutu oluşturun.",
     "source": {
-      "title": "cURL Builder — Toolkit",
+      "title": "cURL Builder | Toolkit",
       "description": "Create a shell-safe cURL command from a method, URL, headers and body."
     }
   },
   "tools/date-duration.html": {
-    "title": "Tarih Aralığı Hesaplayıcı — Toolkit",
+    "title": "Tarih Aralığı Hesaplayıcı | Toolkit",
     "description": "İki takvim tarihi arasındaki tam gün ve hafta farkını hesaplayın.",
     "source": {
-      "title": "Date Duration Calculator — Toolkit",
+      "title": "Date Duration Calculator | Toolkit",
       "description": "Calculate the exact day and week distance between two calendar dates."
     }
   },
   "tools/deduplicate-lines.html": {
-    "title": "Yinelenen Satırları Kaldır — Toolkit",
+    "title": "Yinelenen Satırları Kaldır | Toolkit",
     "description": "Büyük/küçük harf duyarlılığı ve kırpma seçenekleriyle metindeki yinelenen satırları kaldırın.",
     "source": {
-      "title": "Remove Duplicate Lines — Toolkit",
+      "title": "Remove Duplicate Lines | Toolkit",
       "description": "Remove duplicate lines from text with options for case sensitivity and trimming."
     }
   },
   "tools/fake-data.html": {
-    "title": "Sahte Veri Oluşturucu — Toolkit",
+    "title": "Sahte Veri Oluşturucu | Toolkit",
     "description": "JSON veya CSV'de gerçekçi sahte veri kayıtları (adlar, e-postalar, adresler, telefonlar) oluşturun.",
     "source": {
-      "title": "Fake Data Generator — Toolkit",
-      "description": "Generate realistic fake data records — names, emails, addresses, phones — in JSON or CSV."
+      "title": "Fake Data Generator | Toolkit",
+      "description": "Generate realistic fake data records (names, emails, addresses, phones) in JSON or CSV."
     }
   },
   "tools/favicon-generator.html": {
-    "title": "Favicon Oluşturucu — Toolkit",
+    "title": "Favicon Oluşturucu | Toolkit",
     "description": "Tarayıcınızda bir harf, emoji ya da kendi görselinizden eksiksiz bir favicon seti oluşturun: tarayıcılar, Apple ve Android için 16’dan 512 piksele PNG simgeler, çok boyutlu favicon.ico, site.webmanifest, yapıştırılacak HTML ve hepsini içeren bir ZIP.",
     "source": {
-      "title": "Favicon Generator — Toolkit",
+      "title": "Favicon Generator | Toolkit",
       "description": "Generate a complete favicon set in your browser from a letter, an emoji or your own image: PNG icons from 16 to 512 px for browsers, Apple and Android, a multi-size favicon.ico, site.webmanifest, the HTML to paste, and a ZIP of everything."
     }
   },
   "tools/file-checksum.html": {
-    "title": "Dosya Sağlama Toplamı Hesaplayıcı — Toolkit",
+    "title": "Dosya Sağlama Toplamı Hesaplayıcı | Toolkit",
     "description": "Herhangi bir dosya için MD5, SHA-1, SHA-256 ve SHA-512 sağlama toplamlarını hesaplayın. Tamamen istemci tarafı; dosyanız asla cihazınızdan ayrılmaz.",
     "source": {
-      "title": "File Checksum — Toolkit",
-      "description": "Calculate MD5, SHA-1, SHA-256 and SHA-512 checksums for any file. Fully client-side — your file never leaves your device."
+      "title": "File Checksum | Toolkit",
+      "description": "Calculate MD5, SHA-1, SHA-256 and SHA-512 checksums for any file. Fully client-side: your file never leaves your device."
     }
   },
   "tools/find-replace.html": {
-    "title": "Bul ve Değiştir Aracı — Toolkit",
-    "description": "Metni sırayla uygulanan bir kural listesi, düzenli ifadeler, büyük/küçük harf duyarlılığı ve tümünü değiştirme seçeneğiyle bulup değiştirin — tarayıcınızda.",
+    "title": "Bul ve Değiştir Aracı | Toolkit",
+    "description": "Metni sırayla uygulanan bir kural listesi, düzenli ifadeler, büyük/küçük harf duyarlılığı ve tümünü değiştirme seçeneğiyle bulup değiştirin, tarayıcınızda.",
     "source": {
-      "title": "Find and Replace Tool — Toolkit",
-      "description": "Find and replace text with a list of rules applied in order, regular expressions, case sensitivity and global replace — in your browser."
+      "title": "Find and Replace Tool | Toolkit",
+      "description": "Find and replace text with a list of rules applied in order, regular expressions, case sensitivity and global replace, in your browser."
     }
   },
   "tools/gradient.html": {
-    "title": "Gradyan Oluşturucu — Toolkit",
+    "title": "Gradyan Oluşturucu | Toolkit",
     "description": "Canlı önizleme ve tek tıkla CSS kopyalama ile şık CSS doğrusal gradyanları oluşturun. Tamamen tarayıcınızda çalışır.",
     "source": {
-      "title": "Gradient Generator — Toolkit",
+      "title": "Gradient Generator | Toolkit",
       "description": "Build beautiful CSS linear gradients with live preview and one-click CSS copy. 100% client-side."
     }
   },
   "tools/hash.html": {
-    "title": "Hash Oluşturucu — Toolkit",
+    "title": "Hash Oluşturucu | Toolkit",
     "description": "Herhangi bir metinden tarayıcınızda MD5, SHA-1, SHA-256, SHA-384 ve SHA-512 hash'leri oluşturun. MD5 ve SHA-1 yalnızca sağlama toplamı karşılaştırmak içindir.",
     "source": {
-      "title": "Hash Generator — Toolkit",
+      "title": "Hash Generator | Toolkit",
       "description": "Generate MD5, SHA-1, SHA-256, SHA-384 and SHA-512 hashes from any text, in your browser. MD5 and SHA-1 only to compare checksums."
     }
   },
   "tools/hex-codec.html": {
-    "title": "Hex Kodlayıcı / Kod Çözücü — Toolkit",
+    "title": "Hex Kodlayıcı / Kod Çözücü | Toolkit",
     "description": "Metni onaltılık gösterime dönüştürün ve onaltılığın kodunu tekrar metne dönüştürün.",
     "source": {
-      "title": "Hex Encoder / Decoder — Toolkit",
+      "title": "Hex Encoder / Decoder | Toolkit",
       "description": "Convert text to hexadecimal representation and decode hex back to text."
     }
   },
   "tools/hmac.html": {
-    "title": "HMAC Oluşturucu — Toolkit",
-    "description": "SHA-256, SHA-384 veya SHA-512 ile HMAC imzaları oluşturun. Mesajınızı ve gizli anahtarınızı girin — her şey tarayıcınızda çalışır.",
+    "title": "HMAC Oluşturucu | Toolkit",
+    "description": "SHA-256, SHA-384 veya SHA-512 ile HMAC imzaları oluşturun. Mesajınızı ve gizli anahtarınızı girin; her şey tarayıcınızda çalışır.",
     "source": {
-      "title": "HMAC Generator — Toolkit",
-      "description": "Generate HMAC signatures using SHA-256, SHA-384 or SHA-512. Enter your message and secret key — runs entirely in your browser."
+      "title": "HMAC Generator | Toolkit",
+      "description": "Generate HMAC signatures using SHA-256, SHA-384 or SHA-512. Enter your message and secret key; it all runs in your browser."
     }
   },
   "tools/html-codec.html": {
-    "title": "HTML Kodlama / Kod Çözme — Toolkit",
+    "title": "HTML Kodlama / Kod Çözme | Toolkit",
     "description": "HTML özel karakterlerini varlıklara (&amp;, &lt;, &gt; vb.) dönüştürün veya geri çözün.",
     "source": {
-      "title": "HTML Encode / Decode — Toolkit",
+      "title": "HTML Encode / Decode | Toolkit",
       "description": "Escape HTML special characters to entities (&amp;, &lt;, &gt;, etc.) or unescape them back."
     }
   },
   "tools/html-minifier.html": {
-    "title": "HTML Küçültücü — Toolkit",
+    "title": "HTML Küçültücü | Toolkit",
     "description": "Yorumları kaldırıp boşlukları daraltarak HTML'i küçültün.",
     "source": {
-      "title": "HTML Minifier — Toolkit",
+      "title": "HTML Minifier | Toolkit",
       "description": "Minify HTML by removing comments and collapsing whitespace."
     }
   },
   "tools/http-header-analyzer.html": {
-    "title": "HTTP Başlık İnceleyici — Toolkit",
+    "title": "HTTP Başlık İnceleyici | Toolkit",
     "description": "Yapıştırılan HTTP başlıklarını ayrıştırın ve yaygın tarayıcı güvenlik başlıklarını işaretleyin.",
     "source": {
-      "title": "HTTP Header Analyzer — Toolkit",
+      "title": "HTTP Header Analyzer | Toolkit",
       "description": "Parse pasted HTTP headers and flag common browser security headers."
     }
   },
   "tools/http-status.html": {
-    "title": "HTTP Durum Referansı — Toolkit",
+    "title": "HTTP Durum Referansı | Toolkit",
     "description": "Tüm HTTP durum kodlarına açıklamaları ve kategorileriyle göz atın, arama yapın.",
     "source": {
-      "title": "HTTP Status Reference — Toolkit",
+      "title": "HTTP Status Reference | Toolkit",
       "description": "Browse and search all HTTP status codes with descriptions and categories."
     }
   },
   "tools/image-compressor.html": {
-    "title": "Görsel Sıkıştırıcı — Toolkit",
+    "title": "Görsel Sıkıştırıcı | Toolkit",
     "description": "JPEG, PNG ya da WebP görselleri tarayıcınızda yeniden boyutlandırıp sıkıştırın: birden çoğunu birden, en fazla genişlik ve yüksekliğe ya da bir hedef dosya boyutuna göre, önce-sonra kaydırıcısı ve sonuçların ZIP'iyle. Hiçbir şey yüklenmez; kopyalarda EXIF ya da konum bulunmaz.",
     "source": {
-      "title": "Image Compressor — Toolkit",
+      "title": "Image Compressor | Toolkit",
       "description": "Resize and recompress JPEG, PNG or WebP images in your browser: several at once, to a maximum width and height or a target file size, with a before and after slider and a ZIP of the results. Nothing is uploaded, and the copies carry no EXIF or location."
     }
   },
   "tools/image-dimensions.html": {
-    "title": "Görüntü Boyut Denetleyicisi — Toolkit",
+    "title": "Görüntü Boyut Denetleyicisi | Toolkit",
     "description": "Birden çok görüntüyü bırakın; boyutlarını, en-boy oranını, dosya boyutunu ve megapikselini anında görün.",
     "source": {
-      "title": "Image Dimension Checker — Toolkit",
+      "title": "Image Dimension Checker | Toolkit",
       "description": "Drop multiple images to instantly see their dimensions, aspect ratio, file size and megapixels."
     }
   },
   "tools/image-metadata.html": {
-    "title": "Görüntü Meta Verisi Görüntüleyici — Toolkit",
-    "description": "Bir görselin EXIF meta verisini okuyun — kamera, pozlama, tarih ve GPS konumu — yeni açıklama, yazar, tarih ya da konum yazın, değişmediğini kanıtlamak için JPEG ya da PNG'yi imzalayın ve birçok görselin meta verisini yeniden sıkıştırmadan kaldırın. Tarayıcınızda.",
+    "title": "Görüntü Meta Verisi Görüntüleyici | Toolkit",
+    "description": "Bir görselin EXIF meta verisini okuyun (kamera, pozlama, tarih ve GPS konumu), yeni açıklama, yazar, tarih ya da konum yazın, değişmediğini kanıtlamak için JPEG ya da PNG'yi imzalayın ve birçok görselin meta verisini yeniden sıkıştırmadan kaldırın. Tarayıcınızda.",
     "source": {
-      "title": "Image Metadata Viewer — Toolkit",
-      "description": "Read an image's EXIF metadata — camera, exposure, date and GPS location — write a new description, author, date or location, sign a JPEG or PNG to prove it is unchanged, and remove metadata from many images at once, without re-compressing. In your browser."
+      "title": "Image Metadata Viewer | Toolkit",
+      "description": "Read an image's EXIF metadata (camera, exposure, date and GPS location), write a new description, author, date or location, sign a JPEG or PNG to prove it is unchanged, and remove metadata from many images at once, without re-compressing. In your browser."
     }
   },
   "tools/image-to-base64.html": {
-    "title": "Görüntüyü Base64'e Dönüştürücü — Toolkit",
+    "title": "Görüntüyü Base64'e Dönüştürücü | Toolkit",
     "description": "Herhangi bir görüntüyü HTML, CSS veya JSON'a gömmek için Base64 kodlu veri URI'sine dönüştürün.",
     "source": {
-      "title": "Image to Base64 Converter — Toolkit",
+      "title": "Image to Base64 Converter | Toolkit",
       "description": "Convert any image to a Base64 encoded data URI for embedding in HTML, CSS or JSON."
     }
   },
   "tools/js-minifier.html": {
-    "title": "JavaScript Küçültücü — Toolkit",
+    "title": "JavaScript Küçültücü | Toolkit",
     "description": "JavaScript’i yorumları ve gereksiz boşlukları kaldırarak küçültün; değişken adları korunur.",
     "source": {
-      "title": "JavaScript Minifier — Toolkit",
+      "title": "JavaScript Minifier | Toolkit",
       "description": "Minify JavaScript by removing comments and unneeded whitespace; variable names are kept."
     }
   },
   "tools/json-diff.html": {
-    "title": "JSON Karşılaştırma Aracı — Toolkit",
+    "title": "JSON Karşılaştırma Aracı | Toolkit",
     "description": "İki JSON nesnesini karşılaştırın ve tam olarak nelerin değiştiğini görün.",
     "source": {
-      "title": "JSON Diff Tool — Toolkit",
+      "title": "JSON Diff Tool | Toolkit",
       "description": "Compare two JSON objects and see exactly what changed."
     }
   },
   "tools/json-formatter.html": {
-    "title": "JSON Biçimlendirici — Toolkit",
+    "title": "JSON Biçimlendirici | Toolkit",
     "description": "JSON’u açık hata mesajlarıyla doğrulayın, biçimlendirin ve küçültün; girintiyi seçin ve açılıp kapanan ağaç görünümünde gezinin. Tamamen tarayıcıda.",
     "source": {
-      "title": "JSON Formatter — Toolkit",
+      "title": "JSON Formatter | Toolkit",
       "description": "Validate, beautify and minify JSON with clear error messages, a choice of indent and a collapsible tree view. 100% client-side."
     }
   },
   "tools/json-minifier.html": {
-    "title": "JSON Küçültücü — Toolkit",
+    "title": "JSON Küçültücü | Toolkit",
     "description": "JSON’u en küçük geçerli biçimine küçültün; yorumlu ve sonda virgüllü JSON (JSONC) dahil, isteğe bağlı ASCII kaçışı ve kazanılan baytlarla.",
     "source": {
-      "title": "JSON Minifier — Toolkit",
+      "title": "JSON Minifier | Toolkit",
       "description": "Minify JSON to its smallest valid form, including JSON with comments and trailing commas (JSONC), with optional ASCII escaping and the bytes saved."
     }
   },
   "tools/json-sorter.html": {
-    "title": "JSON Anahtar Sıralayıcısı — Toolkit",
+    "title": "JSON Anahtar Sıralayıcısı | Toolkit",
     "description": "JSON nesne anahtarlarını her düzeyde alfabetik sıralayın; tutarlı ve okunaklı çıktı elde edin.",
     "source": {
-      "title": "JSON Key Sorter — Toolkit",
+      "title": "JSON Key Sorter | Toolkit",
       "description": "Sort JSON object keys alphabetically at every level for consistent, readable output."
     }
   },
   "tools/json-to-csv.html": {
-    "title": "JSON'den CSV'ye dönüştürücü — Toolkit",
+    "title": "JSON'den CSV'ye dönüştürücü | Toolkit",
     "description": "JSON nesne dizisini CSV'ye dönüştürün. Sütun başlıkları otomatik olarak algılanır.",
     "source": {
-      "title": "JSON to CSV Converter — Toolkit",
+      "title": "JSON to CSV Converter | Toolkit",
       "description": "Convert a JSON array of objects to CSV. Column headers are auto-detected."
     }
   },
   "tools/json-to-markdown.html": {
-    "title": "JSON’dan Markdown Tablosuna — Toolkit",
+    "title": "JSON’dan Markdown Tablosuna | Toolkit",
     "description": "JSON nesne dizisini Markdown tablosuna dönüştürün.",
     "source": {
-      "title": "JSON to Markdown Table — Toolkit",
+      "title": "JSON to Markdown Table | Toolkit",
       "description": "Convert a JSON array of objects into a Markdown table."
     }
   },
   "tools/json-to-typescript.html": {
-    "title": "JSON’dan TypeScript’e — Toolkit",
+    "title": "JSON’dan TypeScript’e | Toolkit",
     "description": "Veri yüklemeden JSON’dan TypeScript arayüzleri çıkarın.",
     "source": {
-      "title": "JSON to TypeScript — Toolkit",
+      "title": "JSON to TypeScript | Toolkit",
       "description": "Infer TypeScript interfaces from JSON without uploading data."
     }
   },
   "tools/json-to-yaml.html": {
-    "title": "JSON'den YAML'ye dönüştürücü — Toolkit",
+    "title": "JSON'den YAML'ye dönüştürücü | Toolkit",
     "description": "JSON nesnelerini ve dizilerini temiz, insanlar tarafından okunabilen YAML biçimine dönüştürün.",
     "source": {
-      "title": "JSON to YAML Converter — Toolkit",
+      "title": "JSON to YAML Converter | Toolkit",
       "description": "Convert JSON objects and arrays to clean, human-readable YAML format."
     }
   },
   "tools/json-validator.html": {
-    "title": "JSON Doğrulayıcı — Toolkit",
-    "description": "JSON sözdizimini satır numaralı açık hatalarla doğrulayın ve veriyi bir JSON Schema’ya (draft 2020-12 ve 07) göre denetleyin — tarayıcınızda.",
+    "title": "JSON Doğrulayıcı | Toolkit",
+    "description": "JSON sözdizimini satır numaralı açık hatalarla doğrulayın ve veriyi bir JSON Schema’ya (draft 2020-12 ve 07) göre denetleyin, tarayıcınızda.",
     "source": {
-      "title": "JSON Validator — Toolkit",
-      "description": "Validate JSON syntax with clear, line-numbered errors and check data against a JSON Schema (draft 2020-12 and 07) — locally in your browser."
+      "title": "JSON Validator | Toolkit",
+      "description": "Validate JSON syntax with clear, line-numbered errors and check data against a JSON Schema (draft 2020-12 and 07), locally in your browser."
     }
   },
   "tools/jwt-decoder.html": {
-    "title": "JWT Kod Çözücü — Toolkit",
+    "title": "JWT Kod Çözücü | Toolkit",
     "description": "JSON Web Token’ları çözün; başlığı, yükü ve son kullanma tarihini inceleyin, HS, RS, PS, ES ya da EdDSA imzalarını doğrulayın. Tamamen tarayıcıda, sunucuya veri gönderilmez.",
     "source": {
-      "title": "JWT Decoder — Toolkit",
+      "title": "JWT Decoder | Toolkit",
       "description": "Decode JSON Web Tokens, inspect header, payload and expiry, and verify HS, RS, PS, ES or EdDSA signatures. 100% client-side, no data sent to the server."
     }
   },
   "tools/line-numbers.html": {
-    "title": "Satır Numaralandırma Aracı — Toolkit",
+    "title": "Satır Numaralandırma Aracı | Toolkit",
     "description": "Özel önek ve başlangıç ​​numarası seçenekleriyle metne satır numaraları ekleyin veya kaldırın.",
     "source": {
-      "title": "Line Numbering Tool — Toolkit",
+      "title": "Line Numbering Tool | Toolkit",
       "description": "Add or remove line numbers from text with custom prefix and start number options."
     }
   },
   "tools/lorem-ipsum.html": {
-    "title": "Lorem Ipsum Oluşturucu — Toolkit",
+    "title": "Lorem Ipsum Oluşturucu | Toolkit",
     "description": "Kelime, cümle veya paragraf bazında Lorem Ipsum yer tutucu metni oluşturun. Tamamen tarayıcınızda çalışır.",
     "source": {
-      "title": "Lorem Ipsum Generator — Toolkit",
+      "title": "Lorem Ipsum Generator | Toolkit",
       "description": "Generate placeholder Lorem Ipsum text by words, sentences or paragraphs. 100% client-side."
     }
   },
   "tools/markdown.html": {
-    "title": "Markdown Önizleyici — Toolkit",
+    "title": "Markdown Önizleyici | Toolkit",
     "description": "Markdown’u gerçek zamanlı ve güvenli biçimde yazıp önizleyin; sonucu tek başına açılan bir HTML sayfası olarak indirin.",
     "source": {
-      "title": "Markdown Previewer — Toolkit",
+      "title": "Markdown Previewer | Toolkit",
       "description": "Write and preview Markdown in real time with safe client-side rendering, and download the result as a standalone HTML page."
     }
   },
   "tools/meta-tags.html": {
-    "title": "Meta Etiket Oluşturucu — Toolkit",
+    "title": "Meta Etiket Oluşturucu | Toolkit",
     "description": "SEO için HTML meta etiketleri oluşturun. Alanları doldurun ve oluşturulan kodu kopyalayın.",
     "source": {
-      "title": "Meta Tag Generator — Toolkit",
+      "title": "Meta Tag Generator | Toolkit",
       "description": "Generate HTML meta tags for SEO. Fill in fields and copy the generated code."
     }
   },
   "tools/mime-lookup.html": {
-    "title": "MIME Türü Sorgulama — Toolkit",
+    "title": "MIME Türü Sorgulama | Toolkit",
     "description": "Dosya uzantılarından MIME türlerini veya MIME türlerinden uzantıları bulun.",
     "source": {
-      "title": "MIME Type Lookup — Toolkit",
+      "title": "MIME Type Lookup | Toolkit",
       "description": "Look up MIME types from file extensions and vice versa."
     }
   },
   "tools/number-base.html": {
-    "title": "Sayı Tabanı Dönüştürücü — Toolkit",
+    "title": "Sayı Tabanı Dönüştürücü | Toolkit",
     "description": "Sayıları ikili (taban 2), sekizli (taban 8), ondalık (taban 10) ve onaltılık (taban 16) arasında dönüştürün.",
     "source": {
-      "title": "Number Base Converter — Toolkit",
+      "title": "Number Base Converter | Toolkit",
       "description": "Convert numbers between binary (base 2), octal (base 8), decimal (base 10), and hexadecimal (base 16)."
     }
   },
   "tools/open-graph.html": {
-    "title": "Open Graph Etiket Oluşturucu — Toolkit",
+    "title": "Open Graph Etiket Oluşturucu | Toolkit",
     "description": "Open Graph ve Twitter Card meta etiketleri oluşturun, bağlantının Facebook, X, LinkedIn ve WhatsApp’ta nasıl görüneceğini önizleyin; başlık, açıklama ve görsel boyutunu denetleyin.",
     "source": {
-      "title": "Open Graph Tag Generator — Toolkit",
+      "title": "Open Graph Tag Generator | Toolkit",
       "description": "Generate Open Graph and Twitter Card meta tags, preview how a link looks on Facebook, X, LinkedIn and WhatsApp, and check the title, description and image size."
     }
   },
   "tools/password-strength.html": {
-    "title": "Parola Gücü Denetleyicisi — Toolkit",
-    "description": "Bir parolanın ne kadar güçlü olduğunu kontrol edin: uzunluk, karakter çeşitliliği, entropi, yaygın kelimeler, klavye dizileri ve yıllar — hepsi tarayıcınızda.",
+    "title": "Parola Gücü Denetleyicisi | Toolkit",
+    "description": "Bir parolanın ne kadar güçlü olduğunu kontrol edin: uzunluk, karakter çeşitliliği, entropi, yaygın kelimeler, klavye dizileri ve yıllar, hepsi tarayıcınızda.",
     "source": {
-      "title": "Password Strength Checker — Toolkit",
-      "description": "Check how strong a password is: length, character mix, entropy, common words, keyboard runs and years — all locally in your browser."
+      "title": "Password Strength Checker | Toolkit",
+      "description": "Check how strong a password is: length, character mix, entropy, common words, keyboard runs and years, all locally in your browser."
     }
   },
   "tools/password.html": {
-    "title": "Parola Oluşturucu — Toolkit",
+    "title": "Parola Oluşturucu | Toolkit",
     "description": "Kriptografik olarak güçlü parolalar ya da kelimelerden parola cümleleri (Türkçe veya İngilizce) üretin; uzunluk ve karakter kümeleri tamamen sizin elinizde. Tamamen tarayıcınızda çalışır, hiçbir veri dışarı çıkmaz.",
     "source": {
-      "title": "Password Generator — Toolkit",
+      "title": "Password Generator | Toolkit",
       "description": "Generate cryptographically strong passwords or word passphrases (English or Turkish) with full control over length and character sets. 100% client-side, no data leaves your browser."
     }
   },
   "tools/pem-jwk.html": {
-    "title": "PEM / JWK Dönüştürücü — Toolkit",
+    "title": "PEM / JWK Dönüştürücü | Toolkit",
     "description": "Desteklenen RSA açık ve özel anahtarlarını PEM ile JWK arasında dönüştürün.",
     "source": {
-      "title": "PEM / JWK Converter — Toolkit",
+      "title": "PEM / JWK Converter | Toolkit",
       "description": "Convert supported RSA public and private keys between PEM and JWK."
     }
   },
   "tools/percentage.html": {
-    "title": "Yüzde Hesaplayıcı — Toolkit",
+    "title": "Yüzde Hesaplayıcı | Toolkit",
     "description": "Yüzdeleri, yüzde değişimini ve toplamın yüzdesini hesaplayın.",
     "source": {
-      "title": "Percentage Calculator — Toolkit",
+      "title": "Percentage Calculator | Toolkit",
       "description": "Calculate percentages, percentage change, and percentage of total."
     }
   },
   "tools/qr-batch.html": {
-    "title": "Toplu QR Kod Oluşturucu — Toolkit",
+    "title": "Toplu QR Kod Oluşturucu | Toolkit",
     "description": "Bir değer listesinden ya da “ad, değer” satırlarından tek seferde 50’ye kadar QR kod üretin; 1000 piksele kadar boyutlarda, tek tek ya da ZIP olarak indirin.",
     "source": {
-      "title": "QR Batch Generator — Toolkit",
+      "title": "QR Batch Generator | Toolkit",
       "description": "Generate up to 50 QR codes at once from a list of values or name, value lines, in sizes up to 1000 px, and download them one by one or as a ZIP."
     }
   },
   "tools/qr-generator.html": {
-    "title": "QR Kod Oluşturucu — Toolkit",
+    "title": "QR Kod Oluşturucu | Toolkit",
     "description": "Metin, bağlantı, Wi-Fi, kişi kartı, takvim etkinliği, konum, e-posta ve SMS için QR kod oluşturun. Canlı önizleme, tarama kontrolü, PNG ve SVG indirme. Tamamen tarayıcınızda çalışır.",
     "source": {
-      "title": "QR Code Generator — Toolkit",
+      "title": "QR Code Generator | Toolkit",
       "description": "Generate QR codes for text, links, Wi-Fi, contact cards, calendar events, locations, email and SMS. Live preview, scan check, PNG and SVG download. 100% client-side."
     }
   },
   "tools/qr-reader.html": {
-    "title": "QR Kod Okuyucu — Toolkit",
+    "title": "QR Kod Okuyucu | Toolkit",
     "description": "Bir QR kodu görüntüden ya da doğrudan kameranızdan çözün. PNG, JPG ve WebP desteklenir. Tamamen tarayıcınızda çalışır.",
     "source": {
-      "title": "QR Code Reader — Toolkit",
+      "title": "QR Code Reader | Toolkit",
       "description": "Decode a QR code from an image or straight from your camera. Supports PNG, JPG, WebP. 100% client-side."
     }
   },
   "tools/query-string.html": {
-    "title": "Sorgu Dizesi Ayrıştırıcı ve Oluşturucu — Toolkit",
+    "title": "Sorgu Dizesi Ayrıştırıcı ve Oluşturucu | Toolkit",
     "description": "Tarayıcı tabanlı bu araçla URL sorgu dizgelerini hızla ayrıştırın veya oluşturun.",
     "source": {
-      "title": "Query String Parser and Builder — Toolkit",
+      "title": "Query String Parser and Builder | Toolkit",
       "description": "Parse or build URL query strings quickly with this browser-based tool."
     }
   },
   "tools/random-color.html": {
-    "title": "Rastgele Renk Oluşturucu — Toolkit",
+    "title": "Rastgele Renk Oluşturucu | Toolkit",
     "description": "HEX, RGB ve HSL formatlarında tekli veya toplu olarak rastgele renkler oluşturun.",
     "source": {
-      "title": "Random Color Generator — Toolkit",
-      "description": "Generate random colors in HEX, RGB, and HSL formats — single or bulk."
+      "title": "Random Color Generator | Toolkit",
+      "description": "Generate random colors in HEX, RGB, and HSL formats, one at a time or in bulk."
     }
   },
   "tools/random-name.html": {
-    "title": "Rastgele Ad Oluşturucu — Toolkit",
+    "title": "Rastgele Ad Oluşturucu | Toolkit",
     "description": "Rastgele adlar, soyadlar ve tam adlar oluşturun.",
     "source": {
-      "title": "Random Name Generator — Toolkit",
+      "title": "Random Name Generator | Toolkit",
       "description": "Generate random first names, last names, and full names."
     }
   },
   "tools/random-number.html": {
-    "title": "Rastgele Sayı Oluşturucu — Toolkit",
+    "title": "Rastgele Sayı Oluşturucu | Toolkit",
     "description": "Özel aralık ve miktarla rastgele tamsayılar veya ondalık sayılar oluşturun.",
     "source": {
-      "title": "Random Number Generator — Toolkit",
+      "title": "Random Number Generator | Toolkit",
       "description": "Generate random integers or decimals with custom range and quantity."
     }
   },
   "tools/random-string.html": {
-    "title": "Rastgele Dizge Oluşturucu — Toolkit",
+    "title": "Rastgele Dizge Oluşturucu | Toolkit",
     "description": "Özel uzunluk, karakter seti ve sayımla rastgele dizeler oluşturun.",
     "source": {
-      "title": "Random String Generator — Toolkit",
+      "title": "Random String Generator | Toolkit",
       "description": "Generate random strings with custom length, charset and count."
     }
   },
   "tools/random-token.html": {
-    "title": "Rastgele Belirteç Oluşturucu — Toolkit",
+    "title": "Rastgele Belirteç Oluşturucu | Toolkit",
     "description": "API anahtarları, gizli anahtarlar ve oturum belirteçleri için hex, base64 veya alfanümerik biçimde kriptografik olarak güvenli rastgele belirteçler oluşturun.",
     "source": {
-      "title": "Random Token Generator — Toolkit",
+      "title": "Random Token Generator | Toolkit",
       "description": "Generate cryptographically secure random tokens in hex, base64, or alphanumeric format for API keys, secrets, and session tokens."
     }
   },
   "tools/regex-tester.html": {
-    "title": "Regex Test Aracı — Toolkit",
+    "title": "Regex Test Aracı | Toolkit",
     "description": "Düzenli ifadeleri canlı eşleşme vurgusu, yakalama grupları ve bayraklarla test edin; $1 ve adlandırılmış gruplarla değiştirme sonucunu önizleyin. Tamamen tarayıcıda.",
     "source": {
-      "title": "Regex Tester — Toolkit",
+      "title": "Regex Tester | Toolkit",
       "description": "Test regular expressions with live match highlighting, capture groups and flags, and preview replacements with $1 and named groups. 100% client-side."
     }
   },
   "tools/robots-generator.html": {
-    "title": "Robots.txt Oluşturucu — Toolkit",
+    "title": "Robots.txt Oluşturucu | Toolkit",
     "description": "Web siteniz için allow/disallow kuralları, crawl-delay ve sitemap içeren bir robots.txt dosyası oluşturun.",
     "source": {
-      "title": "Robots.txt Generator — Toolkit",
+      "title": "Robots.txt Generator | Toolkit",
       "description": "Generate a robots.txt file for your website with allow/disallow rules, crawl-delay and sitemap."
     }
   },
   "tools/rot13.html": {
-    "title": "ROT13 Kodlayıcı / Kod Çözücü — Toolkit",
-    "description": "ROT13 yerine koyma şifresini uygulayın — aynı işlem hem kodlar hem çözer.",
+    "title": "ROT13 Kodlayıcı / Kod Çözücü | Toolkit",
+    "description": "ROT13 yerine koyma şifresini uygulayın, aynı işlem hem kodlar hem çözer.",
     "source": {
-      "title": "ROT13 Encoder / Decoder — Toolkit",
-      "description": "Apply the ROT13 substitution cipher — the same operation encodes and decodes."
+      "title": "ROT13 Encoder / Decoder | Toolkit",
+      "description": "Apply the ROT13 substitution cipher: the same operation encodes and decodes."
     }
   },
   "tools/rsa-keypair.html": {
-    "title": "RSA Anahtar Çifti Oluşturucu — Toolkit",
+    "title": "RSA Anahtar Çifti Oluşturucu | Toolkit",
     "description": "Tarayıcıda RSA-OAEP anahtar çiftleri oluşturun ve PEM veya JWK olarak dışa aktarın.",
     "source": {
-      "title": "RSA Key Pair Generator — Toolkit",
+      "title": "RSA Key Pair Generator | Toolkit",
       "description": "Generate browser-only RSA-OAEP key pairs and export PEM or JWK."
     }
   },
   "tools/sitemap-generator.html": {
-    "title": "Site Haritası Oluşturucu — Toolkit",
+    "title": "Site Haritası Oluşturucu | Toolkit",
     "description": "URL listesinden standartlara uygun bir sitemap.xml oluşturun.",
     "source": {
-      "title": "Sitemap Generator — Toolkit",
+      "title": "Sitemap Generator | Toolkit",
       "description": "Generate a standards-friendly sitemap.xml from a list of URLs."
     }
   },
   "tools/slug.html": {
-    "title": "Slug Oluşturucu — Toolkit",
+    "title": "Slug Oluşturucu | Toolkit",
     "description": "Metni, küçük harf, kısa çizgi, özel karakter içermeyen, URL dostu kısa metinlere dönüştürün.",
     "source": {
-      "title": "Slug Generator — Toolkit",
-      "description": "Convert text to URL-friendly slugs — lowercase, hyphens, no special characters."
+      "title": "Slug Generator | Toolkit",
+      "description": "Convert text to URL-friendly slugs: lowercase, hyphens, no special characters."
     }
   },
   "tools/sql-formatter.html": {
-    "title": "SQL Biçimlendirici — Toolkit",
+    "title": "SQL Biçimlendirici | Toolkit",
     "description": "SQL sorgularını biçimlendirin: anahtar sözcükler büyük harfle, her ifade ayrı satırda, alt sorgular girintili; dizeler ve yorumlar olduğu gibi korunur.",
     "source": {
-      "title": "SQL Formatter — Toolkit",
+      "title": "SQL Formatter | Toolkit",
       "description": "Format and beautify SQL queries: keywords upper-cased, one clause per line, indented subqueries, with strings and comments kept exactly."
     }
   },
   "tools/svg-optimizer.html": {
-    "title": "SVG İyileştirici — Toolkit",
+    "title": "SVG İyileştirici | Toolkit",
     "description": "Yorumları, meta verileri, doctype bildirimlerini ve ad alanlarını kaldırarak SVG dosyalarını temizleyin ve küçültün.",
     "source": {
-      "title": "SVG Optimizer — Toolkit",
+      "title": "SVG Optimizer | Toolkit",
       "description": "Clean and minify SVG files by removing comments, metadata, doctype declarations and namespaces."
     }
   },
   "tools/temperature.html": {
-    "title": "Sıcaklık Dönüştürücü — Toolkit",
+    "title": "Sıcaklık Dönüştürücü | Toolkit",
     "description": "Celsius, Fahrenheit, Kelvin, Rankine ve Réaumur arasında dönüştürme yapın.",
     "source": {
-      "title": "Temperature Converter — Toolkit",
+      "title": "Temperature Converter | Toolkit",
       "description": "Convert between Celsius, Fahrenheit, Kelvin, Rankine and Réaumur."
     }
   },
   "tools/text-cleaner.html": {
-    "title": "Metin Temizleyici — Toolkit",
+    "title": "Metin Temizleyici | Toolkit",
     "description": "Metni temizleyin ve normalleştirin; boşlukları kırpın, boş satırları kaldırın, satır sonlarını düzeltin.",
     "source": {
-      "title": "Text Cleaner — Toolkit",
-      "description": "Clean and normalize text — trim whitespace, remove blank lines, fix line endings."
+      "title": "Text Cleaner | Toolkit",
+      "description": "Clean and normalize text: trim whitespace, remove blank lines, fix line endings."
     }
   },
   "tools/text-diff.html": {
-    "title": "Metin Fark Denetleyicisi — Toolkit",
+    "title": "Metin Fark Denetleyicisi | Toolkit",
     "description": "İki metni satır satır karşılaştırın: tek sütun ya da yan yana görünüm, değişen kelimeler vurgulu, boşluk ve büyük/küçük harf farkları yok sayılabilir. Tamamen tarayıcıda.",
     "source": {
-      "title": "Text Diff Checker — Toolkit",
+      "title": "Text Diff Checker | Toolkit",
       "description": "Compare two blocks of text line by line: unified or side-by-side view, changed words highlighted, whitespace and case can be ignored. 100% client-side."
     }
   },
   "tools/text-reverser.html": {
-    "title": "Metin Ters Çevirme Aracı — Toolkit",
+    "title": "Metin Ters Çevirme Aracı | Toolkit",
     "description": "Metni karakter karakter veya kelime kelime ters çevirin.",
     "source": {
-      "title": "Text Reverser — Toolkit",
+      "title": "Text Reverser | Toolkit",
       "description": "Reverse text character by character or word by word."
     }
   },
   "tools/text-sorter.html": {
-    "title": "Metin Sıralama Aracı — Toolkit",
+    "title": "Metin Sıralama Aracı | Toolkit",
     "description": "Satırları Türkçe ya da İngilizce harf sırasıyla, doğal sayı sırasıyla, sayısal olarak ya da uzunluğa göre, artan veya azalan şekilde sıralayın.",
     "source": {
-      "title": "Text Sorter — Toolkit",
+      "title": "Text Sorter | Toolkit",
       "description": "Sort lines alphabetically with Turkish or English letter order, in natural number order, numerically or by length, ascending or descending."
     }
   },
   "tools/time-zone-converter.html": {
-    "title": "Saat Dilimi Dönüştürücü — Toolkit",
+    "title": "Saat Dilimi Dönüştürücü | Toolkit",
     "description": "Tarayıcı yerel ayarlarını kullanarak bir tarih ve saati IANA saat dilimlerinde görüntüleyin.",
     "source": {
-      "title": "Time Zone Converter — Toolkit",
+      "title": "Time Zone Converter | Toolkit",
       "description": "View one date and time across IANA time zones using browser locale data."
     }
   },
   "tools/timestamp.html": {
-    "title": "Zaman Damgası Dönüştürücü — Toolkit",
+    "title": "Zaman Damgası Dönüştürücü | Toolkit",
     "description": "Unix zaman damgalarını yerel saat ve UTC olarak okunabilir tarihlere dönüştürün, tersini de yapın. Canlı saat içerir. Tamamen tarayıcınızda çalışır.",
     "source": {
-      "title": "Timestamp Converter — Toolkit",
+      "title": "Timestamp Converter | Toolkit",
       "description": "Convert Unix timestamps to human-readable dates and back, in local and UTC time. With live clock. 100% client-side."
     }
   },
   "tools/totp.html": {
-    "title": "TOTP Oluşturucu — Toolkit",
+    "title": "TOTP Oluşturucu | Toolkit",
     "description": "Base32 gizli anahtarından zaman tabanlı tek kullanımlık parolalar üretin; tümü çevrimdışı.",
     "source": {
-      "title": "TOTP Generator — Toolkit",
+      "title": "TOTP Generator | Toolkit",
       "description": "Generate time-based one-time passwords from a Base32 secret, entirely offline."
     }
   },
   "tools/typing-test.html": {
-    "title": "Yazma Hızı Testi — Toolkit",
+    "title": "Yazma Hızı Testi | Toolkit",
     "description": "İngilizce veya Türkçe temalı kelime listeleriyle yazma hızınızı ve doğruluğunuzu ölçün.",
     "source": {
-      "title": "Typing Speed Test — Toolkit",
+      "title": "Typing Speed Test | Toolkit",
       "description": "Measure typing speed and accuracy in English or Turkish with themed word lists."
     }
   },
   "tools/unicode-inspector.html": {
-    "title": "Unicode İnceleyici — Toolkit",
+    "title": "Unicode İnceleyici | Toolkit",
     "description": "Unicode kod noktalarını inceleyin ve metni standart Unicode biçimleriyle normalleştirin.",
     "source": {
-      "title": "Unicode Inspector — Toolkit",
+      "title": "Unicode Inspector | Toolkit",
       "description": "Inspect Unicode code points and normalize text with standard Unicode forms."
     }
   },
   "tools/unit-converter.html": {
-    "title": "CSS Birim Dönüştürücü — Toolkit",
+    "title": "CSS Birim Dönüştürücü | Toolkit",
     "description": "CSS birimleri arasında dönüştürme: px, rem, em, vw, vh, pt, pc, cm, mm, in.",
     "source": {
-      "title": "CSS Unit Converter — Toolkit",
+      "title": "CSS Unit Converter | Toolkit",
       "description": "Convert between CSS units: px, rem, em, vw, vh, pt, pc, cm, mm, in."
     }
   },
   "tools/unix-permissions.html": {
-    "title": "Unix İzin Hesaplayıcı — Toolkit",
+    "title": "Unix İzin Hesaplayıcı | Toolkit",
     "description": "Unix rwx izinlerini onay kutuları, sembolik kip ve sekizlik sayı arasında dönüştürün.",
     "source": {
-      "title": "Unix Permissions Calculator — Toolkit",
+      "title": "Unix Permissions Calculator | Toolkit",
       "description": "Translate Unix rwx permissions between checkboxes, symbolic mode and octal."
     }
   },
   "tools/url-builder.html": {
-    "title": "URL Oluşturucu — Toolkit",
+    "title": "URL Oluşturucu | Toolkit",
     "description": "Taban adres, yol parçaları, sorgu parametreleri ve fragment'ten URL oluşturun.",
     "source": {
-      "title": "URL Builder — Toolkit",
+      "title": "URL Builder | Toolkit",
       "description": "Construct URLs from parts: base, path segments, query parameters and fragment."
     }
   },
   "tools/url-codec.html": {
-    "title": "URL Kodlayıcı / Kod Çözücü — Toolkit",
+    "title": "URL Kodlayıcı / Kod Çözücü | Toolkit",
     "description": "Özel karakterleri URL'de güvenle taşınacak şekilde kodlayın veya yüzde kodlu dizgeleri çözün. Tamamen tarayıcınızda çalışır.",
     "source": {
-      "title": "URL Encoder / Decoder — Toolkit",
+      "title": "URL Encoder / Decoder | Toolkit",
       "description": "Encode special characters for safe URL transmission or decode percent-encoded strings. 100% client-side."
     }
   },
   "tools/url-parser.html": {
-    "title": "URL Ayrıştırıcı — Toolkit",
-    "description": "Herhangi bir URL’yi bileşenlerine ayırın — protokol, kullanıcı adı, sunucu adı (Unicode olarak da), port, yol, sorgu parametreleri ve fragman.",
+    "title": "URL Ayrıştırıcı | Toolkit",
+    "description": "Herhangi bir URL’yi bileşenlerine ayırın: protokol, kullanıcı adı, sunucu adı (Unicode olarak da), port, yol, sorgu parametreleri ve fragman.",
     "source": {
-      "title": "URL Parser — Toolkit",
-      "description": "Break down any URL into its components — protocol, username, hostname (in Unicode too), port, path, query parameters and hash."
+      "title": "URL Parser | Toolkit",
+      "description": "Break down any URL into its components: protocol, username, hostname (in Unicode too), port, path, query parameters and hash."
     }
   },
   "tools/user-agent.html": {
-    "title": "User-Agent Ayrıştırıcı — Toolkit",
+    "title": "User-Agent Ayrıştırıcı | Toolkit",
     "description": "Herhangi bir User-Agent dizgesini çözümleyerek tarayıcıyı, işletim sistemini, motoru ve cihaz türünü belirleyin.",
     "source": {
-      "title": "User Agent Parser — Toolkit",
+      "title": "User Agent Parser | Toolkit",
       "description": "Decode and analyse any User-Agent string to identify browser, OS, engine and device type."
     }
   },
   "tools/uuid-validator.html": {
-    "title": "UUID Doğrulayıcı — Toolkit",
-    "description": "UUID'leri doğrulayın, sürümlerini (v1–v8) ve varyantlarını tespit edin.",
+    "title": "UUID Doğrulayıcı | Toolkit",
+    "description": "UUID'leri doğrulayın, sürümlerini (v1-v8) ve varyantlarını tespit edin.",
     "source": {
-      "title": "UUID Validator — Toolkit",
-      "description": "Validate UUIDs and detect their version (v1–v8) and variant."
+      "title": "UUID Validator | Toolkit",
+      "description": "Validate UUIDs and detect their version (v1-v8) and variant."
     }
   },
   "tools/uuid.html": {
-    "title": "UUID Oluşturucu — Toolkit",
+    "title": "UUID Oluşturucu | Toolkit",
     "description": "Tarayıcının güvenli rastgele kaynağıyla toplu RFC 9562 UUID'ler oluşturun: rastgele v4 ya da zamana göre sıralı v7. Tamamen tarayıcınızda çalışır.",
     "source": {
-      "title": "UUID Generator — Toolkit",
+      "title": "UUID Generator | Toolkit",
       "description": "Generate RFC 9562 UUIDs in bulk, random v4 or time-ordered v7, from the browser's secure random source. 100% client-side."
     }
   },
   "tools/word-counter.html": {
-    "title": "Kelime Sayacı — Toolkit",
+    "title": "Kelime Sayacı | Toolkit",
     "description": "Kelimeleri, karakterleri, cümleleri, paragrafları sayın ve okuma süresini tahmin edin.",
     "source": {
-      "title": "Word Counter — Toolkit",
+      "title": "Word Counter | Toolkit",
       "description": "Count words, characters, sentences, paragraphs and estimate reading time."
     }
   },
   "tools/xml-formatter.html": {
-    "title": "XML Biçimlendirici — Toolkit",
+    "title": "XML Biçimlendirici | Toolkit",
     "description": "Daha kolay okumak için XML belgelerini girintili hale getirin ve güzel bir şekilde yazdırın.",
     "source": {
-      "title": "XML Formatter — Toolkit",
+      "title": "XML Formatter | Toolkit",
       "description": "Indent and pretty-print XML documents for easier reading."
     }
   },
   "tools/xml-to-json.html": {
-    "title": "XML’den JSON’a Dönüştürücü — Toolkit",
+    "title": "XML’den JSON’a Dönüştürücü | Toolkit",
     "description": "XML belgelerini tarayıcıda anlaşılır bir JSON gösterimine dönüştürün.",
     "source": {
-      "title": "XML to JSON Converter — Toolkit",
+      "title": "XML to JSON Converter | Toolkit",
       "description": "Convert XML documents to a clear JSON representation in the browser."
     }
   },
   "tools/yaml-to-json.html": {
-    "title": "YAML'den JSON'ye dönüştürücü — Toolkit",
+    "title": "YAML'den JSON'ye dönüştürücü | Toolkit",
     "description": "YAML’ı JSON’a dönüştürün: iç içe eşlemeler, listeler, çok satırlı metin, çapalar, birleştirmeler ve birden çok belge. Tamamen tarayıcıda.",
     "source": {
-      "title": "YAML to JSON Converter — Toolkit",
+      "title": "YAML to JSON Converter | Toolkit",
       "description": "Convert YAML to JSON: nested mappings, lists, multi-line text, anchors, merges and several documents. 100% client-side."
     }
   },
   "tools/port-reference.html": {
-    "title": "Port Rehberi — Toolkit",
+    "title": "Port Rehberi | Toolkit",
     "description": "Bir ağ portunu hangi servisin kullandığını bulun (SSH, PostgreSQL, Redis, Vite ve yaklaşık 130 tane daha) ve herhangi bir port numarasının anlamını görün: IANA aralığı, Linux’ta dinlemek için root gerekip gerekmediği, sistemlerin onu giden bağlantılarda kullanıp kullanmadığı ve tarayıcıların engelleyip engellemediği. Tarayıcınızda.",
     "source": {
-      "title": "Port Reference — Toolkit",
+      "title": "Port Reference | Toolkit",
       "description": "Find the service behind a network port (SSH, PostgreSQL, Redis, Vite and about 130 more), and see what any port number means: its IANA range, whether Linux needs root to listen on it, whether systems use it for outgoing connections, and whether browsers block it. In your browser."
     }
   },
   "tools/subnet-calculator.html": {
-    "title": "IP Alt Ağ Hesaplayıcı — Toolkit",
+    "title": "IP Alt Ağ Hesaplayıcı | Toolkit",
     "description": "CIDR ya da maskeden bir IPv4 veya IPv6 alt ağını hesaplayın: ağ ve yayın adresi, ağ maskesi ve joker maske, kullanılabilir host aralığı ve sayısı, adres türü ve ters DNS bölgesi. Ağı daha küçük ağlara bölün, bir adres aralığını CIDR bloklarına çevirin ve bir adresin içinde olup olmadığını denetleyin. Tarayıcınızda.",
     "source": {
-      "title": "IP Subnet Calculator — Toolkit",
+      "title": "IP Subnet Calculator | Toolkit",
       "description": "Calculate an IPv4 or IPv6 subnet from CIDR or a mask: network and broadcast address, netmask and wildcard, usable host range and count, address type and reverse DNS zone. Split a network into smaller ones, turn an address range into CIDR blocks, and check whether an address is inside. In your browser."
     }
   },
   "tools/jsonpath-tester.html": {
-    "title": "JSONPath Test Aracı — Toolkit",
+    "title": "JSONPath Test Aracı | Toolkit",
     "description": "JSON üzerinde JSONPath sorgularını yazarken deneyin: üye adları, joker karakterler, indeksler, dilimler, her derinlikte arama ve karşılaştırmalı filtreler ile length(), count(), match(), search() ve value() işlevleri; RFC 9535 standardına göre. Eşleşen değerleri, normalleştirilmiş yolları ya da ikisini birden görün. Tarayıcınızda.",
     "source": {
-      "title": "JSONPath Tester — Toolkit",
+      "title": "JSONPath Tester | Toolkit",
       "description": "Test JSONPath queries on JSON as you type: member names, wildcards, indexes, slices, recursive descent and filters with comparisons and the length(), count(), match(), search() and value() functions, as standardised in RFC 9535. See matching values, normalized paths or both. In your browser."
     }
   },
   "tools/json-schema-generator.html": {
-    "title": "JSON Schema Üretici — Toolkit",
+    "title": "JSON Schema Üretici | Toolkit",
     "description": "Örnek JSON’dan bir JSON Schema (draft 2020-12 ya da draft-07) üretin: türler, iç içe nesneler, zorunlu özellikler, öğeleri birleştirilmiş diziler, boş olabilen değerler ve date-time, email, uri, uuid gibi biçimler. Birden çok örneği tek şemada birleştirin. Tarayıcınızda.",
     "source": {
-      "title": "JSON Schema Generator — Toolkit",
+      "title": "JSON Schema Generator | Toolkit",
       "description": "Generate a JSON Schema (draft 2020-12 or draft-07) from sample JSON: types, nested objects, required properties, array items merged across elements, nullable values and formats such as date-time, email, uri and uuid. Combine several samples into one schema. In your browser."
     }
   },
   "tools/jwt-signer.html": {
-    "title": "JWT İmzalayıcı — Toolkit",
+    "title": "JWT İmzalayıcı | Toolkit",
     "description": "Tarayıcınızda bir JSON Web Token oluşturup imzalayın: gizli anahtarla HS256/384/512, PEM ya da JWK biçiminde RSA veya EC özel anahtarla RS256, PS256 ve ES256 (ve 384, 512 sürümleri) ya da Ed25519 ile EdDSA. Tek tıkla iat ve exp ekleyin, test anahtar çifti oluşturun. Anahtarlar cihazınızdan çıkmaz.",
     "source": {
-      "title": "JWT Signer — Toolkit",
+      "title": "JWT Signer | Toolkit",
       "description": "Build and sign a JSON Web Token in your browser: HS256/384/512 with a secret, RS256, PS256 and ES256 (and their 384 and 512 variants) with an RSA or EC private key in PEM or JWK, or EdDSA with Ed25519. Add iat and exp in one click and generate a test key pair. Keys never leave your device."
     }
   },
   "tools/html-to-markdown.html": {
-    "title": "HTML’den Markdown’a — Toolkit",
+    "title": "HTML’den Markdown’a | Toolkit",
     "description": "Tarayıcınızda HTML’yi Markdown’a dönüştürün: başlıklar, bağlantılar, görseller, iç içe ve görev listeleri, dili belirtilmiş kod blokları, alıntılar ve GitHub tabloları. Bir web sayfasından ya da belgeden biçimli metni yapıştırıp Markdown alın. Betikler hiç çalıştırılmaz, görseller yüklenmez.",
     "source": {
-      "title": "HTML to Markdown — Toolkit",
+      "title": "HTML to Markdown | Toolkit",
       "description": "Convert HTML to Markdown in your browser: headings, links, images, nested and task lists, code blocks with their language, quotes and GitHub tables. Paste formatted text from a web page or a document and get Markdown. Scripts are never run and images are not loaded."
     }
   },
   "tools/csv-to-sql.html": {
-    "title": "CSV / JSON’dan SQL’e — Toolkit",
+    "title": "CSV / JSON’dan SQL’e | Toolkit",
     "description": "CSV ya da JSON’u PostgreSQL, MySQL, SQLite veya SQL Server için SQL INSERT ifadelerine dönüştürün: sütun türleri verilerden tahmin edilen bir CREATE TABLE, toplu ekleme, boş hücreler için NULL, isteğe bağlı işlem (transaction) ve her veritabanına uygun tırnaklama. Tarayıcınızda.",
     "source": {
-      "title": "CSV / JSON to SQL — Toolkit",
+      "title": "CSV / JSON to SQL | Toolkit",
       "description": "Convert CSV or JSON to SQL INSERT statements for PostgreSQL, MySQL, SQLite or SQL Server, with a CREATE TABLE whose column types are guessed from the data, batched inserts, NULLs for empty cells, an optional transaction and correct quoting for each database. In your browser."
     }
   },
   "tools/toml-json-converter.html": {
-    "title": "TOML / JSON Dönüştürücü — Toolkit",
+    "title": "TOML / JSON Dönüştürücü | Toolkit",
     "description": "Tarayıcınızda TOML’u JSON’a ve geri dönüştürün. TOML 1.0’ı izler ve uyumluluk testlerini geçer: tablolar, tablo dizileri, satır içi tablolar, noktalı anahtarlar, çok satırlı metinler, 64 bit tam sayılar ve tarihler. Hatalar satır ve sütunu gösterir. Cargo.toml, pyproject.toml ve ayar dosyaları için kullanışlı.",
     "source": {
-      "title": "TOML / JSON Converter — Toolkit",
+      "title": "TOML / JSON Converter | Toolkit",
       "description": "Convert TOML to JSON and back in your browser. Follows TOML 1.0 and passes its conformance tests: tables, arrays of tables, inline tables, dotted keys, multi-line strings, 64-bit integers and dates. Errors point to the line and column. Handy for Cargo.toml, pyproject.toml and config files."
     }
   },
   "tools/dotenv-checker.html": {
-    "title": "Dotenv Denetleyici — Toolkit",
+    "title": "Dotenv Denetleyici | Toolkit",
     "description": "Tarayıcınızda bir .env dosyasını denetleyin: KEY=değer olmayan satırlar, kapatılmamış tırnaklar, tekrar eden anahtarlar, kabuğu ve Docker’ı bozan boşluklar, yorum gibi başlayan değerler ve tanımsız adlara ${VAR} başvuruları. Eksik anahtarları bulmak için .env.example ile karşılaştırın. Değerler cihazınızda kalır.",
     "source": {
-      "title": "Dotenv Checker — Toolkit",
+      "title": "Dotenv Checker | Toolkit",
       "description": "Check a .env file in your browser: lines that are not KEY=value, unclosed quotes, repeated keys, spaces that break shells and Docker, values that start a comment, and ${VAR} references to unset names. Compare it with .env.example to find missing keys. Values stay on your device."
     }
   },
   "tools/box-shadow-generator.html": {
-    "title": "Kutu Gölgesi Üretici — Toolkit",
+    "title": "Kutu Gölgesi Üretici | Toolkit",
     "description": "Tarayıcınızda CSS box-shadow oluşturun: birden çok katman, kaydırma, bulanıklık, yayılma, renk, opaklık ve iç gölge; yumuşak, katmanlı, sert ve parıltılı gölgeler için hazır ayarlar. Renk verip köşelerini yuvarlayabildiğiniz bir kutuda görün ve CSS’i kopyalayın.",
     "source": {
-      "title": "Box Shadow Generator — Toolkit",
+      "title": "Box Shadow Generator | Toolkit",
       "description": "Create CSS box-shadow in your browser: several layers, offset, blur, spread, colour, opacity and inset, with presets for soft, layered, hard and glowing shadows. See it on a box you can colour and round, and copy the CSS."
     }
   },
   "tools/border-radius-generator.html": {
-    "title": "Köşe Yuvarlama Üretici — Toolkit",
+    "title": "Köşe Yuvarlama Üretici | Toolkit",
     "description": "Tarayıcınızda CSS border-radius oluşturun: her köşe px ya da % olarak, ayrı yatay ve dikey yarıçaplı eliptik köşeler, hap, daire, yaprak ve damla şekilleri için hazır ayarlar ve rastgele organik şekiller. En kısa kısaltmayı kopyalar.",
     "source": {
-      "title": "Border Radius Generator — Toolkit",
+      "title": "Border Radius Generator | Toolkit",
       "description": "Create CSS border-radius in your browser: each corner in px or %, elliptical corners with separate horizontal and vertical radii, presets for pill, circle, leaf and drop shapes, and random organic blobs. Copies the shortest shorthand."
     }
   },
   "tools/flexbox-playground.html": {
-    "title": "Flexbox Deneme Alanı — Toolkit",
+    "title": "Flexbox Deneme Alanı | Toolkit",
     "description": "Tarayıcınızda CSS flexbox yerleşimlerini öğrenin ve kurun: canlı bir kapsayıcıda flex-direction, flex-wrap, justify-content, align-items, align-content ve gap; her öğe için flex-grow, flex-shrink, flex-basis, align-self ve order. Yalnızca varsayılandan farklı CSS’i kopyalar.",
     "source": {
-      "title": "Flexbox Playground — Toolkit",
+      "title": "Flexbox Playground | Toolkit",
       "description": "Learn and build CSS flexbox layouts in your browser: flex-direction, flex-wrap, justify-content, align-items, align-content and gap on a live container, plus flex-grow, flex-shrink, flex-basis, align-self and order for each item. Copies only the CSS that differs from the defaults."
     }
   },
   "tools/css-grid-generator.html": {
-    "title": "CSS Grid Üretici — Toolkit",
+    "title": "CSS Grid Üretici | Toolkit",
     "description": "Tarayıcınızda CSS grid yerleşimleri kurun: fr, minmax(), repeat() ve auto-fill ile grid-template-columns ve satırlar, boşluklar, öğe hizalaması ve hatalara karşı denetlenen adlandırılmış grid-template-areas. Kenar çubuğu, duyarlı kartlar ya da üst ve alt bilgi gibi yerleşimlerden başlayıp CSS’i kopyalayın.",
     "source": {
-      "title": "CSS Grid Generator — Toolkit",
+      "title": "CSS Grid Generator | Toolkit",
       "description": "Build CSS grid layouts in your browser: grid-template-columns and rows with fr, minmax(), repeat() and auto-fill, gaps, item alignment and named grid-template-areas checked for mistakes. Start from layouts like sidebar, responsive cards or header and footer, and copy the CSS."
     }
   },
   "tools/image-converter.html": {
-    "title": "Görsel Dönüştürücü — Toolkit",
+    "title": "Görsel Dönüştürücü | Toolkit",
     "description": "Tarayıcınızda bir görseli PNG, JPEG, WebP ya da AVIF’e dönüştürün, SVG’yi istediğiniz boyutta PNG’ye çevirin. Sürükleyerek ya da sayılarla kırpın; kare, hikâye ve bağlantı önizlemesi oranları hazır. Döndürün, çevirin ve tam piksele boyutlandırın. Görsel hiç yüklenmez, sonuç EXIF verisi taşımaz.",
     "source": {
-      "title": "Image Converter — Toolkit",
+      "title": "Image Converter | Toolkit",
       "description": "Convert an image to PNG, JPEG, WebP or AVIF in your browser, and turn SVG into PNG at any size. Crop by dragging or by numbers, with ratios for squares, stories and link previews; rotate, flip and resize to exact pixels. The image is never uploaded and the result carries no EXIF data."
     }
   },
   "tools/pdf-merger.html": {
-    "title": "PDF Birleştirici — Toolkit",
+    "title": "PDF Birleştirici | Toolkit",
     "description": "Tarayıcınızda PDF dosyalarını birleştirin: birkaç PDF ekleyin, sıraya koyun, her birinden tüm sayfaları ya da 1-3, 5, 8- gibi aralıkları alın ve tek PDF indirin. Dosyalar hiç yüklenmez.",
     "source": {
-      "title": "PDF Merger — Toolkit",
+      "title": "PDF Merger | Toolkit",
       "description": "Merge PDF files in your browser: add several PDFs, put them in order, take all pages or ranges like 1-3, 5, 8- from each, and download one PDF. The files are never uploaded."
     }
   },
   "tools/pdf-page-editor.html": {
-    "title": "PDF Sayfa Düzenleyici — Toolkit",
+    "title": "PDF Sayfa Düzenleyici | Toolkit",
     "description": "Tarayıcınızda bir PDF’in sayfalarını düzenleyin: sayfaları döndürün, silin ve yeniden sıralayın, seçtiklerinizi yeni bir PDF’e ayıklayın ya da dosyayı tek sayfalara, her N sayfaya veya aralıklara bölüp ZIP olarak indirin. Dosya hiç yüklenmez.",
     "source": {
-      "title": "PDF Page Editor — Toolkit",
+      "title": "PDF Page Editor | Toolkit",
       "description": "Edit the pages of a PDF in your browser: rotate, delete and reorder pages, extract the ones you pick into a new PDF, or split the file into single pages, every N pages or ranges, downloaded as a ZIP. The file is never uploaded."
     }
   },
   "tools/images-to-pdf.html": {
-    "title": "Görsellerden PDF’e — Toolkit",
+    "title": "Görsellerden PDF’e | Toolkit",
     "description": "Tarayıcınızda JPG, PNG, WebP ve diğer görselleri PDF’e dönüştürün: A4, Letter ya da her görselin boyutunda sayfalara, kenar boşluklu ve fotoğraflar doğru yöne çevrilmiş olarak, her sayfaya bir görsel. Sürükleyerek sıralayın. Görseller hiç yüklenmez.",
     "source": {
-      "title": "Images to PDF — Toolkit",
+      "title": "Images to PDF | Toolkit",
       "description": "Convert JPG, PNG, WebP and other images to a PDF in your browser: one image per page on A4, Letter or a page the size of each image, with margins and photos turned the right way up. Reorder by dragging. The images are never uploaded."
     }
   },
   "tools/pdf-to-images.html": {
-    "title": "PDF’ten Görsellere — Toolkit",
+    "title": "PDF’ten Görsellere | Toolkit",
     "description": "Tarayıcınızda PDF sayfalarını PNG ya da JPEG görsellere dönüştürün: 72, 150 ya da 300 DPI ve sayfaları seçin, tek tek ya da hepsini ZIP olarak indirin. Değişikliğe kilitli PDF’lerle de çalışır. Dosya hiç yüklenmez.",
     "source": {
-      "title": "PDF to Images — Toolkit",
+      "title": "PDF to Images | Toolkit",
       "description": "Convert PDF pages to PNG or JPEG images in your browser: choose 72, 150 or 300 DPI and which pages, download single pages or all of them as a ZIP. Works with PDFs locked against changes too. The file is never uploaded."
     }
   }

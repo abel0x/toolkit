@@ -1,12 +1,12 @@
-/* ═══════════════════════════════════════════════════════════
-   Toolkit — client-side internationalisation
+/*
+   Toolkit: client-side internationalisation
    English is the source locale and needs no dictionary. Pages under
    /tr/ ship Turkish HTML, declare data-page-language="tr" and load
    i18n-tr.js and i18n-expansion.js, so text that scripts add later is
    translated too. English pages load neither: choosing Turkish opens
    the /tr/ twin, and language-redirect.js sends a visitor who chose
    Turkish there. Only 404.html, which has no twin, translates in place.
-   ═══════════════════════════════════════════════════════════ */
+ */
 
 (function initI18n() {
   'use strict';
@@ -164,8 +164,8 @@
   }
 
   function translateDocumentTitle() {
-    const toolTitle = originalDocumentTitle.match(/^(.+?) — Toolkit$/);
-    document.title = toolTitle ? `${t(toolTitle[1])} — Toolkit` : t(originalDocumentTitle);
+    const toolTitle = originalDocumentTitle.match(/^(.+?) \| Toolkit$/);
+    document.title = toolTitle ? `${t(toolTitle[1])} | Toolkit` : t(originalDocumentTitle);
   }
 
   function languageLabel(locale) {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smoke Tests — Toolkit</title>
+  <title>Smoke Tests | Toolkit</title>
   <link rel="stylesheet" href="../assets/css/core.css" />
   <link rel="stylesheet" href="../assets/css/components.css" />
   <link rel="stylesheet" href="../assets/css/compatibility.css" />
@@ -15,7 +15,7 @@
 
     <div style="margin-bottom:2rem;">
       <h1 style="font-size:1.75rem; font-weight:700; margin-bottom:.4rem;">
-        Toolkit — Smoke Tests
+        Toolkit: Smoke Tests
       </h1>
       <p style="color:var(--text-muted, #888); font-size:.95rem;">
         Standalone browser-based test runner. No network required.
@@ -43,9 +43,9 @@
   <script src="../assets/js/core/utils.js"></script>
 
   <script>
-    /* ───────────────────────────────────────────────────────────
+    /*
        Minimal test runner
-       ─────────────────────────────────────────────────────────── */
+ */
 
     const _results = [];
 
@@ -72,9 +72,9 @@
       if (!condition) throw new Error(msg || 'Assertion failed');
     }
 
-    /* ───────────────────────────────────────────────────────────
+    /*
        Rendering helpers
-       ─────────────────────────────────────────────────────────── */
+ */
 
     function _renderRow({ name, status, detail }) {
       const container = document.getElementById('results');
@@ -144,12 +144,12 @@
       textEl.style.color = failed === 0 ? '#4ade80' : '#f87171';
       textEl.textContent = failed === 0
         ? `All ${total} tests passed`
-        : `${passed} / ${total} passed — ${failed} failed`;
+        : `${passed} / ${total} passed: ${failed} failed`;
     }
 
-    /* ───────────────────────────────────────────────────────────
+    /*
        Test suite
-       ─────────────────────────────────────────────────────────── */
+ */
 
     async function runAll() {
       // Reset state
@@ -203,7 +203,7 @@
         let capturedType = null;
         const original = window.showToast;
         window.showToast = (_msg, type) => { capturedType = type; };
-        // Call with empty string — must call showToast('Nothing to copy', 'error')
+        // Call with empty string: must call showToast('Nothing to copy', 'error')
         copyToClipboard('');
         window.showToast = original;
         assert(capturedType === 'error',

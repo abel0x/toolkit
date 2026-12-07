@@ -2,7 +2,7 @@
 /* QR Code Generator: payload formats, readability and exports, checked
    several independent ways:
    1. the byte-capacity table (160 values) and the alignment-pattern
-      positions (versions 2–40) against the QR library itself;
+      positions (versions 2-40) against the QR library itself;
    2. every content type's payload against its standard format, decoded
       back from the rendered canvas with jsQR;
    3. every style, colour, logo and size variant, exported as PNG and SVG,
@@ -33,7 +33,7 @@ if (!skipExternal) {
     'zbarimg and rsvg-convert are required (zbar-tools and librsvg2-bin), or set TOOLKIT_SKIP_EXTERNAL_DECODERS=1.');
 }
 
-/* ── 1. Capacity table against the library ─────────────────── */
+/* 1. Capacity table against the library */
 const library = {};
 vm.createContext(library);
 vm.runInContext(`${readFileSync(join(root, 'assets/js/vendor/qrcode-generator.js'), 'utf8')}\nthis.qrcode = qrcode;`, library);
@@ -52,7 +52,7 @@ const fits = (version, level, bytes) => {
   }
 };
 for (const level of ['L', 'M', 'Q', 'H']) {
-  assert.equal(capacity[level].length, 40, `Capacity table ${level} must list versions 1–40.`);
+  assert.equal(capacity[level].length, 40, `Capacity table ${level} must list versions 1-40.`);
   capacity[level].forEach((bytes, index) => {
     const version = index + 1;
     assert(fits(version, level, bytes), `Version ${version}-${level} should hold ${bytes} bytes.`);
@@ -82,9 +82,9 @@ for (let version = 1; version <= 40; version++) {
     alignmentPatterns += 1;
   }
 }
-assert.equal(alignmentPatterns, 799, 'Versions 2–40 have 799 alignment patterns.');
+assert.equal(alignmentPatterns, 799, 'Versions 2-40 have 799 alignment patterns.');
 
-/* ── Browser helpers ───────────────────────────────────────── */
+/* Browser helpers */
 const work = mkdtempSync(join(tmpdir(), 'toolkit-qr-'));
 if (process.env.TOOLKIT_KEEP_QR_FILES) console.log(`QR test files: ${work}`);
 const externalChecks = [];
@@ -193,7 +193,7 @@ await withFirefox(async (page) => {
     await wait(150);
   };
 
-  /* ── 2. Payload formats ───────────────────────────────────── */
+  /* 2. Payload formats */
   await open('/tools/qr-generator.html');
   const payloads = [
     ['text with Turkish and emoji', { mode: 'text', fields: { qrText: 'İstanbul çığ 🧪\nline two' } }, 'İstanbul çığ 🧪\nline two'],
@@ -263,7 +263,7 @@ await withFirefox(async (page) => {
     assert.equal(result.width, 0, `${label}: no code should be drawn.`);
   }
 
-  /* ── 3. Styles, colours, logos and sizes through three decoders ── */
+  /* 3. Styles, colours, logos and sizes through three decoders */
   await open('/tools/qr-generator.html');
   // A drawn logo, as a file through the real picker: a dark tile with a light
   // bar, the hardest case for decoders. Shapes only, no text, so it is the
@@ -385,7 +385,7 @@ await withFirefox(async (page) => {
   await setLogo(14);
   assert.deepEqual(await removeLogo(), { level: 'L', sizeRow: false }, 'Removing the logo must restore the level from before the logo.');
 
-  /* ── 4. Codes that should not scan well ───────────────────── */
+  /* 4. Codes that should not scan well */
   const readability = [
     ['inverted colours', { qrColorDark: '#ffffff', qrColorLight: '#000000' }, 'fail', 'Light code on a dark background'],
     ['low contrast', { qrColorDark: '#777777', qrColorLight: '#9a9a9a' }, null, 'Low contrast'],
@@ -416,7 +416,7 @@ await withFirefox(async (page) => {
   assert.equal(limit.state, 'warn', `Version 40 should read but carry the dense-code note: ${limit.check}`);
   exportAndDecode('version 40 at 2048 px', limit, 'x'.repeat(1273));
 
-  /* ── 5. Names, sizes, picker and Turkish page ─────────────── */
+  /* 5. Names, sizes, picker and Turkish page */
   const names = [
     [{ mode: 'wifi', fields: { qrWifiSSID: 'Café İstanbul', qrWifiPass: 'secret123', qrWifiSec: 'WPA' } }, 'qr-wifi-cafe-istanbul.png'],
     [{ mode: 'url', fields: { qrURL: 'https://www.example.com/a/b' } }, 'qr-www-example-com.png'],
@@ -483,7 +483,7 @@ await withFirefox(async (page) => {
   const turkishOverflow = await scenario(page, { mode: 'text', options: { qrECC: 'H' }, fields: { qrText: 'x'.repeat(1300) } });
   assert(turkishOverflow.check.startsWith('Çok uzun: 1.300 bayt'), `Turkish overflow message: ${turkishOverflow.check}`);
 
-  /* ── 6. Layout: the preview stays in view while typing ────── */
+  /* 6. Layout: the preview stays in view while typing */
   const layout = () => page.evaluate(() => {
     const box = (element) => {
       if (typeof element === 'string') element = document.querySelector(element);
@@ -521,7 +521,7 @@ await withFirefox(async (page) => {
         const view = await layout();
         assert(view.scrollWidth <= view.width, `${at}: the page scrolls sideways (${view.scrollWidth}px).`);
         assert(view.canvas.top >= view.mode.bottom && view.canvas.bottom <= view.height,
-          `${at}: the preview must sit under the content picker, in the first screen (${view.canvas.top}–${view.canvas.bottom}).`);
+          `${at}: the preview must sit under the content picker, in the first screen (${view.canvas.top}-${view.canvas.bottom}).`);
         if (width === 390) assert(view.input.bottom <= view.height, `${at}: the first field must be in the first screen with the preview (${view.input.bottom}).`);
         for (const [name, part] of [['capacity', view.capacity], ['hint', view.hint]]) {
           if (!part) continue;

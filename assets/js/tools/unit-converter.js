@@ -46,7 +46,7 @@
   }
 
   function fmt(n) {
-    if (isNaN(n)) return '—';
+    if (isNaN(n)) return '-';
     if (Math.abs(n) >= 0.001) return +n.toPrecision(7) + '';
     return n.toExponential(4);
   }
@@ -55,7 +55,7 @@
     const value = parseFloat(inputValueEl.value);
     const from = fromUnitEl.value;
     const to = toUnitEl.value;
-    if (isNaN(value)) { convResultEl.textContent = '—'; return; }
+    if (isNaN(value)) { convResultEl.textContent = '-'; return; }
     const result = convert(value, from, to);
     convResultEl.textContent = `${fmt(result)} ${to}`;
     renderTable(value, from);

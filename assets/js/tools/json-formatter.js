@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/json-formatter.js */
+/* TOOLKIT: assets/js/tools/json-formatter.js */
 (function initJSONFormatter() {
   'use strict';
 
@@ -76,7 +76,7 @@
     if (treeView()) renderTree();
   }
 
-  /* ── Tree ─────────────────────────────────────────────────── */
+  /* Tree */
 
   function span(className, text) {
     const element = document.createElement('span');
@@ -205,7 +205,7 @@
     if (showTree) renderTree();
   }
 
-  /* ── Actions ──────────────────────────────────────────────── */
+  /* Actions */
 
   beatifyBtn.addEventListener('click', () => {
     const result = parseJSON(); if (!result) return;

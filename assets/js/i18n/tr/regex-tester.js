@@ -9,7 +9,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Left": "Sol",
     "Top": "Üst",
     "Capture": "Çekim",
-    "— no matches found": "— eşleşme bulunamadı",
     "no matches found": "eşleşme bulunamadı",
     "Capture groups (first match):": "Yakalama grupları (ilk eşleşme):"
   }))

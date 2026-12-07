@@ -105,8 +105,8 @@ def add_turkish(entry, turkish):
     seo_path = os.path.join(ROOT, '_data', 'seo-tr.json')
     seo = json.loads(read(seo_path))
     seo[f'tools/{entry["slug"]}.html'] = {
-        'title': f'{turkish["name"]} — Toolkit', 'description': turkish['meta'],
-        'source': {'title': f'{entry["name"]} — Toolkit', 'description': entry['meta']}
+        'title': f'{turkish["name"]} | Toolkit', 'description': turkish['meta'],
+        'source': {'title': f'{entry["name"]} | Toolkit', 'description': entry['meta']}
     }
     write(seo_path, json.dumps(seo, ensure_ascii=False, indent=2) + '\n')
 

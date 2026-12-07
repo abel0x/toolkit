@@ -1,14 +1,14 @@
-/* ═══════════════════════════════════════════════════════════
-   TOOLKIT — assets/js/pages/home.js
+/*
+   TOOLKIT: assets/js/pages/home.js
    Homepage search + filter orchestration
    Every tool already has a card in index.html (build.py writes the
    ones that are not hand-written), so this script only filters them.
-   ═══════════════════════════════════════════════════════════ */
+ */
 
 (function initHubSearch() {
   'use strict';
 
-  /* ── Element refs ──────────────────────────────────────── */
+  /* Element refs */
   const searchInput  = document.getElementById('hubSearch');
   const filterBtns   = document.querySelectorAll('.hub-filter-btn');
   const hubGrid      = document.getElementById('hubGrid');
@@ -16,7 +16,7 @@
 
   if (!hubGrid) return; // not on the homepage
 
-  /* ── Tool count on every category tab ──────────────────── */
+  /* Tool count on every category tab */
   filterBtns.forEach((btn) => {
     const filter = btn.dataset.filter || 'all';
     const count = filter === 'all'
@@ -28,11 +28,11 @@
     btn.append(' ', badge);
   });
 
-  /* ── State ─────────────────────────────────────────────── */
+  /* State */
   let activeFilter = 'all';
   let searchQuery  = '';
 
-  /* ── Helpers ────────────────────────────────────────────── */
+  /* Helpers */
   function getCards() {
     return hubGrid.querySelectorAll('.hub-card[data-cat]');
   }
@@ -66,7 +66,7 @@
     }
   }
 
-  /* ── Filter buttons ─────────────────────────────────────── */
+  /* Filter buttons */
   filterBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       filterBtns.forEach((b) => {
@@ -80,7 +80,7 @@
     });
   });
 
-  /* ── Search input ───────────────────────────────────────── */
+  /* Search input */
   if (searchInput) {
     let debounceTimer;
     searchInput.addEventListener('input', () => {
@@ -102,7 +102,7 @@
     });
   }
 
-  /* ── Category links (#category-security from tool breadcrumbs) ── */
+  /* Category links (#category-security from tool breadcrumbs) */
   function selectCategoryFromHash() {
     const match = location.hash.match(/^#category-([a-z]+)$/);
     const button = match && [...filterBtns].find((btn) => btn.dataset.filter === match[1]);
@@ -117,15 +117,15 @@
 
   window.addEventListener('hashchange', selectCategoryFromHash);
 
-  /* ── Initial run ────────────────────────────────────────── */
+  /* Initial run */
   applyFilters();
   selectCategoryFromHash();
 })();
 
 
-/* ════════════════════════════════════════════════════════════
-   Keyboard shortcut — press "/" to focus search
-   ════════════════════════════════════════════════════════════ */
+/*
+   Keyboard shortcut: press "/" to focus search
+ */
 (function initSearchShortcut() {
   'use strict';
 

@@ -1,4 +1,4 @@
-/* file-checksum.js — Toolkit */
+/* Toolkit: file-checksum.js */
 (function initFileChecksum() {
   'use strict';
 
@@ -16,7 +16,7 @@
   // overwrite the results of the file the user picked last.
   var latestRun = 0;
 
-  // ─── Drag & drop ──────────────────────────────────────────────────────────
+  // Drag & drop
   drop.addEventListener('click', function() { fileInput.click(); });
   drop.addEventListener('keydown', function(e) {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
@@ -47,7 +47,7 @@
     if (button) copyToClipboard(button.dataset.copyValue, button.dataset.copyLabel);
   });
 
-  // ─── Core ──────────────────────────────────────────────────────────────────
+  // Core
   function getSelectedAlgos() {
     var algos = [];
     ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'].forEach(function(algo) {

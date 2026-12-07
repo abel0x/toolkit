@@ -1,4 +1,4 @@
-/* html-codec.js — Toolkit */
+/* Toolkit: html-codec.js */
 (function initHtmlCodec() {
   'use strict';
 
@@ -12,7 +12,7 @@
 
   if (!inputEl) return;
 
-  // ─── Encode ────────────────────────────────────────────────────────────────
+  // Encode
   function htmlEncode(str) {
     var extended = extChk && extChk.checked;
     var out = '';
@@ -29,14 +29,14 @@
     return out;
   }
 
-  // ─── Decode ────────────────────────────────────────────────────────────────
+  // Decode
   function htmlDecode(str) {
     var ta = document.createElement('textarea');
     ta.innerHTML = str;
     return ta.value;
   }
 
-  // ─── Events ────────────────────────────────────────────────────────────────
+  // Events
   encodeBtn.addEventListener('click', function() {
     var val = inputEl.value;
     if (!val) { showToast('Input is empty.', 'error'); return; }

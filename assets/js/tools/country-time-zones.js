@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/country-time-zones.js
+/* TOOLKIT: assets/js/tools/country-time-zones.js
    Every country's IANA time zones (from country-time-zones-data.js), with
    the current time, UTC offset and daylight saving worked out by this
    browser's own time zone rules, and a converter between zones. */
@@ -200,7 +200,7 @@
       row.append(name, cell(localTime(zone, now, false), 'font-mono'),
         cell(`${formatOffset(offset)} (${abbreviation(zone, now)})`, 'font-mono'),
         cell(t(state === 'none' ? 'Not used' : state === 'on' ? 'In effect now' : 'Not in effect now')),
-        cell(change ? `${localTime(zone, change.at, true)} → ${formatOffset(change.offset)}` : '—', 'font-mono'));
+        cell(change ? `${localTime(zone, change.at, true)} → ${formatOffset(change.offset)}` : '-', 'font-mono'));
       row.cells[1].dataset.i18nSkip = '';
       row.cells[2].dataset.i18nSkip = '';
       row.cells[4].dataset.i18nSkip = '';
@@ -257,7 +257,7 @@
   // The local times move on; refresh them each minute.
   setInterval(() => renderCountry(true), 60000);
 
-  /* ── Meeting planner ────────────────────────────────────────── */
+  /* Meeting planner */
 
   const meetDateEl = document.getElementById('ctzMeetDate');
   const meetAddEl = document.getElementById('ctzMeetAdd');
@@ -328,7 +328,7 @@
     // Each run in every zone: start of its first hour to the end of its last.
     const describe = (zoneIndex, run) => {
       const end = new Date(hours[run.end].instant.getTime() + 3600000);
-      return `${clock(hours[run.start].local[zoneIndex])}–${clock(parts(meetZones[zoneIndex], end))}`;
+      return `${clock(hours[run.start].local[zoneIndex])}-${clock(parts(meetZones[zoneIndex], end))}`;
     };
     best.textContent = `${t('Working hours everywhere:')} ${runs.map((run) => meetZones.map((zone, index) => `${zone} ${describe(index, run)}`).join(' · ')).join(' | ')}`;
   }

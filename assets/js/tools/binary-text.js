@@ -1,4 +1,4 @@
-/* binary-text.js — Toolkit */
+/* Toolkit: binary-text.js */
 (function initBinaryText() {
   'use strict';
 
@@ -23,7 +23,7 @@
     }
   }
 
-  // ─── Encode ────────────────────────────────────────────────────────────────
+  // Encode
   function textToBinary(str) {
     var sep  = spacesChk.checked ? ' ' : '';
     var bins = [];
@@ -34,7 +34,7 @@
     return bins.join(sep);
   }
 
-  // ─── Decode ────────────────────────────────────────────────────────────────
+  // Decode
   function binaryToText(str) {
     var clean = str.replace(/\s+/g, ' ').trim();
     var parts;
@@ -56,7 +56,7 @@
     return decodeUtf8(bytes);
   }
 
-  // ─── Events ────────────────────────────────────────────────────────────────
+  // Events
   encodeBtn.addEventListener('click', function() {
     var val = inputEl.value;
     if (!val) { showToast('Input is empty.', 'error'); return; }

@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/timestamp.js */
+/* TOOLKIT: assets/js/tools/timestamp.js */
 (function initTimestamp() {
   const t = (key, values) => window.ToolkitI18n?.t(key, values) || key;
   const liveEl      = document.getElementById('tsLive');

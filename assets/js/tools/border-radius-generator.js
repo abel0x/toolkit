@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/border-radius-generator.js
+/* TOOLKIT: assets/js/tools/border-radius-generator.js
    border-radius for each corner, in px or %, with optional elliptical
    corners (separate horizontal and vertical radii), presets and a random
    organic "blob". Writes the shortest shorthand. */
@@ -18,7 +18,7 @@
   const linked = () => field('brLink').checked;
   const elliptical = () => field('brEllipse').checked;
 
-  // The shortest of the 1–4 value forms, as CSS shorthand writes it.
+  // The shortest of the 1-4 value forms, as CSS shorthand writes it.
   function shorthand(values) {
     const [a, b, c, d] = values;
     if (a === b && b === c && c === d) return [a];

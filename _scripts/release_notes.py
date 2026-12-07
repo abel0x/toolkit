@@ -26,20 +26,20 @@ def main():
     text = open(path, encoding='utf-8').read()
     if f'## [{version}]' in text:
         raise SystemExit(f'CHANGELOG.md already has {version}.')
-    marker = f'## [{previous}] — '
-    text = text.replace(marker, f'## [{version}] — {today}\n\n{entry}{marker}', 1)
+    marker = f'## [{previous}] - '
+    text = text.replace(marker, f'## [{version}] - {today}\n\n{entry}{marker}', 1)
     link = f'[{previous}]: https://github.com/abel0x/toolkit/compare/'
     text = text.replace(link, f'[{version}]: https://github.com/abel0x/toolkit/compare/v{previous}...v{version}\n{link}', 1)
     open(path, 'w', encoding='utf-8').write(text)
     path = os.path.join(ROOT, 'README.md')
     text = open(path, encoding='utf-8').read()
-    start = text.index(f'### Latest release — {previous}')
+    start = text.index(f'### Latest release: {previous}')
     end = text.index('Earlier releases are described in the [changelog](CHANGELOG.md).')
-    block = text[start:end].replace(f'### Latest release — {previous}', f'### {previous}')
+    block = text[start:end].replace(f'### Latest release: {previous}', f'### {previous}')
     heads = [index for index in range(len(block)) if block.startswith('### ', index)]
     if len(heads) >= KEEP:
         block = block[:heads[KEEP - 1]]
-    text = text[:start] + f'### Latest release — {version}\n\n{summary}\n\n' + block + text[end:]
+    text = text[:start] + f'### Latest release: {version}\n\n{summary}\n\n' + block + text[end:]
     open(path, 'w', encoding='utf-8').write(text)
     print(f'CHANGELOG.md and README.md now describe {version} ({today}).')
 

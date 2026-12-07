@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/jwt-decoder.js */
+/* TOOLKIT: assets/js/tools/jwt-decoder.js */
 (function initJWTDecoder() {
   const input     = document.getElementById('jwtInput');
   const decodeBtn = document.getElementById('jwtDecodeBtn');
@@ -53,7 +53,7 @@
 
     const parts = token.split('.');
     if (parts.length !== 3) {
-      results.innerHTML = `<p class="error-msg">Invalid JWT — a valid token must have exactly 3 dot-separated parts.</p>`;
+      results.innerHTML = `<p class="error-msg">Invalid JWT: a valid token must have exactly 3 dot-separated parts.</p>`;
       return;
     }
 
@@ -62,13 +62,13 @@
       header  = JSON.parse(b64UrlDecode(parts[0]));
       payload = JSON.parse(b64UrlDecode(parts[1]));
     } catch (e) {
-      results.innerHTML = `<p class="error-msg">Failed to decode token — ${escapeHTML(e.message)}</p>`;
+      results.innerHTML = `<p class="error-msg">Failed to decode token: ${escapeHTML(e.message)}</p>`;
       return;
     }
 
     const headerStr  = formatJSON(header);
     const payloadStr = formatJSON(payload);
-    const sigNote    = `Signature not verified — raw: ${parts[2].substring(0,32)}…`;
+    const sigNote    = `Signature not verified (raw: ${parts[2].substring(0,32)}…)`;
 
     let html = makePanelHTML('Header', 'header', headerStr, 'jwtCopyHeader', 'Copy Header');
     html    += makePanelHTML('Payload', 'payload', payloadStr, 'jwtCopyPayload', 'Copy Payload');
@@ -100,7 +100,7 @@
 
   input.addEventListener('keydown', e => { if ((e.ctrlKey||e.metaKey) && e.key==='Enter') { decodeBtn.click(); e.preventDefault(); } });
 
-  /* ── Signature verification (Web Crypto, in this browser) ─────── */
+  /* Signature verification (Web Crypto, in this browser) */
   const keyInput     = document.getElementById('jwtKey');
   const keyIsBase64  = document.getElementById('jwtKeyBase64');
   const verifyBtn    = document.getElementById('jwtVerifyBtn');

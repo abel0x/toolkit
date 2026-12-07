@@ -2,6 +2,7 @@
 /* Static contract checks for the published, dependency-free site. */
 
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -306,7 +307,7 @@ assert(coreStyles.includes('[hidden] { display: none !important; }'),
   'The shared hidden attribute rule must override component display declarations.');
 
 const toolPageStyles = readFileSync(join(root, 'assets/css/pages/tool.css'), 'utf8');
-assert(!toolPageStyles.includes('/* ── Footer ───────────────────────────────────────────────── */'),
+assert(!toolPageStyles.includes('/* Footer */'),
   'Footer styles belong in the shared component stylesheet, not the tool-page stylesheet.');
 
 const serviceWorker = readFileSync(join(root, 'sw.js'), 'utf8');
@@ -611,7 +612,7 @@ for (const tool of catalogue) {
   const pageHtml = readFileSync(join(toolsDirectory, `${tool.slug}.html`), 'utf8');
   const pick = (pattern) => { const match = pageHtml.match(pattern); return match ? unescape(match[1]).trim() : null; };
   const meta = tool.meta || tool.desc;
-  assert.equal(pick(/<title>([^<]*) — Toolkit<\/title>/), tool.name, `${tool.slug}: <title> must be the catalogue name.`);
+  assert.equal(pick(/<title>([^<]*) \| Toolkit<\/title>/), tool.name, `${tool.slug}: <title> must be the catalogue name.`);
   assert.equal(pick(/<h1\b[^>]*>([^<]*)<\/h1>/), tool.name, `${tool.slug}: <h1> must be the catalogue name.`);
   assert.equal(pick(/<span aria-current="page">([^<]*)<\/span><\/nav>/), tool.name, `${tool.slug}: breadcrumb must end in the catalogue name.`);
   assert.equal(pick(/<p class="section-desc">([^<]*)<\/p>/), tool.desc, `${tool.slug}: the line under the h1 must be the catalogue desc.`);
@@ -698,5 +699,14 @@ assert.equal(
 assert(licenseHtml.includes('href="../license/index.html"'), 'License page nav misses the project license link.');
 assert(i18nCore.includes("'View project license': 'Proje lisansını görüntüle'"),
   'Turkish i18n is missing the project license navigation label.');
+
+// House style: plain punctuation. No em or en dashes and no box-drawing rules
+// in any tracked text file (vendored libraries excepted); write a colon,
+// comma, hyphen or parentheses, and plain comment headings.
+const textFile = /\.(?:html|js|mjs|css|json|md|py|sh|txt|xml|yml|yaml|svg|webmanifest)$|^(?:LICENSE|\.github\/.*)$/;
+const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n')
+  .filter((name) => name && textFile.test(name) && !name.startsWith('assets/js/vendor/') && existsSync(join(root, name)));
+const dashed = tracked.filter((name) => /[\u2013\u2014\u2500-\u257f]/.test(readFileSync(join(root, name), 'utf8')));
+assert.deepEqual(dashed, [], 'These files contain an em or en dash or a box-drawing rule; use plain punctuation instead.');
 
 console.log(`Site audit passed: ${pages.length} published pages and ${toolPages.length} tools.`);

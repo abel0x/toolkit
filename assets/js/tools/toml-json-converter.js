@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/toml-json.js
+/* TOOLKIT: assets/js/tools/toml-json.js
    TOML 1.0 to JSON and back. The parser follows the TOML 1.0 specification,
    including its rules for redefining tables, dotted keys, inline tables and
    arrays of tables; integers keep 64-bit precision (BigInt) and dates and
@@ -24,7 +24,7 @@
     constructor(kind, text) { this.kind = kind; this.text = text; }
   }
 
-  /* ── TOML → value ───────────────────────────────────────────── */
+  /* TOML → value */
 
   function parse(source) {
     const text = source.replace(/^\uFEFF/, '');
@@ -422,7 +422,7 @@
     return root;
   }
 
-  /* ── Value → JSON ───────────────────────────────────────────── */
+  /* Value → JSON */
 
   // JSON text with 64-bit integers written in full and dates as strings.
   function toJson(value, indent = '') {
@@ -446,7 +446,7 @@
     return JSON.stringify(value);
   }
 
-  /* ── JSON → TOML ────────────────────────────────────────────── */
+  /* JSON → TOML */
 
   const bareKey = (key) => (/^[A-Za-z0-9_-]+$/.test(key) ? key : tomlString(key));
   function tomlString(value) {
@@ -508,7 +508,7 @@
     return `${out.join('\n')}\n`;
   }
 
-  /* ── Page ───────────────────────────────────────────────────── */
+  /* Page */
 
   const direction = () => document.querySelector('input[name="tjDirection"]:checked').value;
 

@@ -19,7 +19,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "No QR code to download": "İndirilecek QR kodu yok",
     "Please fill in the required fields": "Lütfen zorunlu alanları doldurun",
     "QR code generated!": "QR kodu oluşturuldu!",
-    "QR library not loaded yet — please try again": "QR kitaplığı henüz yüklenmedi — lütfen tekrar deneyin",
+    "QR library not loaded yet, please try again": "QR kitaplığı henüz yüklenmedi, lütfen tekrar deneyin",
     "image/png": "resim/png",
     "Mode": "Mod",
     ".mjs": ".mjs",

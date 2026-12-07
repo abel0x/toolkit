@@ -1,7 +1,7 @@
-/* ═══════════════════════════════════════════════════════════
-   Toolkit — 22 browser-only expansion tools
+/*
+   Toolkit | 22 browser-only expansion tools
    No network calls, analytics, storage of tool input, or CDN dependency.
-   ═══════════════════════════════════════════════════════════ */
+ */
 
 (function initExpansionTools() {
   'use strict';
@@ -315,7 +315,7 @@
         const list = document.createElement('div'); list.className = 'expansion-checklist';
         checks.forEach(([key, label, note]) => {
           const item = document.createElement('p');
-          item.textContent = `${headers.has(key) ? '✓' : '○'} ${label} — ${headers.has(key) ? headers.get(key) : `Not present. ${note}`}`;
+          item.textContent = `${headers.has(key) ? '✓' : '○'} ${label}: ${headers.has(key) ? headers.get(key) : `Not present. ${note}`}`;
           item.className = headers.has(key) ? 'is-good' : 'is-note'; list.appendChild(item);
         });
         const parsed = document.createElement('pre'); parsed.className = 'expansion-pre'; parsed.textContent = [...headers].map(([key, value]) => `${key}: ${value}`).join('\n') || 'No parsable header lines found.';
@@ -420,7 +420,7 @@
         const classes = (stripped.match(/\.[\w-]+|\[[^\]]+\]|(?<!:):(?!:)[\w-]+(?:\([^)]*\))?/g) || []).length;
         const cleaned = stripped.replace(/#[\w-]+|\.[\w-]+|\[[^\]]+\]|::?[\w-]+(?:\([^)]*\))?/g, ' ');
         const elements = (cleaned.match(/\b[a-z][\w-]*\b/gi) || []).filter((part) => part !== '*').length + (stripped.match(/::[\w-]+/g) || []).length;
-        $('#specificityResult').textContent = `Specificity: ${ids}-${classes}-${elements} (IDs – classes/attributes/pseudo-classes – elements/pseudo-elements)`;
+        $('#specificityResult').textContent = `Specificity: ${ids}-${classes}-${elements} (IDs - classes/attributes/pseudo-classes - elements/pseudo-elements)`;
       });
     });
   }
@@ -550,7 +550,7 @@
   }
 
   function initImageCompressor() {
-    render(`<label class="form-label" for="imageCompressInput">Image files</label><div class="file-picker-row"><div class="file-picker"><input id="imageCompressInput" type="file" class="sr-only file-picker__input" accept="image/*" multiple aria-describedby="imageCompressFileName" /><label class="btn btn-secondary file-picker__trigger" for="imageCompressInput"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V3m0 0L7 8m5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg><span>Choose image files</span></label><span class="file-picker__name" id="imageCompressFileName" data-i18n-skip aria-live="polite">No file selected</span></div></div><p class="ic-hint">Drop images here too. Each is read and re-encoded on this device; the copies carry no EXIF metadata or location.</p><div class="ic-options"><div><label class="form-label" for="imageMaxWidth">Maximum width</label><input id="imageMaxWidth" type="number" class="form-control" value="1920" min="1" /></div><div><label class="form-label" for="imageMaxHeight">Maximum height</label><input id="imageMaxHeight" type="number" class="form-control" min="1" placeholder="No limit" /></div><div><label class="form-label" for="imageQuality">Quality (1–100)</label><input id="imageQuality" type="number" class="form-control" value="82" min="1" max="100" /></div><div><label class="form-label" for="imageFormat">Output format</label><select id="imageFormat" class="form-control form-select"><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option><option value="image/png">PNG</option></select></div><div><label class="form-label" for="imageTargetKb">Target size (KB, optional)</label><input id="imageTargetKb" type="number" class="form-control" min="5" placeholder="e.g. 200" /></div></div><button class="btn btn-primary ix-dab43f" id="imageCompressRun">Compress images</button><div id="imageCompressResult" class="expansion-results ix-dab43f" hidden></div><div id="imageCompare" class="ic-compare" hidden><div class="ic-compare__stage" id="imageCompareStage"><img id="imageCompareAfter" alt="" /><img id="imageCompareBefore" alt="" class="ic-compare__before" /></div><label class="form-label" for="imageCompareSlider">Original ← → Compressed</label><input id="imageCompareSlider" type="range" min="0" max="100" value="50" class="ic-compare__slider" /></div>`, () => {
+    render(`<label class="form-label" for="imageCompressInput">Image files</label><div class="file-picker-row"><div class="file-picker"><input id="imageCompressInput" type="file" class="sr-only file-picker__input" accept="image/*" multiple aria-describedby="imageCompressFileName" /><label class="btn btn-secondary file-picker__trigger" for="imageCompressInput"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 16V3m0 0L7 8m5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg><span>Choose image files</span></label><span class="file-picker__name" id="imageCompressFileName" data-i18n-skip aria-live="polite">No file selected</span></div></div><p class="ic-hint">Drop images here too. Each is read and re-encoded on this device; the copies carry no EXIF metadata or location.</p><div class="ic-options"><div><label class="form-label" for="imageMaxWidth">Maximum width</label><input id="imageMaxWidth" type="number" class="form-control" value="1920" min="1" /></div><div><label class="form-label" for="imageMaxHeight">Maximum height</label><input id="imageMaxHeight" type="number" class="form-control" min="1" placeholder="No limit" /></div><div><label class="form-label" for="imageQuality">Quality (1-100)</label><input id="imageQuality" type="number" class="form-control" value="82" min="1" max="100" /></div><div><label class="form-label" for="imageFormat">Output format</label><select id="imageFormat" class="form-control form-select"><option value="image/jpeg">JPEG</option><option value="image/webp">WebP</option><option value="image/png">PNG</option></select></div><div><label class="form-label" for="imageTargetKb">Target size (KB, optional)</label><input id="imageTargetKb" type="number" class="form-control" min="5" placeholder="e.g. 200" /></div></div><button class="btn btn-primary ix-dab43f" id="imageCompressRun">Compress images</button><div id="imageCompressResult" class="expansion-results ix-dab43f" hidden></div><div id="imageCompare" class="ic-compare" hidden><div class="ic-compare__stage" id="imageCompareStage"><img id="imageCompareAfter" alt="" /><img id="imageCompareBefore" alt="" class="ic-compare__before" /></div><label class="form-label" for="imageCompareSlider">Original ← → Compressed</label><input id="imageCompareSlider" type="range" min="0" max="100" value="50" class="ic-compare__slider" /></div>`, () => {
       const input = $('#imageCompressInput');
       const fileName = $('#imageCompressFileName');
       const result = $('#imageCompressResult');

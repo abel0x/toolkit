@@ -99,7 +99,7 @@
     const shown = FIELDS.filter((f) => !f.optional || values[f.key]);
     let html = '<div class="ix-5701ee">';
     shown.forEach(f => {
-      const val = values[f.key] || '—';
+      const val = values[f.key] || '-';
       html += `<div class="ix-083b22">
         <div class="ix-0efce3">${f.label}</div>
         <div class="font-mono ix-259d0e" data-i18n-skip>${escapeHTML(val)}</div>
@@ -109,7 +109,7 @@
     html += '</div>';
     resultEl.innerHTML = html;
     shown.forEach(f => {
-      const value = values[f.key] || '—';
+      const value = values[f.key] || '-';
       resultEl.querySelector(`[data-url-copy="${f.key}"]`)
         .appendChild(createCopyButton(value, f.label));
     });

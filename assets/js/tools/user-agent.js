@@ -76,7 +76,7 @@
     rows.forEach(([label, val]) => {
       html += `<div class="ix-083b22">
         <div class="ix-0efce3">${label}</div>
-        <div class="font-mono ix-0efe87">${escapeHTML(val.trim() || '—')}</div>
+        <div class="font-mono ix-0efe87">${escapeHTML(val.trim() || '-')}</div>
       </div>`;
     });
     html += '</div>';

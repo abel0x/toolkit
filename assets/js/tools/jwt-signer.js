@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/jwt-signer.js
+/* TOOLKIT: assets/js/tools/jwt-signer.js
    Builds and signs a JSON Web Token with Web Crypto: HS256/384/512 with a
    secret, RS*, PS* and ES* with an RSA or EC private key, and EdDSA with
    Ed25519. Keys are PKCS #8 PEM or JWK; a test key pair can be made here.
@@ -142,7 +142,7 @@
     };
   }
 
-  /* ── Page ───────────────────────────────────────────────────── */
+  /* Page */
 
   function syncAlg() {
     const spec = ALGS[algEl.value];

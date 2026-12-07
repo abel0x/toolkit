@@ -112,7 +112,7 @@
     const from = Number(customFrom.value);
     const to = Number(customTo.value);
     if (!customInput.value.trim()) {
-      customResult.textContent = '—';
+      customResult.textContent = '-';
       markInvalid(customInput, false);
       return;
     }

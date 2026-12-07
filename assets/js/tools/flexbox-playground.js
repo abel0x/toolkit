@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/flexbox-playground.js
+/* TOOLKIT: assets/js/tools/flexbox-playground.js
    A flex container with numbered items: change the container's properties,
    pick an item to change its own, and copy the CSS that differs from the
    defaults. Styles go through the CSSOM (no style attributes under the CSP). */

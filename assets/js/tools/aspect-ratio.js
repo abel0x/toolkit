@@ -23,8 +23,8 @@
   function updateRatio() {
     const w = parseFloat(arW.value), h = parseFloat(arH.value);
     if (isNaN(w) || isNaN(h) || w <= 0 || h <= 0) {
-      arRatioOut.textContent = '—';
-      arDecimalOut.textContent = '—';
+      arRatioOut.textContent = '-';
+      arDecimalOut.textContent = '-';
       return;
     }
     const d = gcd(w, h);

@@ -490,7 +490,7 @@ await withFirefox(async (page) => {
       ['a mistyped digit and the right one', typo, { includes: 'Check digit is wrong (Luhn): the last digit would be 4.' }],
       ['Amex grouping', amex[0], '3782 822463 10005'], ['Amex network', amex[1], 'American Express'],
       ['expired card', amex[2], { includes: 'Expiry date has passed.' }], ['Amex code is 4 digits', amex[2], { includes: '✕ Security code: 4 digits, on the front of the card.' }],
-      ['Troy is national', troy, { includes: '9 — National assignment' }], ['Troy note', troy, { includes: 'Interbank Card Center' }]];`);
+      ['Troy is national', troy, { includes: '9: National assignment' }], ['Troy note', troy, { includes: 'Interbank Card Center' }]];`);
 
   await check('country-time-zones', `
     const api = window.ToolkitCountryZones;
@@ -617,11 +617,11 @@ await withFirefox(async (page) => {
     set('#portQuery', ''); set('#portCategory', 'database', 'change'); await wait(20);
     const databases = [...document.querySelectorAll('#portRows tr')].every((row) => /Database|SQL|Redis|Mongo|Cassandra|Elastic|Influx|Couch|Memcached|Oracle/i.test(row.textContent));
     return [['whole list', all, { includes: ' ports' }], ['5432 is PostgreSQL', postgres[1], { includes: 'PostgreSQL' }],
-      ['5432 is a user port', postgres[0], { includes: 'User port (1024–49151)' }], ['5432 not blocked', postgres[0], { includes: 'Browsers can open web addresses on this port.' }],
+      ['5432 is a user port', postgres[0], { includes: 'User port (1024-49151)' }], ['5432 not blocked', postgres[0], { includes: 'Browsers can open web addresses on this port.' }],
       ['commands use the port', postgres[2], { includes: 'lsof -nP -iTCP:5432 -sTCP:LISTEN' }],
       ['22 needs root and is blocked', [ssh.includes('CAP_NET_BIND_SERVICE'), ssh.includes('Browsers refuse')], [true, true]],
-      ['6667 inside the IRC range', irc[1], { includes: '6665–6669' }], ['6667 blocked', irc[0], { includes: 'Browsers refuse' }],
-      ['50000 outgoing on all three', dynamic, { includes: 'Linux, Windows, macOS' }], ['50000 dynamic', dynamic, { includes: 'Dynamic port (49152–65535)' }],
+      ['6667 inside the IRC range', irc[1], { includes: '6665-6669' }], ['6667 blocked', irc[0], { includes: 'Browsers refuse' }],
+      ['50000 outgoing on all three', dynamic, { includes: 'Linux, Windows, macOS' }], ['50000 dynamic', dynamic, { includes: 'Dynamic port (49152-65535)' }],
       ['out of range', tooBig, { includes: 'Ports go from 0 to 65535.' }], ['search by name', byName[0], { includes: '6379' }], ['no number, no port facts', byName[1], true],
       ['category filter', databases, true],
       ['bad ports from the Fetch standard', [api.blocked.size, api.blocked.has(10080), api.blocked.has(8080)], [83, true, false]],
@@ -647,12 +647,12 @@ await withFirefox(async (page) => {
     const format = (input) => api.formatV6(api.parseInput(input).value);
     return [['network', home, { includes: '192.168.1.0/24' }], ['netmask', home, { includes: '255.255.255.0' }],
       ['wildcard', home, { includes: '0.0.0.255' }], ['broadcast', home, { includes: '192.168.1.255' }],
-      ['usable range', home, { includes: '192.168.1.1 – 192.168.1.254' }], ['usable hosts', home, { includes: '254' }],
+      ['usable range', home, { includes: '192.168.1.1 - 192.168.1.254' }], ['usable hosts', home, { includes: '254' }],
       ['private', home, { includes: 'Private (RFC 1918)' }], ['reverse zone', home, { includes: '1.168.192.in-addr.arpa' }],
       ['split into /26 by default', split[0], '26'], ['four /26 networks', split[1], '4 networks.'], ['third /26', split[2], { includes: '192.168.1.128/26' }],
       ['inside', inside, '✓ Inside 192.168.1.0/24'], ['outside', outside, '✕ Not inside 192.168.1.0/24'],
       ['dotted mask', masked, { includes: '10.1.0.0/20' }], ['host bits note', masked, { includes: 'host bits were cleared' }],
-      ['/31 keeps both addresses', p2p, { includes: '172.16.5.4 – 172.16.5.5' }],
+      ['/31 keeps both addresses', p2p, { includes: '172.16.5.4 - 172.16.5.5' }],
       ['IPv6 network', v6[0], { includes: '2001:db8:abcd::/48' }], ['IPv6 documentation', v6[0], { includes: 'Documentation' }],
       ['IPv6 full form', v6[0], { includes: '2001:0db8:abcd:0012:0000:0000:0000:0001' }], ['IPv6 split to /64', v6[1], '64'],
       ['65,536 /64 networks, first 256 listed', v6[2], 'Showing the first 256 of 65,536.'],
@@ -821,7 +821,7 @@ await withFirefox(async (page) => {
     const shown = text('#envVars');
     const json = JSON.parse(value('#envJson'));
     set('#envExample', 'DATABASE_URL=\\nREDIS_URL=\\nPORT='); await wait(20);
-    const compared = [...document.querySelectorAll('#envIssues tr')].map((row) => row.textContent).filter((row) => row.startsWith('—'));
+    const compared = [...document.querySelectorAll('#envIssues tr')].map((row) => row.textContent).filter((row) => row.startsWith('-'));
     set('#envInput', 'A=1\\nB="two"'); set('#envExample', ''); await wait(20);
     const clean = [text('#envSummary'), $('#envIssuesWrap').hidden];
     return [['summary', summary, '7 variables: 1 error, 5 warnings.'],
@@ -832,7 +832,7 @@ await withFirefox(async (page) => {
       ['not KEY=value', issues.some((row) => row.startsWith('9') && row.includes('not KEY=value')), true],
       ['values hidden by default', hidden.includes('postgres'), false], ['values shown', shown.includes('postgres://localhost/app'), true],
       ['multi-line double quotes', json.KEY, 'multi\\nline'], ['later value wins', json.PORT, '4000'],
-      ['compared with the example', compared, ['—✕ ErrorREDIS_URL is in the example file but not set here.', '—i NoteGREETING is set here but not in the example file.', '—i NoteTHEME is set here but not in the example file.', '—i NoteURL is set here but not in the example file.', '—i NoteKEY is set here but not in the example file.']],
+      ['compared with the example', compared, ['-✕ ErrorREDIS_URL is in the example file but not set here.', '-i NoteGREETING is set here but not in the example file.', '-i NoteTHEME is set here but not in the example file.', '-i NoteURL is set here but not in the example file.', '-i NoteKEY is set here but not in the example file.']],
       ['clean file', clean, ['✓ 2 variables, no problems found.', true]],
       ['export and single quotes', api.parse("export A='keep $HOME'").vars[0], { key: 'A', value: 'keep $HOME', line: 1, quote: "'" }]];`);
 
@@ -973,7 +973,7 @@ await withFirefox(async (page) => {
     const ranges = [api.parseRanges('', 4), api.parseRanges('2-3, 1', 4), api.parseRanges('3-', 5), api.parseRanges('-2', 5)];
     return [['bad file left out', rows, [['⠿1', 'a.pdf', '3'], ['⠿2', 'b.pdf', '2']]], ['all pages in order', all, [101, 102, 103, 201, 202]],
       ['summary', summary, '5 pages from 2 files.'], ['moved up and a range used', reordered, [201, 202, 103, 101]],
-      ['range outside the file', badRange, 'Pages 2-9 are outside 1–3.'], ['range forms', ranges, [[0, 1, 2, 3], [1, 2, 0], [2, 3, 4], [0, 1]]]];`);
+      ['range outside the file', badRange, 'Pages 2-9 are outside 1-3.'], ['range forms', ranges, [[0, 1, 2, 3], [1, 2, 0], [2, 3, 4], [0, 1]]]];`);
 
   await check('pdf-page-editor', `
     const api = window.ToolkitPdfPageEditor;
@@ -1254,7 +1254,7 @@ await withFirefox(async (page) => {
     set('#ctzMeetAdd', 'Asia/Tokyo', 'change'); click('#ctzMeetAddBtn'); await wait(20);
     const rows = document.querySelectorAll('#ctzMeetGrid tr').length;
     const cells = document.querySelectorAll('#ctzMeetGrid tr:first-child td').length;
-    return [['Istanbul and London share 12:00–17:00 Istanbul time', two, [{ start: 12, end: 16 }]], ['adding New York leaves no shared hour', three, []],
+    return [['Istanbul and London share 12:00-17:00 Istanbul time', two, [{ start: 12, end: 16 }]], ['adding New York leaves no shared hour', three, []],
       ['a zone added', document.querySelectorAll('#ctzMeetZones .ctz-meet-chip').length, start + 1], ['a row per zone, 24 hours', [rows, cells], [start + 1, 24]]];`);
 
   await check('pdf-page-editor', `
@@ -1377,7 +1377,7 @@ await withFirefox(async (page) => {
     document.querySelector('#uuidInput').value = '123e4567-e89b-42d3-a456-426614174000\\nnot-a-uuid\\n00000000-0000-0000-0000-000000000000\\n018f3e5c-7b2a-7c3d-9e4f-0123456789ab\\n123e4567-e89b-42d3-c456-426614174000';
     click('#validateBtn'); await wait(50);
     const list = text('#uuidResultList');
-    return [['summary', text('#uuidSummary'), '3 valid / 2 invalid'], ['v4', list, { includes: 'v4 — Random · RFC 9562 variant' }], ['v7', list, { includes: 'v7 — Unix time-ordered' }], ['nil', list, { includes: 'Nil UUID' }]];`);
+    return [['summary', text('#uuidSummary'), '3 valid / 2 invalid'], ['v4', list, { includes: 'v4: Random · RFC 9562 variant' }], ['v7', list, { includes: 'v7: Unix time-ordered' }], ['nil', list, { includes: 'Nil UUID' }]];`);
 
   await check('mime-lookup', `
     set('#mime-mode-ext', true, 'change'); set('#mime-input', '.SVG'); click('#mime-btn');
@@ -1507,7 +1507,7 @@ await withFirefox(async (page) => {
     const fancy = document.getElementById('pwdOutput').textContent.split('-');
     set('#pwdWordLanguage', 'tr', 'change'); await wait(400);
     const turkish = document.getElementById('pwdOutput').textContent;
-    return [['six words by default', words.length, 6], ['3–10 lower-case letters each', words.every((word) => /^[a-z]{3,10}$/.test(word)), true],
+    return [['six words by default', words.length, 6], ['3-10 lower-case letters each', words.every((word) => /^[a-z]{3,10}$/.test(word)), true],
       ['bits shown', label, { includes: 'bits' }],
       ['capitalized', fancy.every((word) => /^[A-Z]/.test(word)), true], ['one digit added', fancy.join('').replace(/[^0-9]/g, '').length, 1],
       ['Turkish word list', /^(\\p{Lu}\\p{Ll}{2,9}\\d?-){5}\\p{Lu}\\p{Ll}{2,9}\\d?$/u.test(turkish), true]];`);

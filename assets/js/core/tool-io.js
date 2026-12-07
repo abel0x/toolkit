@@ -1,5 +1,5 @@
-/* ═══════════════════════════════════════════════════════════
-   Toolkit — open files into a tool, copy and download its output
+/*
+   Toolkit: open files into a tool, copy and download its output
    build.py adds this script to the tools with "io" in
    _data/tools.json and passes that entry in data-io:
      inputs:  { "#field": "accepted types" }   → "Open file" + drop
@@ -9,7 +9,7 @@
        beside an existing button to sit next to, in its own style;
               without it the buttons go to the right of the label.
    Files are read in this browser and never leave it.
-   ═══════════════════════════════════════════════════════════ */
+ */
 
 (function initToolIO() {
   'use strict';

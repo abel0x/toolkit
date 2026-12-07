@@ -1,9 +1,9 @@
-/* ═══════════════════════════════════════════════════════════
-   TOOLKIT — components.css
+/*
+   TOOLKIT: components.css
    Navigation · Buttons · Cards · Forms · Toasts · Animations
-   ═══════════════════════════════════════════════════════════ */
+ */
 
-/* ── Layout Utilities ─────────────────────────────────────── */
+/* Layout Utilities */
 .container {
   max-width: 900px;
   margin: 0 auto;
@@ -23,7 +23,7 @@
 .inline-flex { display: inline-flex; align-items: center; }
 .gap-6 { gap: 6px; }
 
-/* ── Navigation ───────────────────────────────────────────── */
+/* Navigation */
 .navbar {
   position: fixed;
   top: 0; left: 0; right: 0;
@@ -96,7 +96,7 @@
 .brand-name { display: flex; align-items: center; }
 .brand-accent { color: var(--accent); margin-left: 1px; }
 
-/* ── Footer ───────────────────────────────────────────────── */
+/* Footer */
 /* The footer is present on both the hub and tool pages, so its layout belongs
    in the shared component layer rather than the tool-page stylesheet. */
 .footer {
@@ -261,7 +261,7 @@
   line-height: 1;
 }
 
-/* ── Keyboard shortcuts dialog ("?") ──────────────────────── */
+/* Keyboard shortcuts dialog ("?") */
 /* Centred and placed like the tool finder; the reset removes the
    dialog's own margins. */
 .shortcut-help {
@@ -321,7 +321,7 @@
   .shortcut-help { margin-top: 1rem; }
 }
 
-/* ── Cards & Glass ────────────────────────────────────────── */
+/* Cards & Glass */
 .card {
   border-radius: var(--radius-xl);
   padding: 2.2rem 2.4rem;
@@ -338,7 +338,7 @@
 
 
 
-/* ── Buttons ──────────────────────────────────────────────── */
+/* Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -453,7 +453,7 @@
   flex-wrap: wrap;
 }
 
-/* ── Form Controls ────────────────────────────────────────── */
+/* Form Controls */
 .control-label {
   display: flex;
   align-items: center;
@@ -727,7 +727,7 @@ input[type="color"]::-moz-color-swatch {
 
 .input-with-btn .input-field { flex: 1; }
 
-/* ── Global Checkbox ───────────────────────────────────────── */
+/* Global Checkbox */
 input[type="checkbox"] {
   appearance: none;
   -webkit-appearance: none;
@@ -760,7 +760,7 @@ input[type="checkbox"]:focus-visible {
   outline-offset: 2px;
 }
 
-/* ── Global Radio ─────────────────────────────────────────── */
+/* Global Radio */
 input[type="radio"] {
   appearance: none;
   -webkit-appearance: none;
@@ -795,7 +795,7 @@ input[type="radio"]:focus-visible {
   outline-offset: 2px;
 }
 
-/* ── Choice groups ────────────────────────────────────────── */
+/* Choice groups */
 .choice-options {
   align-items: center;
   display: flex;
@@ -836,7 +836,7 @@ input[type="radio"]:focus-visible {
   padding: 0;
 }
 
-/* ── Global Select ─────────────────────────────────────────── */
+/* Global Select */
 select {
   appearance: none;
   -webkit-appearance: none;
@@ -864,7 +864,7 @@ select option {
   color: var(--text-primary, #ededed);
 }
 
-/* ── Global Range Slider ───────────────────────────────────── */
+/* Global Range Slider */
 input[type="range"] {
   appearance: none;
   -webkit-appearance: none;
@@ -1040,7 +1040,7 @@ input[type="range"]:focus { outline: none; }
 .radio-card input:checked + .radio-indicator::after { opacity: 1; }
 .radio-card input:focus-visible + .radio-indicator { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* ── Status Badges ────────────────────────────────────────── */
+/* Status Badges */
 .status-badge {
   display: inline-flex;
   align-items: center;
@@ -1064,7 +1064,7 @@ input[type="range"]:focus { outline: none; }
   color: var(--red);
 }
 
-/* ── Warning Banner ───────────────────────────────────────── */
+/* Warning Banner */
 .warning-banner {
   display: flex;
   align-items: flex-start;
@@ -1081,7 +1081,7 @@ input[type="range"]:focus { outline: none; }
 .warning-banner svg { flex-shrink: 0; margin-top: 1px; }
 .warning-banner strong { font-weight: 700; }
 
-/* ── Error Message ────────────────────────────────────────── */
+/* Error Message */
 .error-msg {
   margin-top: 0.6rem;
   font-size: 0.82rem;
@@ -1095,7 +1095,7 @@ input[type="range"]:focus { outline: none; }
 
 .error-msg::before { content: '⚠'; }
 
-/* ── Toast Notifications ──────────────────────────────────── */
+/* Toast Notifications */
 #toast-container {
   position: fixed;
   bottom: 1.75rem;
@@ -1209,7 +1209,7 @@ input[type="range"]:focus { outline: none; }
   to   { opacity: 0; transform: translateX(20px) scale(0.92); }
 }
 
-/* ── Reveal Animations ────────────────────────────────────── */
+/* Reveal Animations */
 /*
  * Content must never depend on JavaScript to become visible.  The former
  * implementation started every `.reveal` item at opacity: 0, so a slow
@@ -1227,13 +1227,13 @@ input[type="range"]:focus { outline: none; }
   transform: none;
 }
 
-/* ── Misc Animations ──────────────────────────────────────── */
+/* Misc Animations */
 @keyframes fadeSlideUp {
   from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ── Tool Split Layout ────────────────────────────────────── */
+/* Tool Split Layout */
 .tool-split {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1302,11 +1302,11 @@ input[type="range"]:focus { outline: none; }
   outline-offset: 2px;
 }
 
-/* ── Gradient Text ────────────────────────────────────────── */
+/* Gradient Text */
 /* Kept for existing markup; emphasis now comes from weight, not colour. */
 .gradient-text { color: inherit; }
 
-/* ── Responsive ───────────────────────────────────────────── */
+/* Responsive */
 @media (max-width: 768px) {
   :root { --nav-h: 60px; }
 
@@ -1334,7 +1334,7 @@ input[type="range"]:focus { outline: none; }
   .footer-nav--cols { grid-template-columns: repeat(2, auto); }
 }
 
-/* ── Global Command Palette ─────────────────────────────── */
+/* Global Command Palette */
 html.command-palette-open { overflow: hidden; }
 
 .command-palette {
@@ -1501,7 +1501,7 @@ html.command-palette-open { overflow: hidden; }
   .command-palette__footer { gap: 0.6rem; padding: 0.7rem 1rem; }
 }
 
-/* ── Persistent tool finder trigger ─────────────────────── */
+/* Persistent tool finder trigger */
 .nav-command-trigger {
   display: inline-flex;
   align-items: center;
@@ -1540,7 +1540,7 @@ html.command-palette-open { overflow: hidden; }
   .nav-license-link { min-height: 1.95rem; min-width: 1.95rem; }
 }
 
-/* ── Persistent language preference ─────────────────────── */
+/* Persistent language preference */
 .nav-language {
   position: relative;
   font-size: 0.75rem;

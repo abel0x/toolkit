@@ -5,7 +5,7 @@
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "Enter at least one value": "En az bir değer girin",
-    "QR library not loaded yet — please try again": "QR kitaplığı henüz yüklenmedi — lütfen tekrar deneyin",
+    "QR library not loaded yet, please try again": "QR kitaplığı henüz yüklenmedi, lütfen tekrar deneyin",
     "image/png": "resim/png",
     "Generating one QR code…": "Bir QR kodu oluşturuluyor…",
     "Generating {{count}} QR codes…": "{{count}} QR kodu oluşturuluyor…",

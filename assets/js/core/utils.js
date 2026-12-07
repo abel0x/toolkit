@@ -1,7 +1,7 @@
-/* ═══════════════════════════════════════════════════════════
-   TOOLKIT — assets/js/core/utils.js
+/*
+   TOOLKIT: assets/js/core/utils.js
    Shared utility functions available globally on all pages
-   ═══════════════════════════════════════════════════════════ */
+ */
 
 /**
  * Show an animated toast notification
@@ -63,7 +63,7 @@ async function copyToClipboard(text, label = 'Text') {
       document.execCommand('copy');
       showToast(`${label} copied!`, 'success');
     } catch {
-      showToast('Copy failed — please copy manually', 'error');
+      showToast('Copy failed, please copy manually', 'error');
     }
     document.body.removeChild(ta);
   }

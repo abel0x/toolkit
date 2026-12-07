@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/css-grid-generator.js
+/* TOOLKIT: assets/js/tools/css-grid-generator.js
    A grid container with column and row templates, gaps, alignment and
    optional named areas. Templates are checked with CSS.supports(); areas
    must be rectangles with the same number of cells in every row. */
@@ -128,7 +128,7 @@
     renderPainter(state);
   }
 
-  /* ── Drawing areas ──────────────────────────────────────────── */
+  /* Drawing areas */
 
   // Cells come from the areas when there are some, else from the grid's columns.
   let painterRows = 3;

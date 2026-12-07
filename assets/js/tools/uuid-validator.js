@@ -1,4 +1,4 @@
-/* uuid-validator.js — Toolkit */
+/* Toolkit: uuid-validator.js */
 (function initUuidValidator() {
   'use strict';
 
@@ -12,7 +12,7 @@
 
   if (!input) return;
 
-  // RFC 9562: versions 1–8 with the RFC variant (10xx), plus the special nil and max UUIDs.
+  // RFC 9562: versions 1-8 with the RFC variant (10xx), plus the special nil and max UUIDs.
   var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   var NIL_UUID = '00000000-0000-0000-0000-000000000000';
   var MAX_UUID = 'ffffffff-ffff-ffff-ffff-ffffffffffff';
@@ -43,14 +43,14 @@
 
   function getVersionDesc(v) {
     var map = {
-      1: 'v1 — Time-based',
-      2: 'v2 — DCE Security',
-      3: 'v3 — Name-based (MD5)',
-      4: 'v4 — Random',
-      5: 'v5 — Name-based (SHA-1)',
-      6: 'v6 — Reordered time',
-      7: 'v7 — Unix time-ordered',
-      8: 'v8 — Custom'
+      1: 'v1: Time-based',
+      2: 'v2: DCE Security',
+      3: 'v3: Name-based (MD5)',
+      4: 'v4: Random',
+      5: 'v5: Name-based (SHA-1)',
+      6: 'v6: Reordered time',
+      7: 'v7: Unix time-ordered',
+      8: 'v8: Custom'
     };
     return map[v] || 'Unknown version';
   }

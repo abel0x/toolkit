@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/port-reference.js
+/* TOOLKIT: assets/js/tools/port-reference.js
    Common network ports and what uses them, and what a port number means:
    its IANA range, whether Unix keeps it for root, whether systems hand it
    out for outgoing connections, and whether browsers refuse it. A web page
@@ -181,7 +181,7 @@
         : `${entry.service} ${entry.use} ${t(entry.use)} ${entry.protocol} ${CATEGORIES[entry.category]} ${t(CATEGORIES[entry.category])}`.toLowerCase().includes(text))));
   }
 
-  const portLabel = (entry) => (entry.to !== entry.port ? `${entry.port}–${entry.to}` : String(entry.port));
+  const portLabel = (entry) => (entry.to !== entry.port ? `${entry.port}-${entry.to}` : String(entry.port));
 
   function cell(text, className) {
     const td = document.createElement('td');
@@ -231,9 +231,9 @@
     list.className = 'port-facts';
     const RANGES = {
       reserved: 'Reserved: never used for a connection. A program that asks to listen on port 0 gets a free port chosen by the system.',
-      system: 'System port (0–1023): assigned by IANA to well-known services.',
-      user: 'User port (1024–49151): registered with IANA for a service, or free to use.',
-      dynamic: 'Dynamic port (49152–65535): never assigned; meant for short-lived connections.'
+      system: 'System port (0-1023): assigned by IANA to well-known services.',
+      user: 'User port (1024-49151): registered with IANA for a service, or free to use.',
+      dynamic: 'Dynamic port (49152-65535): never assigned; meant for short-lived connections.'
     };
     list.append(line(t(RANGES[info.range]), 'neutral'));
     if (info.privileged) list.append(line(t('Linux and BSD: only root, or a program with CAP_NET_BIND_SERVICE, may listen on it. macOS and Windows let any user.'), 'warn'));

@@ -1,10 +1,10 @@
-/* ═══════════════════════════════════════════════════════════
-   Toolkit — MD5 (RFC 1321)
+/*
+   Toolkit: MD5 (RFC 1321)
    Web Crypto has no MD5, yet MD5 sums still label many downloads.
    MD5 is broken for security: the tools that use it say so and offer
    it only to compare checksums. window.ToolkitMD5.hex(bytes) returns
    the digest of a Uint8Array as 32 lowercase hex digits.
-   ═══════════════════════════════════════════════════════════ */
+ */
 
 (function initMD5() {
   'use strict';

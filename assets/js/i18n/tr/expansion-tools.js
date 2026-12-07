@@ -97,7 +97,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Image file": "Görsel dosyası",
     "Choose image file": "Görsel dosyası seç",
     "Maximum width": "En büyük genişlik",
-    "Quality (1–100)": "Kalite (1–100)",
+    "Quality (1-100)": "Kalite (1-100)",
     "Output format": "Çıktı biçimi",
     "Compress image": "Görseli sıkıştır",
     "Choose an image file.": "Bir görsel dosyası seçin.",

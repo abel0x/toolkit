@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/pdf-page-editor.js
+/* TOOLKIT: assets/js/tools/pdf-page-editor.js
    One PDF: pick pages, rotate them, delete them, change their order, then
    save the result, extract the picked pages, or split the file into
    several PDFs (every page, every N pages, or by ranges) in one ZIP.
@@ -33,7 +33,7 @@
         from = match[1] ? Number(match[1]) : 1;
         to = match[2] ? Number(match[2]) : count;
       }
-      if (from < 1 || to > count || from > to) throw new PageRangeError(`Pages ${part} are outside 1–${count}.`);
+      if (from < 1 || to > count || from > to) throw new PageRangeError(`Pages ${part} are outside 1-${count}.`);
       for (let page = from; page <= to; page += 1) pages.push(page - 1);
     }
     return pages;
@@ -90,7 +90,7 @@
     if (previewsOn) drawPreviews();
   }
 
-  /* ── Page previews (pdf.js, on request) ─────────────────────── */
+  /* Page previews (pdf.js, on request) */
 
   async function loadPdfJs() {
     if (pdfjs) return pdfjs;
@@ -249,7 +249,7 @@
 
   const targets = () => [...selected].sort((a, b) => a - b);
 
-  /* ── Stamps: page numbers and a watermark ───────────────────── */
+  /* Stamps: page numbers and a watermark */
 
   // Text becomes a PNG drawn by the browser, so every language and character
   // works (PDF standard fonts cannot write ğ, ş, ı or İ). scale: pixels per point.

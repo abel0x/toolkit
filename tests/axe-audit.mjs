@@ -124,7 +124,7 @@ await withFirefox(async (page) => {
 
   if (violations.length) {
     const lines = violations.map((violation) =>
-      `${violation.page}: [${violation.impact}] ${violation.id} — ${violation.help} (${violation.count}×: ${violation.targets.join(' | ')})`
+      `${violation.page}: [${violation.impact}] ${violation.id}: ${violation.help} (${violation.count}×: ${violation.targets.join(' | ')})`
       + (process.env.AXE_DETAIL ? `\n    ${violation.detail.join('\n    ')}` : ''));
     throw new Error(`axe-core found ${violations.length} violations:\n${lines.join('\n')}`);
   }

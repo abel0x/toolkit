@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/image-converter.js
+/* TOOLKIT: assets/js/tools/image-converter.js
    One image at a time: crop (free or to a ratio, by dragging or by
    numbers), rotate, flip, resize to exact pixels and save as PNG, JPEG,
    WebP or (where the browser can encode it) AVIF. SVG files are drawn at
@@ -62,7 +62,7 @@
 
   const formatBytes = (bytes) => (bytes < 1024 ? `${bytes} B` : bytes < 1048576 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1048576).toFixed(2)} MB`);
 
-  /* ── Encoders this browser has ──────────────────────────────── */
+  /* Encoders this browser has */
 
   const supported = {};
   async function detectFormats() {
@@ -78,7 +78,7 @@
     field('icFormat').querySelector('option[value="image/webp"]').disabled = !supported['image/webp'];
   }
 
-  /* ── Loading ────────────────────────────────────────────────── */
+  /* Loading */
 
   async function decode(input) {
     const isSvg = input.type === 'image/svg+xml' || /\.svg$/i.test(input.name);
@@ -129,7 +129,7 @@
     rebuild(true);
   }
 
-  /* ── Geometry ───────────────────────────────────────────────── */
+  /* Geometry */
 
   const turned = () => rotation % 180 !== 0;
   const orientedSize = () => (turned() ? { width: size.height, height: size.width } : { ...size });
@@ -191,7 +191,7 @@
     renderInfo();
   }
 
-  /* ── Preview and crop box ───────────────────────────────────── */
+  /* Preview and crop box */
 
   function drawPreview() {
     // The preview fits the column it is in, so the crop box and the canvas share one scale.
@@ -280,7 +280,7 @@
   cropEl.addEventListener('pointerup', endDrag);
   cropEl.addEventListener('pointercancel', endDrag);
 
-  /* ── Output size ────────────────────────────────────────────── */
+  /* Output size */
 
   function setOutputFromCrop() {
     field('icWidth').value = String(crop.w);
@@ -302,7 +302,7 @@
     field('icInfo').textContent = `${t('Output:')} ${width} × ${height} px`;
   }
 
-  /* ── Export ─────────────────────────────────────────────────── */
+  /* Export */
 
   // Halving steps keep large reductions sharp; one big drawImage step looks rough.
   function resample(source, sx, sy, sw, sh, width, height) {
@@ -367,7 +367,7 @@
     }
   }
 
-  /* ── Wiring ─────────────────────────────────────────────────── */
+  /* Wiring */
 
   dropEl.addEventListener('click', () => fileEl.click());
   dropEl.addEventListener('dragover', (event) => { event.preventDefault(); dropEl.classList.add('drag-over'); });

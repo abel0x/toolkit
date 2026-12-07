@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/subnet-calculator.js
+/* TOOLKIT: assets/js/tools/subnet-calculator.js
    IPv4 and IPv6 subnets: network and broadcast addresses, mask, usable
    hosts, address type, reverse DNS zone; splitting a network into smaller
    ones, turning an address range into CIDR blocks, and checking whether an
@@ -22,7 +22,7 @@
 
   class InputError extends Error {}
 
-  /* ── Addresses ──────────────────────────────────────────────── */
+  /* Addresses */
 
   function parseV4(text) {
     const match = text.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
@@ -100,7 +100,7 @@
   const expandV6 = (value) => v6Groups(value).map((group) => group.toString(16).padStart(4, '0')).join(':');
   const format = (family, value) => (family === 4 ? formatV4(value) : formatV6(value));
 
-  /* ── Input ──────────────────────────────────────────────────── */
+  /* Input */
 
   function prefixFromMask(mask) {
     const value = parseV4(mask);
@@ -113,7 +113,7 @@
   // 'range' → { kind, family, bits, start, end }; otherwise { kind: 'subnet', family, bits, value, prefix }.
   function parseInput(text) {
     const source = text.trim();
-    const range = source.match(/^([^\s\-–]+)\s*[-–]\s*([^\s\-–]+)$/);
+    const range = source.match(/^([^\s\-\u2013]+)\s*[-\u2013]\s*([^\s\-\u2013]+)$/);
     if (range) {
       const start = parseAddress(range[1]);
       const end = parseAddress(range[2]);
@@ -135,7 +135,7 @@
     return { kind: 'subnet', ...address, prefix };
   }
 
-  /* ── Arithmetic ─────────────────────────────────────────────── */
+  /* Arithmetic */
 
   function subnet(family, value, prefix) {
     const bits = family === 4 ? 32 : 128;
@@ -211,7 +211,7 @@
     return address.family === net.family && (address.value & net.mask) === net.network;
   }
 
-  /* ── Summarising ────────────────────────────────────────────── */
+  /* Summarising */
 
   // Lines of networks, addresses and ranges → the fewest CIDR blocks that cover
   // exactly the same addresses, IPv4 first. Overlapping and touching ones merge.
@@ -250,7 +250,7 @@
     return { blocks, entries, errors };
   }
 
-  /* ── VLSM planning ──────────────────────────────────────────── */
+  /* VLSM planning */
 
   // "Office 120" lines → IPv4 subnets carved from the base network, largest first,
   // each aligned to its own size and holding the hosts plus network and broadcast.
@@ -321,7 +321,7 @@
     const body = document.createElement('tbody');
     body.append(...result.plan.map((item) => {
       const row = document.createElement('tr');
-      const cells = [item.name, String(item.hosts), `${format(4, item.network)}/${item.prefix}`, `${format(4, item.first)} – ${format(4, item.last)}`, format(4, item.broadcast), grouped(item.capacity)];
+      const cells = [item.name, String(item.hosts), `${format(4, item.network)}/${item.prefix}`, `${format(4, item.first)} - ${format(4, item.last)}`, format(4, item.broadcast), grouped(item.capacity)];
       row.append(...cells.map((text, index) => {
         const td = document.createElement('td');
         td.textContent = text;
@@ -339,7 +339,7 @@
     note.textContent = t(`${grouped(result.used)} of ${grouped(total)} addresses used.`) + (result.left.length ? ` ${t('Still free:')} ${result.left.join(', ')}` : '');
   }
 
-  /* ── Page ───────────────────────────────────────────────────── */
+  /* Page */
 
   const language = () => (window.ToolkitI18n && window.ToolkitI18n.getLanguage() === 'tr' ? 'tr-TR' : 'en-US');
   const grouped = (value) => value.toLocaleString(language());
@@ -395,7 +395,7 @@
       if (net.prefix < 31) rows.push(row('Broadcast', formatV4(net.last)));
     }
     rows.push(
-      row(v4 ? 'Usable host range' : 'Address range', net.usable === 1n ? format(net.family, net.first) : `${format(net.family, net.first)} – ${format(net.family, net.lastUsable)}`),
+      row(v4 ? 'Usable host range' : 'Address range', net.usable === 1n ? format(net.family, net.first) : `${format(net.family, net.first)} - ${format(net.family, net.lastUsable)}`),
       row('Total addresses', v4 ? grouped(net.size) : `2^${net.bits - net.prefix} = ${grouped(net.size)}`)
     );
     if (v4) rows.push(row('Usable hosts', grouped(net.usable)));
@@ -435,8 +435,8 @@
     const rows = blocks.map((block) => {
       const net = subnet(family, block.network, block.prefix);
       const tr = document.createElement('tr');
-      const cells = [`${format(family, net.network)}/${net.prefix}`, net.usable === 1n ? format(family, net.first) : `${format(family, net.first)} – ${format(family, net.lastUsable)}`];
-      if (family === 4) cells.push(net.prefix < 31 ? formatV4(net.last) : '—');
+      const cells = [`${format(family, net.network)}/${net.prefix}`, net.usable === 1n ? format(family, net.first) : `${format(family, net.first)} - ${format(family, net.lastUsable)}`];
+      if (family === 4) cells.push(net.prefix < 31 ? formatV4(net.last) : '-');
       tr.append(...cells.map((text) => {
         const td = document.createElement('td');
         td.className = 'font-mono';

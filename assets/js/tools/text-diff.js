@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/text-diff.js */
+/* TOOLKIT: assets/js/tools/text-diff.js */
 (function initDiffChecker() {
   'use strict';
 
@@ -217,7 +217,7 @@
 
     if (!added && !deleted) {
       summary.innerHTML = a === b
-        ? stat('same', '✓ Texts are identical — no differences found.')
+        ? stat('same', '✓ Texts are identical: no differences found.')
         : stat('same', '✓ No differences with the chosen options.');
       diffOut.innerHTML = '';
       return;

@@ -1,10 +1,10 @@
-/* ═══════════════════════════════════════════════════════════
-   Toolkit — Global command palette
+/*
+   Toolkit: Global command palette
    Open with Ctrl/Cmd + K to find any tool from any page.
    Only the home page ships the tool catalogue (tools-data.js and
    extra-tools-data.js); other pages fetch it, plus its Turkish strings on
    /tr/ pages, the first time the finder is about to open.
-   ═══════════════════════════════════════════════════════════ */
+ */
 
 (function initCommandPalette() {
   'use strict';
@@ -194,7 +194,7 @@
     }
 
     statusEl.textContent = showingRecent
-      ? t('Recently used tools — stored only in this browser')
+      ? t('Recently used tools: stored only in this browser')
       : input.value.trim()
         ? t(matches.length === 1 ? '{{count}} matching tool' : '{{count}} matching tools', { count: matches.length })
         : t('{{count}} suggested tools', { count: matches.length });
@@ -342,12 +342,12 @@
   });
 })();
 
-/* ═══════════════════════════════════════════════════════════
-   Keyboard shortcuts — "?" lists the shortcuts this page answers to
+/*
+   Keyboard shortcuts: "?" lists the shortcuts this page answers to
    A native <dialog> keeps focus inside, closes on Esc and hands focus
    back. The footer gets a button for it, so the list is not only for
    those who already know the key.
-   ═══════════════════════════════════════════════════════════ */
+ */
 (function initShortcutHelp() {
   'use strict';
 

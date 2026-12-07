@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/qr-generator.js
+/* TOOLKIT: assets/js/tools/qr-generator.js
    Live QR codes for text, links, contacts, events, places and Wi-Fi.
    One module-unit geometry draws both the PNG (canvas) and the SVG, and
    every code is decoded again with jsQR before it is offered for download. */
@@ -44,7 +44,7 @@
   // The release version build.py puts on every asset link (see sw.js).
   const scriptUrl = new URL(document.currentScript.src);
 
-  // Byte-mode capacity of versions 1–40 per error-correction level, from
+  // Byte-mode capacity of versions 1-40 per error-correction level, from
   // ISO/IEC 18004. tests/qr-generator-e2e.mjs checks every value against
   // the QR library.
   const CAPACITY = Object.freeze({
@@ -67,7 +67,7 @@
     if (typeof window.showToast === 'function') window.showToast(message, type);
   }
 
-  /* ── Content forms ─────────────────────────────────────── */
+  /* Content forms */
 
   const group = (id, label, control) =>
     `<div class="qr-form-group"><label for="${id}" class="control-label">${label}</label>${control}</div>`;
@@ -256,10 +256,10 @@
     return value || 'code';
   }
 
-  /* ── Geometry: shared by canvas and SVG, in module units ──── */
+  /* Geometry: shared by canvas and SVG, in module units */
 
   function makeCode(content, level) {
-    if (typeof window.qrcode !== 'function') throw new Error('QR library not loaded yet — please try again');
+    if (typeof window.qrcode !== 'function') throw new Error('QR library not loaded yet, please try again');
     const code = window.qrcode(0, level);
     code.addData(content, 'Byte');
     code.make();
@@ -272,7 +272,7 @@
 
   // Centres of the 5×5 alignment patterns (ISO/IEC 18004 Annex E), the same
   // rows and columns for every version; tests/qr-generator-e2e.mjs checks
-  // them against the library's matrices for versions 2–40.
+  // them against the library's matrices for versions 2-40.
   function alignmentCentres(count) {
     const version = (count - 17) / 4;
     if (version < 2) return [];
@@ -342,8 +342,8 @@
   // 14% or 16% of its width. Measured in Firefox and Chromium with jsQR,
   // ZXing and two ZBar versions over every style, margin and several sizes and
   // scales: ZXing and jsQR read logos up to 30%, but ZBar fails from 18% once
-  // the logo covers the middle alignment pattern (version 7–13 codes), and can
-  // take a small dark logo (10–12%) for a finder pattern.
+  // the logo covers the middle alignment pattern (version 7-13 codes), and can
+  // take a small dark logo (10-12%) for a finder pattern.
   function logoBox(count, design) {
     if (!design.logo) return null;
     const side = count * design.logoScale;
@@ -425,7 +425,7 @@
     return parts.join('\n');
   }
 
-  /* ── Readability ───────────────────────────────────────── */
+  /* Readability */
 
   function luminance(hex) {
     const channels = [1, 3, 5].map((index) => Number.parseInt(hex.slice(index, index + 2), 16) / 255)
@@ -475,7 +475,7 @@
     return result?.data === content;
   }
 
-  /* ── Rendering ─────────────────────────────────────────── */
+  /* Rendering */
 
   let logo = null;
   let levelBeforeLogo = null;
@@ -609,7 +609,7 @@
     renderTimer = setTimeout(render, 150);
   }
 
-  /* ── Logo ──────────────────────────────────────────────── */
+  /* Logo */
 
   function setLogoName(text) {
     logoName.textContent = text;
@@ -667,7 +667,7 @@
 
   logoRemove.addEventListener('click', () => removeLogo(true));
 
-  /* ── Events ────────────────────────────────────────────── */
+  /* Events */
 
   modeSelect.addEventListener('change', () => {
     renderForm(modeSelect.value);

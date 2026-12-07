@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/core/zip.js
+/* TOOLKIT: assets/js/core/zip.js
    window.ToolkitZip.zip([{ name, data: Uint8Array }]) → Blob. Shared by the
    tools that save several files at once (QR Batch, Favicon, images). */
 (function initZip() {

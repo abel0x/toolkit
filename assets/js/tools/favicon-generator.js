@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/favicon-generator.js
+/* TOOLKIT: assets/js/tools/favicon-generator.js
    A complete favicon set from a letter, an emoji or an image: PNGs from
    16 to 512 px, a multi-size favicon.ico, site.webmanifest and the HTML
    that links them, one by one or as a ZIP. Drawn in this page. */

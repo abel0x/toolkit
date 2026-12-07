@@ -1,7 +1,7 @@
-/* ═══════════════════════════════════════════════════════════
-   TOOLKIT — features/expansion-tools.css
+/*
+   TOOLKIT: features/expansion-tools.css
    Shared presentation for the browser-only extension tools.
-   ═══════════════════════════════════════════════════════════ */
+ */
 
 .expansion-card { overflow: visible; }
 .expansion-tool { min-height: 16rem; }

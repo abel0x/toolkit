@@ -1,4 +1,4 @@
-/* Typing Speed Test — local, bilingual typing practice. */
+/* Typing Speed Test: local, bilingual typing practice. */
 
 (function initTypingTest() {
   'use strict';
@@ -240,7 +240,7 @@
   function renderMetadata() {
     const name = t('Typing Speed Test');
     const description = t('Measure typing speed and accuracy in English or Turkish with themed word lists.');
-    const title = `${name} — Toolkit`;
+    const title = `${name} | Toolkit`;
     const setContent = (selector, value) => {
       const element = document.querySelector(selector);
       if (element) element.setAttribute('content', value);
@@ -711,7 +711,7 @@
 
   function renderQuoteAttribution() {
     const attribution = state.mode === 'quote' && state.selectedQuote?.source
-      ? `— ${state.selectedQuote.source}`
+      ? `${state.selectedQuote.source}`
       : '';
     [elements.quoteAttribution, elements.resultQuoteAttribution].forEach((element) => {
       element.textContent = attribution;
@@ -1469,7 +1469,7 @@
     elements.resultRaw.textContent = formatNumber(metrics.raw, 0);
     elements.resultCpm.textContent = formatNumber(metrics.cpm, 0);
     elements.resultAccuracy.textContent = `${formatNumber(metrics.accuracy, 1)}%`;
-    elements.resultConsistency.textContent = stable === null ? '—' : `${formatNumber(stable, 1)}%`;
+    elements.resultConsistency.textContent = stable === null ? '-' : `${formatNumber(stable, 1)}%`;
     elements.resultElapsed.textContent = formatElapsed(elapsed);
     elements.summary.textContent = t('Finished: {{wpm}} WPM, {{accuracy}}% accuracy in {{elapsed}}.', {
       wpm: formatNumber(metrics.net, 0), accuracy: formatNumber(metrics.accuracy, 1), elapsed: formatElapsed(elapsed)

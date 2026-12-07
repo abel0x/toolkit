@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/base64.js */
+/* TOOLKIT: assets/js/tools/base64.js */
 (function initBase64() {
   'use strict';
 
@@ -65,10 +65,10 @@
       // and missing = padding are accepted.
       const compact = text.replace(/\s+/g, '');
       if (!/^[A-Za-z0-9+/\-_]*={0,2}$/.test(compact) || (/[-_]/.test(compact) && /[+/]/.test(compact))) {
-        throw new Error('Invalid Base64 string — found unexpected characters.');
+        throw new Error('Invalid Base64 string: found unexpected characters.');
       }
       const standard = compact.replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '');
-      if (standard.length % 4 === 1) throw new Error('Invalid Base64 string — its length cannot be right.');
+      if (standard.length % 4 === 1) throw new Error('Invalid Base64 string: its length cannot be right.');
       const binary = atob(standard + '='.repeat((4 - (standard.length % 4)) % 4));
       const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
       b64Output.value = decodeUtf8(bytes);

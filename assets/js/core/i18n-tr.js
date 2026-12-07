@@ -1,5 +1,5 @@
-/* ═══════════════════════════════════════════════════════════
-   Toolkit — Turkish interface copy
+/*
+   Toolkit: Turkish interface copy
    The shared Turkish dictionary and the pattern rules for dynamic
    strings. With i18n-expansion.js it is the source of every Turkish
    string: build.py translates the /tr/ pages with both and cuts them
@@ -7,7 +7,7 @@
    them whole. English pages never download Turkish copy.
    English source text is deliberately the key, so static pages and
    generated controls share one dictionary without a framework.
-   ═══════════════════════════════════════════════════════════ */
+ */
 
 (function registerTurkish() {
   'use strict';
@@ -17,8 +17,8 @@
     'Language': 'Dil',
     'Toolkit home': 'Toolkit ana sayfası',
     'View project license': 'Proje lisansını görüntüle',
-    'License — Toolkit': 'Lisans — Toolkit',
-    '404 — Page Not Found · Toolkit': '404 — Sayfa Bulunamadı · Toolkit',
+    'License | Toolkit': 'Lisans | Toolkit',
+    '404: Page Not Found · Toolkit': '404: Sayfa Bulunamadı · Toolkit',
     'Main navigation': 'Ana gezinme',
     'Open navigation menu': 'Gezinme menüsünü aç',
     'Close navigation menu': 'Gezinme menüsünü kapat',
@@ -49,7 +49,7 @@
     'Project license': 'Proje lisansı',
     'Toolkit is made available under the Apache License 2.0.': 'Toolkit, Apache License 2.0 kapsamında sunulmaktadır.',
     'Apache License 2.0': 'Apache Lisansı 2.0',
-    'Copyright 2024–2026 abel0x.': 'Telif hakkı 2024–2026 abel0x.',
+    'Copyright 2024-2026 abel0x.': 'Telif hakkı 2024-2026 abel0x.',
     'Download LICENSE': 'LICENSE dosyasını indir',
     "This page is a readable copy of the project's canonical LICENSE file.": 'Bu sayfa, projenin asıl LICENSE dosyasının okunabilir kopyasıdır.',
     'Third-party notices': 'Üçüncü taraf bildirimleri',
@@ -140,7 +140,7 @@
     'Close tool finder': 'Araç bulucuyu kapat',
     'Try “JSON”, “password”, or “QR”…': '“JSON”, “parola” veya “QR” arayın…',
     'Matching tools': 'Eşleşen araçlar',
-    'Recently used tools — stored only in this browser': 'Son kullanılan araçlar — yalnızca bu tarayıcıda saklanır',
+    'Recently used tools: stored only in this browser': 'Son kullanılan araçlar: yalnızca bu tarayıcıda saklanır',
     'No tools found. Try a different keyword.': 'Araç bulunamadı. Başka bir anahtar kelime deneyin.',
     'No matching tools': 'Eşleşen araç yok',
     'Loading tools…': 'Araçlar yükleniyor…',
@@ -294,7 +294,7 @@
     'Converted to CSV!': 'CSV’ye dönüştürüldü!',
     'Converted to JSON!': 'JSON’a dönüştürüldü!',
     'Converted to YAML!': 'YAML’ye dönüştürüldü!',
-    'Copy failed — please copy manually': 'Kopyalama başarısız oldu — lütfen elle kopyalayın',
+    'Copy failed, please copy manually': 'Kopyalama başarısız oldu, lütfen elle kopyalayın',
     'Copy not supported in this browser': 'Kopyalama bu tarayıcıda desteklenmiyor',
     'Decoded from Base32!': 'Base32 kodu çözüldü!',
     'Decoded from binary!': 'İkili kod çözüldü!',
@@ -362,7 +362,7 @@
     'Please upload a valid image file': 'Lütfen geçerli bir görüntü dosyası yükleyin',
     'QR code decoded!': 'QR kodu çözüldü!',
     'QR code generated!': 'QR kodu oluşturuldu!',
-    'QR library not loaded yet — please try again': 'QR kitaplığı henüz yüklenmedi — lütfen tekrar deneyin',
+    'QR library not loaded yet, please try again': 'QR kitaplığı henüz yüklenmedi, lütfen tekrar deneyin',
     'QR reader library not loaded yet': 'QR okuyucu kitaplığı henüz yüklenmedi',
     'ROT13 applied!': 'ROT13 uygulandı!',
     'Range too small for unique integers': 'Aralık benzersiz tam sayılar için çok dar',
@@ -375,7 +375,7 @@
     'XML formatted!': 'XML biçimlendirildi!',
     'XML minified!': 'XML küçültüldü!',
 
-    // Tool names — also used by the home cards and command palette
+    // Tool names, also used by the home cards and command palette
     'Password Generator': 'Parola Oluşturucu',
     'Hash Generator': 'Hash Oluşturucu',
     'JWT Decoder': 'JWT Kod Çözücü',
@@ -705,8 +705,8 @@
     if (match) return `${match[1]} kaydedildi: ${match[2]} (orijinalin %${match[3]}’i).`;
     match = key.match(/^“(.+)” is not a page or a range like 2-5\.$/);
     if (match) return `“${match[1]}” bir sayfa ya da 2-5 gibi bir aralık değil.`;
-    match = key.match(/^Pages (.+) are outside 1–(\d+)\.$/);
-    if (match) return `${match[1]} sayfaları 1–${match[2]} aralığının dışında.`;
+    match = key.match(/^Pages (.+) are outside 1-(\d+)\.$/);
+    if (match) return `${match[1]} sayfaları 1-${match[2]} aralığının dışında.`;
     match = key.match(/^(\d+) pages from (\d+) files\.$/);
     if (match) return `${match[2]} dosyadan ${match[1]} sayfa.`;
     match = key.match(/^Saved (.+\.(?:pdf|zip)): (.+)\.$/);
@@ -784,7 +784,7 @@
       ['Parse error: ', 'Ayrıştırma hatası: '],
       ['Invalid JSON: ', 'Geçersiz JSON: '],
       ['Invalid regex: ', 'Geçersiz düzenli ifade: '],
-      ['Invalid percent-encoded string — ', 'Geçersiz yüzde kodlu dizge — '],
+      ['Invalid percent-encoded string: ', 'Geçersiz yüzde kodlu dizge: '],
       ['XML parse error: ', 'XML ayrıştırma hatası: '],
       ['JSON A is invalid: ', 'JSON A geçersiz: '],
       ['JSON B is invalid: ', 'JSON B geçersiz: '],

@@ -1,5 +1,5 @@
-/* ═══════════════════════════════════════════════════════════
-   Toolkit — send a visitor who chose Turkish to the /tr/ page
+/*
+   Toolkit: send a visitor who chose Turkish to the /tr/ page
    Loaded synchronously in the <head> of English pages that have a
    Turkish twin, so the English page never paints first. English
    pages carry no Turkish dictionary; the /tr/ twin is the Turkish
@@ -10,7 +10,7 @@
    it made, and when it comes back to the same English page it stays
    there instead of bouncing again. i18n.js clears the guard once a
    Turkish page has loaded.
-   ═══════════════════════════════════════════════════════════ */
+ */
 
 (function redirectToTurkish() {
   'use strict';

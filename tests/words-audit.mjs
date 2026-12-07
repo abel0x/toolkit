@@ -112,11 +112,11 @@ function assertEntry(value, language, path, allowsMultiWord, quote, longForm) {
     if (allowsMultiWord && value.includes(' ')) assert(value.split(' ').every(Boolean), `${relative(root, path)} has invalid word separators.`);
     if (!longForm) {
       assert(codePointLength(value) >= 1 && codePointLength(value) <= 24,
-        `${relative(root, path)} entry is outside the 1–24 character limit: ${value}`);
+        `${relative(root, path)} entry is outside the 1-24 character limit: ${value}`);
     }
   } else {
     assert(codePointLength(value) >= 40 && codePointLength(value) <= 260,
-      `${relative(root, path)} quote is outside the 40–260 character limit.`);
+      `${relative(root, path)} quote is outside the 40-260 character limit.`);
   }
   const normalised = value.toLocaleLowerCase(language);
   assert(!prohibitedTerms.has(normalised), `${relative(root, path)} contains a prohibited loaded term: ${value}`);
@@ -197,7 +197,7 @@ for (const language of manifest.languages) {
     assert.equal(entries.length, category.count, `${category.file} count differs from the manifest.`);
     const [minimum, maximum] = sizeRules[language.code][category.id];
     assert(entries.length >= minimum && entries.length <= maximum,
-      `${category.file} must contain ${minimum === maximum ? minimum : `${minimum}–${maximum}`} entries.`);
+      `${category.file} must contain ${minimum === maximum ? minimum : `${minimum}-${maximum}`} entries.`);
     const values = category.type === 'quotes' ? entries.map((quote) => quote.text) : entries;
     if (category.file === 'en/medical.json') {
       const identifiers = data.provenance.descriptorIds;
@@ -233,7 +233,7 @@ for (const language of manifest.languages) {
       seen.add(key);
       if (category.type === 'quotes') {
         assert.equal(typeof entries[index].source, 'string', `${category.file} quote has no attribution.`);
-        assert.match(entries[index].source, /.+ — .+/, `${category.file} quote attribution must name its author and work or excerpt.`);
+        assert.match(entries[index].source, /.+, .+/, `${category.file} quote attribution must name its author and work or excerpt.`);
         assert.notEqual(entries[index].source, 'Original neutral sentence', `${category.file} quote must be literary rather than a neutral practice sentence.`);
         assert.equal(entries[index].length, codePointLength(value), `${category.file} quote length is inaccurate.`);
         const quote = entries[index];
@@ -242,7 +242,7 @@ for (const language of manifest.languages) {
           assert(quote.parts.length >= 2 && quote.parts.length <= 3, 'A curated excerpt must reference two or three base passages.');
           quote.parts.forEach((part) => {
             assert(Number.isInteger(part) && part >= 0 && part < index && entries[part].bookId, 'Invalid base-passage reference.');
-            assert.equal(entries[part].source.split(' — ')[0], quote.source.split(' — ')[0], 'Do not combine different authors.');
+            assert.equal(entries[part].source.split(', ')[0], quote.source.split(', ')[0], 'Do not combine different authors.');
           });
           assert.equal(value, quote.parts.map((part) => entries[part].text).join(' '), 'Curated excerpts must preserve their verified passages.');
         } else {

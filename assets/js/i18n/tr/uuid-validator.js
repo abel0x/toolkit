@@ -16,13 +16,13 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "RFC 9562 variant": "RFC 9562 varyantı",
     "Nil UUID": "Boş (nil) UUID",
     "Max UUID": "Maksimum UUID",
-    "v1 — Time-based": "v1 — Zamana dayalı",
-    "v2 — DCE Security": "v2 — DCE Güvenliği",
-    "v3 — Name-based (MD5)": "v3 — Ada dayalı (MD5)",
-    "v4 — Random": "v4 — Rastgele",
-    "v5 — Name-based (SHA-1)": "v5 — Ada dayalı (SHA-1)",
-    "v6 — Reordered time": "v6 — Yeniden sıralanmış zaman",
-    "v7 — Unix time-ordered": "v7 — Unix zamanına göre sıralı",
-    "v8 — Custom": "v8 — Özel"
+    "v1: Time-based": "v1: Zamana dayalı",
+    "v2: DCE Security": "v2: DCE Güvenliği",
+    "v3: Name-based (MD5)": "v3: Ada dayalı (MD5)",
+    "v4: Random": "v4: Rastgele",
+    "v5: Name-based (SHA-1)": "v5: Ada dayalı (SHA-1)",
+    "v6: Reordered time": "v6: Yeniden sıralanmış zaman",
+    "v7: Unix time-ordered": "v7: Unix zamanına göre sıralı",
+    "v8: Custom": "v8: Özel"
   }))
 });

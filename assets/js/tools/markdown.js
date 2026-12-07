@@ -1,4 +1,4 @@
-/* TOOLKIT — assets/js/tools/markdown.js */
+/* TOOLKIT: assets/js/tools/markdown.js */
 (function initMarkdown() {
   'use strict';
 
