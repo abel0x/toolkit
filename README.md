@@ -4,10 +4,10 @@
 
 # Toolkit
 
-### 121 developer utilities that run entirely in your browser.
+### 129 developer utilities that run entirely in your browser.
 
 [![Live site](https://img.shields.io/badge/Live%20site-abel0x.github.io%2Ftoolkit-262626?style=flat-square&logo=github)](https://abel0x.github.io/toolkit/)
-[![Tools](https://img.shields.io/badge/Tools-121-262626?style=flat-square)](https://abel0x.github.io/toolkit/#tools-hub)
+[![Tools](https://img.shields.io/badge/Tools-129-262626?style=flat-square)](https://abel0x.github.io/toolkit/#tools-hub)
 [![License](https://img.shields.io/badge/License-Apache--2.0-262626?style=flat-square)](LICENSE)
 [![Runtime](https://img.shields.io/badge/Runtime-Static%20%2B%20offline-262626?style=flat-square)](#privacy-and-offline)
 
@@ -33,14 +33,14 @@ Toolkit is a static collection of developer utilities for the everyday work that
 
 ## Tool catalogue
 
-The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable catalogue of all 121 tools. The current distribution is:
+The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable catalogue of all 129 tools. The current distribution is:
 
 | Area | Tools | Examples |
 | --- | ---: | --- |
 | Security | 16 | Passwords, SHA/HMAC, AES-GCM, RSA, JWT signing, TOTP, certificates, card numbers |
 | Encoding | 9 | Base64, Base32, URL, HTML, Hex, Binary |
-| Dev Tools | 13 | Regex, Markdown, text diff, minifiers, .env, cron, HTTP status, ports, subnets, chmod |
-| Data | 19 | JSON format/validate/diff, JSONPath, JSON Schema, YAML, CSV, XML, TOML, CSV to SQL, SQL format |
+| Dev Tools | 15 | Regex, Markdown, text diff, minifiers, .env, cron, docker run to Compose, semver, subnets, chmod |
+| Data | 25 | JSON format/validate/diff, JSON to TypeScript, Go, Rust, Python, Java, C# and Kotlin, JSONPath, YAML, CSV, CSV to SQL |
 | CSS & Color | 12 | Box shadows, border radius, flexbox, grid, gradients, palettes, contrast, clamp, units |
 | Text Tools | 11 | Word count, typing speed, sorting, Unicode, slug, find and replace |
 | Generators | 7 | UUID, QR, lorem ipsum, random numbers, names and colours, fake data |
@@ -48,17 +48,17 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Web Utilities | 11 | URL, meta tags, CSP, cURL, HTTP headers, sitemap |
 | Media | 14 | Image conversion, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon |
 
-### Latest release: 1.11.2
+### Latest release: 1.12.0
+
+Eight new tools: **JSON to Go, Rust, Python, Java, C# and Kotlin** on one engine with JSON to TypeScript, a **Docker Run to Compose** converter that works both ways, and a **Semver Calculator** that matches npm ranges exactly. Eight more tools gained a "Try a sample" button.
+
+### 1.11.2
 
 New **Data** and **CSS & Color** categories split up Dev Tools, which held 36 tools; the category tabs now come from the catalogue and always stay in view.
 
 ### 1.11.1
 
 A "New in Toolkit" row on the home page lists the latest tools, Country Time Zones does about four times less work on load, and a monthly workflow audits the self-hosted libraries. Maintainer scripts now live in `_scripts/`, and the README has new screenshots.
-
-### 1.11.0
-
-New **Images to PDF** and **PDF to Images**, a meeting planner in Country Time Zones, a VLSM planner, upserts in CSV / JSON to SQL, page numbers and watermarks in the PDF Page Editor, and Tailwind output in the CSS generators.
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 
@@ -212,7 +212,7 @@ node tests/accessibility-audit.mjs
 npm install --no-save --no-package-lock axe-core@4.14.0
 node tests/axe-audit.mjs
 
-# Smoke-test all 121 tool pages and the licence and privacy pages in Firefox across desktop and mobile layouts, in English and Turkish, including aligned headers, breadcrumbs and related-tools rows, file and copy buttons that stay out of side-by-side layouts, the language menu, English pages free of Turkish dictionaries, accessible control names, example starters that each produce a result, and the Ctrl+Enter run shortcut.
+# Smoke-test all 129 tool pages and the licence and privacy pages in Firefox across desktop and mobile layouts, in English and Turkish, including aligned headers, breadcrumbs and related-tools rows, file and copy buttons that stay out of side-by-side layouts, the language menu, English pages free of Turkish dictionaries, accessible control names, example starters that each produce a result, and the Ctrl+Enter run shortcut.
 node tests/tool-pages-e2e.mjs
 
 # Press "?" with real keys on every kind of page, share twelve tools as links and reopen them, refuse broken or hostile links, and check that no shared input reaches the server.
@@ -239,7 +239,7 @@ The browser checks start and stop their own local server and require a current F
 toolkit/
   index.html                    # Hub, filters, and tool catalogue
   404.html                      # Page-not-found page (English and Turkish)
-  tools/                        # 121 individual static tool pages
+  tools/                        # 129 individual static tool pages
   license/ · privacy/           # Licence and privacy pages
   tr/                           # Turkish copies of every page (generated)
   words/                        # Reusable bilingual word-list data
@@ -266,7 +266,7 @@ toolkit/
           features/             # Expansion tools and typing test styles
           tools/                # Rules for a single tool page
       js/
-          core/                 # Navigation, i18n, finder, file I/O, share links
+          core/                 # Navigation, i18n, finder, file I/O, share links, JSON and YAML engines
           i18n/tr/              # Turkish string packs for tr/ (generated)
           pages/                # Page-specific controllers
           tools/                # Tool implementations

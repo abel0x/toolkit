@@ -2,6 +2,27 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.12.0] - 2026-12-07
+
+Eight new developer tools: JSON to code in six languages, a docker run and Compose converter, and a semver calculator.
+
+### Added
+
+- **JSON to Go, Rust, Python, Java, C# and Kotlin:** turn a JSON sample into Go structs, serde structs, dataclasses, Pydantic models or TypedDicts, Java records or classes (Jackson or Lombok), C# classes or records (System.Text.Json or Newtonsoft) and Kotlin data classes (kotlinx.serialization, Gson or Moshi). Every item of an array is read, so a key that some objects lack becomes optional, a null makes a field nullable, whole and decimal numbers merge into a decimal type, and objects with the same keys share one type. Keys that are not valid names (`user-name`, `2fa`, `class`, `çay`) get a safe name and a rename annotation. The output was compiled with Go, Rust and serde, Python with mypy and Pydantic, Java with Jackson, Kotlin with kotlinx.serialization, and TypeScript with `tsc --strict`, then used to read the samples back.
+- **Docker Run to Compose:** turn one or more docker run commands into a compose.yaml file, or a Compose file back into docker run commands. Quotes, backslash line breaks and every docker run option are read by name; options without a Compose key are listed instead of dropped. Going back, the commands follow the `depends_on` order and share a network on which each service answers to its name, as they do under Compose.
+- **Semver Calculator:** see which versions an npm range such as `^1.2.0` or `~1.4 || 2.x` accepts and what it means in plain comparators, compare two versions with the rule that decides, and list the next major, minor, patch and pre-release versions. Ranges, pre-release rules and increments match node-semver, checked against it on more than 30,000 cases.
+
+### Changed
+
+- **JSON to TypeScript** is now a full tool page on the same engine as the new languages: optional and nullable fields across array items, `interface` or `type`, exported or not, and a note when a whole number is too large for a JavaScript number.
+- **Example starters:** "Try a sample" now also appears on Subnet Calculator, JSONPath Tester, JSON Schema Generator, JWT Signer, HTML to Markdown, CSV / JSON to SQL, TOML / JSON Converter and Dotenv Checker, whose samples had no button.
+- **Downloads** can take their file name from the page (`data-save-as`), so a Java download is named after its public class and the Docker converter saves `compose.yaml` or `docker-run.sh`.
+- **Plain punctuation** throughout the site, titles ("Name | Toolkit") and documentation; the site audit now fails on em or en dashes and box-drawing rules in tracked files.
+
+### Tests
+
+- Known-answer checks for all eight new tools and the reworked JSON to TypeScript page (renames, optional fields, pointers, Jackson getter names, depends_on order, caret ranges on 0.x, pre-release ordering and increments).
+
 ## [1.11.2] - 2026-11-15
 
 Two new categories split up the crowded Dev Tools tab, ready for the next tools.
@@ -802,6 +823,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.12.0]: https://github.com/abel0x/toolkit/compare/v1.11.2...v1.12.0
 [1.11.2]: https://github.com/abel0x/toolkit/compare/v1.11.1...v1.11.2
 [1.11.1]: https://github.com/abel0x/toolkit/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/abel0x/toolkit/compare/v1.10.0...v1.11.0
