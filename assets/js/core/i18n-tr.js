@@ -85,7 +85,7 @@
     "Kept in your browser": "Tarayıcınızda saklananlar",
     "These stay on this device, in this browser's storage for the site. Clearing the site's data removes them.": "Bunlar bu cihazda, bu tarayıcının siteye ayırdığı depolamada kalır. Sitenin verilerini temizlemek hepsini siler.",
     "Your language choice, so English and Turkish pages open in the language you picked.": "Dil seçiminiz; böylece sayfalar seçtiğiniz dilde açılır.",
-    "The last tools you opened, shown first in the tool finder (Ctrl/Cmd + K). “Clear recent” in the finder deletes the list.": "Son açtığınız araçlar; araç bulucuda (Ctrl/Cmd + K) en üstte gösterilir. Bulucudaki “Sonları temizle” listeyi siler.",
+    "The last eight tools you opened, shown in the “Recently used” tab on the home page and first in the tool finder (Ctrl/Cmd + K). “Clear” on the home page or “Clear recent” in the finder deletes the list.": "Son açtığınız sekiz araç; ana sayfadaki “Son kullanılanlar” sekmesinde ve araç bulucuda (Ctrl/Cmd + K) en üstte gösterilir. Ana sayfadaki “Temizle” ya da bulucudaki “Son kullanılanları temizle” listeyi siler.",
     "The Typing Speed Test's options, such as mode and word list.": "Yazma Hızı Testi'nin mod ve kelime listesi gibi ayarları.",
     "Your best Typing Speed Test scores, only if you turn on “Remember personal bests”. The test can delete them.": "Yazma Hızı Testi'ndeki en iyi sonuçlarınız; yalnızca “Kişisel rekorları hatırla”yı açarsanız. Test bunları silebilir.",
     "A note for this tab only (session storage) that stops a language redirect from repeating.": "Yalnızca bu sekmeye ait bir not (oturum depolaması); dil yönlendirmesinin tekrarlanmasını önler.",

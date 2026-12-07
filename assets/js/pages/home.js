@@ -144,3 +144,158 @@
     }
   });
 })();
+
+
+/*
+   Recently used tools: the tool finder keeps the last tools opened
+   (toolkit-recent-tools-v1, see command-palette.js). For a visitor who has
+   opened any, the "New in Toolkit" heading becomes two tabs, with
+   "Recently used" shown first. The chips come from the home page's own
+   cards, so their names are already in the page language.
+ */
+(function initRecentTools() {
+  'use strict';
+
+  const section = document.querySelector('.new-tools');
+  const newList = section && section.querySelector('.new-tools__list');
+  const heading = section && section.querySelector('.new-tools__title');
+  if (!newList || !heading) return;
+
+  const storageKey = 'toolkit-recent-tools-v1';
+  const maxTools = 8;
+  const t = (key) => (window.ToolkitI18n ? window.ToolkitI18n.t(key) : key);
+  const newTitle = heading.textContent;
+  let tabs = null;
+
+  function readSlugs() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      return Array.isArray(parsed) ? parsed.filter((slug) => typeof slug === 'string' && /^[a-z0-9-]+$/.test(slug)) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function chipFor(slug) {
+    const card = document.querySelector(`#hubGrid a.hub-card[href="tools/${slug}.html"]`);
+    if (!card) return null;
+    const link = document.createElement('a');
+    link.className = 'new-tools__link';
+    link.href = card.getAttribute('href');
+    const icon = document.createElement('span');
+    icon.className = 'new-tools__icon';
+    icon.setAttribute('aria-hidden', 'true');
+    const svg = card.querySelector('.hub-card-icon svg');
+    if (svg) icon.append(svg.cloneNode(true));
+    link.append(icon, card.querySelector('.hub-card-title').textContent.trim());
+    const item = document.createElement('li');
+    item.append(link);
+    return item;
+  }
+
+  function select(which, focus) {
+    if (!tabs) return;
+    for (const [name, tab] of Object.entries(tabs.buttons)) {
+      const on = name === which;
+      tab.setAttribute('aria-selected', String(on));
+      tab.tabIndex = on ? 0 : -1;
+      tabs.panels[name].hidden = !on;
+    }
+    tabs.clear.hidden = which !== 'recent';
+    if (focus) tabs.buttons[which].focus();
+  }
+
+  function removeTabs() {
+    if (!tabs) return;
+    tabs.bar.remove();
+    tabs.panels.recent.remove();
+    // Unwrap the new-tools list from its panel.
+    tabs.panels.new.replaceWith(newList);
+    heading.classList.remove('sr-only');
+    heading.textContent = newTitle;
+    tabs = null;
+  }
+
+  function render() {
+    const items = readSlugs().map(chipFor).filter(Boolean).slice(0, maxTools);
+    if (!items.length) { removeTabs(); return; }
+    if (tabs) { tabs.recentList.replaceChildren(...items); return; }
+
+    // The heading stays for screen readers and names the section.
+    heading.textContent = t('Recently used and new tools');
+    heading.classList.add('sr-only');
+
+    const bar = document.createElement('div');
+    bar.className = 'new-tools__tabs';
+    const list = document.createElement('div');
+    list.className = 'new-tools__tablist';
+    list.setAttribute('role', 'tablist');
+    list.setAttribute('aria-label', t('Recently used and new tools'));
+    const makeTab = (name, label) => {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className = 'new-tools__tab';
+      tab.id = `newToolsTab-${name}`;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', `newToolsPanel-${name}`);
+      tab.textContent = label;
+      tab.addEventListener('click', () => select(name));
+      return tab;
+    };
+    const buttons = { recent: makeTab('recent', t('Recently used')), new: makeTab('new', newTitle) };
+    list.append(buttons.recent, buttons.new);
+    list.addEventListener('keydown', (event) => {
+      const order = ['recent', 'new'];
+      const current = order.indexOf(event.target.id.replace('newToolsTab-', ''));
+      let next = null;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') next = order[(current + 1) % 2];
+      else if (event.key === 'Home') next = order[0];
+      else if (event.key === 'End') next = order[1];
+      if (next === null) return;
+      event.preventDefault();
+      select(next, true);
+    });
+
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'new-tools__clear';
+    clear.textContent = t('Clear');
+    clear.setAttribute('aria-label', t('Clear recently used tools'));
+    clear.addEventListener('click', () => {
+      try { localStorage.removeItem(storageKey); } catch {}
+      removeTabs();
+      heading.tabIndex = -1;
+      heading.focus();
+    });
+    bar.append(list, clear);
+
+    // Each list sits in its own panel, so the lists keep their list semantics.
+    const panel = (name) => {
+      const box = document.createElement('div');
+      box.className = 'new-tools__panel';
+      box.id = `newToolsPanel-${name}`;
+      box.setAttribute('role', 'tabpanel');
+      box.setAttribute('aria-labelledby', buttons[name].id);
+      return box;
+    };
+    const recentList = document.createElement('ul');
+    recentList.className = 'new-tools__list';
+    recentList.append(...items);
+    const recent = panel('recent');
+    recent.append(recentList);
+    const fresh = panel('new');
+    newList.replaceWith(fresh);
+    fresh.append(newList);
+
+    heading.after(bar);
+    fresh.before(recent);
+    tabs = { bar, clear, buttons, recentList, panels: { recent, new: fresh } };
+    select('recent');
+  }
+
+  render();
+  // Back from a tool page: a page restored from the back/forward cache still
+  // shows the list it was left with.
+  window.addEventListener('pageshow', (event) => { if (event.persisted) render(); });
+  window.addEventListener('storage', (event) => { if (event.key === storageKey || event.key === null) render(); });
+})();

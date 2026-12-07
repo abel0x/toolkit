@@ -233,3 +233,13 @@
   .new-tools__list > li { flex-shrink: 0; }
   .new-tools__link { white-space: nowrap; }
 }
+
+/* "Recently used" / "New in Toolkit" tabs (home.js), the same height as the plain heading. */
+.new-tools__tabs { display: flex; align-items: center; gap: 1.25rem; margin: 0 0 calc(0.75rem - 2px); }
+.new-tools__tablist { display: flex; gap: 1.25rem; }
+.new-tools__tab { margin: 0; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; line-height: 1.6; text-transform: uppercase; color: var(--text-muted); cursor: pointer; transition: color var(--transition), border-color var(--transition); }
+.new-tools__tab:hover { color: var(--text-secondary); }
+.new-tools__tab[aria-selected="true"] { color: var(--text-primary); border-bottom-color: var(--text-primary); }
+.new-tools__clear { margin: 0 0 0 auto; padding: 0; border: 0; background: none; font: inherit; font-size: 0.78rem; color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.new-tools__clear:hover { color: var(--text-primary); }
+.new-tools__clear[hidden] { display: none; }

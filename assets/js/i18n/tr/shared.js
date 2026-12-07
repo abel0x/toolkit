@@ -168,6 +168,7 @@
     "base64url": "base64url",
     "alpha": "alfa",
     "custom": "özel",
+    "Recently used": "Son kullanılanlar",
     "dataclasses": "dataclass’lar",
     "Types": "Tipler",
     "Serialization": "Serileştirme",

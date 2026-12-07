@@ -9,7 +9,7 @@
   },
   "privacy/index.html": {
     "date": "2026-12-07",
-    "sha256": "d0f7d203ceb16fef6948e4ff0deabc7274eb7dd6e70b8ef023ca87c6e5da6350"
+    "sha256": "5e3aec18ec7334428168c1d6d99bd9119834cc5d6493784bf06f3293e85de9e1"
   },
   "tools/aes-gcm.html": {
     "date": "2026-12-07",
@@ -537,7 +537,7 @@
   },
   "tr/privacy/index.html": {
     "date": "2026-12-07",
-    "sha256": "a6b3989f66e5a5df7c81c88d72e7b26e8af0d5d5af41db4b14a4a4c85d8a1e07"
+    "sha256": "d0e947af70584b0bd09102d411fce915570a0fcdcf8bf31bd3d8070f44142c5a"
   },
   "tr/tools/aes-gcm.html": {
     "date": "2026-12-07",

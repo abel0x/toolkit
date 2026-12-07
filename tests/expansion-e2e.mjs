@@ -647,6 +647,78 @@ async function assertConventionalCoreTools(bidi, context, baseUrl) {
     };`, 'tr');
 }
 
+async function assertHomeRecentTools(bidi, context, baseUrl) {
+  // The tools opened last (toolkit-recent-tools-v1) turn the "New in Toolkit"
+  // heading into two tabs, "Recently used" first; without any, the heading stays.
+  await bidi.call('browsingContext.setViewport', { context, viewport: { width: 1280, height: 900 }, devicePixelRatio: 1 });
+  const key = 'toolkit-recent-tools-v1';
+  const state = `(async () => {
+    for (let attempt = 0; attempt < 50 && !window.ToolkitI18n; attempt += 1) await new Promise((resolve) => setTimeout(resolve, 20));
+    const tabs = [...document.querySelectorAll('.new-tools [role="tab"]')];
+    const recent = document.getElementById('newToolsPanel-recent');
+    return {
+      tabs: tabs.map((tab) => tab.textContent + ':' + tab.getAttribute('aria-selected') + ':' + tab.tabIndex),
+      recent: recent ? [...recent.querySelectorAll('a')].map((link) => link.textContent + '>' + link.getAttribute('href')) : [],
+      newHidden: (document.getElementById('newToolsPanel-new') || document.querySelector('.new-tools__list')).hidden,
+      heading: document.querySelector('.new-tools__title').textContent,
+      headingVisible: !document.querySelector('.new-tools__title').classList.contains('sr-only')
+    };
+  })()`;
+  const setRecent = (value) => evaluate(bidi, context, `(() => { localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(value)}); return true; })()`);
+
+  await navigateRaw(bidi, context, `${baseUrl}/`);
+  await evaluate(bidi, context, `(() => { localStorage.removeItem(${JSON.stringify(key)}); return true; })()`);
+  await navigateRaw(bidi, context, `${baseUrl}/`);
+  let page = await evaluate(bidi, context, state);
+  assert.deepEqual(page.tabs, [], 'Homepage without recent tools: tabs were shown.');
+  assert.equal(page.headingVisible, true, 'Homepage without recent tools: the "New in Toolkit" heading is hidden.');
+  assert.equal(page.heading, 'New in Toolkit');
+
+  // A visit to a tool page records it, as the tool finder does.
+  await navigateRaw(bidi, context, `${baseUrl}/tools/semver-calculator.html`);
+  const slugs = ['semver-calculator', 'regex-tester', 'not-a-tool', 'hash', 'base64', 'uuid', 'json-formatter', 'jwt-decoder', 'csv-to-json', 'color-converter'];
+  await setRecent(JSON.stringify(slugs));
+  await navigateRaw(bidi, context, `${baseUrl}/`);
+  page = await evaluate(bidi, context, state);
+  assert.deepEqual(page.tabs, ['Recently used:true:0', 'New in Toolkit:false:-1'], 'Homepage: the recent tabs are wrong.');
+  assert.equal(page.recent.length, 8, `Homepage: ${page.recent.length} recent tools shown, expected the first eight known ones.`);
+  assert.deepEqual(page.recent.slice(0, 3), ['Semver Calculator>tools/semver-calculator.html', 'Regex Tester>tools/regex-tester.html', 'Hash Generator>tools/hash.html'], 'Homepage: recent tools out of order or an unknown slug shown.');
+  assert.equal(page.newHidden, true, 'Homepage: the new-tools list shows under the recent tab.');
+  assert.equal(page.heading, 'Recently used and new tools', 'Homepage: the section heading was not renamed for screen readers.');
+
+  // Arrow keys move between the tabs; End and Home jump.
+  const keys = await evaluate(bidi, context, `(() => {
+    const press = (key) => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    document.getElementById('newToolsTab-recent').focus();
+    press('ArrowRight');
+    const afterRight = [document.activeElement.id, document.getElementById('newToolsPanel-new').hidden, document.querySelector('.new-tools__clear').hidden];
+    press('Home');
+    return [...afterRight, document.activeElement.id, document.getElementById('newToolsPanel-recent').hidden];
+  })()`);
+  assert.deepEqual(keys, ['newToolsTab-new', false, true, 'newToolsTab-recent', false], 'Homepage: keyboard tab switching or the Clear button visibility is wrong.');
+
+  // Turkish names come from the Turkish cards.
+  await navigateRaw(bidi, context, `${baseUrl}/tr/index.html`);
+  page = await evaluate(bidi, context, state);
+  assert.deepEqual(page.tabs, ['Son kullanılanlar:true:0', 'Toolkit’te yeni:false:-1'], 'Turkish homepage: the recent tabs are wrong.');
+  assert.equal(page.recent[1], 'Regex Test Aracı>tools/regex-tester.html', 'Turkish homepage: recent tool names are not Turkish.');
+
+  // Clear removes the list and brings the plain heading back.
+  const cleared = await evaluate(bidi, context, `(() => {
+    document.querySelector('.new-tools__clear').click();
+    const list = document.querySelector('.new-tools__list');
+    return [localStorage.getItem(${JSON.stringify(key)}), document.querySelectorAll('.new-tools [role="tab"], .new-tools [role="tabpanel"]').length, document.activeElement === document.querySelector('.new-tools__title'), document.querySelector('.new-tools__title').textContent, list.parentElement.classList.contains('container'), list.hidden, list.children.length];
+  })()`);
+  assert.deepEqual(cleared, [null, 0, true, 'Toolkit’te yeni', true, false, 8], 'Turkish homepage: Clear did not remove the recent tools.');
+
+  // Broken storage is ignored.
+  await setRecent('{not json');
+  await navigateRaw(bidi, context, `${baseUrl}/`);
+  page = await evaluate(bidi, context, state);
+  assert.deepEqual(page.tabs, [], 'Homepage: broken recent-tools storage produced tabs.');
+  await evaluate(bidi, context, `(() => { localStorage.removeItem(${JSON.stringify(key)}); localStorage.removeItem('toolkit-language'); return true; })()`);
+}
+
 async function assertHomeCategoryFilterLayout(bidi, context, baseUrl) {
   // One tab per catalogue category plus "All". On desktop every tab stays in view:
   // a row that does not fit wraps onto a second line instead of scrolling sideways,
@@ -1187,6 +1259,7 @@ async function main() {
     await assertConventionalCoreTools(bidi, tab.context, baseUrl);
     process.stdout.write('✓ conventional core vectors, Unicode handling and generator invariants\n');
     await assertHomeCategoryFilterLayout(bidi, tab.context, baseUrl);
+    await assertHomeRecentTools(bidi, tab.context, baseUrl);
     process.stdout.write('✓ Turkish homepage category-filter layout\n');
     await assertTypingCoreFlow(bidi, tab.context, baseUrl);
     process.stdout.write('✓ typing-test quick start, metrics, i18n, keyboard and record privacy\n');
