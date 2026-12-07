@@ -48,17 +48,17 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Web Utilities | 11 | URL, meta tags, CSP, cURL, HTTP headers, sitemap |
 | Media | 14 | Image conversion, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon |
 
-### Latest release: 1.12.0
+### Latest release: 1.12.1
+
+The home page now has a **Recently used** tab beside "New in Toolkit", with the last eight tools you opened and a Clear button. It reads the list the tool finder already kept in your browser.
+
+### 1.12.0
 
 Eight new tools: **JSON to Go, Rust, Python, Java, C# and Kotlin** on one engine with JSON to TypeScript, a **Docker Run to Compose** converter that works both ways, and a **Semver Calculator** that matches npm ranges exactly. Eight more tools gained a "Try a sample" button.
 
 ### 1.11.2
 
 New **Data** and **CSS & Color** categories split up Dev Tools, which held 36 tools; the category tabs now come from the catalogue and always stay in view.
-
-### 1.11.1
-
-A "New in Toolkit" row on the home page lists the latest tools, Country Time Zones does about four times less work on load, and a monthly workflow audits the self-hosted libraries. Maintainer scripts now live in `_scripts/`, and the README has new screenshots.
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 

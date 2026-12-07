@@ -2,6 +2,22 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.12.1] - 2026-12-07
+
+The home page remembers the tools you used.
+
+### Added
+
+- **Recently used:** once you have opened a tool, the "New in Toolkit" row on the home page gets two tabs, "Recently used" (shown first) and "New in Toolkit". The recent tab lists the last eight tools you opened, in the page language, and "Clear" deletes the list. It reads the same list the tool finder (Ctrl/Cmd + K) already kept in this browser, so nothing new is stored; the finder now keeps eight tools instead of five. The tabs work with the arrow keys, Home and End, and a page brought back with the Back button shows the latest list.
+
+### Changed
+
+- **Privacy page:** the entry for the recent-tools list names the home page tab and both ways to clear it; the Turkish text now names the finder's button correctly.
+
+### Tests
+
+- The home page test checks the tabs, their order and language, keyboard use, the eight-tool limit, unknown and broken entries, and Clear; the axe audit checks the recent tab in English and Turkish.
+
 ## [1.12.0] - 2026-12-07
 
 Eight new developer tools: JSON to code in six languages, a docker run and Compose converter, and a semver calculator.
@@ -823,6 +839,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.12.1]: https://github.com/abel0x/toolkit/compare/v1.12.0...v1.12.1
 [1.12.0]: https://github.com/abel0x/toolkit/compare/v1.11.2...v1.12.0
 [1.11.2]: https://github.com/abel0x/toolkit/compare/v1.11.1...v1.11.2
 [1.11.1]: https://github.com/abel0x/toolkit/compare/v1.11.0...v1.11.1
