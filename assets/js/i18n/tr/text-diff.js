@@ -8,11 +8,9 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Both fields are empty": "Her iki alan da boş.",
     "Words": "Kelimeler",
     "deleted": "silindi",
-    "Line": "Satır",
     "Both": "İkisi de",
     "Too many different lines to compare at once. Compare smaller parts.": "Bir seferde karşılaştırılamayacak kadar çok farklı satır var. Daha küçük parçaları karşılaştırın.",
     "✓ No differences with the chosen options.": "✓ Seçilen ayarlarla fark yok.",
-    "Lines": "Satırlar",
     "✓ Texts are identical: no differences found.": "✓ Metinler aynı: fark bulunamadı.",
     "Texts are identical: no differences found.": "Metinler aynı: fark bulunamadı."
   }))

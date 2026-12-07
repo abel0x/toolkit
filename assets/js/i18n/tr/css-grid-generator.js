@@ -7,8 +7,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Remove": "Kaldır",
     "Column": "Sütun",
     "Items": "Öğeler",
-    "Every row of areas needs the same number of cells.": "Alanların her satırında aynı sayıda hücre olmalı.",
-    "Line": "Satır",
-    "Lines": "Satırlar"
+    "Every row of areas needs the same number of cells.": "Alanların her satırında aynı sayıda hücre olmalı."
   }))
 });

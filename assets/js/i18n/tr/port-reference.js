@@ -8,7 +8,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Next": "İleri",
     "Reference": "Referans",
     "Note": "Not",
-    "Database": "Veritabanı",
     "Reserved": "Ayrılmış",
     "Not used on the wire; asking the system for port 0 means “any free port”": "Ağda kullanılmaz; sistemden 0 numaralı portu istemek “boş herhangi bir port” demektir",
     "Sends back whatever it receives; old test service": "Aldığını geri gönderir; eski test servisi",

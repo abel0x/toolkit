@@ -4,7 +4,6 @@
 
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
-    "Numbers": "Sayılar",
     "Min must be ≤ Max": "Minimum değer maksimum değerden büyük olamaz",
     "Range too small for unique integers": "Aralık benzersiz tam sayılar için çok dar"
   }))

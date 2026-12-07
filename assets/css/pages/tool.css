@@ -1582,3 +1582,24 @@
 @media (max-width: 359px) {
   .qr-layout--status .qr-hint { display: none; }
 }
+
+/* JSON to code, Docker Run to Compose */
+.j2c-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 640px) { .j2c-options { grid-template-columns: 1fr; } }
+.error-msg.error-msg--note { color: var(--yellow); }
+.dc-notes { margin: 1rem 0 0; padding-left: 1.2rem; font-size: 0.86rem; color: var(--yellow); display: grid; gap: 0.35rem; }
+.dc-notes[hidden] { display: none; }
+
+/* Semver Calculator */
+.sv-heading { margin: 1.75rem 0 0.75rem; font-size: 1rem; font-weight: 600; color: var(--text-primary); }
+.sv-heading:first-child { margin-top: 0; }
+.sv-range, .sv-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 640px) { .sv-range, .sv-pair { grid-template-columns: 1fr; } }
+.sv-meaning { margin: 0.5rem 0 0.75rem; font-size: 0.85rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.sv-meaning code { color: var(--text-secondary); }
+.sv-summary { margin: 0.75rem 0; font-size: 0.9rem; color: var(--text-secondary); }
+.sv-summary:empty { display: none; }
+.sv-table td.sv-yes { color: var(--green); }
+.sv-table td.sv-no { color: var(--text-muted); }
+.textarea[wrap="off"] { white-space: pre; overflow-x: auto; tab-size: 4; }
+.sv-range .form-control, .sv-meaning code, .sv-table td { font-variant-ligatures: none; }

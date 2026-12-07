@@ -91,7 +91,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Location": "Konum",
     "deleted": "silindi",
     "Protocol": "Protokol",
-    "None": "Yok",
     "errors": "hata",
     "No matching status codes.": "Eşleşen durum kodu yok."
   }))

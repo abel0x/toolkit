@@ -7,7 +7,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Verify": "Doğrula",
     "Length": "Uzunluk",
     "Converter": "Dönüştürücü",
-    "Invalid": "Geçersiz",
     "Please enter a JWT token": "Lütfen bir JWT belirteci girin",
     "PEM / JWK Converter": "PEM / JWK Dönüştürücü",
     "Algorithm": "Algoritma",

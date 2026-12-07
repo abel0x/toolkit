@@ -5,7 +5,6 @@
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "From": "Başlangıç",
-    "Invalid": "Geçersiz",
     "Decimal": "Ondalık",
     "Binary accepts the digits 0 and 1 only.": "İkilik tabanda yalnızca 0 ve 1 rakamları kullanılabilir.",
     "Octal accepts the digits 0 to 7 only.": "Sekizlik tabanda yalnızca 0-7 arası rakamlar kullanılabilir.",

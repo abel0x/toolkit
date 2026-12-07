@@ -4,7 +4,6 @@
 
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
-    "Invalid": "Geçersiz",
     "Code point out of range.": "Kod noktası aralık dışında.",
     "Enter a code point value.": "Bir kod noktası değeri girin.",
     "Enter some text first.": "Önce bir metin girin.",

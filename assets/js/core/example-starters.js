@@ -53,6 +53,38 @@
       { name: 'Blog post', values: { '#h2mInput': '<h1>Release notes</h1>\n<p>Version <strong>2.0</strong> is out. Read the <a href="https://example.com/docs">docs</a>.</p>\n<ul>\n  <li>Faster start</li>\n  <li>Dark mode<ul><li>Follows the system</li></ul></li>\n</ul>\n<pre><code class="language-bash">npm install toolkit</code></pre>' } },
       { name: 'Price table', values: { '#h2mInput': '<table>\n  <tr><th>Plan</th><th align="right">Price</th></tr>\n  <tr><td>Free</td><td align="right">0</td></tr>\n  <tr><td>Team</td><td align="right">12</td></tr>\n</table>' } }
     ],
+    'json-to-go': [
+      { name: 'Team profile', values: { '#j2cInput': '{"team":"Orion","founded":2019,"members":[{"name":"Mira","role":"Designer","email":"mira@example.com"},{"name":"Lin","role":"Engineer","github":"lin-dev"}],"remote":true}' } },
+      { name: 'Weather report', values: { '#j2cInput': '{"city":"Lisbon","updatedAt":"2026-12-07T09:30:00Z","current":{"tempC":14.5,"windKph":12,"rain":null},"hourly":[{"hour":10,"tempC":15},{"hour":11,"tempC":15.5}]}' } }
+    ],
+    'json-to-rust': [
+      { name: 'Team profile', values: { '#j2cInput': '{"team":"Orion","founded":2019,"members":[{"name":"Mira","role":"Designer","email":"mira@example.com"},{"name":"Lin","role":"Engineer","github":"lin-dev"}],"remote":true}' } },
+      { name: 'Weather report', values: { '#j2cInput': '{"city":"Lisbon","updatedAt":"2026-12-07T09:30:00Z","current":{"tempC":14.5,"windKph":12,"rain":null},"hourly":[{"hour":10,"tempC":15},{"hour":11,"tempC":15.5}]}' } }
+    ],
+    'json-to-python': [
+      { name: 'Team profile', values: { '#j2cInput': '{"team":"Orion","founded":2019,"members":[{"name":"Mira","role":"Designer","email":"mira@example.com"},{"name":"Lin","role":"Engineer","github":"lin-dev"}],"remote":true}' } },
+      { name: 'Weather report', values: { '#j2cInput': '{"city":"Lisbon","updatedAt":"2026-12-07T09:30:00Z","current":{"tempC":14.5,"windKph":12,"rain":null},"hourly":[{"hour":10,"tempC":15},{"hour":11,"tempC":15.5}]}' } }
+    ],
+    'json-to-java': [
+      { name: 'Team profile', values: { '#j2cInput': '{"team":"Orion","founded":2019,"members":[{"name":"Mira","role":"Designer","email":"mira@example.com"},{"name":"Lin","role":"Engineer","github":"lin-dev"}],"remote":true}' } },
+      { name: 'Weather report', values: { '#j2cInput': '{"city":"Lisbon","updatedAt":"2026-12-07T09:30:00Z","current":{"tempC":14.5,"windKph":12,"rain":null},"hourly":[{"hour":10,"tempC":15},{"hour":11,"tempC":15.5}]}' } }
+    ],
+    'json-to-csharp': [
+      { name: 'Team profile', values: { '#j2cInput': '{"team":"Orion","founded":2019,"members":[{"name":"Mira","role":"Designer","email":"mira@example.com"},{"name":"Lin","role":"Engineer","github":"lin-dev"}],"remote":true}' } },
+      { name: 'Weather report', values: { '#j2cInput': '{"city":"Lisbon","updatedAt":"2026-12-07T09:30:00Z","current":{"tempC":14.5,"windKph":12,"rain":null},"hourly":[{"hour":10,"tempC":15},{"hour":11,"tempC":15.5}]}' } }
+    ],
+    'json-to-kotlin': [
+      { name: 'Team profile', values: { '#j2cInput': '{"team":"Orion","founded":2019,"members":[{"name":"Mira","role":"Designer","email":"mira@example.com"},{"name":"Lin","role":"Engineer","github":"lin-dev"}],"remote":true}' } },
+      { name: 'Weather report', values: { '#j2cInput': '{"city":"Lisbon","updatedAt":"2026-12-07T09:30:00Z","current":{"tempC":14.5,"windKph":12,"rain":null},"hourly":[{"hour":10,"tempC":15},{"hour":11,"tempC":15.5}]}' } }
+    ],
+    'docker-run-to-compose': [
+      { name: 'Database and web server', values: { '#dcDirection': 'compose', '#dcInput': 'docker run -d --name db --restart unless-stopped \\\n  -e POSTGRES_PASSWORD=change-me -e POSTGRES_DB=shop \\\n  -v pgdata:/var/lib/postgresql/data \\\n  --health-cmd \'pg_isready -U postgres\' --health-interval 10s \\\n  postgres:17\n\ndocker run -d --name web -p 8080:80 \\\n  -v ./site:/usr/share/nginx/html:ro nginx:1.27' } },
+      { name: 'Compose file to commands', values: { '#dcDirection': 'run', '#dcInput': 'services:\n  api:\n    image: ghcr.io/example/api:2.3\n    restart: always\n    ports:\n      - "3000:3000"\n    environment:\n      NODE_ENV: production\n      LOG_LEVEL: info\n    volumes:\n      - uploads:/app/uploads\n    mem_limit: 512m\nvolumes:\n  uploads:' } }
+    ],
+    'semver-calculator': [
+      { name: 'Caret range', values: { '#svRange': '^1.4.0', '#svVersions': '1.3.9\n1.4.0\n1.9.2\n2.0.0-rc.1\n2.0.0' } },
+      { name: 'Release candidates', values: { '#svRange': '>=2.0.0-beta.2 <2.1.0', '#svVersions': '2.0.0-alpha.9\n2.0.0-beta.2\n2.0.0-beta.10\n2.0.0-rc.1\n2.0.0\n2.0.1-beta.1' } }
+    ],
     'csv-to-sql': [
       { name: 'Product list', values: { '#c2sTable': 'products', '#c2sInput': 'id,name,price,in_stock,added\n1,Green tea,4.5,true,2026-11-01\n2,"Coffee, dark roast",7.25,false,2026-11-08\n3,Cocoa,3,true,' } },
       { name: 'Users as JSON', values: { '#c2sTable': 'users', '#c2sDialect': 'mysql', '#c2sInput': '[{"id":1,"email":"ada@example.com","admin":true,"tags":["math"]},{"id":2,"email":"lin@example.com","admin":false,"tags":[]}]' } }
@@ -188,8 +220,8 @@
       { name: 'Navigation item', values: { '#specificityInput': 'nav.main a:hover:not(.is-muted)' }, action: '#specificityRun' }
     ],
     'json-to-typescript': [
-      { name: 'Team profile', values: { '#tsInput': '{"team":"Orion","members":[{"name":"Mira","role":"Designer"}],"remote":true}' }, action: '#tsRun' },
-      { name: 'Product shelf', values: { '#tsInput': '{"id":7,"title":"Pocket Atlas","price":14.5,"tags":["travel","paper"]}' }, action: '#tsRun' }
+      { name: 'Team profile', values: { '#tsInput': '{"team":"Orion","members":[{"name":"Mira","role":"Designer"}],"remote":true}' } },
+      { name: 'Product shelf', values: { '#tsInput': '{"id":7,"title":"Pocket Atlas","price":14.5,"tags":["travel","paper"]}' } }
     ],
     'json-to-markdown': [
       { name: 'Workshop roster', values: { '#markdownJsonInput': '[{"name":"Mira","seat":2,"tea":"mint"},{"name":"Lin","seat":5,"tea":"black"}]' }, action: '#markdownJsonRun' },

@@ -6,9 +6,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "CSV needs at least a header and one data row.": "CSV için en az bir başlık ve bir veri satırı gerekir.",
     "Converted to JSON!": "JSON’a dönüştürüldü!",
-    "Nothing to copy.": "Kopyalanacak bir şey yok.",
     "Please enter CSV.": "Lütfen CSV girin.",
-    "Quote": "Alıntı",
     "Quotes": "Alıntılar"
   }))
 });

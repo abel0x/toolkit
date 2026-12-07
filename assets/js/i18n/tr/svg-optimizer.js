@@ -9,7 +9,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Parser": "Ayrıştırıcı",
     "Reader": "Okuyucu",
     "Optimizer": "İyileştirici",
-    "Invalid": "Geçersiz",
     "Invalid SVG": "Geçersiz SVG",
     "Paste or upload an SVG first": "Önce bir SVG yapıştırın veya yükleyin",
     "No file selected": "Dosya seçilmedi",
@@ -17,6 +16,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Remove comments": "Yorumları kaldır",
     "Remove DOCTYPE": "DOCTYPE'ı kaldır",
     "Optimize": "İyileştir",
+    "Serializer": "Serileştirici",
     "errors": "hata"
   }))
 });

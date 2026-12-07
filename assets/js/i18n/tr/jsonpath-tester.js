@@ -5,7 +5,6 @@
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "Parser": "Ayrıştırıcı",
-    "Nothing to copy.": "Kopyalanacak bir şey yok.",
     "JSONPath query": "JSONPath sorgusu",
     "The JSON is not valid:": "JSON geçerli değil:",
     "The query is not valid:": "Sorgu geçerli değil:",
@@ -25,7 +24,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Expected an argument.": "Bir bağımsız değişken bekleniyordu.",
     "A JSONPath query starts with $.": "Bir JSONPath sorgusu $ ile başlar.",
     "Unexpected text.": "Beklenmeyen metin.",
-    "Normal": "Normal",
-    "A string is not closed.": "Bir dize kapatılmamış."
+    "Normal": "Normal"
   }))
 });

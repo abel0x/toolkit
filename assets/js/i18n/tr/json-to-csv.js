@@ -4,11 +4,9 @@
 
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
-    "Invalid": "Geçersiz",
     "Array is empty.": "Dizi boş.",
     "Converted to CSV!": "CSV’ye dönüştürüldü!",
     "JSON must be an array of objects.": "JSON, nesnelerden oluşan bir dizi olmalıdır.",
-    "Nothing to copy.": "Kopyalanacak bir şey yok.",
     "Nothing to download.": "İndirilecek bir şey yok.",
     "Please enter JSON.": "Lütfen JSON girin.",
     ".csv": ".csv"

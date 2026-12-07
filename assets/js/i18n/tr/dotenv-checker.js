@@ -5,7 +5,6 @@
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "Checker": "Denetleyici",
-    "Nothing to copy.": "Kopyalanacak bir şey yok.",
     ".yaml": ".yaml",
     ".env": ".env",
     "Export": "Dışa aktar",
@@ -24,7 +23,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "The value has spaces but no quotes: a shell would cut it at the first space.": "Değerde boşluk var ama tırnak yok: bir kabuk onu ilk boşlukta keser.",
     "The “#” is part of the value here; some loaders read it as the start of a comment. Quote the value to be safe.": "Buradaki “#” değerin parçası; bazı yükleyiciler onu yorumun başlangıcı sayar. Güvenli olsun diye değeri tırnak içine alın.",
     "A quote at only one end of the value is kept as part of it.": "Değerin yalnızca bir ucundaki tırnak, değerin parçası olarak kalır.",
-    "Quote": "Alıntı",
     "errors": "hata"
   }))
 });

@@ -419,10 +419,10 @@
   },
   "tools/json-to-typescript.html": {
     "title": "JSON’dan TypeScript’e | Toolkit",
-    "description": "Veri yüklemeden JSON’dan TypeScript arayüzleri çıkarın.",
+    "description": "JSON’u tarayıcınızda TypeScript’e dönüştürün: arayüzler ya da tip takma adları, her iç içe nesne için adlandırılmış bir tip, bazı öğelerde eksik olan anahtarlar için isteğe bağlı alanlar, null birleşimleri, karışık değerler için unknown ve aynı yapıdaki nesneler için tek tip. Hiçbir şey yüklenmez.",
     "source": {
       "title": "JSON to TypeScript | Toolkit",
-      "description": "Infer TypeScript interfaces from JSON without uploading data."
+      "description": "Convert JSON to TypeScript in your browser: interfaces or type aliases, a named type for every nested object, optional keys from items that lack them, null unions, unknown for mixed values, and one type for objects with the same shape. Nothing is uploaded."
     }
   },
   "tools/json-to-yaml.html": {
@@ -991,6 +991,70 @@
     "source": {
       "title": "PDF to Images | Toolkit",
       "description": "Convert PDF pages to PNG or JPEG images in your browser: choose 72, 150 or 300 DPI and which pages, download single pages or all of them as a ZIP. Works with PDFs locked against changes too. The file is never uploaded."
+    }
+  },
+  "tools/json-to-go.html": {
+    "title": "JSON’dan Go’ya | Toolkit",
+    "description": "JSON’u tarayıcınızda Go struct’larına dönüştürün: json etiketleri, her iç içe nesne için adlandırılmış bir struct, sayılardan int64 ya da float64, isteğe bağlı alanlar için omitempty ya da işaretçi, karışık değerler için any ve aynı yapıdaki nesneler için tek tip. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "JSON to Go | Toolkit",
+      "description": "Convert JSON to Go structs in your browser: json tags, a named struct for every nested object, int64 or float64 from the numbers, omitempty or pointers for optional fields, any for mixed values, and one type for objects with the same shape. Nothing is uploaded."
+    }
+  },
+  "tools/json-to-rust.html": {
+    "title": "JSON’dan Rust’a | Toolkit",
+    "description": "JSON’u tarayıcınızda Rust struct’larına dönüştürün: serde Serialize ve Deserialize, JSON anahtarları için #[serde(rename)] ile snake_case alanlar, isteğe bağlı ve null alanlar için Option, verilerden i64, f64, String ve Vec, karışık değerler için serde_json::Value ve aynı yapıdaki nesneler için tek struct. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "JSON to Rust | Toolkit",
+      "description": "Convert JSON to Rust structs in your browser: serde Serialize and Deserialize, snake_case fields with #[serde(rename)] for the JSON keys, Option for optional and null fields, i64, f64, String and Vec from the data, serde_json::Value for mixed values, and one struct for objects with the same shape. Nothing is uploaded."
+    }
+  },
+  "tools/json-to-python.html": {
+    "title": "JSON’dan Python’a | Toolkit",
+    "description": "JSON’u tarayıcınızda Python sınıflarına dönüştürün: dataclass’lar, JSON anahtarları için takma adlı Pydantic v2 modelleri ya da NotRequired anahtarlı TypedDict; verilerden int, float, str, bool ve list, isteğe bağlı ve null alanlar için None ve aynı yapıdaki nesneler için tek sınıf. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "JSON to Python | Toolkit",
+      "description": "Convert JSON to Python classes in your browser: dataclasses, Pydantic v2 models with aliases for the JSON keys, or TypedDict with NotRequired keys; int, float, str, bool and list from the data, None for optional and null fields, and one class for objects with the same shape. Nothing is uploaded."
+    }
+  },
+  "tools/json-to-java.html": {
+    "title": "JSON’dan Java’ya | Toolkit",
+    "description": "JSON’u tarayıcınızda Java’ya dönüştürün: record’lar, getter ve setter’lı sınıflar ya da Lombok @Data sınıfları, diğer JSON anahtarları için Jackson @JsonProperty ile camelCase alanlar, verilerden long, double, boolean ve List, null alanlar için sarmalayıcı tipler ve aynı yapıdaki nesneler için tek tip. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "JSON to Java | Toolkit",
+      "description": "Convert JSON to Java in your browser: records, classes with getters and setters, or Lombok @Data classes, camelCase fields with Jackson @JsonProperty for the other JSON keys, long, double, boolean and List from the data, boxed types for null fields, and one type for objects with the same shape. Nothing is uploaded."
+    }
+  },
+  "tools/json-to-csharp.html": {
+    "title": "JSON’dan C#’a | Toolkit",
+    "description": "JSON’u tarayıcınızda C#’a dönüştürün: System.Text.Json [JsonPropertyName] ya da Newtonsoft.Json [JsonProperty] öznitelikli sınıflar veya record’lar, PascalCase özellikler, verilerden long, double, bool, string ve List, isteğe bağlı ve null alanlar için boş olabilen tipler ve aynı yapıdaki nesneler için tek tip. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "JSON to C# | Toolkit",
+      "description": "Convert JSON to C# in your browser: classes or records with System.Text.Json [JsonPropertyName] or Newtonsoft.Json [JsonProperty] attributes, PascalCase properties, long, double, bool, string and List from the data, nullable types for optional and null fields, and one type for objects with the same shape. Nothing is uploaded."
+    }
+  },
+  "tools/json-to-kotlin.html": {
+    "title": "JSON’dan Kotlin’e | Toolkit",
+    "description": "JSON’u tarayıcınızda Kotlin data class’larına dönüştürün: JSON anahtarları için @SerialName ile @Serializable, Gson @SerializedName ya da Moshi @Json, verilerden Long, Double, Boolean, String ve List, isteğe bağlı alanlar için null varsayılanlı boş olabilen tipler ve aynı yapıdaki nesneler için tek sınıf. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "JSON to Kotlin | Toolkit",
+      "description": "Convert JSON to Kotlin data classes in your browser: @Serializable with @SerialName, Gson @SerializedName or Moshi @Json for the JSON keys, Long, Double, Boolean, String and List from the data, nullable types with null defaults for optional fields, and one class for objects with the same shape. Nothing is uploaded."
+    }
+  },
+  "tools/docker-run-to-compose.html": {
+    "title": "Docker Run’dan Compose’a | Toolkit",
+    "description": "docker run komutlarını tarayıcınızda Docker Compose’a ve geri dönüştürün: portlar, birimler ve --mount, ortam değişkenleri ve env dosyaları, takma adlı ağlar, yeniden başlatma politikaları, sağlık denetimleri, kaynak sınırları, GPU’lar, ulimit’ler, günlükleme ve diğer tüm docker run seçenekleri; Compose karşılığı olmayan birkaçı için notlarla. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Docker Run to Compose | Toolkit",
+      "description": "Convert docker run commands to Docker Compose and back in your browser: ports, volumes and --mount, environment and env files, networks with aliases, restart policies, health checks, resource limits, GPUs, ulimits, logging and every other docker run option, with notes for the few that have no Compose key. Nothing is uploaded."
+    }
+  },
+  "tools/semver-calculator.html": {
+    "title": "Semver Hesaplayıcı | Toolkit",
+    "description": "Anlamsal sürüm aralıklarını tarayıcınızda npm kurallarıyla sınayın: düz karşılaştırmalara açılan şapka, tilde, x aralıkları, tire aralıkları ve || seçenekleri, ön sürüm kuralları, aralığa uyan en yüksek sürüm, iki sürümün açıklamalı karşılaştırması ve sonraki major, minor, patch ve ön sürümler. Semantic Versioning 2.0.0.",
+    "source": {
+      "title": "Semver Calculator | Toolkit",
+      "description": "Test semantic version ranges in your browser with npm rules: caret, tilde, x-ranges, hyphen ranges and || alternatives rewritten into plain comparators, pre-release handling, the highest matching version, an explained comparison of two versions and the next major, minor, patch and pre-release versions. Semantic Versioning 2.0.0."
     }
   }
 }

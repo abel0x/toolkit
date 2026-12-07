@@ -437,25 +437,6 @@
     });
   }
 
-  function inferType(value, name = 'Root', seen = new WeakSet()) {
-    if (value === null) return 'null';
-    if (Array.isArray(value)) return `${value.length ? inferType(value[0], `${name}Item`, seen) : 'unknown'}[]`;
-    if (typeof value !== 'object') return typeof value;
-    if (seen.has(value)) return 'unknown'; seen.add(value);
-    const interfaceName = name.replace(/[^a-zA-Z0-9]/g, '') || 'Root';
-    const members = Object.entries(value).map(([key, nested]) => `  ${JSON.stringify(key)}: ${inferType(nested, key.replace(/(^|[_-])(\w)/g, (_, __, char) => char.toUpperCase()), seen)};`);
-    return `{\n${members.join('\n')}\n}`.replace(/^\{/, `/* ${interfaceName} */ {`);
-  }
-
-  function initJsonTypeScript() {
-    render(`<label class="form-label" for="tsInput">JSON input</label><textarea id="tsInput" class="form-control font-mono" rows="12" placeholder='{"user":{"id":1,"name":"Ada"}}'></textarea><button class="btn btn-primary ix-dab43f" id="tsRun">Generate TypeScript</button>${outputArea('tsOutput', 14)}`, () => {
-      $('#tsRun').addEventListener('click', () => {
-        try { $('#tsOutput').value = `type Root = ${inferType(JSON.parse($('#tsInput').value))};`; }
-        catch (error) { toast(`Invalid JSON: ${error.message}`, 'error'); }
-      });
-    });
-  }
-
   function initJsonMarkdown() {
     render(`<label class="form-label" for="markdownJsonInput">JSON array of objects</label><textarea id="markdownJsonInput" class="form-control font-mono" rows="12" placeholder='[{"name":"Ada","role":"Engineer"}]'></textarea><button class="btn btn-primary ix-dab43f" id="markdownJsonRun">Convert to Markdown table</button>${outputArea('markdownJsonOutput', 14)}`, () => {
       $('#markdownJsonRun').addEventListener('click', () => {
@@ -793,7 +774,7 @@
   const initializers = {
     'aes-gcm': initAesGcm, 'rsa-keypair': initRsaKeypair, 'pem-jwk': initPemJwk, 'certificate-inspector': initCertificateInspector, 'totp': initTotp,
     'csp-generator': initCspGenerator, 'curl-builder': initCurlBuilder, 'http-header-analyzer': initHeaderAnalyzer, 'cron-assistant': initCronAssistant,
-    'unix-permissions': initUnixPermissions, 'css-specificity': initCssSpecificity, 'css-clamp': initCssClamp, 'json-to-typescript': initJsonTypeScript,
+    'unix-permissions': initUnixPermissions, 'css-specificity': initCssSpecificity, 'css-clamp': initCssClamp,
     'json-to-markdown': initJsonMarkdown, 'xml-to-json': initXmlJson, 'csv-viewer': initCsvViewer, 'unicode-inspector': initUnicodeInspector,
     'time-zone-converter': initTimeZone, 'date-duration': initDateDuration, 'image-compressor': initImageCompressor, 'sitemap-generator': initSitemapGenerator,
     'color-contrast': initColorContrast

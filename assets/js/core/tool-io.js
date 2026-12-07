@@ -5,7 +5,8 @@
      inputs:  { "#field": "accepted types" }   → "Open file" + drop
      outputs: { "#field": { copy, save, beside } }
        copy   true adds a Copy button (for outputs that had none)
-       save   a file name adds a Download button
+       save   a file name adds a Download button (the output field's
+              data-save-as, when set, names the file instead)
        beside an existing button to sit next to, in its own style;
               without it the buttons go to the right of the label.
    Files are read in this browser and never leave it.
@@ -204,8 +205,10 @@
       button.addEventListener('click', () => {
         const text = contents(output);
         if (!text.trim()) { toast(t('Nothing to download yet.'), 'error'); return; }
-        download(text, options.save);
-        toast(t('Downloaded {{name}}.', { name: options.save }), 'success');
+        // A tool whose output changes kind can name the file in data-save-as.
+        const name = output.dataset.saveAs || options.save;
+        download(text, name);
+        toast(t('Downloaded {{name}}.', { name }), 'success');
       });
       buttons.push(button);
     }

@@ -7,7 +7,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "HTML decoded!": "HTML kodu çözüldü!",
     "HTML encoded!": "HTML kodlandı!",
     "Input is empty": "Girdi boş",
-    "Input is empty.": "Girdi boş.",
-    "Nothing to copy.": "Kopyalanacak bir şey yok."
+    "Input is empty.": "Girdi boş."
   }))
 });

@@ -11,9 +11,13 @@ function tool(slug, prefix, unchecked = []) {
     if (!elements.has(id)) elements.set(id, { value: '', checked: !unchecked.includes(id), style: {}, addEventListener(event, callback) { this[event] = callback; } });
     return elements.get(id);
   } };
-  runInNewContext(readFileSync(new URL('../assets/js/tools/' + slug + '.js', import.meta.url), 'utf8'), {
-    document, TextEncoder, showToast: (...args) => notices.push(args), copyToClipboard() {}, formatBytes: String
-  });
+  const context = { document, TextEncoder, showToast: (...args) => notices.push(args), copyToClipboard() {}, formatBytes: String };
+  context.window = context;
+  // A tool page loads its shared engines first, as the page's script tags do.
+  const scripts = { 'yaml-to-json': ['core/yaml.js'] }[slug] || [];
+  for (const script of [...scripts, `tools/${slug}.js`]) {
+    runInNewContext(readFileSync(new URL('../assets/js/' + script, import.meta.url), 'utf8'), context);
+  }
   return (input) => {
     notices.length = 0;
     document.getElementById(prefix + '-input').value = input;

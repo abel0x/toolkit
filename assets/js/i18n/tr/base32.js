@@ -4,11 +4,9 @@
 
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
-    "Invalid": "Geçersiz",
     "Decoded from Base32!": "Base32 kodu çözüldü!",
     "Input is empty": "Girdi boş",
     "Input is empty.": "Girdi boş.",
-    "Nothing to copy.": "Kopyalanacak bir şey yok.",
     "Invalid Base32 length.": "Base32 uzunluğu geçersiz.",
     "Invalid Base32 character.": "Geçersiz Base32 karakteri.",
     "Decoded bytes are not valid UTF-8.": "Kodu çözülen baytlar geçerli UTF-8 değil."

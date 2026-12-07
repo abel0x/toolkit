@@ -4,7 +4,6 @@
 
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
-    "Unit": "Birim",
     "Remove": "Kaldır",
     "From": "Başlangıç",
     "video": "video",
@@ -13,7 +12,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "No hour of this day is within working hours everywhere.": "Bu günün hiçbir saati her yerde mesai saatine denk gelmiyor.",
     "Working hours everywhere:": "Her yerde mesai saati:",
     "Center": "Ortala",
-    "Line": "Satır",
     "Kind": "Tür",
     "Port": "Port",
     "UTC offset": "UTC farkı",

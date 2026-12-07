@@ -219,7 +219,7 @@ async function inspectTool(bidi, context, baseUrl, tool, issues) {
       write(text);
       copyButton?.click(); saveButton?.click();
       await wait();
-      return { copied: window.__copied, saved: await window.__readSaved(), emptyToasts, text };
+      return { copied: window.__copied, saved: await window.__readSaved(), emptyToasts, text, saveAs: output.dataset.saveAs || '' };
     })()`);
     if (result.missing) { issues.push(`${page}: ${selector} is missing.`); continue; }
     if (options.copy) {
@@ -227,7 +227,7 @@ async function inspectTool(bidi, context, baseUrl, tool, issues) {
       if (!result.emptyToasts.some((toast) => toast.text === 'Nothing to copy')) issues.push(`${page}: copying an empty ${selector} gave no message.`);
     }
     if (options.save) {
-      if (result.saved.length !== 1 || result.saved[0].name !== options.save || result.saved[0].text !== result.text) issues.push(`${page}: Download on ${selector} saved ${JSON.stringify(result.saved)}.`);
+      if (result.saved.length !== 1 || result.saved[0].name !== (result.saveAs || options.save) || result.saved[0].text !== result.text) issues.push(`${page}: Download on ${selector} saved ${JSON.stringify(result.saved)}.`);
       if (!result.emptyToasts.some((toast) => toast.text === 'Nothing to download yet.')) issues.push(`${page}: downloading an empty ${selector} gave no message.`);
     }
     await evaluate(bidi, context, `(() => { window.__copied.length = 0; window.__saved.length = 0; return true; })()`);

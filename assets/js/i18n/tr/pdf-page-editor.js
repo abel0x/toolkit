@@ -6,11 +6,8 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "Media": "Medya",
     "Preview": "Önizle",
-    "Width": "Genişlik",
     "Height": "Yükseklik",
-    "Numbers": "Sayılar",
     "image/png": "resim/png",
-    "Mode": "Mod",
     "Editor": "Editör",
     ".mjs": ".mjs",
     ".pdf": ".pdf",
@@ -22,7 +19,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Pick": "Seç",
     "Delete": "Sil",
     "Restore": "Geri al",
-    "Split": "Böl",
     "Choose a PDF file.": "Bir PDF dosyası seçin.",
     "This is not a PDF this tool can read.": "Bu, aracın okuyabildiği bir PDF değil.",
     "Deleted": "Silindi",
@@ -35,7 +31,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Left": "Sol",
     "Save as": "Kaydetme biçimi",
     "Drop": "Damla",
-    "Note": "Not",
-    "None": "Yok"
+    "Note": "Not"
   }))
 });

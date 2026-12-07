@@ -4,11 +4,7 @@
 
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
-    "Nothing to copy.": "Kopyalanacak bir şey yok.",
-    "Mode": "Mod",
     "Left": "Sol",
-    "Line": "Satır",
-    "Direction": "Yön",
     "JSON has no inf or nan; they are written as strings.": "JSON’da inf ya da nan yoktur; metin olarak yazıldılar.",
     "Control characters are not allowed in comments.": "Yorumlarda denetim karakterlerine izin verilmez.",
     "A carriage return must be followed by a line feed.": "Satır başı karakterinden (CR) sonra satır sonu (LF) gelmeli.",
@@ -32,7 +28,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Expected “=” after the key.": "Anahtardan sonra “=” bekleniyordu.",
     "Inline tables cannot end with a comma.": "Satır içi tablolar virgülle bitemez.",
     "Expected “,” or “}” in the inline table.": "Satır içi tabloda “,” ya da “}” bekleniyordu.",
-    "Expected a value.": "Bir değer bekleniyordu.",
     "Expected “]]”.": "“]]” bekleniyordu.",
     "Expected “]”.": "“]” bekleniyordu.",
     "A TOML document must be a JSON object at the top.": "TOML belgesi en üstte bir JSON nesnesi olmalı.",

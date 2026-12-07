@@ -94,6 +94,105 @@ await withFirefox(async (page) => {
     }
   }
 
+  await check('json-to-typescript', `
+    set('#tsInput', '[{"id": 1, "name": "Ada", "tags": ["x"]}, {"id": 2, "name": null, "score": 9.5}]'); await wait(200);
+    const types = value('#tsOutput');
+    const stats = text('#tsStats');
+    set('#tsStyle', 'type', 'change'); await wait(200);
+    const alias = value('#tsOutput');
+    set('#tsInput', '{"a": 1,}'); await wait(200);
+    return [['optional and nullable fields', types, { includes: 'export interface RootItem {\\n  id: number;\\n  name: string | null;\\n  tags?: string[];\\n  score?: number;\\n}' }],
+      ['array root', types, { includes: 'export type Root = RootItem[];' }], ['type style', alias, { includes: 'export type RootItem = {' }],
+      ['stats', stats, '1 type'], ['trailing comma error', text('#tsError'), { includes: 'Line 1, column 9' }]];`);
+
+  await check('json-to-go', `
+    set('#j2cInput', '{"user_id": 9007199254740993, "html_url": "u", "nick": "a", "tags": [], "pos": {"x": 1.5}}'); await wait(200);
+    const plain = value('#j2cOutput');
+    set('#j2cInput', '[{"a": 1, "b": "x"}, {"a": 2}]'); set('#j2cPointers', true, 'change'); await wait(200);
+    return [['initialisms and int64', plain, { includes: 'UserID  int64  \`json:"user_id"\`' }], ['URL initialism', plain, { includes: 'HTMLURL string' }],
+      ['empty array is any', plain, { includes: '[]any' }], ['nested struct', plain, { includes: 'type Pos struct {\\n\\tX float64 \`json:"x"\`\\n}' }],
+      ['pointer for optional', value('#j2cOutput'), { includes: 'B *string \`json:"b,omitempty"\`' }], ['array root', value('#j2cOutput'), { includes: 'type Root []RootItem' }]];`);
+
+  await check('json-to-rust', `
+    set('#j2cInput', '{"type": "a", "self": 1, "firstName": "A", "extra": null, "items": [{"id": 1}, {"id": 2, "note": "n"}]}'); await wait(200);
+    const serde = value('#j2cOutput');
+    set('#j2cStyle', 'plain', 'change'); await wait(200);
+    return [['raw identifier', serde, { includes: 'pub r#type: String,' }], ['self cannot be raw', serde, { includes: '#[serde(rename = "self")]\\n    pub self_: i64,' }],
+      ['snake case rename', serde, { includes: '#[serde(rename = "firstName")]\\n    pub first_name: String,' }],
+      ['null is Value', serde, { includes: 'pub extra: Option<serde_json::Value>,' }],
+      ['optional skipped', serde, { includes: '#[serde(default, skip_serializing_if = "Option::is_none")]\\n    pub note: Option<String>,' }],
+      ['plain has no serde', value('#j2cOutput').includes('serde('), false]];`);
+
+  await check('json-to-python', `
+    set('#j2cInput', '{"class": "x", "2fa": true, "when": null, "items": [{"n": 1}, {"n": 2.5}]}'); await wait(200);
+    const dataclass = value('#j2cOutput');
+    set('#j2cStyle', 'pydantic', 'change'); await wait(200);
+    const pydantic = value('#j2cOutput');
+    set('#j2cStyle', 'typeddict', 'change'); await wait(200);
+    return [['dataclass', dataclass, { includes: '@dataclass\\nclass Root:' }], ['int and float merge', dataclass, { includes: 'n: float' }],
+      ['keyword field', pydantic, { includes: 'class_: str = Field(alias="class")' }], ['digit field', pydantic, { includes: 'n_2fa: bool = Field(alias="2fa")' }],
+      ['TypedDict keeps odd keys', value('#j2cOutput'), { includes: 'Root = TypedDict("Root", {' }]];`);
+
+  await check('json-to-java', `
+    set('#j2cInput', '{"aB": 1, "xCoord": 2, "isOpen": true, "list": [1, 2]}'); await wait(200);
+    const record = value('#j2cOutput');
+    set('#j2cStyle', 'class', 'change'); await wait(200);
+    const bean = value('#j2cOutput');
+    set('#j2cAnnotations', 'none', 'change'); set('#j2cInput', '{"first-name": "A"}'); await wait(200);
+    return [['record', record, { includes: 'public record Root(' }], ['boxed list', record, { includes: 'List<Long> list' }],
+      ['getter name for xCoord', bean, { includes: '@JsonProperty("xCoord") public long getXCoord()' }],
+      ['boolean getter', bean, { includes: 'public boolean isOpen()' }], ['comment without annotations', value('#j2cOutput'), { includes: '/* "first-name" */ private String firstName;' }],
+      ['file named after root', document.querySelector('#j2cOutput').dataset.saveAs, 'Root.java']];`);
+
+  await check('json-to-csharp', `
+    set('#j2cInput', '{"id": 1, "name": "A", "parent": null, "kids": [{"id": 2}]}'); await wait(200);
+    const stj = value('#j2cOutput');
+    set('#j2cAnnotations', 'newtonsoft', 'change'); set('#j2cStyle', 'record', 'change'); await wait(200);
+    return [['System.Text.Json', stj, { includes: '[JsonPropertyName("name")]\\n    public string Name { get; set; } = default!;' }],
+      ['nullable object', stj, { includes: 'public object? Parent { get; set; }' }], ['nullable context', stj, { includes: '#nullable enable' }],
+      ['Newtonsoft record', value('#j2cOutput'), { includes: '[JsonProperty("id")]\\n    public long Id { get; init; }' }]];`);
+
+  await check('json-to-kotlin', `
+    set('#j2cInput', '{"tags": [], "user_name": "a", "fun": 1}'); await wait(200);
+    const kx = value('#j2cOutput');
+    set('#j2cAnnotations', 'moshi', 'change'); await wait(200);
+    return [['JsonElement import for any items', kx, { includes: 'import kotlinx.serialization.json.JsonElement' }],
+      ['SerialName rename', kx, { includes: '@SerialName("user_name") val userName: String' }], ['keyword in backticks', kx, { includes: 'val \`fun\`: Long' }],
+      ['Moshi adapter', value('#j2cOutput'), { includes: '@JsonClass(generateAdapter = true)' }]];`);
+
+  await check('docker-run-to-compose', `
+    set('#dcInput', 'docker run -d --name web -p 8080:80 -e "GREETING=hello world" -v ./site:/usr/share/nginx/html:ro --restart=always --rm nginx:1.27 nginx -g "daemon off;"'); await wait(200);
+    const compose = value('#dcOutput');
+    const notes = text('#dcNotes');
+    set('#dcInput', 'docker run -e "A=1 nginx'); await wait(200);
+    const quoteError = text('#dcError');
+    set('#dcDirection', 'run', 'change'); set('#dcInput', 'services:\\n  app:\\n    image: myapp\\n    ports: ["80:8080"]\\n    depends_on:\\n      db:\\n        condition: service_healthy\\n  db:\\n    image: postgres:17\\n'); await wait(200);
+    return [['service and image', compose, { includes: 'services:\\n  web:\\n    image: nginx:1.27' }], ['quoted port', compose, { includes: '- "8080:80"' }],
+      ['environment map', compose, { includes: 'GREETING: hello world' }], ['command list', compose, { includes: '- "-g"\\n      - daemon off;' }],
+      ['--rm note', notes, { includes: '--rm has no Compose key' }], ['unclosed quote', quoteError, 'A double quote is not closed.'],
+      ['default network', value('#dcOutput'), { includes: 'docker network create app_default' }],
+      ['service name alias', value('#dcOutput'), { includes: '-p 80:8080 \\\\\\n  --network app_default \\\\\\n  --network-alias app \\\\\\n  myapp' }],
+      ['depends_on order', value('#dcOutput').indexOf('postgres:17') < value('#dcOutput').indexOf('myapp'), true],
+      ['health condition note', text('#dcNotes'), { includes: 'app: docker run does not wait for db (service_healthy)' }],
+      ['saves as a shell script', document.querySelector('#dcOutput').dataset.saveAs, 'docker-run.sh']];`);
+
+  await check('semver-calculator', `
+    set('#svRange', '^0.2.3'); set('#svVersions', '0.2.3\\n0.2.9\\n0.3.0\\n0.2.4-beta.1\\nnope'); await wait(100);
+    const rows = [...document.querySelectorAll('#svResults tr')].map((row) => row.cells[0].textContent + '=' + row.cells[1].textContent);
+    const meaning = text('#svMeaning');
+    const summary = text('#svSummary');
+    set('#svPrerelease', true, 'change'); await wait(100);
+    const withPre = text('#svSummary');
+    set('#svLeft', '1.0.0-alpha.10'); set('#svRight', '1.0.0-alpha.9'); await wait(100);
+    const compare = text('#svCompare');
+    set('#svBump', '1.4.2-rc.1'); set('#svPreid', 'rc'); await wait(100);
+    const bumps = [...document.querySelectorAll('#svBumps tr')].map((row) => row.cells[0].textContent + '=' + row.cells[1].textContent);
+    return [['caret on 0.x', meaning, { includes: '>=0.2.3 <0.3.0-0' }], ['sorted results', rows.slice(0, 4), ['0.3.0=No', '0.2.9=Matches', '0.2.4-beta.1=No', '0.2.3=Matches']],
+      ['invalid version', rows[4], 'nope=Not a valid version'], ['summary', summary, '2 of 4 versions match; the highest is 0.2.9.'],
+      ['include pre-releases', withPre, '3 of 4 versions match; the highest is 0.2.9.'],
+      ['numeric pre-release order', compare, { includes: '1.0.0-alpha.10 > 1.0.0-alpha.9' }],
+      ['bumps from a pre-release', bumps, ['major=2.0.0', 'minor=1.5.0', 'patch=1.4.2', 'premajor=2.0.0-rc.0', 'preminor=1.5.0-rc.0', 'prepatch=1.4.3-rc.0', 'prerelease=1.4.2-rc.2']]];`);
+
   await check('rot13', `
     set('#rot13Input', 'Hello, World! İ 123');
     click('#rot13ApplyBtn');

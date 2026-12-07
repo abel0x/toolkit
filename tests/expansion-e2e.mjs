@@ -19,7 +19,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const expansionTools = [
   'aes-gcm', 'rsa-keypair', 'pem-jwk', 'certificate-inspector', 'totp',
   'csp-generator', 'curl-builder', 'http-header-analyzer', 'cron-assistant',
-  'unix-permissions', 'css-specificity', 'css-clamp', 'json-to-typescript',
+  'unix-permissions', 'css-specificity', 'css-clamp',
   'json-to-markdown', 'xml-to-json', 'csv-viewer', 'unicode-inspector',
   'time-zone-converter', 'date-duration', 'image-compressor',
   'sitemap-generator', 'color-contrast'
@@ -1088,11 +1088,6 @@ const tests = {
     document.querySelector('#clampVmin').value = '320'; document.querySelector('#clampVmax').value = '1280';
     document.querySelector('#clampRun').click();
     return { ok: document.querySelector('#clampOutput').value === 'font-size: clamp(16px, calc(0.8333vw + 13.3333px), 24px);', message: 'clamp() calculation is incorrect.' };`,
-  'json-to-typescript': `
-    document.querySelector('#tsInput').value = '{"user":{"id":1,"active":true}}';
-    document.querySelector('#tsRun').click();
-    const output = document.querySelector('#tsOutput').value;
-    return { ok: output.includes('type Root =') && output.includes('"id": number;') && output.includes('"active": boolean;'), message: 'TypeScript inference is incomplete.' };`,
   'json-to-markdown': `
     document.querySelector('#markdownJsonInput').value = '[{"name":"Ada","note":"a|b"},{"name":"Lin","active":true}]';
     document.querySelector('#markdownJsonRun').click();

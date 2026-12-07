@@ -63,6 +63,7 @@
     "Output": "Çıktı",
     "Result": "Sonuç",
     "Value": "Değer",
+    "Unit": "Birim",
     "Format": "Biçimlendir",
     "Convert": "Dönüştür",
     "Generate": "Oluştur",
@@ -79,10 +80,12 @@
     "Encode": "Kodla",
     "Decode": "Kodu Çöz",
     "Error": "Hata",
+    "Width": "Genişlik",
     "Color": "Renk",
     "Background": "Arka plan",
     "Options": "Seçenekler",
     "Settings": "Ayarlar",
+    "Numbers": "Sayılar",
     "No": "Hayır",
     "To": "Bitiş",
     "Name": "Ad",
@@ -93,9 +96,13 @@
     "URL": "URL",
     "Example": "Örnek",
     "Back": "Geri",
+    "Invalid": "Geçersiz",
     "Copy failed, please copy manually": "Kopyalama başarısız oldu, lütfen elle kopyalayın",
     "Nothing to copy": "Kopyalanacak bir şey yok",
+    "Nothing to copy.": "Kopyalanacak bir şey yok.",
     "Nothing to download": "İndirilecek bir şey yok",
+    "YAML to JSON": "YAML → JSON",
+    "JSON to TypeScript": "JSON’dan TypeScript’e",
     "Encrypt": "Şifrele",
     "Method": "Yöntem",
     "Foreground": "Ön plan",
@@ -120,6 +127,7 @@
     "not": "değil",
     "Compare": "Karşılaştır",
     "Beautify": "Biçimlendir",
+    "Mode": "Mod",
     "Apply": "Uygula",
     "Copy text": "Metni kopyala",
     "Write": "Yazın",
@@ -133,6 +141,7 @@
     ".zip": ".zip",
     ".tar": ".tar",
     ".exe": ".exe",
+    ".java": ".java",
     ".map": ".harita",
     "music": "müzik",
     "app": "uygulama",
@@ -140,12 +149,14 @@
     "Title": "Başlık",
     "Weak": "Zayıf",
     "Good": "İyi",
+    "SMS": "SMS",
     "Margin": "Marj",
     "Show": "Göster",
     "text": "metin",
     "url": "URL",
     "email": "e-posta",
     "phone": "telefon",
+    "sms": "SMS",
     "Parse": "Ayrıştır",
     "Build": "Oluştur",
     "Count": "Sayı",
@@ -155,14 +166,35 @@
     "hex": "onaltılık",
     "base64": "base64",
     "base64url": "base64url",
+    "alpha": "alfa",
     "custom": "özel",
+    "dataclasses": "dataclass’lar",
+    "Types": "Tipler",
+    "Serialization": "Serileştirme",
+    "Some whole numbers are too large for a JavaScript number; read them as strings or BigInt.": "Bazı tam sayılar JavaScript sayısına sığmayacak kadar büyük; onları metin ya da BigInt olarak okuyun.",
+    "1 type": "1 tip",
+    "A string contains a raw control character; escape it.": "Bir metin ham bir denetim karakteri içeriyor; kaçış dizisiyle yazın.",
+    "A string has an invalid escape.": "Bir metinde geçersiz bir kaçış dizisi var.",
+    "The JSON is nested too deeply.": "JSON çok derin iç içe.",
+    "Expected a key in double quotes.": "Çift tırnak içinde bir anahtar bekleniyordu.",
+    "Expected “:” after the key.": "Anahtardan sonra “:” bekleniyordu.",
+    "Expected “,” or “}”.": "“,” ya da “}” bekleniyordu.",
+    "Expected “,” or “]”.": "“,” ya da “]” bekleniyordu.",
+    "The JSON ends too early.": "JSON erken bitiyor.",
+    "Unexpected text after the JSON value.": "JSON değerinden sonra beklenmeyen metin var.",
+    "Code": "Kod",
+    "Compose file": "Compose dosyası",
+    "Matches": "Uyuyor",
+    "Docker Run to Compose": "Docker Run’dan Compose’a",
     "Small": "Küçük",
     "Night": "Gece",
+    "Where": "Konum",
     "Style": "Biçim",
     "Row": "Satır",
     "empty": "boş",
     "Pages": "Sayfalar",
     "all": "tümü",
+    "Split": "Böl",
     "page": "sayfa",
     "pages": "sayfa",
     "Page": "Sayfa",
@@ -170,13 +202,18 @@
     "Hard": "Sert",
     "Box": "Kutu",
     "Item": "Öğe",
+    "Line": "Satır",
+    "Direction": "Yön",
     "line": "satır",
     "column": "sütun",
+    "Expected a value.": "Bir değer bekleniyordu.",
     "Header": "Başlık",
     "Payload": "Yük",
     "Secret": "Gizli anahtar",
+    "Database": "Veritabanı",
     "Values": "Değerler",
     "Address range": "Adres aralığı",
+    "Inside": "İçinde:",
     "Service": "Servis",
     "Use": "Kullanım",
     "Key:": "Anahtar:",
@@ -198,15 +235,43 @@
     "Cargo manifest": "Cargo bildirimi",
     "Settings with mistakes": "Hatalı ayarlar",
     "Compare with the example": "Örnekle karşılaştır",
+    "Weather report": "Hava durumu raporu",
+    "Database and web server": "Veritabanı ve web sunucusu",
+    "Compose file to commands": "Compose dosyasından komutlara",
+    "Caret range": "Şapka aralığı",
+    "Release candidates": "Sürüm adayları",
     "Visa test card": "Visa test kartı",
     "Troy example": "Troy örneği",
     "American Express test card": "American Express test kartı",
     "Mistyped Mastercard": "Yanlış yazılmış Mastercard",
     "Image": "Görsel",
     "Make": "Marka",
+    "Model": "Model",
+    "A string is not closed.": "Bir dize kapatılmamış.",
+    "Tabs cannot be used for indentation.": "Girintide sekme karakteri kullanılamaz.",
+    "Invalid escape in a double-quoted string.": "Çift tırnaklı dizede geçersiz kaçış dizisi.",
+    "A quoted string is not closed.": "Tırnaklı bir dize kapatılmamış.",
+    "A [ list is not closed.": "Bir [ listesi kapatılmamış.",
+    "Expected , or ] in a [ list.": "[ listesinde , ya da ] bekleniyordu.",
+    "A { mapping is not closed.": "Bir { eşlemesi kapatılmamış.",
+    "Expected , or } in a { mapping.": "{ eşlemesinde , ya da } bekleniyordu.",
+    "Unexpected text after a value.": "Bir değerden sonra beklenmeyen metin.",
+    "A [ or { collection is not closed.": "Bir [ ya da { koleksiyonu kapatılmamış.",
+    "Unexpected text after a quoted string.": "Tırnaklı bir dizeden sonra beklenmeyen metin.",
+    "A value continues on a line that looks like a key or list item.": "Bir değer, anahtar ya da liste öğesine benzeyen bir satırda devam ediyor.",
+    "Unsupported block scalar header.": "Desteklenmeyen çok satırlı metin başlığı.",
+    "The document is nested too deeply.": "Belge çok derin iç içe geçmiş.",
+    "Complex keys (?) are not supported.": "Karmaşık anahtarlar (?) desteklenmiyor.",
+    "Unexpected indentation.": "Beklenmeyen girinti.",
+    "Expected \"key: value\".": "\"anahtar: değer\" bekleniyordu.",
+    "Anchors, aliases and tags on keys are not supported.": "Anahtarlarda çapa, takma ad ve etiket desteklenmiyor.",
+    "<< must merge a mapping or a list of mappings.": "<< bir eşlemeyi ya da eşleme listesini birleştirmelidir.",
+    "Unexpected content; check the indentation.": "Beklenmeyen içerik; girintiyi kontrol edin.",
     "Tree": "Ağaç",
     "Tab": "Sekme",
     "View": "Görünüm",
+    "Lines": "Satırlar",
+    "NFD": "NFD",
     "rem": "rem",
     "Browser": "Tarayıcı",
     "Linux": "Linux",
@@ -342,6 +407,7 @@
     "Secret recipe": "Gizli tarif",
     "Locked diary": "Kilitli günlük",
     "Turkish": "Türkçe",
+    "Quote": "Alıntı",
     "Short": "Kısa",
     "Long": "Uzun",
     "Punctuation": "Noktalama işaretleri",
@@ -350,6 +416,7 @@
     "Second": "Saniye",
     "Seconds": "Saniye",
     "Space": "Boşluk",
+    "None": "Yok",
     "Version": "Sürüm",
     "Pass": "Geçti",
     "English": "İngilizce",
@@ -649,6 +716,64 @@
     if (match) return `${match[1]} (${match[2]} host) sığmıyor: ${match[3]} içinde bir /${match[4]} için yer kalmadı.`;
     match = key.match(/^(.+) of (.+) addresses used\.$/);
     if (match) return `${match[2]} adresten ${match[1]} tanesi kullanıldı.`;
+    match = key.match(/^(\d+) types$/);
+    if (match) return `${match[1]} tip`;
+    match = key.match(/^(\d+) services$/);
+    if (match) return `${match[1]} servis`;
+    match = key.match(/^Line (\d+), column (\d+): (.+)$/);
+    if (match) return `Satır ${match[1]}, sütun ${match[2]}: ${t(match[3])}`;
+    match = key.match(/^(.+) copied!$/);
+    if (match && match[1] !== 'Image' && match[1] !== 'Result') return `${t(match[1])} kopyalandı!`;
+    match = key.match(/^(-{1,2}[\w-]+) needs a value\.$/);
+    if (match) return `${match[1]} bir değer ister.`;
+    match = key.match(/^Unknown option (-{1,2}[\w-]+)\.$/);
+    if (match) return `Bilinmeyen seçenek: ${match[1]}.`;
+    match = key.match(/^--ulimit (.+) needs name=soft\[:hard\]\.$/);
+    if (match) return `--ulimit ${match[1]} ad=yumuşak[:sert] biçiminde olmalı.`;
+    match = key.match(/^--mount (.+) has no target\.$/);
+    if (match) return `--mount ${match[1]} bir hedef (target) belirtmiyor.`;
+    match = key.match(/^-v (.+) makes an anonymous volume; Compose keeps it as is\.$/);
+    if (match) return `-v ${match[1]} adsız bir birim oluşturur; Compose onu olduğu gibi korur.`;
+    match = key.match(/^(--[\w-]+) has no Compose key and was left out\.$/);
+    if (match) return `${match[1]} seçeneğinin Compose karşılığı yok ve eklenmedi.`;
+    match = key.match(/^(\d+) lines that are not docker run were skipped\.$/);
+    if (match) return `docker run olmayan ${match[1]} satır atlandı.`;
+    match = key.match(/^(.+): docker run can set aliases and addresses on the first network only\.$/);
+    if (match) return `${match[1]}: docker run takma adları ve adresleri yalnızca ilk ağda ayarlayabilir.`;
+    match = key.match(/^(.+): docker run joins one network at a time before Docker 25; with an older engine, run docker network connect for the others\.$/);
+    if (match) return `${match[1]}: Docker 25’ten önce docker run tek bir ağa katılır; eski bir sürümde diğerleri için docker network connect çalıştırın.`;
+    match = key.match(/^(.+): stop_grace_period (.+) needs whole seconds for --stop-timeout\.$/);
+    if (match) return `${match[1]}: --stop-timeout için stop_grace_period ${match[2]} tam saniye olmalı.`;
+    match = key.match(/^(.+): --entrypoint takes one program; its arguments were moved before the command\.$/);
+    if (match) return `${match[1]}: --entrypoint tek bir program alır; argümanları komutun önüne taşındı.`;
+    match = key.match(/^(.+): build the image first \((.+)\)\.$/);
+    if (match) return `${match[1]}: önce imajı derleyin (${match[2]}).`;
+    match = key.match(/^(.+): has no image\.$/);
+    if (match) return `${match[1]}: imaj belirtilmemiş.`;
+    match = key.match(/^(.+): (\w+) has no docker run option and was left out\.$/);
+    if (match) return `${match[1]}: ${match[2]} için docker run seçeneği yok ve eklenmedi.`;
+    match = key.match(/^(.+): docker run does not wait for (.+) \((\w+)\); start it when (.+) is ready\.$/);
+    if (match) return `${match[1]}: docker run, ${match[2]} için beklemez (${match[3]}); ${match[4]} hazır olunca başlatın.`;
+    match = key.match(/^(.+): deploy settings other than resources were left out\.$/);
+    if (match) return `${match[1]}: resources dışındaki deploy ayarları eklenmedi.`;
+    match = key.match(/^(\d+) of (\d+) versions match; the highest is (.+)\.$/);
+    if (match) return `${match[2]} sürümden ${match[1]} tanesi uyuyor; en yükseği ${match[3]}.`;
+    match = key.match(/^None of the (\d+) versions match\.$/);
+    if (match) return `${match[1]} sürümün hiçbiri uymuyor.`;
+    match = key.match(/^(.+) is not a valid version\.$/);
+    if (match) return `${match[1]} geçerli bir sürüm değil.`;
+    match = key.match(/^The (major|minor|patch) numbers differ: (\d+) and (\d+)\.$/);
+    if (match) return `${match[1]} numaraları farklı: ${match[2]} ve ${match[3]}.`;
+    match = key.match(/^Pre-release identifier (\d+) differs: (\d+) and (\d+) compare as numbers\.$/);
+    if (match) return `${match[1]}. ön sürüm tanımlayıcısı farklı: ${match[2]} ve ${match[3]} sayı olarak karşılaştırılır.`;
+    match = key.match(/^Pre-release identifier (\d+) differs: a number comes before text\.$/);
+    if (match) return `${match[1]}. ön sürüm tanımlayıcısı farklı: sayı, metinden önce gelir.`;
+    match = key.match(/^Pre-release identifier (\d+) differs: “(.*)” and “(.*)” compare as text \(ASCII order\)\.$/);
+    if (match) return `${match[1]}. ön sürüm tanımlayıcısı farklı: “${match[2]}” ve “${match[3]}” metin olarak (ASCII sırasıyla) karşılaştırılır.`;
+    match = key.match(/^“(.*)” is not a version\.$/);
+    if (match) return `“${match[1]}” bir sürüm değil.`;
+    match = key.match(/^“(.*)” has a pre-release but not a full version\.$/);
+    if (match) return `“${match[1]}” bir ön sürüm içeriyor ama tam bir sürüm değil.`;
     match = key.match(/^(\d+) matches?$/);
     if (match) return `${match[1]} eşleşme`;
     match = key.match(/^Group (\d+)$/);

@@ -4,11 +4,9 @@
 
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
-    "Invalid": "Geçersiz",
     "Decoded from hex!": "Hex kodu çözüldü!",
     "Input is empty": "Girdi boş",
     "Input is empty.": "Girdi boş.",
-    "Nothing to copy.": "Kopyalanacak bir şey yok.",
     "Decoded bytes are not valid UTF-8.": "Kodu çözülen baytlar geçerli UTF-8 değil.",
     "Hex string length must be even.": "Hex dizgesinin uzunluğu çift olmalıdır.",
     "Invalid hex characters found.": "Geçersiz hex karakterleri bulundu."

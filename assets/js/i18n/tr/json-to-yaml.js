@@ -4,9 +4,7 @@
 
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
-    "Invalid": "Geçersiz",
     "Converted to YAML!": "YAML’ye dönüştürüldü!",
-    "Nothing to copy.": "Kopyalanacak bir şey yok.",
     "Please enter JSON.": "Lütfen JSON girin."
   }))
 });

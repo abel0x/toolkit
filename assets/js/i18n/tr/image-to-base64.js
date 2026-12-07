@@ -5,7 +5,6 @@
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "Preview": "Önizle",
-    "Width": "Genişlik",
     "Height": "Yükseklik",
     "Reader": "Okuyucu",
     "Please select an image file": "Lütfen bir görüntü dosyası seçin",

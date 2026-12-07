@@ -10,7 +10,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Generate Hash": "Hash Oluştur",
     "Hashing…": "Hash oluşturuluyor…",
     "Verifying…": "Doğrulanıyor…",
-    "Invalid": "Geçersiz",
     "Enter a password first": "Önce bir parola girin",
     "Enter both password and hash": "Parolayı ve hash değerini girin",
     "Invalid bcrypt hash format": "Geçersiz bcrypt hash biçimi",

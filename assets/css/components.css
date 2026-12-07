@@ -1045,6 +1045,7 @@ input[type="range"]:focus { outline: none; }
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  white-space: nowrap;
   padding: 0.2rem 0.65rem;
   border-radius: 20px;
   font-size: 0.73rem;
