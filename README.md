@@ -27,9 +27,10 @@ Toolkit is a static collection of developer utilities for the everyday work that
 - After the first successful load the service worker has cached the site, so the tools keep working without a network connection.
 - <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>K</kbd> searches the whole catalogue from any page, and <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Enter</kbd> in a tool's field runs the tool. <kbd>?</kbd> lists the shortcuts a page answers to.
 - The interface is in English and Turkish. Every page also has a Turkish address under `/tr/` (for example `/toolkit/tr/tools/base64.html`) with Turkish titles and descriptions for search engines. The language menu switches between the two, and the choice is remembered in that browser: a visitor who chose Turkish and opens an English address is sent to its Turkish page. English pages do not download the Turkish dictionaries.
+- Two dark themes: Graphite (the default) and Midnight, a deep blue. The moon or stone button in the header switches them, and the choice is remembered in that browser.
 - There are no accounts, no backend, no analytics, and no stored tool input.
 
-> A small amount of interface state is stored locally: the selected language, the recently opened tools, and Typing Speed Test preferences (personal bests only if you opt in). The [privacy page](https://abel0x.github.io/toolkit/privacy/) lists every item by name; tool input, typed text, generated results, and opened files are never persisted.
+> A small amount of interface state is stored locally: the selected language, the colour theme (only when Midnight is chosen), the recently opened tools, and Typing Speed Test preferences (personal bests only if you opt in). The [privacy page](https://abel0x.github.io/toolkit/privacy/) lists every item by name; tool input, typed text, generated results, and opened files are never persisted.
 
 ## Tool catalogue
 
@@ -48,17 +49,17 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Web Utilities | 11 | URL, meta tags, CSP, cURL, HTTP headers, sitemap |
 | Media | 14 | Image conversion, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon |
 
-### Latest release: 1.12.1
+### Latest release: 1.13.0
+
+A second theme, **Midnight**, a deep blue beside the default Graphite. The button in the header switches them (a stone for Graphite, a moon for Midnight), and every page opens in the chosen theme without a flash.
+
+### 1.12.1
 
 The home page now has a **Recently used** tab beside "New in Toolkit", with the last eight tools you opened and a Clear button. It reads the list the tool finder already kept in your browser.
 
 ### 1.12.0
 
 Eight new tools: **JSON to Go, Rust, Python, Java, C# and Kotlin** on one engine with JSON to TypeScript, a **Docker Run to Compose** converter that works both ways, and a **Semver Calculator** that matches npm ranges exactly. Eight more tools gained a "Try a sample" button.
-
-### 1.11.2
-
-New **Data** and **CSS & Color** categories split up Dev Tools, which held 36 tools; the category tabs now come from the catalogue and always stay in view.
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 
@@ -89,6 +90,12 @@ Earlier releases are described in the [changelog](CHANGELOG.md).
     <td width="50%" valign="top">
       <img src="assets/images/Turkish.webp" alt="The Turkish JSON formatter page" />
       <p align="center"><strong>Türkçe</strong><br />Every page has a Turkish address under <code>/tr/</code>.</p>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <img src="assets/images/Theme.webp" alt="The Toolkit home page split in two: Graphite on the left, Midnight on the right" width="100%" />
+      <p align="center"><strong>Themes</strong><br />Graphite (left) and Midnight (right). The button in the header switches them.</p>
     </td>
   </tr>
   <tr>
@@ -205,15 +212,18 @@ node tests/turkish-seo-audit.mjs
 # Open /tr/ pages in Firefox: static Turkish copy matching the runtime, forced Turkish, the Turkish-preference redirect, URL-based language switching, every tool's script with no English left that its Turkish pack should cover, and word lists.
 node tests/turkish-pages-e2e.mjs
 
-# Check semantic landmarks, label references, focus-order hazards, live regions, and token contrast.
+# Check semantic landmarks, label references, focus-order hazards, live regions, and token contrast in both themes.
 node tests/accessibility-audit.mjs
 
-# Run axe-core (WCAG 2.2 A/AA and best practices) on every English and Turkish page in Firefox, on desktop and a phone, and with the tool finder and shortcut help open. axe-core is test-only; CI pins the same version.
+# Run axe-core (WCAG 2.2 A/AA and best practices) on every English and Turkish page in Firefox, on desktop and a phone, in the Midnight theme, and with the tool finder and shortcut help open. axe-core is test-only; CI pins the same version.
 npm install --no-save --no-package-lock axe-core@4.14.0
 node tests/axe-audit.mjs
 
 # Smoke-test all 129 tool pages and the licence and privacy pages in Firefox across desktop and mobile layouts, in English and Turkish, including aligned headers, breadcrumbs and related-tools rows, file and copy buttons that stay out of side-by-side layouts, the language menu, English pages free of Turkish dictionaries, accessible control names, example starters that each produce a result, and the Ctrl+Enter run shortcut.
 node tests/tool-pages-e2e.mjs
+
+# Check that every page applies the stored theme before it paints, and that the header button switches, remembers and names it across reloads, tool, Turkish and 404 pages and other tabs.
+node tests/theme-e2e.mjs
 
 # Press "?" with real keys on every kind of page, share twelve tools as links and reopen them, refuse broken or hostile links, and check that no shared input reaches the server.
 node tests/shortcuts-share-e2e.mjs
@@ -266,7 +276,7 @@ toolkit/
           features/             # Expansion tools and typing test styles
           tools/                # Rules for a single tool page
       js/
-          core/                 # Navigation, i18n, finder, file I/O, share links, JSON and YAML engines
+          core/                 # Navigation, theme, i18n, finder, file I/O, share links, JSON and YAML engines
           i18n/tr/              # Turkish string packs for tr/ (generated)
           pages/                # Page-specific controllers
           tools/                # Tool implementations

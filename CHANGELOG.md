@@ -2,6 +2,32 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.13.0] - 2026-12-09
+
+A second theme: Midnight, a deep blue beside the default Graphite.
+
+![The Toolkit home page split in two: Graphite on the left, Midnight on the right](https://raw.githubusercontent.com/abel0x/toolkit/main/assets/images/Theme.webp)
+
+### Added
+
+- **Midnight theme:** a dark blue theme with slate text and borders, alongside Graphite, which stays the default. A button in the header switches them; its icon shows the theme in use (a stone for Graphite, a moon for Midnight) and its name says it ("Theme: Graphite", "Tema: Grafit"). The choice is kept in this browser as `toolkit-theme`, only while Midnight is on, and other open tabs follow it. A small script in every page's `<head>` applies it before the stylesheets load, so a page never flashes in the other theme, and the browser bar colour follows it.
+
+### Changed
+
+- **Colour tokens:** every translucent white and black in the stylesheets is now drawn from two tokens, `--tint` and `--shade`, and toasts and menus mix their colour with the surface, so one block of tokens restyles the whole site. Colours a few tools set from JavaScript use the tokens too, and references to tokens that did not exist now point at real ones.
+- **Privacy page:** lists `toolkit-theme`.
+- **Header on the smallest phones:** below 360 px wide the logo stands without the word "Toolkit", so it never touches the header buttons; the link keeps its name.
+
+### Fixed
+
+- **Checkboxes:** the tick of a checked box was white on a light grey box and could hardly be seen; it now uses the accent text colour.
+- **Faint text:** table headings in Image Dimensions and Image Metadata, and the "No parameters" notes in URL Parser and Query String, used a fixed translucent white; they now use the muted text colour, which meets the 4.5:1 contrast minimum in both themes.
+
+### Tests
+
+- A new theme suite checks that all 265 pages load the theme script before their stylesheets, and in Firefox that the switch persists across reloads and tool, Turkish and 404 pages, follows other tabs, updates the icon, name and browser bar colour, and fits a 320 px header.
+- The axe audit also runs every English page and every interactive state in Midnight; the contrast audit checks the text, status and button colours of both themes against the page and card backgrounds.
+
 ## [1.12.1] - 2026-12-07
 
 The home page remembers the tools you used.
