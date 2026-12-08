@@ -59,7 +59,7 @@
       const ext = val.replace(/^\./, '');
       const mime = MIME_MAP[ext];
       if (mime) {
-        html = `<div class="mime-result-item"><span class="mime-ext">.${escapeHTML(ext)}</span><span class="mime-arrow">→</span><code class="mime-type">${escapeHTML(mime)}</code></div>`;
+        html = `<div class="mime-result-item"><span class="mime-ext">.${escapeHTML(ext)}</span><span class="mime-arrow" aria-hidden="true">→</span><code class="mime-type">${escapeHTML(mime)}</code></div>`;
       } else {
         html = `<p class="ix-e9225e">No MIME type found for extension ".${escapeHTML(ext)}".</p>`;
       }
@@ -67,7 +67,7 @@
       const mime = val;
       const exts = REVERSE_MAP[mime];
       if (exts && exts.length > 0) {
-        html = `<div class="mime-result-item"><code class="mime-type">${escapeHTML(mime)}</code><span class="mime-arrow">→</span><span class="mime-exts">${exts.map(e => `<em>.${escapeHTML(e)}</em>`).join(', ')}</span></div>`;
+        html = `<div class="mime-result-item"><code class="mime-type">${escapeHTML(mime)}</code><span class="mime-arrow" aria-hidden="true">→</span><span class="mime-exts">${exts.map(e => `<em>.${escapeHTML(e)}</em>`).join(', ')}</span></div>`;
       } else {
         html = `<p class="ix-e9225e">No extensions found for MIME type "${escapeHTML(mime)}".</p>`;
       }
