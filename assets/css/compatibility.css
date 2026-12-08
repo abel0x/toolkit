@@ -16,7 +16,7 @@
   outline: none;
   resize: vertical;
   color: var(--text-primary);
-  background: rgba(0, 0, 0, 0.35);
+  background: rgb(var(--shade) / 0.35);
   font-family: var(--font-mono);
   font-size: 0.88rem;
   transition: border-color var(--transition), box-shadow var(--transition);
@@ -24,16 +24,16 @@
 
 .form-control::placeholder { color: var(--text-muted); }
 .form-control:focus {
-  border-color: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
+  border-color: rgb(var(--tint) / 0.2);
+  box-shadow: 0 0 0 3px rgb(var(--tint) / 0.05);
 }
 
 textarea.form-control { min-height: 120px; line-height: 1.65; }
 .form-control[readonly] {
   cursor: default;
-  border-color: rgba(255, 255, 255, 0.06);
+  border-color: rgb(var(--tint) / 0.06);
   color: var(--text-code);
-  background: rgba(255, 255, 255, 0.015);
+  background: rgb(var(--tint) / 0.015);
 }
 
 .form-label {
@@ -67,7 +67,7 @@ textarea.form-control { min-height: 120px; line-height: 1.65; }
 }
 
 .btn-primary:hover,
-.btn.btn-primary:hover { background: #ffffff; }
+.btn.btn-primary:hover { background: var(--accent-hover); }
 
 .btn-secondary,
 .btn.btn-secondary {
@@ -78,22 +78,22 @@ textarea.form-control { min-height: 120px; line-height: 1.65; }
 
 .btn-secondary:hover,
 .btn.btn-secondary:hover {
-  border-color: rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.14);
+  border-color: rgb(var(--tint) / 0.2);
+  background: rgb(var(--tint) / 0.14);
 }
 
 .btn-ghost,
 .btn.btn-ghost {
   border: 1px solid var(--border);
   color: var(--text-secondary);
-  background: rgba(255, 255, 255, 0.05);
+  background: rgb(var(--tint) / 0.05);
 }
 
 .btn-ghost:hover,
 .btn.btn-ghost:hover {
-  border-color: rgba(255, 255, 255, 0.15);
+  border-color: rgb(var(--tint) / 0.15);
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.1);
+  background: rgb(var(--tint) / 0.1);
 }
 
 .btn-sm,
@@ -106,7 +106,7 @@ textarea.form-control { min-height: 120px; line-height: 1.65; }
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   color: var(--text-code);
-  background: rgba(0, 0, 0, 0.35);
+  background: rgb(var(--shade) / 0.35);
   font-family: var(--font-mono);
   font-size: 0.87rem;
   line-height: 1.65;
@@ -133,10 +133,10 @@ textarea.form-control { min-height: 120px; line-height: 1.65; }
   justify-content: center;
   gap: 0.65rem;
   padding: 3rem 2rem;
-  border: 2px dashed rgba(255, 255, 255, 0.12);
+  border: 2px dashed rgb(var(--tint) / 0.12);
   border-radius: var(--radius-lg);
   color: var(--text-secondary);
-  background: rgba(0, 0, 0, 0.3);
+  background: rgb(var(--shade) / 0.3);
   cursor: pointer;
   text-align: center;
   transition: border-color var(--transition), background var(--transition), color var(--transition);
@@ -145,19 +145,19 @@ textarea.form-control { min-height: 120px; line-height: 1.65; }
 .drop-zone:hover,
 .drop-zone.drag-over,
 .drop-zone.dragover {
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: rgb(var(--tint) / 0.2);
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.02);
+  background: rgb(var(--tint) / 0.02);
 }
 
 .badge {
   display: inline-flex;
   align-items: center;
   padding: 0.18rem 0.6rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgb(var(--tint) / 0.1);
   border-radius: 999px;
   color: var(--accent);
-  background: rgba(255, 255, 255, 0.06);
+  background: rgb(var(--tint) / 0.06);
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -173,7 +173,7 @@ textarea.form-control { min-height: 120px; line-height: 1.65; }
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   color: var(--text-secondary);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgb(var(--tint) / 0.04);
   font-size: 0.84rem;
   line-height: 1.55;
 }
@@ -181,7 +181,7 @@ textarea.form-control { min-height: 120px; line-height: 1.65; }
 .alert-warning { border-color: rgba(227, 179, 65, 0.25); color: var(--yellow); background: rgba(227, 179, 65, 0.07); }
 .alert-success { border-color: rgba(62, 207, 142, 0.25); color: var(--green); background: rgba(62, 207, 142, 0.07); }
 .alert-danger { border-color: rgba(248, 113, 113, 0.25); color: var(--red); background: rgba(248, 113, 113, 0.07); }
-.alert-info { border-color: rgba(255, 255, 255, 0.11); color: var(--accent); background: rgba(255, 255, 255, 0.035); }
+.alert-info { border-color: rgb(var(--tint) / 0.11); color: var(--accent); background: rgb(var(--tint) / 0.035); }
 
 /* Defensive layout rules for the legacy pages.  Their markup predates the
    shared component system, so long values and paired inputs need an explicit
@@ -199,7 +199,7 @@ textarea.form-control { min-height: 120px; line-height: 1.65; }
   max-width: 100%;
   overscroll-behavior-inline: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.175) transparent;
+  scrollbar-color: rgb(var(--tint) / 0.175) transparent;
 }
 
 .table-scroll:focus-visible {

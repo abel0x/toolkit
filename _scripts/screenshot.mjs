@@ -12,7 +12,7 @@
    function in the page; what it returns is printed. Firefox is driven through
    WebDriver BiDi, as in tests/browser-session.mjs. */
 import { spawn } from 'node:child_process';
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -35,7 +35,13 @@ for (let attempt = 0; attempt < 100 && !socket; attempt += 1) {
     await sleep(150);
   }
 }
-if (!socket) { firefox.kill(); throw new Error('Firefox did not start.'); }
+// Stop Firefox and delete its throwaway profile, or every run leaves one behind.
+async function shutDown() {
+  firefox.kill();
+  if (firefox.exitCode === null && firefox.signalCode === null) await new Promise((resolve) => firefox.once('exit', resolve));
+  await rm(profile, { recursive: true, force: true });
+}
+if (!socket) { await shutDown(); throw new Error('Firefox did not start.'); }
 let id = 0;
 const waiting = new Map();
 socket.onmessage = (event) => {
@@ -62,5 +68,5 @@ try {
 } finally {
   try { await call('session.end', {}); } catch { /* already closed */ }
   socket.close();
-  firefox.kill();
+  await shutDown();
 }

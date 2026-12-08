@@ -30,10 +30,15 @@
   --bg-card:     #111111;
 
   /* Accent */
-  --accent:      #ededed;
-  --accent-dim:  rgba(255, 255, 255, 0.08);
-  --accent-ring: rgba(255, 255, 255, 0.16);
-  --accent-text: #0a0a0a;
+  --accent:       #ededed;
+  --accent-hover: #ffffff;
+  --accent-dim:   rgba(255, 255, 255, 0.08);
+  --accent-ring:  rgba(255, 255, 255, 0.16);
+  --accent-text:  #0a0a0a;
+
+  /* Overlay channels: rgb(var(--tint) / 0.06) lightens, rgb(var(--shade) / 0.4) darkens */
+  --tint:  255 255 255;
+  --shade: 0 0 0;
 
   /* Status */
   --green:  #3ecf8e;
@@ -46,6 +51,7 @@
   --text-muted:     #8f8f8f;
   --control-muted:  #6b6b6b;
   --text-code:      #ededed;
+  --text-strong:    #ffffff;
 
   /* Borders */
   --border:       #262626;
@@ -70,6 +76,34 @@
 
   /* Shadows */
   --shadow-card: none;
+}
+
+/* Midnight: the same layout on deep navy. theme.js sets data-theme from the
+   visitor's choice before the page paints. Status colours stay as they are. */
+:root[data-theme="midnight"] {
+  --bg-base:     #0b1120;
+  --bg-surface:  #0f172a;
+  --bg-elevated: #162033;
+  --bg-card:     #0f172a;
+
+  --accent:       #e2e8f0;
+  --accent-hover: #f8fafc;
+  --accent-dim:   rgba(148, 163, 184, 0.10);
+  --accent-ring:  rgba(148, 163, 184, 0.22);
+  --accent-text:  #0b1120;
+
+  --tint:  226 232 240;
+  --shade: 2 6 23;
+
+  --text-primary:   #e2e8f0;
+  --text-secondary: #a3b0c2;
+  --text-muted:     #8b98ab;
+  --control-muted:  #64748b;
+  --text-code:      #e2e8f0;
+  --text-strong:    #f8fafc;
+
+  --border:       #1e293b;
+  --border-hover: #334155;
 }
 
 /* 2. Reset & Base */
@@ -118,7 +152,7 @@ button   { font-family: inherit; }
 
 /* 5. Selection */
 ::selection {
-  background: rgba(255, 255, 255, 0.125);
+  background: rgb(var(--tint) / 0.125);
   color: var(--text-primary);
 }
 
@@ -126,10 +160,10 @@ button   { font-family: inherit; }
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg-base); }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.12);
+  background: rgb(var(--tint) / 0.12);
   border-radius: 6px;
 }
-::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.15); }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--tint) / 0.15); }
 
 /* 7. Focus & Accessibility */
 :focus-visible {

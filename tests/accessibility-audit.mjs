@@ -102,10 +102,23 @@ const reducedMotionBlock = typingCss.slice(typingCss.indexOf('@media (prefers-re
 assert(reducedMotionBlock.includes('animation: none !important; transition: none !important;'),
   'Typing-test reduced-motion styles must fully disable caret and stream motion.');
 
-const background = token(coreCss, 'bg-base');
-for (const name of ['text-primary', 'text-secondary', 'text-muted', 'accent', 'green', 'yellow', 'red']) {
-  assert(contrast(token(coreCss, name), background) >= 4.5,
-    `${name} does not meet the 4.5:1 text contrast baseline against the base background.`);
+// Both themes: Graphite is the :root default, Midnight overrides some tokens
+// in :root[data-theme="midnight"] and inherits the rest.
+const midnightBlock = coreCss.match(/:root\[data-theme="midnight"\]\s*\{([^}]*)\}/);
+assert(midnightBlock, 'core.css must define the Midnight theme block.');
+const themes = {
+  Graphite: (name) => token(coreCss, name),
+  Midnight: (name) => (new RegExp(`--${name}\\s*:`).test(midnightBlock[1]) ? token(midnightBlock[1], name) : token(coreCss, name))
+};
+for (const [theme, value] of Object.entries(themes)) {
+  for (const surface of ['bg-base', 'bg-surface']) {
+    for (const name of ['text-primary', 'text-secondary', 'text-muted', 'accent', 'green', 'yellow', 'red']) {
+      assert(contrast(value(name), value(surface)) >= 4.5,
+        `${theme}: ${name} does not meet the 4.5:1 text contrast baseline against ${surface}.`);
+    }
+  }
+  assert(contrast(value('accent-text'), value('accent')) >= 4.5,
+    `${theme}: text on accent buttons does not meet the 4.5:1 contrast baseline.`);
 }
 
 console.log(`Accessibility audit passed: ${pages.length} pages, static and dynamic file controls, semantic landmarks, labels, focus order, live-region values, and colour contrast.`);

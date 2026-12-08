@@ -77,7 +77,7 @@
         : isValid ? getVersionDesc(ver) : null;
 
       var row = document.createElement('div');
-      row.style.cssText = 'display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.6rem .75rem;border-radius:.5rem;background:var(--surface-2, rgba(255,255,255,.03));';
+      row.style.cssText = 'display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.6rem .75rem;border-radius:.5rem;background:rgb(var(--tint) / .03);';
 
       var badge = document.createElement('span');
       badge.className = 'status-badge ' + (isValid ? 'valid' : 'invalid');

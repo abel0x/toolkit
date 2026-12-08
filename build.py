@@ -676,6 +676,23 @@ _NAV_START = '<!-- NAV:START -->'
 _NAV_END   = '<!-- NAV:END -->'
 
 
+# The chosen colour theme is applied before the first stylesheet, so a page
+# never paints in the wrong theme. The nav button switches it (nav.js).
+_THEME_SCRIPT = re.compile(r'[ \t]*<script src="[./]*assets/js/core/theme\.js(?:\?v=[^"]*)?"></script>\n')
+_FIRST_STYLESHEET = re.compile(r'([ \t]*)(<link rel="stylesheet" href="[./]*assets/css/core\.css)')
+
+
+def _with_theme_script(html, prefix, filename):
+    """Load theme.js synchronously right before core.css."""
+    html = _THEME_SCRIPT.sub('', html)
+    html, count = _FIRST_STYLESHEET.subn(
+        lambda match: f'{match.group(1)}<script src="{prefix}assets/js/core/theme.js"></script>\n{match.group(1)}{match.group(2)}',
+        html, count=1)
+    if count != 1:
+        raise SystemExit(f'{filename} needs a core.css link for the theme script.')
+    return html
+
+
 def run_nav():
     """Inject the compact shared header into every published page."""
     print('\n[--nav] Injecting nav HTML...')
@@ -711,6 +728,7 @@ def run_nav():
             skipped_no_markers += 1
             continue
 
+        new_html = _with_theme_script(new_html, prefix, filename)
         _write(path, new_html)
         print(f'  OK    {filename}')
         injected += 1
@@ -998,7 +1016,7 @@ _PAGE_SCRIPT = re.compile(r'<script src="[./]*(assets/js/[^"?]+\.js)(?:\?[^"]*)?
 _PACK_DIR = os.path.join(ROOT, 'assets', 'js', 'i18n', 'tr')
 _PACK_URL = 'assets/js/i18n/tr/'
 # Scripts that never ask for Turkish strings themselves.
-_NOT_TRANSLATED_SCRIPTS = ('assets/js/core/i18n-', 'assets/js/core/language-redirect.js', 'assets/js/vendor/')
+_NOT_TRANSLATED_SCRIPTS = ('assets/js/core/i18n-', 'assets/js/core/language-redirect.js', 'assets/js/core/theme.js', 'assets/js/vendor/')
 # The tool catalogue is one pack of its own: the home page loads it with the
 # data, and command-palette.js fetches both on other pages when the finder opens.
 _CATALOGUE_SCRIPTS = ('assets/js/core/tools-data.js', 'assets/js/core/extra-tools-data.js')

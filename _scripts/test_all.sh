@@ -21,7 +21,7 @@ if [ -z "${AXE_CORE_PATH:-}" ]; then
 fi
 export AXE_DETAIL=1
 SUITES=(site-audit tool-dom-audit words-audit i18n-audit turkish-seo-audit conversion-regressions accessibility-audit axe-audit
-  tool-pages-e2e shortcuts-share-e2e tool-io-e2e expansion-e2e typing-regressions audit-regressions tool-vectors turkish-pages-e2e
+  tool-pages-e2e theme-e2e shortcuts-share-e2e tool-io-e2e expansion-e2e typing-regressions audit-regressions tool-vectors turkish-pages-e2e
   qr-generator-e2e offline)
 [ $# -gt 0 ] && SUITES=("$@")
 FAILED=0

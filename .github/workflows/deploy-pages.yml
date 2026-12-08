@@ -74,6 +74,9 @@ jobs:
       - name: Smoke-test every tool page in Firefox
         run: node tests/tool-pages-e2e.mjs
 
+      - name: Exercise the colour theme switch in Firefox
+        run: node tests/theme-e2e.mjs
+
       - name: Test keyboard shortcut help and share links in Firefox
         run: node tests/shortcuts-share-e2e.mjs
 

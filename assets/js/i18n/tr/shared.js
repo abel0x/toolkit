@@ -7,6 +7,8 @@
 
   const strings = Object.freeze({
     "Language": "Dil",
+    "Theme: Graphite": "Tema: Grafit",
+    "Theme: Midnight": "Tema: Gece mavisi",
     "Tools": "Araçlar",
     "Home": "Ana sayfa",
     "All": "Tümü",

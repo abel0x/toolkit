@@ -210,7 +210,7 @@
     } catch (e) {
       setBadge(false, 'Invalid JSON ✗');
       msgEl.textContent = parseError(raw, e);
-      msgEl.style.color = 'var(--clr-error, #f87171)';
+      msgEl.style.color = 'var(--red)';
       return;
     }
     const schemaText = schemaEl ? schemaEl.value.trim() : '';
@@ -226,7 +226,7 @@
     } catch (e) {
       setBadge(false, 'The schema is not valid JSON ✗');
       msgEl.textContent = parseError(schemaText, e);
-      msgEl.style.color = 'var(--clr-error, #f87171)';
+      msgEl.style.color = 'var(--red)';
       return;
     }
     let errors;
@@ -235,7 +235,7 @@
     } catch (e) {
       setBadge(false, 'The schema cannot be used ✗');
       msgEl.textContent = t(e.message);
-      msgEl.style.color = 'var(--clr-error, #f87171)';
+      msgEl.style.color = 'var(--red)';
       return;
     }
     if (!errors.length) {

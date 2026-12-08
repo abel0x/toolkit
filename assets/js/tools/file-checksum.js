@@ -24,7 +24,7 @@
   drop.addEventListener('dragover', function(e) {
     e.preventDefault();
     drop.style.borderColor = 'var(--accent)';
-    drop.style.background  = 'rgba(0,212,255,.05)';
+    drop.style.background  = 'var(--accent-dim)';
   });
   drop.addEventListener('dragleave', function() {
     drop.style.borderColor = '';

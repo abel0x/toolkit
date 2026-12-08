@@ -69,6 +69,65 @@
   });
 }());
 
+(function initThemeToggle() {
+  'use strict';
+
+  // theme.js applies the stored choice before the page paints; this button
+  // switches it. Graphite is the default and is stored as no entry at all.
+  const storageKey = 'toolkit-theme';
+  const barColors = { graphite: '#0a0a0a', midnight: '#0b1120' };
+  const root = document.documentElement;
+  const button = document.getElementById('themeToggle');
+  const t = (key) => (window.ToolkitI18n ? window.ToolkitI18n.t(key) : key);
+  const currentTheme = () => (root.dataset.theme === 'midnight' ? 'midnight' : 'graphite');
+
+  function storedTheme() {
+    try { return localStorage.getItem(storageKey) === 'midnight' ? 'midnight' : 'graphite'; } catch { return 'graphite'; }
+  }
+
+  function render() {
+    const theme = currentTheme();
+    let bar = document.querySelector('meta[name="theme-color"]');
+    if (!bar) {
+      bar = document.createElement('meta');
+      bar.name = 'theme-color';
+      document.head.appendChild(bar);
+    }
+    bar.content = barColors[theme];
+    if (!button) return;
+    // The name says which theme is in use, like the icon does.
+    const label = theme === 'midnight' ? t('Theme: Midnight') : t('Theme: Graphite');
+    button.setAttribute('aria-label', label);
+    button.title = label;
+  }
+
+  function apply(theme) {
+    if (theme === 'midnight') root.dataset.theme = 'midnight';
+    else delete root.dataset.theme;
+    render();
+  }
+
+  button?.addEventListener('click', () => {
+    const next = currentTheme() === 'midnight' ? 'graphite' : 'midnight';
+    try {
+      if (next === 'midnight') localStorage.setItem(storageKey, 'midnight');
+      else localStorage.removeItem(storageKey);
+    } catch {
+      // Storage is unavailable: the switch still holds for this page.
+    }
+    apply(next);
+  });
+
+  // Keep other open tabs in step.
+  window.addEventListener('storage', (event) => {
+    if (event.key === storageKey || event.key === null) apply(storedTheme());
+  });
+
+  // i18n.js loads after this script, so name the button once it is ready.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render, { once: true });
+  else render();
+}());
+
 (function registerServiceWorker() {
   'use strict';
 

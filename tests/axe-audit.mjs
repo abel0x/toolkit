@@ -66,26 +66,39 @@ await withFirefox(async (page) => {
 
   const violations = [];
   let audits = 0;
-  const visit = async (path, layout) => {
+  // Midnight is stored the way the theme button stores it; theme.js applies it.
+  const setTheme = (theme) => page.evaluate((midnight) => {
+    if (midnight) localStorage.setItem('toolkit-theme', 'midnight');
+    else localStorage.removeItem('toolkit-theme');
+    return true;
+  }, theme === 'midnight').catch(() => {});
+  const visit = async (path, layout, theme) => {
     await page.evaluate(() => { localStorage.removeItem('toolkit-language'); sessionStorage.clear(); return true; }).catch(() => {});
+    await setTheme(theme);
     await page.navigate(`/${path}`);
     await settle(`/${path}`);
+    if (theme === 'midnight') {
+      assert(await page.evaluate(() => document.documentElement.dataset.theme === 'midnight'), `${path}: the Midnight theme was not applied.`);
+    }
     violations.push(...await audit(`${path} (${layout})`));
     audits += 1;
   };
 
   await page.navigate('/index.html');
-  for (const [width, height, layout, list] of [
-    [1280, 900, 'desktop', [...englishPages, ...turkishPages]],
-    [390, 844, 'mobile', englishPages]
+  for (const [width, height, layout, list, theme] of [
+    [1280, 900, 'desktop', [...englishPages, ...turkishPages], 'graphite'],
+    [390, 844, 'mobile', englishPages, 'graphite'],
+    [1280, 900, 'desktop, Midnight', englishPages, 'midnight']
   ]) {
     await page.viewport(width, height);
-    for (const path of list) await visit(path, layout);
+    for (const path of list) await visit(path, layout, theme);
   }
+  await setTheme('graphite');
 
   // Dialogs and notices that only exist after an action. Toasts are fixed
   // over the page, so they are checked on a phone above the tool's buttons.
-  for (const [path, width, height, action, shown, label] of [
+  // Each state is checked in both themes.
+  const states = [
     ['index.html', 1280, 900, () => { document.querySelector('.nav-command-trigger').click(); return true; }, 'dialog[open], [role="dialog"]:not([hidden])', 'tool finder open'],
     ...['index.html', 'tr/index.html'].map((path) => [path, 1280, 900, () => {
       localStorage.setItem('toolkit-recent-tools-v1', JSON.stringify(['regex-tester', 'hash', 'uuid']));
@@ -115,8 +128,11 @@ await withFirefox(async (page) => {
       const container = document.getElementById('toast-container');
       container.style.setProperty('bottom', (window.innerHeight - button.getBoundingClientRect().bottom - 4) + 'px');
       return true;`), `.toast--${type}`, `${type} toast over a button`])
-  ]) {
+  ];
+  for (const [path, width, height, action, shown, stateLabel, theme] of ['graphite', 'midnight'].flatMap((theme) => states.map((state) => [...state, theme]))) {
+    const label = theme === 'midnight' ? `${stateLabel}, Midnight` : stateLabel;
     await page.viewport(width, height);
+    await setTheme(theme);
     // A Turkish page stores the language; English pages after it would redirect.
     await page.evaluate(() => { localStorage.removeItem('toolkit-language'); localStorage.removeItem('toolkit-recent-tools-v1'); sessionStorage.clear(); return true; }).catch(() => {});
     await page.navigate(`/${path}`);
@@ -135,5 +151,5 @@ await withFirefox(async (page) => {
       + (process.env.AXE_DETAIL ? `\n    ${violation.detail.join('\n    ')}` : ''));
     throw new Error(`axe-core found ${violations.length} violations:\n${lines.join('\n')}`);
   }
-  console.log(`axe audit passed: ${audits} page states (${englishPages.length} English and ${turkishPages.length} Turkish pages on desktop, the English pages on a phone, the tool finder, the recently used tabs in both languages, the shortcut help, both kinds of toast and three tool results) with no WCAG 2.2 A/AA or best-practice violations.`);
+  console.log(`axe audit passed: ${audits} page states (${englishPages.length} English and ${turkishPages.length} Turkish pages on desktop, the English pages on a phone and in the Midnight theme, the tool finder, the recently used tabs in both languages, the shortcut help, both kinds of toast and three tool results, in both themes) with no WCAG 2.2 A/AA or best-practice violations.`);
 });

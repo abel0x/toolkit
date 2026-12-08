@@ -229,7 +229,7 @@
 
 @media (max-width: 640px) {
   /* One scrolling line on phones, so the catalogue starts higher up. */
-  .new-tools__list { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.4rem; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.175) transparent; }
+  .new-tools__list { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.4rem; scrollbar-width: thin; scrollbar-color: rgb(var(--tint) / 0.175) transparent; }
   .new-tools__list > li { flex-shrink: 0; }
   .new-tools__link { white-space: nowrap; }
 }

@@ -24,7 +24,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   color: var(--text-secondary);
-  background: rgba(0, 0, 0, 0.24);
+  background: rgb(var(--shade) / 0.24);
   font-family: var(--font-mono);
   font-size: 0.82rem;
   line-height: 1.7;
@@ -56,7 +56,7 @@
   vertical-align: top;
 }
 
-.expansion-table-wrap th { color: var(--accent); background: rgba(255, 255, 255, 0.025); }
+.expansion-table-wrap th { color: var(--accent); background: rgb(var(--tint) / 0.025); }
 .expansion-table-wrap tr:last-child td { border-bottom: 0; }
 
 .expansion-permissions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
