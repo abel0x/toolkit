@@ -10,7 +10,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "From": "Başlangıç",
     "Converter": "Dönüştürücü",
     "Choose an image file.": "Bir görsel dosyası seçin.",
-    "image/jpeg": "resim/jpeg",
     "image/webp": "resim/webp",
     "image/png": "resim/png",
     "Editor": "Editör",

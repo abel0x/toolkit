@@ -1592,6 +1592,20 @@
 .cb-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 900px) { .cb-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .cb-options { grid-template-columns: 1fr; } }
+/* .gitignore Generator */
+.gi-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem; }
+.gi-search { flex: 1 1 16rem; }
+.gi-toolbar .form-group { margin-bottom: 0; }
+.gi-clear { margin-bottom: 0.15rem; }
+.gi-groups { display: grid; gap: 1rem; margin: 1.25rem 0 1.5rem; }
+.gi-group[hidden], .gi-chip[hidden], .gi-empty[hidden] { display: none; }
+.gi-group-title { margin: 0 0 0.5rem; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+.gi-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.gi-chip { min-height: 2rem; padding: 0.25rem 0.75rem; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-surface); color: var(--text-secondary); font: inherit; font-size: 0.84rem; cursor: pointer; transition: border-color var(--transition), color var(--transition), background var(--transition); }
+.gi-chip:hover { border-color: var(--text-muted); color: var(--text-primary); }
+.gi-chip:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+.gi-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.gi-empty { margin: 1rem 0; font-size: 0.86rem; color: var(--text-muted); }
 
 /* Semver Calculator */
 .sv-heading { margin: 1.75rem 0 0.75rem; font-size: 1rem; font-weight: 600; color: var(--text-primary); }

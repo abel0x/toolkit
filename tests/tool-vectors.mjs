@@ -205,6 +205,102 @@ await withFirefox(async (page) => {
       ['chosen language', forced, 'CSS, 3 lines'], ['class is JavaScript', text('#cbStats'), { includes: 'JavaScript (detected)' }],
       ['JavaScript file name', document.querySelector('#cbOutput').dataset.saveAs, 'formatted.js']];`);
 
+  await check('curl-converter', `
+    set('#ccLanguage', 'python', 'change');
+    set('#ccInput', "curl 'https://api.example.com/v1/items?page=2' \\\\\\n  -X POST -H 'Content-Type: application/json' -H 'Authorization: Bearer demo-token-123' \\\\\\n  --data-raw '{\\"name\\":\\"Ada\\",\\"ok\\":true}' --compressed -k -m 30"); await wait(200);
+    const python = value('#ccOutput');
+    const pyName = $('#ccOutput').dataset.saveAs;
+    const stats = text('#ccStats');
+    set('#ccLanguage', 'fetch', 'change'); await wait(100);
+    const fetchCode = value('#ccOutput');
+    const fetchNotes = text('#ccNotes');
+    set('#ccLanguage', 'go', 'change'); await wait(100);
+    const go = value('#ccOutput');
+    set('#ccLanguage', 'php', 'change'); await wait(100);
+    const php = value('#ccOutput');
+    const phpName = $('#ccOutput').dataset.saveAs;
+    set('#ccLanguage', 'go', 'change'); set('#ccInput', "curl -F 'meta=@info.json;type=application/json' -F name=report https://up.example.com/files -Z"); await wait(200);
+    const goForm = value('#ccOutput');
+    const formNotes = text('#ccNotes');
+    set('#ccInput', "curl -H 'Accept: b"); await wait(200);
+    const quoteError = text('#ccError');
+    set('#ccInput', 'curl -d a=1 -F b=c https://example.com'); await wait(200);
+    return [['Python JSON body', python, { includes: "json_data = {\\n    'name': 'Ada',\\n    'ok': True,\\n}" }],
+      ['Python call', python, { includes: "response = requests.post(\\n    'https://api.example.com/v1/items?page=2',\\n    headers=headers,\\n    json=json_data,\\n    verify=False,\\n    timeout=30,\\n)" }],
+      ['Python file name', pyName, 'request.py'], ['method and host', stats, 'POST api.example.com'],
+      ['fetch body', fetchCode, { includes: "body: JSON.stringify({\\n    \\"name\\": \\"Ada\\",\\n    \\"ok\\": true\\n  }),\\n  signal: AbortSignal.timeout(30000)" }],
+      ['fetch cannot skip TLS checks', fetchNotes, 'fetch cannot turn off certificate checks (-k).'],
+      ['Go raw string body', go, { includes: 'body := strings.NewReader(\`{"name":"Ada","ok":true}\`)' }],
+      ['Go insecure transport', go, { includes: 'TLSClientConfig: &tls.Config{InsecureSkipVerify: true},' }],
+      ['PHP options', php, { includes: "curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');" }], ['PHP timeout', php, { includes: 'curl_setopt($ch, CURLOPT_TIMEOUT, 30);' }],
+      ['PHP file name', phpName, 'request.php'],
+      ['Go multipart file', goForm, { includes: 'part1, err := writer.CreateFormFile("meta", "info.json")' }],
+      ['Go multipart field', goForm, { includes: 'writer.WriteField("name", "report")' }],
+      ['unknown option note', formNotes, { includes: 'Option -Z is not known and was left out.' }],
+      ['content type note', formNotes, { includes: "Go's CreateFormFile sends meta as application/octet-stream, not application/json." }],
+      ['unclosed quote', quoteError, 'A single quote is not closed.'], ['-F with -d', text('#ccError'), '-F and -d cannot be used together.']];`);
+
+  await check('string-escape', `
+    set('#seFormat', 'json', 'change'); set('#seInput', 'Tab\\there "q" \\\\ é 😀\\n'); await wait(200);
+    const json = value('#seOutput');
+    const jsonStats = text('#seStats');
+    set('#seAscii', 'escape', 'change'); await wait(100);
+    const jsonAscii = value('#seOutput');
+    set('#seFormat', 'python', 'change'); await wait(100);
+    const pyAscii = value('#seOutput');
+    set('#seFormat', 'csharp', 'change'); await wait(100);
+    const csAscii = value('#seOutput');
+    set('#seFormat', 'java', 'change'); set('#seInput', 'a\\u0000b\\u001b'); await wait(200);
+    const javaControl = value('#seOutput');
+    set('#seFormat', 'sql', 'change'); set('#seInput', "O'Brien's"); await wait(200);
+    const sql = value('#seOutput');
+    const sqlAsciiOff = $('#seAscii').disabled;
+    set('#seFormat', 'regex', 'change'); set('#seInput', 'a.b*c(1)[x]{2}|$^/?+-'); await wait(200);
+    const regex = value('#seOutput');
+    const regexMatches = ['', 'u', 'v'].every((flag) => new RegExp('^' + regex + '$', flag).test('a.b*c(1)[x]{2}|$^/?+-'));
+    set('#seMode', 'unescape', 'change'); set('#seFormat', 'javascript', 'change'); set('#seInput', 'Hi\\\\n\\\\t\\\\"x\\\\" \\\\u0130 \\\\u{1F600} \\\\x41'); await wait(200);
+    const js = value('#seOutput');
+    const jsStats = text('#seStats');
+    set('#seFormat', 'json', 'change'); set('#seInput', 'ok\\\\nthen\\\\q'); await wait(200);
+    const jsonError = text('#seError');
+    set('#seFormat', 'python', 'change'); set('#seInput', '\\\\101\\\\x41\\\\U0001F600'); await wait(200);
+    return [['JSON escape', json, 'Tab\\\\there \\\\"q\\\\" \\\\\\\\ é 😀\\\\n'], ['escaped count', jsonStats, '5 characters escaped'],
+      ['JSON beyond ASCII as UTF-16', jsonAscii, 'Tab\\\\there \\\\"q\\\\" \\\\\\\\ \\\\u00E9 \\\\uD83D\\\\uDE00\\\\n'],
+      ['Python beyond ASCII', pyAscii, { includes: '\\\\xe9 \\\\U0001f600' }], ['C# beyond ASCII', csAscii, { includes: '\\\\u00E9 \\\\U0001F600' }],
+      ['Java controls as octal', javaControl, 'a\\\\000b\\\\033'], ['SQL doubles quotes', sql, "O''Brien''s"], ['SQL has no ASCII option', sqlAsciiOff, true],
+      ['regex escapes', regex, 'a\\\\.b\\\\*c\\\\(1\\\\)\\\\[x\\\\]\\\\{2\\\\}\\\\|\\\\$\\\\^\\\\/\\\\?\\\\+-'], ['regex matches itself with every flag', regexMatches, true],
+      ['JavaScript unescape', js, 'Hi\\n\\t"x" İ 😀 A'], ['decoded count', jsStats, '7 escapes decoded'],
+      ['invalid JSON escape', jsonError, 'Line 1, column 9: \\\\q is not a valid escape in JSON.'],
+      ['Python octal, hex and long escapes', value('#seOutput'), 'AA😀']];`);
+
+  await check('gitignore-generator', `
+    set('#giSelected', 'Node,Global/macOS'); await wait(100);
+    const two = value('#giOutput');
+    const twoStats = text('#giStats');
+    const pressed = [...document.querySelectorAll('.gi-chip[aria-pressed="true"]')].map((chip) => chip.textContent);
+    click('.gi-chip[data-id="Python"]'); await wait(50);
+    const threeStats = text('#giStats');
+    set('#giSearch', 'visual stu'); await wait(50);
+    const shown = [...document.querySelectorAll('.gi-chip')].filter((chip) => !chip.hidden).map((chip) => chip.textContent);
+    const hiddenGroups = [...document.querySelectorAll('.gi-group')].filter((group) => group.hidden).length;
+    $('#giSearch').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await wait(50);
+    const afterEnter = $('#giSelected').value;
+    const searchCleared = $('#giSearch').value;
+    click('.gi-chip[data-id="VisualStudio"]'); click('.gi-chip[data-id="Global/VisualStudioCode"]');
+    set('#giComments', 'remove', 'change'); set('#giCustom', '*.log\\n!keep.log\\n*.log\\n.env'); await wait(300);
+    const stripped = value('#giOutput');
+    const fourStats = text('#giStats');
+    click('#giClear'); await wait(50);
+    return [['header names the templates', two, { includes: '# Node, macOS\\n# Templates from https://github.com/github/gitignore\\n\\n### Node ###\\n# Logs\\nlogs\\n' }],
+      ['macOS section', two, { includes: '\\n\\n### macOS ###\\n# General\\n.DS_Store\\n' }], ['ends with one newline', two.endsWith('\\n') && !two.endsWith('\\n\\n'), true],
+      ['two templates', twoStats, '2 templates, 113 patterns'], ['chips follow the field', pressed, ['Node', 'macOS']], ['chip adds', threeStats, '3 templates, 212 patterns'],
+      ['search filters', shown, ['Visual Studio', 'Visual Studio Code']], ['empty groups hide', hiddenGroups, 4],
+      ['Enter adds the first match', afterEnter, 'Node,Global/macOS,Python,VisualStudio'], ['search clears', searchCleared, ''],
+      ['comments left out', stripped, { includes: '### Node ###\\nlogs\\n*.log\\nnpm-debug.log*\\n' }],
+      ['repeat after a negation is kept', stripped, { includes: '### Custom ###\\n*.log\\n!keep.log\\n*.log\\n.env\\n' }],
+      ['stats', fourStats, '4 templates, 224 patterns'], ['clear keeps your own rules', value('#giOutput'), '### Custom ###\\n*.log\\n!keep.log\\n*.log\\n.env\\n'],
+      ['clear disables itself', $('#giClear').disabled, true]];`);
+
   await check('semver-calculator', `
     set('#svRange', '^0.2.3'); set('#svVersions', '0.2.3\\n0.2.9\\n0.3.0\\n0.2.4-beta.1\\nnope'); await wait(100);
     const rows = [...document.querySelectorAll('#svResults tr')].map((row) => row.cells[0].textContent + '=' + row.cells[1].textContent);

@@ -20,7 +20,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Location": "Konum",
     "Soft": "Yumuşak",
     "Drop": "Damla",
-    "Note": "Not",
     "Syntax": "Söz dizimi",
     "No key loaded. A new key is saved as a file; keep it private, like a password.": "Anahtar yüklenmedi. Yeni anahtar dosya olarak kaydedilir; onu bir parola gibi gizli tutun.",
     "Signed and unchanged since.": "İmzalı ve o zamandan beri değişmemiş.",

@@ -187,6 +187,19 @@
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M8 7l-5 5 5 5M16 7l5 5-5 5\"/><path d=\"M14 4l-4 16\"/></svg>"
     },
     {
+      "slug": "string-escape",
+      "name": "String Escape",
+      "cat": "encoding",
+      "desc": "Escape and unescape strings for JSON, JavaScript, Python, Java, C#, SQL and regular expressions.",
+      "meta": "Escape text for a string literal in JSON, JavaScript, Python, Java or C#, for a SQL string or a regular expression, and unescape it back, with each language's own rules and an error that points to an invalid escape. Runs in your browser.",
+      "tags": ["escape", "unescape", "string", "json", "javascript", "python", "java", "c#", "sql", "regex", "backslash"],
+      "related": ["html-codec", "url-codec", "json-formatter", "regex-tester"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M7 5L4 5L4 19L7 19\"/><path d=\"M17 5L20 5L20 19L17 19\"/><path d=\"M9.5 8.5L14.5 15.5\"/><path d=\"M11 15.5h2.5\"/></svg>",
+      "added": "1.15.0",
+      "io": {"inputs": {"#seInput": ".txt,text/plain"}, "outputs": {"#seOutput": {"save": "escaped.txt", "beside": "#seCopy"}}},
+      "share": {"fields": ["#seMode", "#seFormat", "#seAscii", "#seInput"]}
+    },
+    {
       "slug": "binary-text",
       "name": "Binary Text Converter",
       "cat": "encoding",
@@ -420,6 +433,19 @@
       "added": "1.14.0",
       "io": {"inputs": {"#cbInput": ".html,.htm,.css,.js,.mjs,.cjs,text/html,text/css,text/javascript,text/plain"}, "outputs": {"#cbOutput": {"save": "formatted.html", "beside": "#cbCopy"}}},
       "share": {"fields": ["#cbLanguage", "#cbIndent", "#cbWrap", "#cbBlank", "#cbInput"]}
+    },
+    {
+      "slug": "gitignore-generator",
+      "name": ".gitignore Generator",
+      "cat": "devtools",
+      "desc": "Build a .gitignore from GitHub's templates for languages, frameworks, editors and operating systems.",
+      "meta": "Create a .gitignore in your browser from GitHub's official templates for languages, frameworks, tools, editors and operating systems such as Node, Python, Java, Go, Unity, Visual Studio Code, JetBrains and macOS. Repeated patterns are removed and your own rules are added at the end.",
+      "tags": ["gitignore", "git", "ignore", "template", "node", "python", "vscode", "macos"],
+      "related": ["dotenv-checker", "code-beautifier", "docker-run-to-compose", "unix-permissions"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M6 3h9l4 4v14H6z\"/><path d=\"M14.5 3v4.5H19\"/><path d=\"M9 12h3M9 16h2\"/><path d=\"M14 13l4 4M18 13l-4 4\"/></svg>",
+      "added": "1.15.0",
+      "io": {"inputs": {"#giCustom": ".gitignore,.txt,text/plain"}, "outputs": {"#giOutput": {"save": "gitignore.txt", "beside": "#giCopy"}}},
+      "share": {"fields": ["#giSelected", "#giComments", "#giCustom"]}
     },
     {
       "slug": "http-status",
@@ -1047,6 +1073,19 @@
       "tags": ["robots.txt", "seo", "crawler", "sitemap", "disallow"],
       "related": ["sitemap-generator", "meta-tags", "open-graph", "url-parser"],
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><circle cx=\"8.5\" cy=\"8.5\" r=\"1.5\"/><circle cx=\"15.5\" cy=\"8.5\" r=\"1.5\"/><polyline points=\"9 15 12 18 15 15\"/></svg>"
+    },
+    {
+      "slug": "curl-converter",
+      "name": "cURL Converter",
+      "cat": "web",
+      "desc": "Turn a curl command into JavaScript fetch, Python requests, Go or PHP code.",
+      "meta": "Convert curl commands to code in your browser: JavaScript fetch, Python requests, Go net/http and PHP cURL, with headers, JSON and form data, file uploads, basic auth, cookies, timeouts and proxies. Paste what your browser's Copy as cURL gives you; nothing is uploaded.",
+      "tags": ["curl", "convert", "fetch", "python requests", "go", "php", "http request", "api"],
+      "related": ["curl-builder", "http-header-analyzer", "url-parser", "json-formatter"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"2\" y=\"4\" width=\"9\" height=\"16\" rx=\"1.5\"/><path d=\"M4.5 9l2 2-2 2\"/><path d=\"M13 12h4\"/><path d=\"M15.5 9.5L18 12l-2.5 2.5\"/><path d=\"M19.5 7l1.5 5-1.5 5\"/></svg>",
+      "added": "1.15.0",
+      "io": {"inputs": {"#ccInput": ".sh,.txt,text/plain"}, "outputs": {"#ccOutput": {"save": "request.js", "beside": "#ccCopy"}}},
+      "share": {"fields": ["#ccLanguage", "#ccInput"]}
     },
     {
       "slug": "qr-reader",

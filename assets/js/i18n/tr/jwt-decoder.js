@@ -15,7 +15,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Copy Signature": "İmzayı Kopyala",
     "not verified": "doğrulanmadı",
     "Length:": "Uzunluk:",
-    "Note": "Not",
     "Public": "Genel",
     "Normal": "Normal",
     "No key in this JWKS has the kid \"{{kid}}\".": "Bu JWKS'de kid değeri \"{{kid}}\" olan anahtar yok.",

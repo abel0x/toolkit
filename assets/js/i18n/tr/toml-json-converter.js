@@ -31,7 +31,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Expected “]]”.": "“]]” bekleniyordu.",
     "Expected “]”.": "“]” bekleniyordu.",
     "A TOML document must be a JSON object at the top.": "TOML belgesi en üstte bir JSON nesnesi olmalı.",
-    "Note": "Not",
     "The JSON is not valid:": "JSON geçerli değil:",
     "A string is not closed on its line.": "Bir dize kendi satırında kapatılmamış."
   }))

@@ -1064,5 +1064,29 @@
       "title": "Code Beautifier | Toolkit",
       "description": "Beautify HTML, CSS and JavaScript in your browser: choose the indent, line length and blank lines, and copy or save the result. Minified code becomes readable again, the language is detected automatically, and nothing is uploaded."
     }
+  },
+  "tools/curl-converter.html": {
+    "title": "cURL Dönüştürücü | Toolkit",
+    "description": "curl komutlarını tarayıcınızda koda çevirin: JavaScript fetch, Python requests, Go net/http ve PHP cURL; başlıklar, JSON ve form verisi, dosya yükleme, temel kimlik doğrulama, çerezler, zaman aşımları ve proxy dahil. Tarayıcınızın Copy as cURL ile verdiğini yapıştırın; hiçbir şey yüklenmez.",
+    "source": {
+      "title": "cURL Converter | Toolkit",
+      "description": "Convert curl commands to code in your browser: JavaScript fetch, Python requests, Go net/http and PHP cURL, with headers, JSON and form data, file uploads, basic auth, cookies, timeouts and proxies. Paste what your browser's Copy as cURL gives you; nothing is uploaded."
+    }
+  },
+  "tools/string-escape.html": {
+    "title": "Dize Kaçışlama | Toolkit",
+    "description": "Metni JSON, JavaScript, Python, Java veya C# dize sabiti, SQL dizesi ya da düzenli ifade için kaçışlayın ve geri çözün; her dilin kendi kurallarıyla, geçersiz bir kaçışın yerini gösteren hata mesajıyla. Tarayıcınızda çalışır.",
+    "source": {
+      "title": "String Escape | Toolkit",
+      "description": "Escape text for a string literal in JSON, JavaScript, Python, Java or C#, for a SQL string or a regular expression, and unescape it back, with each language's own rules and an error that points to an invalid escape. Runs in your browser."
+    }
+  },
+  "tools/gitignore-generator.html": {
+    "title": ".gitignore Oluşturucu | Toolkit",
+    "description": "GitHub'ın resmi şablonlarından tarayıcınızda bir .gitignore oluşturun: Node, Python, Java, Go, Unity, Visual Studio Code, JetBrains ve macOS gibi diller, çatılar, araçlar, editörler ve işletim sistemleri için. Tekrar eden kalıplar çıkarılır, kendi kurallarınız sona eklenir.",
+    "source": {
+      "title": ".gitignore Generator | Toolkit",
+      "description": "Create a .gitignore in your browser from GitHub's official templates for languages, frameworks, tools, editors and operating systems such as Node, Python, Java, Go, Unity, Visual Studio Code, JetBrains and macOS. Repeated patterns are removed and your own rules are added at the end."
+    }
   }
 }

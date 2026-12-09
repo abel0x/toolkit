@@ -122,6 +122,7 @@
     "File": "Dosya",
     "Find": "Bul",
     "Message": "Mesaj",
+    "image/jpeg": "resim/jpeg",
     "Property": "Özellik",
     "img": "img",
     "css": "css",
@@ -138,12 +139,15 @@
     ".htm": ".htm",
     ".css": ".css",
     ".json": ".json",
+    ".txt": ".txt",
     ".doc": ".doc",
+    ".jpg": ".jpg",
     ".png": ".png",
     ".zip": ".zip",
     ".tar": ".tar",
     ".exe": ".exe",
     ".java": ".java",
+    ".env": ".env",
     ".map": ".harita",
     "music": "müzik",
     "app": "uygulama",
@@ -170,6 +174,11 @@
     "base64url": "base64url",
     "alpha": "alfa",
     "custom": "özel",
+    "Escape": "Kaçışla",
+    "Unescape": "Kaçışı çöz",
+    "JSON string": "JSON dizesi",
+    "Comments": "Yorumlar",
+    "Keep": "Koru",
     "Indent": "Girinti",
     "Tabs": "Sekmeler",
     "Recently used": "Son kullanılanlar",
@@ -212,6 +221,7 @@
     "line": "satır",
     "column": "sütun",
     "Expected a value.": "Bir değer bekleniyordu.",
+    "Note": "Not",
     "Header": "Başlık",
     "Payload": "Yük",
     "Secret": "Gizli anahtar",
@@ -248,6 +258,15 @@
     "Minified web page": "Küçültülmüş web sayfası",
     "Minified stylesheet": "Küçültülmüş stil dosyası",
     "Minified script": "Küçültülmüş betik",
+    "JSON API request": "JSON API isteği",
+    "File upload": "Dosya yükleme",
+    "Copied from the browser": "Tarayıcıdan kopyalanmış",
+    "Text for a JSON string": "JSON dizesi için metin",
+    "Literal text in a regex": "Düzenli ifadede düz metin",
+    "Unescape a logged string": "Günlüğe yazılmış bir dizeyi çöz",
+    "Node.js web app": "Node.js web uygulaması",
+    "Python data project": "Python veri projesi",
+    "Unity game": "Unity oyunu",
     "Visa test card": "Visa test kartı",
     "Troy example": "Troy örneği",
     "American Express test card": "American Express test kartı",
@@ -782,6 +801,36 @@
     if (match) return `“${match[1]}” bir sürüm değil.`;
     match = key.match(/^“(.*)” has a pre-release but not a full version\.$/);
     if (match) return `“${match[1]}” bir ön sürüm içeriyor ama tam bir sürüm değil.`;
+    match = key.match(/^Option (-[^\s-]) is not known and was left out\.$/);
+    if (match) return `${match[1]} seçeneği bilinmiyor ve dışarıda bırakıldı.`;
+    match = key.match(/^Option (--?\S+) was left out\.$/);
+    if (match) return `${match[1]} seçeneği dışarıda bırakıldı.`;
+    match = key.match(/^Cookies read from the file (.+) were left out\.$/);
+    if (match) return `${match[1]} dosyasından okunan çerezler dışarıda bırakıldı.`;
+    match = key.match(/^(\S+) (.*): a form field needs name=value\.$/);
+    if (match) return `${match[1]} ${match[2]}: bir form alanı ad=değer biçiminde olmalı.`;
+    match = key.match(/^The form field (.+) takes the contents of (.+); the code sends it as a file\.$/);
+    if (match) return `${match[1]} form alanı ${match[2]} dosyasının içeriğini alır; kod onu dosya olarak gönderir.`;
+    match = key.match(/^Go's CreateFormFile sends (.+) as application\/octet-stream, not (.+)\.$/);
+    if (match) return `Go'nun CreateFormFile işlevi ${match[1]} alanını ${match[2]} olarak değil, application/octet-stream olarak gönderir.`;
+    match = key.match(/^\\(\w) needs (\d+) hex digits in (.+)\.$/);
+    if (match) return `${match[3]} içinde \\${match[1]} ${match[2]} onaltılık basamak ister.`;
+    match = key.match(/^\\(.+) is not a valid escape in (.+)\.$/);
+    if (match) return `\\${match[1]}, ${match[2]} içinde geçerli bir kaçış değil.`;
+    match = key.match(/^\\(.) is a pattern, not an escaped character\.$/);
+    if (match) return `\\${match[1]} bir kalıptır, kaçışlanmış bir karakter değil.`;
+    match = key.match(/^(.+) is beyond the last Unicode code point\.$/);
+    if (match) return `${match[1]} son Unicode kod noktasının ötesinde.`;
+    match = key.match(/^(\d+) characters escaped$/);
+    if (match) return `${match[1]} karakter kaçışlandı`;
+    match = key.match(/^(\d+) escapes decoded$/);
+    if (match) return `${match[1]} kaçış çözüldü`;
+    match = key.match(/^(\d+) templates$/);
+    if (match) return `${match[1]} şablon`;
+    match = key.match(/^(\d+) patterns$/);
+    if (match) return `${match[1]} kalıp`;
+    match = key.match(/^(\d+) repeated patterns left out$/);
+    if (match) return `Tekrar eden ${match[1]} kalıp çıkarıldı`;
     match = key.match(/^(\d+) matches?$/);
     if (match) return `${match[1]} eşleşme`;
     match = key.match(/^Group (\d+)$/);

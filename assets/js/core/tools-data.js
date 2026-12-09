@@ -161,6 +161,15 @@ const TOOLS_DATA = [
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/><path d="M14 4l-4 16"/></svg>',
   },
   {
+    name: 'String Escape',
+    slug: 'string-escape',
+    cat: 'encoding',
+    catLabel: 'Encoding',
+    desc: 'Escape and unescape strings for JSON, JavaScript, Python, Java, C#, SQL and regular expressions.',
+    tags: ['escape', 'unescape', 'string', 'json', 'javascript', 'python', 'java', 'c#', 'sql', 'regex', 'backslash'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 5L4 5L4 19L7 19"/><path d="M17 5L20 5L20 19L17 19"/><path d="M9.5 8.5L14.5 15.5"/><path d="M11 15.5h2.5"/></svg>',
+  },
+  {
     name: 'Binary Text Converter',
     slug: 'binary-text',
     cat: 'encoding',
@@ -348,6 +357,15 @@ const TOOLS_DATA = [
     desc: 'Format HTML, CSS and JavaScript with clean indentation; the language is detected for you.',
     tags: ['beautify', 'format', 'prettify', 'unminify', 'html', 'css', 'javascript', 'indent'],
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1"/><path d="M16 4h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/><path d="M9 9h6M11 12h4M9 15h6"/></svg>',
+  },
+  {
+    name: '.gitignore Generator',
+    slug: 'gitignore-generator',
+    cat: 'devtools',
+    catLabel: 'Dev Tools',
+    desc: 'Build a .gitignore from GitHub\'s templates for languages, frameworks, editors and operating systems.',
+    tags: ['gitignore', 'git', 'ignore', 'template', 'node', 'python', 'vscode', 'macos'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M14.5 3v4.5H19"/><path d="M9 12h3M9 16h2"/><path d="M14 13l4 4M18 13l-4 4"/></svg>',
   },
   {
     name: 'HTTP Status Reference',
@@ -870,6 +888,15 @@ const TOOLS_DATA = [
     desc: 'Generate robots.txt files with rules for search engine bot crawling.',
     tags: ['robots.txt', 'seo', 'crawler', 'sitemap', 'disallow'],
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><circle cx="15.5" cy="8.5" r="1.5"/><polyline points="9 15 12 18 15 15"/></svg>',
+  },
+  {
+    name: 'cURL Converter',
+    slug: 'curl-converter',
+    cat: 'web',
+    catLabel: 'Web Utils',
+    desc: 'Turn a curl command into JavaScript fetch, Python requests, Go or PHP code.',
+    tags: ['curl', 'convert', 'fetch', 'python requests', 'go', 'php', 'http request', 'api'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="9" height="16" rx="1.5"/><path d="M4.5 9l2 2-2 2"/><path d="M13 12h4"/><path d="M15.5 9.5L18 12l-2.5 2.5"/><path d="M19.5 7l1.5 5-1.5 5"/></svg>',
   },
   {
     name: 'QR Code Reader',

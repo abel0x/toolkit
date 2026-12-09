@@ -91,7 +91,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Quality": "Kalite",
     "Colour": "Renk",
     "Warning": "Uyarı",
-    "Note": "Not",
     "Network": "Ağ",
     "Choose an image": "Görsel seç",
     "ISO": "ISO",

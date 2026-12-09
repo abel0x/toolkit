@@ -86,6 +86,21 @@
       { name: 'Minified stylesheet', values: { '#cbLanguage': 'auto', '#cbIndent': '4', '#cbWrap': '0', '#cbBlank': '2', '#cbInput': ':root{--accent:#2563eb;--radius:6px}.btn{display:inline-flex;gap:.5rem;padding:.5rem 1rem;border-radius:var(--radius);background:var(--accent);color:#fff}.btn:hover,.btn:focus-visible{filter:brightness(1.1)}@media (max-width:600px){.btn{width:100%;justify-content:center}}' } },
       { name: 'Minified script', values: { '#cbLanguage': 'auto', '#cbIndent': '2', '#cbWrap': '80', '#cbBlank': '2', '#cbInput': 'function groupByTeam(e){const t=new Map;for(const{team:n=\"none\",name:a,active:s}of e){if(!s)continue;const o=t.get(n)||[];o.push(a.trim()),t.set(n,o)}return[...t].map(([n,a])=>({team:n,members:a.sort((x,y)=>x.localeCompare(y)),label:`${n} (${a.length})`})).sort((x,y)=>y.members.length-x.members.length)}' } }
     ],
+    'curl-converter': [
+      { name: 'JSON API request', values: { '#ccLanguage': 'python', '#ccInput': 'curl -X POST https://api.example.com/v1/orders \\\n  -H \'Authorization: Bearer demo-token-123\' \\\n  -H \'Content-Type: application/json\' \\\n  -d \'{"item":"green tea","quantity":2,"gift":false}\' \\\n  --max-time 10' } },
+      { name: 'File upload', values: { '#ccLanguage': 'go', '#ccInput': 'curl -u alice:s3cret \\\n  -F \'title=Holiday photo\' \\\n  -F \'photo=@./beach.jpg;type=image/jpeg\' \\\n  https://upload.example.com/files' } },
+      { name: 'Copied from the browser', values: { '#ccLanguage': 'fetch', '#ccInput': 'curl \'https://example.com/api/search?q=tea&page=2\' \\\n  -H \'accept: application/json\' \\\n  -H $\'accept-language: en-US,en;q=0.9\' \\\n  -H \'user-agent: Mozilla/5.0 (X11; Linux x86_64)\' \\\n  --compressed' } }
+    ],
+    'string-escape': [
+      { name: 'Text for a JSON string', values: { '#seMode': 'escape', '#seFormat': 'json', '#seAscii': 'keep', '#seInput': 'She said "hello"\n\tand left: C:\\Temp\\notes.txt ✓' } },
+      { name: 'Literal text in a regex', values: { '#seMode': 'escape', '#seFormat': 'regex', '#seAscii': 'keep', '#seInput': 'Total (USD): $9.99? [incl. tax] a+b|c' } },
+      { name: 'Unescape a logged string', values: { '#seMode': 'unescape', '#seFormat': 'javascript', '#seAscii': 'keep', '#seInput': 'Request failed:\\n  status: \\"timeout\\"\\n  city: \\u0130stanbul \\u{1F600}' } }
+    ],
+    'gitignore-generator': [
+      { name: 'Node.js web app', values: { '#giSelected': 'Node,Global/macOS,Global/Windows,Global/VisualStudioCode', '#giComments': 'keep', '#giCustom': '.env\n.env.*\n!.env.example' } },
+      { name: 'Python data project', values: { '#giSelected': 'Python,community/Python/JupyterNotebooks,Global/JetBrains,Global/Linux', '#giComments': 'keep', '#giCustom': 'data/raw/\n*.parquet' } },
+      { name: 'Unity game', values: { '#giSelected': 'Unity,VisualStudio,Global/macOS,Global/Windows', '#giComments': 'remove', '#giCustom': '' } }
+    ],
     'semver-calculator': [
       { name: 'Caret range', values: { '#svRange': '^1.4.0', '#svVersions': '1.3.9\n1.4.0\n1.9.2\n2.0.0-rc.1\n2.0.0' } },
       { name: 'Release candidates', values: { '#svRange': '>=2.0.0-beta.2 <2.1.0', '#svVersions': '2.0.0-alpha.9\n2.0.0-beta.2\n2.0.0-beta.10\n2.0.0-rc.1\n2.0.0\n2.0.1-beta.1' } }

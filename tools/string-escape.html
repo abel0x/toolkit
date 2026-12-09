@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Escape text for a string literal in JSON, JavaScript, Python, Java or C#, for a SQL string or a regular expression, and unescape it back, with each language&#x27;s own rules and an error that points to an invalid escape. Runs in your browser." />
+  <link rel="canonical" href="https://abel0x.github.io/toolkit/tools/string-escape.html" />
+  <link rel="alternate" hreflang="en" href="https://abel0x.github.io/toolkit/tools/string-escape.html" />
+  <link rel="alternate" hreflang="tr" href="https://abel0x.github.io/toolkit/tr/tools/string-escape.html" />
+  <link rel="alternate" hreflang="x-default" href="https://abel0x.github.io/toolkit/tools/string-escape.html" />
+  <script src="../assets/js/core/language-redirect.js?v=30e8fc8e30a8"></script>
+  <meta property="og:title" content="String Escape | Toolkit" />
+  <meta property="og:description" content="Escape text for a string literal in JSON, JavaScript, Python, Java or C#, for a SQL string or a regular expression, and unescape it back, with each language&#x27;s own rules and an error that points to an invalid escape. Runs in your browser." />
+  <meta property="og:url" content="https://abel0x.github.io/toolkit/tools/string-escape.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Toolkit" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="tr_TR" />
+  <meta property="og:image" content="https://abel0x.github.io/toolkit/assets/images/og-en.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Toolkit: everyday developer utilities, without the backend." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="String Escape | Toolkit" />
+  <meta name="twitter:description" content="Escape text for a string literal in JSON, JavaScript, Python, Java or C#, for a SQL string or a regular expression, and unescape it back, with each language&#x27;s own rules and an error that points to an invalid escape. Runs in your browser." />
+  <meta name="twitter:image" content="https://abel0x.github.io/toolkit/assets/images/og-en.png" />
+  <meta name="twitter:image:alt" content="Toolkit: everyday developer utilities, without the backend." />
+  <title>String Escape | Toolkit</title>
+  <script src="../assets/js/core/theme.js?v=30e8fc8e30a8"></script>
+  <link rel="stylesheet" href="../assets/css/core.css?v=30e8fc8e30a8" />
+  <link rel="stylesheet" href="../assets/css/components.css?v=30e8fc8e30a8" />
+  <link rel="stylesheet" href="../assets/css/compatibility.css?v=30e8fc8e30a8" />
+  <link rel="stylesheet" href="../assets/css/pages/tool.css?v=30e8fc8e30a8" />
+  <link rel="stylesheet" href="../assets/css/inline-styles.css?v=30e8fc8e30a8" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png" />
+  <link rel="apple-touch-icon" href="../assets/images/favicon-256.png" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "String Escape", "url": "https://abel0x.github.io/toolkit/tools/string-escape.html", "description": "Escape text for a string literal in JSON, JavaScript, Python, Java or C#, for a SQL string or a regular expression, and unescape it back, with each language's own rules and an error that points to an invalid escape. Runs in your browser.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "browserRequirements": "Requires a modern browser with JavaScript enabled.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Toolkit", "url": "https://abel0x.github.io/toolkit/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Toolkit", "item": "https://abel0x.github.io/toolkit/"}, {"@type": "ListItem", "position": 2, "name": "String Escape", "item": "https://abel0x.github.io/toolkit/tools/string-escape.html"}]}]}</script>
+</head>
+<body>
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- NAV:START -->
+<nav class="navbar" id="navbar" aria-label="Main navigation">
+  <div class="nav-container">
+    <a href="../index.html" class="nav-brand" aria-label="Toolkit home">
+      <span class="brand-icon" aria-hidden="true">
+        <img src="../assets/images/logo.png" width="36" height="36" alt="" />
+      </span>
+      <span class="brand-name">Toolkit</span>
+    </a>
+    <div class="nav-actions">
+      <a href="../license/index.html" class="nav-license-link" aria-label="View project license" title="View project license">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3.75h8.25L18 7.5v12.75H6z" />
+          <path d="M14.25 3.75V7.5H18M9 12h6M9 15.5h6" />
+        </svg>
+      </a>
+      <button type="button" class="nav-theme-toggle" id="themeToggle" aria-label="Theme: Graphite" title="Theme: Graphite">
+        <svg class="nav-theme-icon nav-theme-icon--graphite" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 14.5L6.5 7l6-3.5 6.5 3 1.5 7.5-5 6H8.5z" />
+          <path d="M6.5 7l5.5 4 6.5-4.5M12 11l2.5 9.5M12 11l-8 3.5" />
+        </svg>
+        <svg class="nav-theme-icon nav-theme-icon--midnight" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+<!-- NAV:END -->
+
+  <main class="tool-page-main">
+    <div class="container">
+      <nav class="tool-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">← All Tools</a><span class="tool-breadcrumb-sep">/</span><a href="../index.html#category-encoding">Encoding</a><span class="tool-breadcrumb-sep">/</span><span aria-current="page">String Escape</span></nav>
+    </div>
+
+    <section class="section" id="string-escape" aria-labelledby="stringEscapeHeading">
+      <div class="container">
+        <!-- TOOL-HEADER:START -->
+        <div class="tool-header reveal">
+          <div class="tool-header__text">
+            <div class="tool-header__title"><span class="tool-header__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 5L4 5L4 19L7 19"/><path d="M17 5L20 5L20 19L17 19"/><path d="M9.5 8.5L14.5 15.5"/><path d="M11 15.5h2.5"/></svg></span><h1 class="section-title" id="stringEscapeHeading">String Escape</h1></div>
+            <p class="section-desc">Escape and unescape strings for JSON, JavaScript, Python, Java, C#, SQL and regular expressions.</p>
+          </div>
+          <div class="tool-header__actions">
+            <button type="button" class="btn btn--ghost btn--sm tool-header__share" data-share-fields="#seMode,#seFormat,#seAscii,#seInput"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Copy link</button>
+            <button type="button" class="btn btn--ghost btn--sm tool-header__sample" data-example-group="string-escape"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 3-1.3 5.7L5 10l5.7 1.3L12 17l1.3-5.7L19 10l-5.7-1.3L12 3Z"/></svg>Try a sample</button>
+          </div>
+        </div>
+        <!-- TOOL-HEADER:END -->
+        <div class="card glass reveal" role="region" aria-label="String Escape Tool">
+          <div class="j2c-options">
+            <div class="form-group">
+              <label class="form-label" for="seMode">Direction</label>
+              <select id="seMode" class="form-control form-select">
+                <option value="escape" selected>Escape</option>
+                <option value="unescape">Unescape</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="seFormat">Escape rules</label>
+              <select id="seFormat" class="form-control form-select">
+                <option value="json" selected>JSON string</option>
+                <option value="javascript">JavaScript string</option>
+                <option value="python">Python string</option>
+                <option value="java">Java string</option>
+                <option value="csharp">C# string</option>
+                <option value="sql">SQL string</option>
+                <option value="regex">Regular expression</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="seAscii">Beyond ASCII</label>
+              <select id="seAscii" class="form-control form-select">
+                <option value="keep" selected>Keep as is</option>
+                <option value="escape">Escape</option>
+              </select>
+            </div>
+          </div>
+          <div class="tool-split jsg-split">
+            <div class="tool-col">
+              <div class="tool-col-header">
+                <label for="seInput" class="control-label">Text</label>
+              </div>
+              <textarea id="seInput" class="textarea" rows="14" spellcheck="false" placeholder="Paste text to escape, or an escaped string without its quotes."></textarea>
+              <p class="error-msg" id="seError" role="alert" hidden></p>
+            </div>
+            <div class="tool-col">
+              <div class="tool-col-header">
+                <label for="seOutput" class="control-label">Result</label>
+                <div class="inline-flex gap-6">
+                  <span id="seStats" class="status-badge" aria-live="polite"></span>
+                  <button class="icon-btn" id="seCopy" aria-label="Copy the result" title="Copy">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  </button>
+                </div>
+              </div>
+              <textarea id="seOutput" class="textarea textarea--output" rows="14" readonly spellcheck="false" placeholder="The result appears here as you type." aria-live="polite"></textarea>
+            </div>
+          </div>
+          <p class="ctz-source">The result goes between the quotes of a string literal; the quotes themselves are not added. Each language gets its own escapes: Java uses octal for control characters because it reads \u escapes before the code, C# and Java escape characters beyond ASCII as UTF-16, and SQL only doubles single quotes. Regular expressions escape the characters that have a meaning in a pattern, so the text matches itself, with or without the u and v flags. Unescaping points to the line and column of an escape the language does not have.</p>
+        </div>
+        <!-- RELATED:START -->
+        <nav class="related-tools" aria-label="Related tools">
+          <span class="related-tools__label">Related</span>
+          <a class="related-tools__link" href="html-codec.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/><path d="M14 4l-4 16"/></svg></span>HTML Encode / Decode</a>
+          <a class="related-tools__link" href="url-codec.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>URL Encoder / Decoder</a>
+          <a class="related-tools__link" href="json-formatter.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>JSON Formatter</a>
+          <a class="related-tools__link" href="regex-tester.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 3v9M11.1 5.25l7.8 4.5M11.1 9.75l7.8-4.5"/><circle cx="6" cy="18" r="2"/></svg></span>Regex Tester</a>
+          <a class="related-tools__more" href="../index.html#category-encoding">All encoding tools<span aria-hidden="true"> →</span></a>
+        </nav>
+        <!-- RELATED:END -->
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="brand-name">Toolkit</span>
+          <p class="footer-tagline">Privacy-first developer utilities. Everything runs in your browser.</p>
+        </div>
+        <div class="footer-social">
+          <a href="https://github.com/abel0x" target="_blank" rel="noopener" class="social-link" aria-label="GitHub profile of abel0x">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            <span>abel0x</span>
+          </a>
+          <a href="https://buymeacoffee.com/abel0x" target="_blank" rel="noopener" class="social-link social-link--coffee" aria-label="Buy me a coffee">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            <span>Buy me a coffee</span>
+          </a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 Toolkit. No data leaves your device. <a class="footer-privacy" href="../privacy/index.html">Privacy</a></p>
+        <p class="footer-tech">133 tools · HTML · CSS · Vanilla JS · Web Crypto API</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/core/utils.js?v=30e8fc8e30a8" defer></script>
+  <script src="../assets/js/core/nav.js?v=30e8fc8e30a8" defer></script>
+  <script src="../assets/js/core/i18n.js?v=30e8fc8e30a8" defer></script>
+  <script src="../assets/js/core/command-palette.js?v=30e8fc8e30a8" defer></script>
+  <script src="../assets/js/tools/string-escape.js?v=30e8fc8e30a8" defer></script>
+  <script src="../assets/js/core/example-starters.js?v=30e8fc8e30a8" defer></script>
+  <script src="../assets/js/core/share-link.js?v=30e8fc8e30a8" defer></script>
+  <script src="../assets/js/core/tool-io.js?v=30e8fc8e30a8" data-io="{&quot;inputs&quot;:{&quot;#seInput&quot;:&quot;.txt,text/plain&quot;},&quot;outputs&quot;:{&quot;#seOutput&quot;:{&quot;save&quot;:&quot;escaped.txt&quot;,&quot;beside&quot;:&quot;#seCopy&quot;}}}" defer></script>
+</body>
+</html>

@@ -133,7 +133,7 @@
    out of sight, since a mouse cannot easily scroll a row sideways. */
 @media (min-width: 641px) {
   .hub-filter { overflow-x: visible; }
-  .hub-filter-track { flex-wrap: wrap; gap: 0 0.9rem; width: auto; }
+  .hub-filter-track { flex-wrap: wrap; gap: 0 0.75rem; width: auto; }
   .hub-filter-btn { font-size: 0.86rem; }
 }
 

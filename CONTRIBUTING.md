@@ -187,6 +187,7 @@ The static checks verify publication structure, word data, localisation, the gen
 | `test_all.sh` | Run every CI test suite and print one verdict. |
 | `new_tool.py spec.json` | Add a conventional tool from one spec: its `_data/tools.json` entry (inserted before a named conventional tool), its page built from the UUID Validator template, its Turkish name and description, and its `_data/seo-tr.json` entry. The script's docstring describes the spec. Then write the module and CSS, add its strings and run `python3 build.py --all`. |
 | `add_translations.py strings.json` | Add English → Turkish strings to the dictionaries, skipping existing keys; `--patterns file` adds `translatePattern` rules, `--samples` example names. |
+| `gitignore_templates.py [--from DIR]` | Rewrite `assets/js/data/gitignore-templates.js` from github/gitignore (CC0) at the commit pinned in the script; change `COMMIT` or `TEMPLATES` there to update the .gitignore Generator. |
 | `set_description.py SLUG …` | Change a tool's `desc` and `meta` in English and Turkish together. |
 | `screenshot.mjs URL out.png W H [script]` | Capture a page in Firefox, full height (`SCREENSHOT_VIEWPORT=1` for the viewport only); used for the README screenshots. |
 | `release_notes.py VERSION PREVIOUS changelog.md readme.md` | Add a dated CHANGELOG section and its compare link, and the README summary, keeping the latest three releases there. |

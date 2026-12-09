@@ -30,7 +30,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "There are no pages to split.": "Bölünecek sayfa yok.",
     "Left": "Sol",
     "Save as": "Kaydetme biçimi",
-    "Drop": "Damla",
-    "Note": "Not"
+    "Drop": "Damla"
   }))
 });

@@ -10,7 +10,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "PEM or JWK": "PEM veya JWK",
     "Length:": "Uzunluk:",
     "Token": "Belirteç",
-    "Note": "Not",
     "Token signed.": "Token imzalandı.",
     "This browser cannot make that key:": "Bu tarayıcı bu anahtarı oluşturamıyor:",
     "The secret is not valid base64url.": "Gizli anahtar geçerli bir base64url değil.",

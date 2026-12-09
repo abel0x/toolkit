@@ -13,7 +13,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Room": "Kapasite",
     "Planned subnets": "Planlanan alt ağlar",
     "Still free:": "Hâlâ boş:",
-    "Note": "Not",
     "Both": "İkisi de",
     "Subnet details": "Alt ağ ayrıntıları",
     "Networks": "Ağlar",

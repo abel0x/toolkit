@@ -7,7 +7,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Length": "Uzunluk",
     "Validator": "Doğrulayıcı",
     "Center": "Ortala",
-    "Note": "Not",
     "Network": "Ağ",
     "MM/YY": "AA/YY",
     "Enter a card number": "Bir kart numarası girin",

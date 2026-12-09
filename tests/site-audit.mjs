@@ -215,7 +215,7 @@ for (const tool of catalogue) {
     assert(html.includes(prefix ? 'Bağlantıyı kopyala</button>' : 'Copy link</button>'), `${page} has an untranslated or missing "Copy link" label.`);
   }
 }
-assert.equal(catalogue.filter((tool) => tool.share).length, 21, 'Expected twenty-one tools with a share link.');
+assert.equal(catalogue.filter((tool) => tool.share).length, 24, 'Expected twenty-four tools with a share link.');
 
 // tool-io.js (Open file, Copy, Download) loads exactly on the tools with "io",
 // carrying that entry, in English and Turkish.
@@ -468,6 +468,10 @@ for (const scriptName of firstPartyScripts) {
     assert.equal(fetchCalls.length, 1, 'Password Generator should fetch only a word list.');
     assert(/fetch\(new URL\(`\$\{language\}\/common-1000\.json`, wordsRoot\)\)/.test(source),
       'Password Generator may only fetch words/<language>/common-1000.json from this site.');
+  } else if (scriptName === 'assets/js/tools/curl-converter.js') {
+    // The converter writes fetch calls into the code it outputs; it never calls fetch itself.
+    assert(fetchCalls.length === 2 && fetchCalls.every((call) => source.endsWith('`const response = await ', call.index)),
+      'cURL Converter may only write fetch into its output text.');
   } else {
     assert.equal(fetchCalls.length, 0, `${scriptName} makes an unexpected network request.`);
   }
@@ -583,7 +587,7 @@ for (const source of [
 }
 const exampleStarterSource = readFileSync(join(root, 'assets/js/core/example-starters.js'), 'utf8');
 const exampleNames = [...exampleStarterSource.matchAll(/name: '([^']+)'/g)].map((match) => match[1]);
-assert.equal(exampleNames.length, 168, 'Example starter definitions unexpectedly changed.');
+assert.equal(exampleNames.length, 177, 'Example starter definitions unexpectedly changed.');
 for (const source of exampleNames) {
   assert(i18nExpansion.includes(`'${source}'`), `Turkish i18n is missing the example name: ${source}`);
 }

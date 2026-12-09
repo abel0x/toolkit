@@ -6,7 +6,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "Remove": "Kaldır",
     "Height": "Yükseklik",
-    "image/jpeg": "resim/jpeg",
     "image/png": "resim/png",
     ".pdf": ".pdf",
     "Images to PDF": "Görsellerden PDF’e",

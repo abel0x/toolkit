@@ -9,7 +9,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Validator": "Doğrulayıcı",
     "JSON Validator": "JSON Doğrulayıcı",
     "The schema is too large to open by link; copy it into the JSON Validator.": "Şema bağlantıyla açılamayacak kadar büyük; JSON Doğrulayıcı’ya kopyalayın.",
-    "Note": "Not",
     "The JSON is not valid:": "JSON geçerli değil:",
     "JSON Schema": "JSON Schema",
     "Kind": "Tür"
