@@ -2,6 +2,20 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.16.0] - 2026-12-09
+
+Three new tools: a Barcode Generator, a Cubic-Bezier Editor and a Keyboard Event Inspector.
+
+### Added
+
+- **Barcode Generator:** makes EAN-13, UPC-A, EAN-8, Code 128 and Code 39 barcodes. EAN and UPC numbers can be typed without their check digit, which is then added, or with it, which is then checked; Code 128 takes any ASCII text and picks the shortest mix of its A, B and C code sets; Code 39 can add a mod 43 check character. Bar width and height can be set and the text under the bars shown or hidden. The bars are laid out in whole modules, so the PNG stays sharp and the SVG scales cleanly. The settings can be shared as a link, and three samples show a product, a shipping label and a badge.
+- **Cubic-Bezier Editor:** shapes a CSS `cubic-bezier()` timing function by dragging its two control points, typing them or pasting a value from a stylesheet (a CSS keyword or four numbers work too). Eleven presets cover the CSS keywords and common curves such as out-back and in-out-expo, and the value says when it matches one. The preview plays the curve beside a CSS keyword to compare with, at a chosen duration. x1 and x2 are kept between 0 and 1, as CSS requires.
+- **Keyboard Event Inspector:** shows what the browser reports for each key press (`key`, `code`, `keyCode`, `which`, location, Ctrl, Shift, Alt and Meta, repeat, IME composition, Caps Lock and Num Lock), keeps a log of keydown and, if wanted, keyup events, and writes a condition for a keydown handler that matches by `key` or by `code`. While the field has focus the site's own shortcuts stay out of the way, and the browser's action for a key can be stopped; Tab always moves focus on.
+
+### Tests
+
+- Known-answer checks for the three tools: Code 128 values worked out from the standard's tables, EAN-13, UPC-A, EAN-8 and Code 39 check characters, file names and errors; parsing, presets, dragging and the curve's values against an independent high-precision calculation; and conditions, location, keyup, the stopped browser action and the site's shortcuts for the inspector. Outside the suite, 186 barcodes of every type and the PNGs the page downloads were read back by the zbar barcode reader.
+
 ## [1.15.0] - 2026-12-09
 
 Three new tools: a cURL Converter, String Escape and a .gitignore Generator.
@@ -918,6 +932,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.16.0]: https://github.com/abel0x/toolkit/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/abel0x/toolkit/compare/v1.14.1...v1.15.0
 [1.14.1]: https://github.com/abel0x/toolkit/compare/v1.14.0...v1.14.1
 [1.14.0]: https://github.com/abel0x/toolkit/compare/v1.13.0...v1.14.0
