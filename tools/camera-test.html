@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Test your webcam in the browser before a call: pick a camera, ask for HD, Full HD or 4K, and see the delivered resolution, aspect ratio and measured frame rate, with mirror, a thirds grid, full screen and a test photo to download. Nothing is uploaded." />
+  <link rel="canonical" href="https://abel0x.github.io/toolkit/tools/camera-test.html" />
+  <link rel="alternate" hreflang="en" href="https://abel0x.github.io/toolkit/tools/camera-test.html" />
+  <link rel="alternate" hreflang="tr" href="https://abel0x.github.io/toolkit/tr/tools/camera-test.html" />
+  <link rel="alternate" hreflang="x-default" href="https://abel0x.github.io/toolkit/tools/camera-test.html" />
+  <script src="../assets/js/core/language-redirect.js?v=5e15adbd1f44"></script>
+  <meta property="og:title" content="Camera Test | Toolkit" />
+  <meta property="og:description" content="Test your webcam in the browser before a call: pick a camera, ask for HD, Full HD or 4K, and see the delivered resolution, aspect ratio and measured frame rate, with mirror, a thirds grid, full screen and a test photo to download. Nothing is uploaded." />
+  <meta property="og:url" content="https://abel0x.github.io/toolkit/tools/camera-test.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Toolkit" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="tr_TR" />
+  <meta property="og:image" content="https://abel0x.github.io/toolkit/assets/images/og-en.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Toolkit: everyday developer utilities, without the backend." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Camera Test | Toolkit" />
+  <meta name="twitter:description" content="Test your webcam in the browser before a call: pick a camera, ask for HD, Full HD or 4K, and see the delivered resolution, aspect ratio and measured frame rate, with mirror, a thirds grid, full screen and a test photo to download. Nothing is uploaded." />
+  <meta name="twitter:image" content="https://abel0x.github.io/toolkit/assets/images/og-en.png" />
+  <meta name="twitter:image:alt" content="Toolkit: everyday developer utilities, without the backend." />
+  <title>Camera Test | Toolkit</title>
+  <script src="../assets/js/core/theme.js?v=5e15adbd1f44"></script>
+  <link rel="stylesheet" href="../assets/css/core.css?v=5e15adbd1f44" />
+  <link rel="stylesheet" href="../assets/css/components.css?v=5e15adbd1f44" />
+  <link rel="stylesheet" href="../assets/css/compatibility.css?v=5e15adbd1f44" />
+  <link rel="stylesheet" href="../assets/css/pages/tool.css?v=5e15adbd1f44" />
+  <link rel="stylesheet" href="../assets/css/inline-styles.css?v=5e15adbd1f44" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png" />
+  <link rel="apple-touch-icon" href="../assets/images/favicon-256.png" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Camera Test", "url": "https://abel0x.github.io/toolkit/tools/camera-test.html", "description": "Test your webcam in the browser before a call: pick a camera, ask for HD, Full HD or 4K, and see the delivered resolution, aspect ratio and measured frame rate, with mirror, a thirds grid, full screen and a test photo to download. Nothing is uploaded.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "browserRequirements": "Requires a modern browser with JavaScript enabled.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Toolkit", "url": "https://abel0x.github.io/toolkit/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Toolkit", "item": "https://abel0x.github.io/toolkit/"}, {"@type": "ListItem", "position": 2, "name": "Camera Test", "item": "https://abel0x.github.io/toolkit/tools/camera-test.html"}]}]}</script>
+</head>
+<body>
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- NAV:START -->
+<nav class="navbar" id="navbar" aria-label="Main navigation">
+  <div class="nav-container">
+    <a href="../index.html" class="nav-brand" aria-label="Toolkit home">
+      <span class="brand-icon" aria-hidden="true">
+        <img src="../assets/images/logo.png" width="36" height="36" alt="" />
+      </span>
+      <span class="brand-name">Toolkit</span>
+    </a>
+    <div class="nav-actions">
+      <a href="../license/index.html" class="nav-license-link" aria-label="View project license" title="View project license">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3.75h8.25L18 7.5v12.75H6z" />
+          <path d="M14.25 3.75V7.5H18M9 12h6M9 15.5h6" />
+        </svg>
+      </a>
+      <button type="button" class="nav-theme-toggle" id="themeToggle" aria-label="Theme: Graphite" title="Theme: Graphite">
+        <svg class="nav-theme-icon nav-theme-icon--graphite" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 14.5L6.5 7l6-3.5 6.5 3 1.5 7.5-5 6H8.5z" />
+          <path d="M6.5 7l5.5 4 6.5-4.5M12 11l2.5 9.5M12 11l-8 3.5" />
+        </svg>
+        <svg class="nav-theme-icon nav-theme-icon--midnight" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+<!-- NAV:END -->
+
+  <main class="tool-page-main">
+    <div class="container">
+      <nav class="tool-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">← All Tools</a><span class="tool-breadcrumb-sep">/</span><a href="../index.html#category-media">Media</a><span class="tool-breadcrumb-sep">/</span><span aria-current="page">Camera Test</span></nav>
+    </div>
+
+    <section class="section" id="camera-test" aria-labelledby="cameraTestHeading">
+      <div class="container">
+        <!-- TOOL-HEADER:START -->
+        <div class="tool-header reveal">
+          <div class="tool-header__text">
+            <div class="tool-header__title"><span class="tool-header__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg></span><h1 class="section-title" id="cameraTestHeading">Camera Test</h1></div>
+            <p class="section-desc">Check your webcam: live preview, resolution, frame rate and a test photo.</p>
+          </div>
+        </div>
+        <!-- TOOL-HEADER:END -->
+        <div class="card glass reveal" role="region" aria-label="Camera Test Tool">
+          <div class="dt-controls">
+            <div class="form-group">
+              <label class="form-label" for="camDevice">Camera</label>
+              <select id="camDevice" class="form-control form-select">
+                <option value="" selected>Default camera</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="camResolution">Resolution to ask for</label>
+              <select id="camResolution" class="form-control form-select">
+                <option value="">Browser default</option>
+                <option value="640x480">640 × 480 (SD)</option>
+                <option value="1280x720" selected>1280 × 720 (HD)</option>
+                <option value="1920x1080">1920 × 1080 (Full HD)</option>
+                <option value="2560x1440">2560 × 1440 (QHD)</option>
+                <option value="3840x2160">3840 × 2160 (4K UHD)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="camFps">Frame rate to ask for</label>
+              <select id="camFps" class="form-control form-select">
+                <option value="" selected>Browser default</option>
+                <option value="15">15 fps</option>
+                <option value="30">30 fps</option>
+                <option value="60">60 fps</option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-toolbar">
+            <button type="button" class="btn btn--primary" id="camStart">Start camera</button>
+            <button type="button" class="btn btn--secondary" id="camStop" hidden>Stop camera</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="camPhoto" disabled>Take a photo</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="camFull" disabled>Full screen</button>
+            <label class="diff-option"><input type="checkbox" id="camMirror" checked /> Mirror the preview</label>
+            <label class="diff-option"><input type="checkbox" id="camGrid" /> Show a thirds grid</label>
+          </div>
+          <p class="error-msg" id="camError" role="alert" hidden></p>
+          <p class="sr-only" id="camAnnounce" aria-live="polite"></p>
+          <div class="dt-layout">
+            <div class="dt-stage" id="camStage">
+              <video id="camVideo" class="dt-video" muted playsinline aria-label="Camera preview"></video>
+              <div class="dt-grid" id="camGridLines" hidden aria-hidden="true"></div>
+              <p class="dt-placeholder" id="camPlaceholder">Press Start camera and allow access when the browser asks. The picture stays on this device.</p>
+            </div>
+            <dl class="dt-stats" id="camStats" data-i18n-skip></dl>
+          </div>
+          <div class="dt-photos" id="camPhotosWrap" hidden>
+            <h2 class="ctz-heading">Photos</h2>
+            <ul class="dt-photo-list" id="camPhotos"></ul>
+          </div>
+          <p class="ctz-source">The browser asks for the resolution and frame rate you choose and the camera answers with the nearest it can give, so compare the asked and delivered values. The measured frame rate counts the frames the page actually shows over the last second; poor light often makes a camera slow down to expose longer. Photos are taken at the delivered resolution, unmirrored, and stay in this page until you download them. The camera turns off when you stop it, leave the page or switch tabs.</p>
+        </div>
+        <!-- RELATED:START -->
+        <nav class="related-tools" aria-label="Related tools">
+          <span class="related-tools__label">Related</span>
+          <a class="related-tools__link" href="microphone-test.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></span>Microphone Test</a>
+          <a class="related-tools__link" href="qr-reader.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>QR Code Reader</a>
+          <a class="related-tools__link" href="image-dimensions.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="7" width="13" height="13" rx="1.5"/><path d="M7 3.5h13M7 2.5v2M20 2.5v2"/><path d="M3.5 7v13M2.5 7h2M2.5 20h2"/></svg></span>Image Dimension Checker</a>
+          <a class="related-tools__link" href="gamepad-tester.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 7h10a5 5 0 0 1 4.9 4l.9 5a2.5 2.5 0 0 1-4.3 2.2L16 16H8l-2.5 2.2A2.5 2.5 0 0 1 1.2 16l.9-5A5 5 0 0 1 7 7z"/><path d="M7 10v4M5 12h4M15.5 11h.01M18 13h.01"/></svg></span>Gamepad Tester</a>
+          <a class="related-tools__more" href="../index.html#category-media">All media tools<span aria-hidden="true"> →</span></a>
+        </nav>
+        <!-- RELATED:END -->
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="brand-name">Toolkit</span>
+          <p class="footer-tagline">Privacy-first developer utilities. Everything runs in your browser.</p>
+        </div>
+        <div class="footer-social">
+          <a href="https://github.com/abel0x" target="_blank" rel="noopener" class="social-link" aria-label="GitHub profile of abel0x">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            <span>abel0x</span>
+          </a>
+          <a href="https://buymeacoffee.com/abel0x" target="_blank" rel="noopener" class="social-link social-link--coffee" aria-label="Buy me a coffee">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            <span>Buy me a coffee</span>
+          </a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 Toolkit. No data leaves your device. <a class="footer-privacy" href="../privacy/index.html">Privacy</a></p>
+        <p class="footer-tech">142 tools · HTML · CSS · Vanilla JS · Web Crypto API</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/core/utils.js?v=5e15adbd1f44" defer></script>
+  <script src="../assets/js/core/nav.js?v=5e15adbd1f44" defer></script>
+  <script src="../assets/js/core/i18n.js?v=5e15adbd1f44" defer></script>
+  <script src="../assets/js/core/command-palette.js?v=5e15adbd1f44" defer></script>
+  <script src="../assets/js/tools/camera-test.js?v=5e15adbd1f44" defer></script>
+</body>
+</html>

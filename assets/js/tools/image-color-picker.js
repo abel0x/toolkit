@@ -294,23 +294,25 @@
     smallContext.imageSmoothingEnabled = scale < 1;
     smallContext.drawImage(canvas, 0, 0, small.width, small.height);
     const colors = palette(smallContext.getImageData(0, 0, small.width, small.height).data, Number(countEl.value));
-    paletteEl.replaceChildren(...colors.map(({ rgb, share }) => {
+    // A share as the page's language writes it: 50% in English, %50 in Turkish.
+    const percentText = (value) => new Intl.NumberFormat(document.documentElement.lang || 'en', { style: 'percent', maximumFractionDigits: 0 }).format(value);
+        paletteEl.replaceChildren(...colors.map(({ rgb, share }) => {
       const item = document.createElement('li');
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'icp-tile';
       button.dataset.rgb = rgb.join(',');
       const hex = formats(rgb).hex;
-      button.setAttribute('aria-label', `${hex}, ${Math.round(share * 100)}%`);
+      button.setAttribute('aria-label', `${hex}, ${percentText(share)}`);
       const fill = document.createElement('span');
       fill.className = 'icp-tile__fill';
       fill.style.background = hex;
       const code = document.createElement('code');
       code.textContent = hex;
-      const percent = document.createElement('span');
-      percent.className = 'icp-tile__share';
-      percent.textContent = `${share < 0.01 ? '<1' : Math.round(share * 100)}%`;
-      button.append(fill, code, percent);
+      const shareEl = document.createElement('span');
+      shareEl.className = 'icp-tile__share';
+      shareEl.textContent = share < 0.01 ? `<${percentText(0.01)}` : percentText(share);
+      button.append(fill, code, shareEl);
       item.append(button);
       return item;
     }));

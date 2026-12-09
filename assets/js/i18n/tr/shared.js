@@ -176,6 +176,10 @@
     "base64url": "base64url",
     "alpha": "alfa",
     "custom": "özel",
+    "Status": "Durum",
+    "Quiet": "Kısık",
+    "Index": "Sıra",
+    "Connected": "Bağlandı",
     "Severity": "Şiddet",
     "Default": "Varsayılan",
     "Sample": "Örnek alanı",
@@ -893,6 +897,14 @@
     if (match) return `Seçildi: ${match[1]}`;
     match = key.match(/^Copy (#[0-9a-f]{6,8})$/);
     if (match) return `${match[1]} değerini kopyala`;
+    match = key.match(/^Download photo (\d+)$/);
+    if (match) return `${match[1]}. fotoğrafı indir`;
+    match = key.match(/^Recorded (.+) s, peak (.+)$/);
+    if (match) return `${match[1]} sn kaydedildi, tepe ${match[2]}`;
+    match = key.match(/^Button (\d+)$/);
+    if (match) return `Buton ${match[1]}`;
+    match = key.match(/^Axis (\d+)$/);
+    if (match) return `Eksen ${match[1]}`;
     match = key.match(/^(\d+) matches?$/);
     if (match) return `${match[1]} eşleşme`;
     match = key.match(/^Group (\d+)$/);

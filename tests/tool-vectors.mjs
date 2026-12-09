@@ -506,6 +506,110 @@ await withFirefox(async (page) => {
       ['median cut', P.palette(data, 3).map(({ rgb, share }) => [rgb, share]), [[[255, 0, 0], 0.5], [[0, 0, 255], 0.3], [[0, 255, 0], 0.2]]],
       ['no more colours than there are', P.palette(data, 8).length, 3]];`);
 
+  await check('camera-test', `
+    const C = window.ToolkitCameraTest;
+    const before = [$('#camPhoto').disabled, $('#camPlaceholder').hidden, $('#camStop').hidden];
+    navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('denied', 'NotAllowedError'); };
+    click('#camStart'); await wait(100);
+    const denied = text('#camError');
+    // A canvas stands in for the camera: its stream behaves like a webcam's.
+    const canvas = document.createElement('canvas'); canvas.width = 640; canvas.height = 480;
+    const ctx = canvas.getContext('2d');
+    const paint = setInterval(() => { ctx.fillStyle = '#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0'); ctx.fillRect(0, 0, 640, 480); }, 30);
+    let asked = null;
+    const fake = canvas.captureStream(30);
+    // Firefox leaves a canvas track unnamed; Chromium gives it a random label.
+    const label = fake.getVideoTracks()[0].label || 'Unnamed camera';
+    navigator.mediaDevices.getUserMedia = async (constraints) => { asked = constraints; return fake; };
+    const urls = []; const create = URL.createObjectURL; URL.createObjectURL = (blob) => { urls.push(blob); return create(blob); };
+    click('#camStart'); await wait(1500);
+    const stats = Object.fromEntries([...document.querySelectorAll('#camStats .dt-stat')].map((group) => [group.firstChild.textContent, group.lastChild.textContent]));
+    click('#camPhoto'); await wait(400);
+    const photo = $('.dt-photo a');
+    const running = [$('#camStart').hidden, $('#camStop').hidden, $('#camPhoto').disabled, $('#camVideo').classList.contains('dt-video--mirror')];
+    click('#camStop'); await wait(50);
+    clearInterval(paint); URL.createObjectURL = create;
+    return [['idle', before, [true, false, true]], ['denied', denied, "Camera access was denied. Allow it in the browser's site settings and try again."],
+      ['asked constraints', asked, { video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }],
+      ['delivered', [stats['Camera'] === label, stats['Delivered resolution'], stats['Asked resolution'], stats['Aspect ratio'], stats['Megapixels']], [true, '640 × 480 (SD)', '1280 × 720', '4:3', '0.3 MP']],
+      ['measured', /^\\d+\\.\\d fps$/.test(stats['Measured frame rate'] || ''), true], ['running', running, [true, false, false, true]],
+      ['photo', [photo?.download, urls[0]?.type, $('.dt-photo img')?.alt], ['camera-photo-1-640x480.png', 'image/png', 'Photo 1, 640 × 480']],
+      ['stopped', [$('#camStart').hidden, $('#camVideo').srcObject, $('#camStats').children.length], [false, null, 0]],
+      ['aspect ratios', [C.aspectRatio(1920, 1080), C.aspectRatio(640, 480), C.aspectRatio(1080, 1920), C.aspectRatio(1366, 768), C.aspectRatio(2560, 1080), C.aspectRatio(0, 0)], ['16:9', '4:3', '9:16', '1.78:1', '2.37:1', '']],
+      ['megapixels', C.megapixels(1920, 1080), 2.0736],
+      ['names', [C.resolutionName(3840, 2160), C.resolutionName(2560, 1440), C.resolutionName(1920, 1080), C.resolutionName(1080, 1920), C.resolutionName(1280, 720), C.resolutionName(640, 480), C.resolutionName(320, 240)], ['4K UHD', 'QHD', 'Full HD', 'Full HD', 'HD', 'SD', '']],
+      ['constraints', C.constraintsFor({ deviceId: 'abc', resolution: '1920x1080', fps: '30' }), { video: { deviceId: { exact: 'abc' }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }, audio: false }],
+      ['default constraints', C.constraintsFor({}), { video: true, audio: false }],
+      ['errors', [C.errorMessage({ name: 'NotFoundError' }), C.errorMessage({ name: 'Weird' })], ['No camera was found on this device.', 'The camera could not be started.']]];`);
+
+  await check('microphone-test', `
+    const M = window.ToolkitMicrophoneTest;
+    const sine = new Float32Array(48000).map((_, index) => 0.5 * Math.sin(2 * Math.PI * 1000 * index / 48000));
+    const level = M.levels(sine);
+    const square = M.levels(new Float32Array([1, -1, 1, -1]));
+    const silent = M.levels(new Float32Array(16));
+    const wav = new Uint8Array(M.encodeWav([new Float32Array([0, 0.5, -0.5, 1, -1, 1.5]), new Float32Array([0.25, -0.25, 0.001, -0.001, 0.75, -2])], 8000));
+    const hex = [...wav].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+    navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('busy', 'NotReadableError'); };
+    click('#micStart'); await wait(100);
+    const busy = text('#micError');
+    let asked = null;
+    const audio = new AudioContext();
+    const tone = audio.createOscillator(); const out = audio.createMediaStreamDestination(); tone.connect(out); tone.start();
+    navigator.mediaDevices.getUserMedia = async (constraints) => { asked = constraints; return out.stream; };
+    set('#micNoise', false, 'change');
+    click('#micStart'); await wait(400);
+    const stats = Object.fromEntries([...document.querySelectorAll('#micStats .dt-stat')].map((group) => [group.firstChild.textContent, group.lastChild.textContent]));
+    const running = [$('#micStart').hidden, $('#micStop').hidden, $('#micRecordBox').hidden, $('#micPlaceholder').hidden];
+    click('#micStop'); tone.stop(); audio.close();
+    return [['sine RMS', level.rms.toFixed(6), '0.353553'], ['sine dBFS', [level.rmsDb.toFixed(4), level.peakDb.toFixed(4), level.clipped], ['-9.0309', '-6.0206', false]],
+      ['full-scale square', [square.rmsDb, square.clipped], [0, true]], ['silence', [silent.rms, silent.rmsDb === -Infinity], [0, true]],
+      ['meter', [M.meterPercent(-60), M.meterPercent(-30), M.meterPercent(0), M.meterPercent(6), M.meterPercent(-Infinity), M.meterPercent(-75)], [0, 50, 100, 100, 0, 0]],
+      ['states', [M.levelState(-70, false), M.levelState(-40, false), M.levelState(-20, false), M.levelState(-5, false), M.levelState(-20, true)], ['Silent', 'Quiet', 'Good', 'Loud', 'Clipping']],
+      ['16-bit stereo WAV (read back with Python wave)', hex, '524946463c00000057415645666d74201000000001000200401f0000007d000004001000646174611800000000000020004000e000c02100ff7fdfff0080ff5fff7f0080'],
+      ['busy', busy, 'The microphone is in use by another app or could not be started. Close the other app and try again.'],
+      ['asked processing', asked, { audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true }, video: false }],
+      ['running', running, [true, false, false, true]], ['sample rate', stats['Sample rate'], { includes: ' Hz' }],
+      ['stopped', [$('#micStart').hidden, text('#micLevel'), $('#micMeter').getAttribute('aria-valuetext')], [false, '-', 'Silent']]];`);
+
+  await check('gamepad-tester', `
+    const G = window.ToolkitGamepadTester;
+    const idle = [$('#gpMain').hidden, text('#gpStatus')];
+    const buttons = Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 }));
+    const pad = { id: 'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)', index: 0, connected: true, mapping: 'standard', timestamp: 1, buttons, axes: [0.04, -0.03, 0, 0] };
+    Object.defineProperty(navigator, 'getGamepads', { value: () => [pad, null, null, null], configurable: true });
+    const connected = new Event('gamepadconnected'); connected.gamepad = pad; window.dispatchEvent(connected);
+    await wait(150);
+    buttons[0] = { pressed: true, touched: true, value: 1 }; buttons[7] = { pressed: true, touched: true, value: 0.75 }; pad.timestamp += 1;
+    await wait(200);
+    const on = [...document.querySelectorAll('#gpSvg .gp-on')].map((element) => element.dataset.button).sort();
+    const trigger = $('[data-fill="7"]').getAttribute('width');
+    buttons[0] = { pressed: false, touched: false, value: 0 }; pad.timestamp += 1;
+    await wait(300);
+    const log = [...$('#gpLog').rows].map((row) => [...row.cells].slice(1).map((cell) => cell.textContent));
+    const details = Object.fromEntries([...document.querySelectorAll('#gpDetails .dt-stat')].map((group) => [group.firstChild.textContent, group.lastChild.textContent]));
+    const lists = [$('#gpButtons').children.length, $('#gpAxes').children.length, document.querySelector('#gpButtons li:nth-child(8) .gp-btn__value').textContent, document.querySelector('#gpAxes li .gp-btn__value').textContent];
+    const shown = [$('#gpMain').hidden, text('#gpStatus'), text('#gpTested'), text('#gpPlotText0'), $('#gpRumble').hidden];
+    click('#gpReset'); await wait(250);
+    const reset = text('#gpTested');
+    Object.defineProperty(navigator, 'getGamepads', { value: () => [null, null, null, null], configurable: true });
+    const gone = new Event('gamepaddisconnected'); gone.gamepad = pad; window.dispatchEvent(gone);
+    await wait(100);
+    return [['waiting', idle, [true, 'Connect a controller by USB or Bluetooth and press any button on it. Browsers only show a controller to a page after one of its buttons is pressed.']],
+      ['diagram', [on, trigger], [['0', '7'], '48']],
+      ['log', log.slice(0, 4), [['1', 'Released: Bottom face button (A / ✕)', '0'], ['1', 'Pressed: Right trigger (RT / R2)', '0.75'], ['1', 'Pressed: Bottom face button (A / ✕)', '1'], ['1', 'Connected', 'Wireless Controller']]],
+      ['details', [details['Name'], details['Vendor ID'], details['Product ID'], details['Mapping'], details['Buttons'], details['Axes'], details['Vibration']], ['Wireless Controller', '054c', '09cc', 'standard', '17', '4', 'Not supported']],
+      ['lists', lists, [17, 4, '0.75', '+0.0400']],
+      ['connected', shown, [false, 'Controller connected: Wireless Controller. Press every button and move both sticks around their edges.', 'Buttons tested: 2 / 17', 'X +0.040 · Y -0.030 · distance 5% · after dead zone 0.00, 0.00', true]],
+      ['reset', reset, 'Buttons tested: 0 / 17'], ['disconnected', [$('#gpMain').hidden, text('#gpStatus'), $('#gpLog').rows[0].cells[2].textContent], [true, 'Controller disconnected. Connect a controller by USB or Bluetooth and press any button on it. Browsers only show a controller to a page after one of its buttons is pressed.', 'Disconnected']],
+      ['Chrome id', G.parseId('Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)'), { name: 'Wireless Controller', vendor: '054c', product: '09cc' }],
+      ['Firefox id', G.parseId('45e-2ea-Microsoft X-Box One S pad'), { name: 'Microsoft X-Box One S pad', vendor: '045e', product: '02ea' }],
+      ['XInput id', G.parseId('Xbox 360 Controller (XInput STANDARD GAMEPAD)'), { name: 'Xbox 360 Controller', vendor: '', product: '' }],
+      ['names', [G.buttonName(0), G.buttonName(16), G.buttonName(20), G.buttonName(0, false), G.axisName(3), G.axisName(5), G.axisName(0, false)], ['Bottom face button (A / ✕)', 'Home button', 'Button 20', 'Button 0', 'Right stick Y', 'Axis 5', 'Axis 0']],
+      ['dead zone', [G.applyDeadzone(0.05, 0, 0.1), G.applyDeadzone(1, 0, 0.1), G.applyDeadzone(0.55, 0, 0.1).map((v) => +v.toFixed(6)), G.applyDeadzone(0.3, 0.4, 0.2).map((v) => +v.toFixed(6)), G.applyDeadzone(0.6, 0.8, 0.1).map((v) => +v.toFixed(6))], [[0, 0], [1, 0], [0.5, 0], [0.225, 0.3], [0.6, 0.8]]],
+      ['directions', [G.bucketOf(1, 0), G.bucketOf(0, 1), G.bucketOf(-1, 0), G.bucketOf(0, -1)], [0, 18, 36, 54]],
+      ['range', G.rangeStats([1, 0.9, 0, 0]), { covered: 0.5, average: 0.95 }]];`);
+
   await check('semver-calculator', `
     set('#svRange', '^0.2.3'); set('#svVersions', '0.2.3\\n0.2.9\\n0.3.0\\n0.2.4-beta.1\\nnope'); await wait(100);
     const rows = [...document.querySelectorAll('#svResults tr')].map((row) => row.cells[0].textContent + '=' + row.cells[1].textContent);

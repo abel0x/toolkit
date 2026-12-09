@@ -10,6 +10,8 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Editor": "Editör",
     ".mjs": ".mjs",
     ".pdf": ".pdf",
+    "standard": "standart",
+    "Supported": "Destekleniyor",
     "Right": "Sağ",
     "This PDF is encrypted. Even when it opens without a password, an owner password locks it against changes, and this tool cannot remove it. Print it to a new PDF (Save as PDF) and open that copy.": "Bu PDF şifreli. Parola sormadan açılsa bile bir sahip parolası onu değişikliğe karşı kilitliyor ve bu araç bu kilidi kaldıramaz. Belgeyi yeni bir PDF’e yazdırın (PDF olarak kaydet) ve o kopyayı açın.",
     "Drawing page previews…": "Sayfa önizlemeleri çiziliyor…",

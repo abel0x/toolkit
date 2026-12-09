@@ -82,7 +82,7 @@
     "Every tool runs in your browser. Nothing you type, open or generate is sent anywhere.": "Her araç tarayıcınızda çalışır. Yazdığınız, açtığınız ya da ürettiğiniz hiçbir şey bir yere gönderilmez.",
     "In short": "Kısaca",
     "No accounts, no cookies, no analytics, no ads and no tracking.": "Hesap yok, çerez yok, analitik yok, reklam yok, izleme yok.",
-    "Your input is processed on your device with the browser's own features (Web Crypto, FileReader, Canvas). It is never uploaded.": "Girdiniz cihazınızda, tarayıcının kendi özellikleriyle (Web Crypto, FileReader, Canvas) işlenir. Hiçbir zaman yüklenmez.",
+    "Your input is processed on your device with the browser's own features (Web Crypto, FileReader, Canvas, Web Audio). It is never uploaded.": "Girdiniz cihazınızda, tarayıcının kendi özellikleriyle (Web Crypto, FileReader, Canvas, Web Audio) işlenir. Hiçbir zaman yüklenmez.",
     "Toolkit keeps a few small preferences in your browser, listed below, and nothing else.": "Toolkit tarayıcınızda aşağıda listelenen birkaç küçük tercihi saklar, başka hiçbir şeyi değil.",
     "Kept in your browser": "Tarayıcınızda saklananlar",
     "These stay on this device, in this browser's storage for the site. Clearing the site's data removes them.": "Bunlar bu cihazda, bu tarayıcının siteye ayırdığı depolamada kalır. Sitenin verilerini temizlemek hepsini siler.",
@@ -99,6 +99,10 @@
     "are read in the browser and stay in the page until you close or reload it.": "tarayıcıda okunur ve sayfayı kapatana ya da yenileyene kadar sayfada kalır.",
     "The camera": "Kamera",
     "(QR Code Reader) starts only when you press “Scan with camera”, and stops when a code is read, when you press Stop or when you leave the tab. Frames are never stored or sent.": "(QR Kod Okuyucu) yalnızca “Kamerayla tara”ya bastığınızda başlar; bir kod okunduğunda, Durdur'a bastığınızda ya da sekmeden ayrıldığınızda kapanır. Kareler asla saklanmaz ya da gönderilmez.",
+    "The camera and microphone tests": "Kamera ve mikrofon testleri",
+    "start a device only when you press “Start camera” or “Start microphone” and your browser grants permission. The device turns off when you press Stop, switch tabs or leave the page. Video and sound are never sent: test photos and the five-second recording stay in the page until you reload it, and reach your device only when you download them. Testing never plays the microphone through your speakers.": "bir cihazı yalnızca “Kamerayı başlat” ya da “Mikrofonu başlat”a bastığınızda ve tarayıcınız izin verdiğinde açar. Cihaz, Durdur'a bastığınızda, sekme değiştirdiğinizde ya da sayfadan ayrıldığınızda kapanır. Görüntü ve ses asla gönderilmez: test fotoğrafları ve beş saniyelik kayıt, sayfayı yenileyene kadar sayfada kalır ve yalnızca indirdiğinizde cihazınıza kaydedilir. Test sırasında mikrofon sesi hoparlörlerden çalınmaz.",
+    "Game controllers": "Oyun kumandaları",
+    "(Gamepad Tester) are read only while the page is open, and browsers show a controller to a page only after you press one of its buttons. Its name, buttons and sticks are shown on the page and never stored or sent.": "(Gamepad Testi) yalnızca sayfa açıkken okunur; tarayıcılar bir kumandayı sayfaya ancak düğmelerinden birine bastığınızda gösterir. Kumandanın adı, düğmeleri ve çubukları sayfada gösterilir; asla saklanmaz ya da gönderilmez.",
     "The clipboard": "Pano",
     "is written only when you press a Copy button.": "yalnızca bir Kopyala düğmesine bastığınızda yazılır.",
     "Share links": "Paylaşım bağlantıları",
@@ -113,7 +117,7 @@
     "Links to GitHub and Buy Me a Coffee open those sites, which have their own privacy policies.": "GitHub ve Buy Me a Coffee bağlantıları o siteleri açar; onların kendi gizlilik politikaları vardır.",
     "Questions": "Sorular",
     "Open an issue on GitHub": "GitHub'da bir issue açın",
-    "Last updated 14 November 2026.": "Son güncelleme: 14 Kasım 2026.",
+    "Last updated 9 December 2026.": "Son güncelleme: 9 Aralık 2026.",
     "Privacy": "Gizlilik",
     'A new version of Toolkit is ready.': "Toolkit'in yeni sürümü hazır.",
     'Reload': 'Yenile',
@@ -868,6 +872,14 @@
     if (match) return `Seçildi: ${match[1]}`;
     match = key.match(/^Copy (#[0-9a-f]{6,8})$/);
     if (match) return `${match[1]} değerini kopyala`;
+    match = key.match(/^Download photo (\d+)$/);
+    if (match) return `${match[1]}. fotoğrafı indir`;
+    match = key.match(/^Recorded (.+) s, peak (.+)$/);
+    if (match) return `${match[1]} sn kaydedildi, tepe ${match[2]}`;
+    match = key.match(/^Button (\d+)$/);
+    if (match) return `Buton ${match[1]}`;
+    match = key.match(/^Axis (\d+)$/);
+    if (match) return `Eksen ${match[1]}`;
     match = key.match(/^(\d+) matches?$/);
     if (match) return `${match[1]} eşleşme`;
     match = key.match(/^Group (\d+)$/);

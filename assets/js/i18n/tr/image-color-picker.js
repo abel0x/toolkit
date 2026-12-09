@@ -7,6 +7,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Media": "Medya",
     "From": "Başlangıç",
     "Converter": "Dönüştürücü",
+    "Digits": "Basamak sayısı",
     "image/png": "resim/png",
     ".mov": ".mov",
     "Choose an image file": "Bir görsel dosyası seçin",

@@ -19,6 +19,8 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Length:": "Uzunluk:",
     "Token": "Belirteç",
     "daily": "günlük",
+    "Buttons": "Butonlar",
+    "standard": "standart",
     "Repeat": "Tekrar",
     "Standard": "Standart",
     "Right": "Sağ",

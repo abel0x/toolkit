@@ -7,6 +7,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Servers": "Sunucu",
     "Next": "İleri",
     "Reference": "Referans",
+    "standard": "standart",
     "Play": "Oynat",
     "Reserved": "Ayrılmış",
     "Not used on the wire; asking the system for port 0 means “any free port”": "Ağda kullanılmaz; sistemden 0 numaralı portu istemek “boş herhangi bir port” demektir",

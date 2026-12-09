@@ -1136,5 +1136,29 @@
       "title": "Image Colour Picker | Toolkit",
       "description": "Pick colours from any image in your browser: point with a magnifier or move pixel by pixel with the keyboard, copy HEX, RGB, HSL or OKLCH, keep a list of picks and pull out the image's main colours as CSS variables. Nothing is uploaded."
     }
+  },
+  "tools/camera-test.html": {
+    "title": "Kamera Testi | Toolkit",
+    "description": "Görüşmeden önce web kameranızı tarayıcıda test edin: kamera seçin, HD, Full HD ya da 4K isteyin; gelen çözünürlüğü, en-boy oranını ve ölçülen kare hızını görün. Ayna, üçte bir ızgarası, tam ekran ve indirilebilir deneme fotoğrafı da var. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Camera Test | Toolkit",
+      "description": "Test your webcam in the browser before a call: pick a camera, ask for HD, Full HD or 4K, and see the delivered resolution, aspect ratio and measured frame rate, with mirror, a thirds grid, full screen and a test photo to download. Nothing is uploaded."
+    }
+  },
+  "tools/microphone-test.html": {
+    "title": "Mikrofon Testi | Toolkit",
+    "description": "Görüşmeden önce mikrofonunuzu tarayıcıda test edin: cihaz seçin, tepe ve kırpılma göstergesiyle dBFS cinsinden canlı seviyeyi izleyin, dalga biçimini ya da frekans spektrumunu görün, yankı giderme, gürültü bastırma ve otomatik kazancı açıp kapatın; ardından beş saniye kaydedip dinleyin ve WAV olarak kaydedin. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Microphone Test | Toolkit",
+      "description": "Test your microphone in the browser before a call: pick a device, watch the live level in dBFS with peak and clipping, see the waveform or frequency spectrum, switch echo cancellation, noise suppression and automatic gain, then record five seconds, listen back and save it as WAV. Nothing is uploaded."
+    }
+  },
+  "tools/gamepad-tester.html": {
+    "title": "Gamepad Testi | Toolkit",
+    "description": "Oyun kumandanızı tarayıcıda test edin: her butonun ve analog tetiğin şemada yandığını görün, hangi butonları denediğinizi izleyin, iki çubuğun kaymasını ve hareket alanını çizin, ölü bölge deneyin, titreşimi test edin, ham Gamepad API değerlerini ve olay kaydını okuyun. USB ve Bluetooth kumandalarla çalışır; hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Gamepad Tester | Toolkit",
+      "description": "Test a game controller in the browser: see every button and analog trigger light up on a diagram, track which buttons you have tested, plot both sticks with their drift and range, try a dead zone, test vibration and read the raw Gamepad API values and an event log. Works with USB and Bluetooth controllers; nothing is uploaded."
+    }
   }
 }

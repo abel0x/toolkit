@@ -1768,3 +1768,85 @@
   .icp-value { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0.25rem; }
   .icp-value .form-label { grid-column: 1 / -1; }
 }
+
+/* Camera Test, Microphone Test */
+.dt-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 0 1rem; }
+.dt-options { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 0 0 0.5rem; padding: 0; border: 0; }
+.dt-options legend { width: 100%; padding: 0; margin-bottom: 0.4rem; }
+.dt-layout { display: grid; gap: 1rem; margin-top: 0.5rem; }
+.dt-stage { position: relative; display: grid; place-items: center; min-height: 14rem; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-md); background: rgb(var(--shade) / 0.5); }
+.dt-stage--live { min-height: 0; background: #000; }
+.dt-video { display: none; width: 100%; height: auto; max-height: 65vh; }
+.dt-stage--live .dt-video { display: block; }
+.dt-video--mirror { transform: scaleX(-1); }
+.dt-grid { position: absolute; inset: 0; pointer-events: none; background:
+  linear-gradient(to right, transparent calc(33.333% - 0.5px), rgb(255 255 255 / 0.55) calc(33.333% - 0.5px) calc(33.333% + 0.5px), transparent calc(33.333% + 0.5px) calc(66.667% - 0.5px), rgb(255 255 255 / 0.55) calc(66.667% - 0.5px) calc(66.667% + 0.5px), transparent calc(66.667% + 0.5px)),
+  linear-gradient(to bottom, transparent calc(33.333% - 0.5px), rgb(255 255 255 / 0.55) calc(33.333% - 0.5px) calc(33.333% + 0.5px), transparent calc(33.333% + 0.5px) calc(66.667% - 0.5px), rgb(255 255 255 / 0.55) calc(66.667% - 0.5px) calc(66.667% + 0.5px), transparent calc(66.667% + 0.5px)); }
+.dt-grid[hidden] { display: none; }
+.dt-stage:fullscreen { border: 0; border-radius: 0; }
+.dt-stage:fullscreen .dt-video { width: 100%; height: 100%; max-height: none; object-fit: contain; }
+.dt-placeholder { max-width: 30rem; margin: 0; padding: 1.5rem; text-align: center; font-size: 0.9rem; color: var(--text-muted); }
+.dt-placeholder[hidden] { display: none; }
+.dt-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr)); gap: 0.6rem; margin: 0; }
+.dt-stats:empty { display: none; }
+.dt-stat { display: grid; align-content: start; gap: 0.2rem; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.dt-stat--wide { grid-column: 1 / -1; }
+.dt-stat dt { font-size: 0.75rem; color: var(--text-muted); }
+.dt-stat dd { margin: 0; font: 0.86rem var(--font-mono); font-variant-ligatures: none; color: var(--text-primary); overflow-wrap: anywhere; }
+.dt-photos { margin-top: 1.5rem; }
+.dt-photo-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.dt-photo { display: grid; gap: 0.4rem; justify-items: start; }
+.dt-photo img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.dt-meter-panel { display: grid; gap: 0.6rem; }
+.dt-meter { position: relative; height: 1.25rem; overflow: hidden; border: 1px solid var(--border); border-radius: 999px; background: rgb(var(--shade) / 0.5); }
+.dt-meter__fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--green); transition: width 60ms linear; }
+.dt-meter--clip .dt-meter__fill { background: var(--red); }
+.dt-meter__peak { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; background: var(--text-primary); }
+.dt-meter-scale { display: flex; justify-content: space-between; font: 0.72rem var(--font-mono); color: var(--text-muted); }
+.dt-readouts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+.dt-readout { display: grid; gap: 0.15rem; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.dt-readout__label { font-size: 0.75rem; color: var(--text-muted); }
+.dt-readout strong { font: 600 0.95rem var(--font-mono); color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.dt-scope { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: rgb(var(--shade) / 0.35); }
+.dt-record { margin-top: 1.5rem; }
+.dt-record .mt-toolbar { margin-top: 0; }
+@media (max-width: 520px) { .dt-readouts, .dt-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dt-readout:last-child { grid-column: 1 / -1; } }
+
+/* Gamepad Tester */
+.gp-status { margin: 0 0 1rem; padding: 0.85rem 1rem; border: 1px dashed var(--border); border-radius: var(--radius-md); font-size: 0.92rem; color: var(--text-secondary); }
+.gp-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.5rem 1rem; }
+.gp-top[hidden], .gp-layout[hidden], .gp-tables[hidden], .gp-log-wrap[hidden] { display: none; }
+.gp-pad-pick { flex: 1 1 18rem; max-width: 28rem; }
+.gp-layout { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem; align-items: start; margin-top: 0.5rem; }
+.gp-visual { display: grid; gap: 0.5rem; }
+.gp-svg { width: 100%; max-width: 34rem; height: auto; justify-self: center; }
+.gp-body { fill: rgb(var(--shade) / 0.6); stroke: var(--border); stroke-width: 2; }
+.gp-svg [data-button] { fill: var(--bg-surface); stroke: rgb(var(--tint) / 0.3); stroke-width: 1.5; transition: fill 60ms linear; }
+.gp-stick-well { fill: none; stroke: var(--border); stroke-width: 1.5; }
+.gp-svg .gp-done { stroke: var(--green); stroke-width: 2; }
+.gp-svg .gp-on { fill: var(--accent); stroke: var(--accent); }
+.gp-svg .gp-missing { opacity: 0.25; }
+.gp-trigger__fill { fill: var(--accent); pointer-events: none; }
+.gp-svg .gp-trigger.gp-on { fill: var(--bg-surface); stroke: var(--accent); }
+.gp-tested { margin: 0; text-align: center; font: 0.86rem var(--font-mono); color: var(--text-secondary); }
+.gp-sticks { display: grid; grid-template-columns: repeat(2, 11.25rem); gap: 0.75rem 1rem; align-content: start; }
+.gp-sticks .form-group { grid-column: 1 / -1; margin: 0; }
+.gp-stick-plot { display: grid; gap: 0.35rem; margin: 0; }
+.gp-stick-plot[hidden] { display: none; }
+.gp-stick-plot canvas { width: 11.25rem; height: 11.25rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: rgb(var(--shade) / 0.35); }
+.gp-stick-plot figcaption { min-height: 2.6rem; font: 0.72rem/1.35 var(--font-mono); color: var(--text-muted); }
+.gp-tables { margin-top: 1.5rem; }
+.gp-buttons, .gp-axes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0.35rem 0.6rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+.gp-btn, .gp-axis { display: grid; grid-template-columns: minmax(0, 1fr) 4rem 3.6rem; align-items: center; gap: 0.6rem; padding: 0.35rem 0.6rem; border: 1px solid var(--border); border-left-width: 3px; border-radius: var(--radius-md); font-size: 0.82rem; color: var(--text-secondary); }
+.gp-btn__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gp-btn__name b { display: inline-block; min-width: 1.4rem; font: 600 0.78rem var(--font-mono); color: var(--text-muted); }
+.gp-btn__value { font: 0.78rem var(--font-mono); text-align: right; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.gp-btn--done { border-left-color: var(--green); }
+.gp-btn--on { border-color: var(--accent); color: var(--text-primary); }
+.gp-bar { position: relative; height: 0.45rem; overflow: hidden; border-radius: 999px; background: rgb(var(--tint) / 0.1); }
+.gp-bar__fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--accent); }
+.gp-bar--axis::after { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--text-muted); }
+.gp-log-wrap { margin-top: 0.5rem; }
+@media (max-width: 900px) { .gp-layout { grid-template-columns: 1fr; } .gp-sticks { justify-content: center; } }
+@media (max-width: 480px) { .gp-btn, .gp-axis { grid-template-columns: minmax(0, 1fr) 2.25rem 3.4rem; gap: 0.45rem; padding-inline: 0.5rem; } .gp-btn__name { white-space: normal; } }
+@media (max-width: 420px) { .gp-sticks { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gp-stick-plot canvas { width: 100%; height: auto; } }

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Test a game controller in the browser: see every button and analog trigger light up on a diagram, track which buttons you have tested, plot both sticks with their drift and range, try a dead zone, test vibration and read the raw Gamepad API values and an event log. Works with USB and Bluetooth controllers; nothing is uploaded." />
+  <link rel="canonical" href="https://abel0x.github.io/toolkit/tools/gamepad-tester.html" />
+  <link rel="alternate" hreflang="en" href="https://abel0x.github.io/toolkit/tools/gamepad-tester.html" />
+  <link rel="alternate" hreflang="tr" href="https://abel0x.github.io/toolkit/tr/tools/gamepad-tester.html" />
+  <link rel="alternate" hreflang="x-default" href="https://abel0x.github.io/toolkit/tools/gamepad-tester.html" />
+  <script src="../assets/js/core/language-redirect.js?v=5e15adbd1f44"></script>
+  <meta property="og:title" content="Gamepad Tester | Toolkit" />
+  <meta property="og:description" content="Test a game controller in the browser: see every button and analog trigger light up on a diagram, track which buttons you have tested, plot both sticks with their drift and range, try a dead zone, test vibration and read the raw Gamepad API values and an event log. Works with USB and Bluetooth controllers; nothing is uploaded." />
+  <meta property="og:url" content="https://abel0x.github.io/toolkit/tools/gamepad-tester.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Toolkit" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="tr_TR" />
+  <meta property="og:image" content="https://abel0x.github.io/toolkit/assets/images/og-en.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Toolkit: everyday developer utilities, without the backend." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Gamepad Tester | Toolkit" />
+  <meta name="twitter:description" content="Test a game controller in the browser: see every button and analog trigger light up on a diagram, track which buttons you have tested, plot both sticks with their drift and range, try a dead zone, test vibration and read the raw Gamepad API values and an event log. Works with USB and Bluetooth controllers; nothing is uploaded." />
+  <meta name="twitter:image" content="https://abel0x.github.io/toolkit/assets/images/og-en.png" />
+  <meta name="twitter:image:alt" content="Toolkit: everyday developer utilities, without the backend." />
+  <title>Gamepad Tester | Toolkit</title>
+  <script src="../assets/js/core/theme.js?v=5e15adbd1f44"></script>
+  <link rel="stylesheet" href="../assets/css/core.css?v=5e15adbd1f44" />
+  <link rel="stylesheet" href="../assets/css/components.css?v=5e15adbd1f44" />
+  <link rel="stylesheet" href="../assets/css/compatibility.css?v=5e15adbd1f44" />
+  <link rel="stylesheet" href="../assets/css/pages/tool.css?v=5e15adbd1f44" />
+  <link rel="stylesheet" href="../assets/css/inline-styles.css?v=5e15adbd1f44" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png" />
+  <link rel="apple-touch-icon" href="../assets/images/favicon-256.png" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Gamepad Tester", "url": "https://abel0x.github.io/toolkit/tools/gamepad-tester.html", "description": "Test a game controller in the browser: see every button and analog trigger light up on a diagram, track which buttons you have tested, plot both sticks with their drift and range, try a dead zone, test vibration and read the raw Gamepad API values and an event log. Works with USB and Bluetooth controllers; nothing is uploaded.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "browserRequirements": "Requires a modern browser with JavaScript enabled.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Toolkit", "url": "https://abel0x.github.io/toolkit/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Toolkit", "item": "https://abel0x.github.io/toolkit/"}, {"@type": "ListItem", "position": 2, "name": "Gamepad Tester", "item": "https://abel0x.github.io/toolkit/tools/gamepad-tester.html"}]}]}</script>
+</head>
+<body>
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- NAV:START -->
+<nav class="navbar" id="navbar" aria-label="Main navigation">
+  <div class="nav-container">
+    <a href="../index.html" class="nav-brand" aria-label="Toolkit home">
+      <span class="brand-icon" aria-hidden="true">
+        <img src="../assets/images/logo.png" width="36" height="36" alt="" />
+      </span>
+      <span class="brand-name">Toolkit</span>
+    </a>
+    <div class="nav-actions">
+      <a href="../license/index.html" class="nav-license-link" aria-label="View project license" title="View project license">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3.75h8.25L18 7.5v12.75H6z" />
+          <path d="M14.25 3.75V7.5H18M9 12h6M9 15.5h6" />
+        </svg>
+      </a>
+      <button type="button" class="nav-theme-toggle" id="themeToggle" aria-label="Theme: Graphite" title="Theme: Graphite">
+        <svg class="nav-theme-icon nav-theme-icon--graphite" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 14.5L6.5 7l6-3.5 6.5 3 1.5 7.5-5 6H8.5z" />
+          <path d="M6.5 7l5.5 4 6.5-4.5M12 11l2.5 9.5M12 11l-8 3.5" />
+        </svg>
+        <svg class="nav-theme-icon nav-theme-icon--midnight" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+<!-- NAV:END -->
+
+  <main class="tool-page-main">
+    <div class="container">
+      <nav class="tool-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">← All Tools</a><span class="tool-breadcrumb-sep">/</span><a href="../index.html#category-devtools">Dev Tools</a><span class="tool-breadcrumb-sep">/</span><span aria-current="page">Gamepad Tester</span></nav>
+    </div>
+
+    <section class="section" id="gamepad-tester" aria-labelledby="gamepadTesterHeading">
+      <div class="container">
+        <!-- TOOL-HEADER:START -->
+        <div class="tool-header reveal">
+          <div class="tool-header__text">
+            <div class="tool-header__title"><span class="tool-header__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 7h10a5 5 0 0 1 4.9 4l.9 5a2.5 2.5 0 0 1-4.3 2.2L16 16H8l-2.5 2.2A2.5 2.5 0 0 1 1.2 16l.9-5A5 5 0 0 1 7 7z"/><path d="M7 10v4M5 12h4M15.5 11h.01M18 13h.01"/></svg></span><h1 class="section-title" id="gamepadTesterHeading">Gamepad Tester</h1></div>
+            <p class="section-desc">Test a game controller: every button, trigger and stick, stick drift and vibration.</p>
+          </div>
+        </div>
+        <!-- TOOL-HEADER:END -->
+        <div class="card glass reveal" role="region" aria-label="Gamepad Tester Tool">
+          <p class="gp-status" id="gpStatus" aria-live="polite">Connect a controller by USB or Bluetooth and press any button on it. Browsers only show a controller to a page after one of its buttons is pressed.</p>
+          <div class="gp-top" id="gpTop" hidden>
+            <div class="form-group gp-pad-pick">
+              <label class="form-label" for="gpPad">Controller</label>
+              <select id="gpPad" class="form-control form-select"></select>
+            </div>
+            <div class="mt-toolbar">
+              <button type="button" class="btn btn--secondary btn--sm" id="gpRumble" hidden>Test vibration</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="gpReset">Reset the tested buttons</button>
+            </div>
+          </div>
+          <div class="gp-layout" id="gpMain" hidden>
+            <div class="gp-visual">
+              <svg class="gp-svg" id="gpSvg" viewBox="0 0 440 260" role="img" aria-label="Controller diagram">
+                <path class="gp-body" d="M120 40h200c46 0 70 30 84 80l22 80c8 32-14 50-38 44-18-4-30-20-42-42l-14-24H108l-14 24c-12 22-24 38-42 42-24 6-46-12-38-44l22-80c14-50 38-80 84-80z"/>
+                <rect class="gp-trigger" data-button="6" x="86" y="8" width="64" height="22" rx="8"/>
+                <rect class="gp-trigger__fill" data-fill="6" x="86" y="8" width="0" height="22" rx="8"/>
+                <rect class="gp-trigger" data-button="7" x="290" y="8" width="64" height="22" rx="8"/>
+                <rect class="gp-trigger__fill" data-fill="7" x="290" y="8" width="0" height="22" rx="8"/>
+                <rect class="gp-shoulder" data-button="4" x="82" y="34" width="72" height="12" rx="6"/>
+                <rect class="gp-shoulder" data-button="5" x="286" y="34" width="72" height="12" rx="6"/>
+                <rect class="gp-dpad" data-button="12" x="84" y="110" width="20" height="22" rx="3"/>
+                <rect class="gp-dpad" data-button="13" x="84" y="152" width="20" height="22" rx="3"/>
+                <rect class="gp-dpad" data-button="14" x="62" y="132" width="22" height="20" rx="3"/>
+                <rect class="gp-dpad" data-button="15" x="104" y="132" width="22" height="20" rx="3"/>
+                <circle class="gp-face" data-button="0" cx="346" cy="162" r="13"/>
+                <circle class="gp-face" data-button="1" cx="374" cy="134" r="13"/>
+                <circle class="gp-face" data-button="2" cx="318" cy="134" r="13"/>
+                <circle class="gp-face" data-button="3" cx="346" cy="106" r="13"/>
+                <rect class="gp-small" data-button="8" x="176" y="90" width="26" height="12" rx="6"/>
+                <rect class="gp-small" data-button="9" x="238" y="90" width="26" height="12" rx="6"/>
+                <circle class="gp-small" data-button="16" cx="220" cy="128" r="11"/>
+                <rect class="gp-small" data-button="17" x="208" y="66" width="24" height="10" rx="5"/>
+                <circle class="gp-stick-well" cx="160" cy="180" r="30"/>
+                <circle class="gp-stick" data-button="10" data-stick="0" cx="160" cy="180" r="17"/>
+                <circle class="gp-stick-well" cx="280" cy="180" r="30"/>
+                <circle class="gp-stick" data-button="11" data-stick="1" cx="280" cy="180" r="17"/>
+              </svg>
+              <p class="gp-tested" id="gpTested" data-i18n-skip></p>
+            </div>
+            <div class="gp-sticks">
+              <figure class="gp-stick-plot">
+                <canvas id="gpPlot0" width="180" height="180" role="img" aria-label="Left stick position"></canvas>
+                <figcaption id="gpPlotText0" data-i18n-skip></figcaption>
+              </figure>
+              <figure class="gp-stick-plot">
+                <canvas id="gpPlot1" width="180" height="180" role="img" aria-label="Right stick position"></canvas>
+                <figcaption id="gpPlotText1" data-i18n-skip></figcaption>
+              </figure>
+              <div class="form-group">
+                <label class="form-label" for="gpDeadzone">Dead zone to try</label>
+                <select id="gpDeadzone" class="form-control form-select">
+                  <option value="0">None</option>
+                  <option value="0.05">5%</option>
+                  <option value="0.1" selected>10%</option>
+                  <option value="0.15">15%</option>
+                  <option value="0.2">20%</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="gp-tables" id="gpTables" hidden>
+            <h2 class="ctz-heading">Buttons</h2>
+            <ul class="gp-buttons" id="gpButtons"></ul>
+            <h2 class="ctz-heading">Axes</h2>
+            <ul class="gp-axes" id="gpAxes"></ul>
+            <h2 class="ctz-heading">Controller details</h2>
+            <dl class="dt-stats" id="gpDetails" data-i18n-skip></dl>
+          </div>
+          <div class="gp-log-wrap" id="gpLogWrap" hidden>
+            <div class="tool-col-header ke-log-header">
+              <h2 class="control-label" id="gpLogTitle">Event log</h2>
+              <button type="button" class="btn btn--ghost btn--sm" id="gpClear" disabled>Clear</button>
+            </div>
+            <div class="ctz-table-wrap ke-log" role="region" aria-labelledby="gpLogTitle" tabindex="0">
+              <table class="ctz-table ke-table">
+                <thead><tr><th scope="col">Time</th><th scope="col">Controller</th><th scope="col">Event</th><th scope="col">Value</th></tr></thead>
+                <tbody id="gpLog"></tbody>
+              </table>
+            </div>
+          </div>
+          <p class="ctz-source">The diagram follows the W3C standard gamepad layout, which browsers use when they recognise a controller (mapping "standard"); other controllers show their raw buttons and axes in the lists. A stick that does not rest near 0 drifts: the plots show its resting distance, and the dead zone ring shows how much a game would have to ignore. Moving a stick around its edge draws its range, which should be close to a circle. Vibration works in Chrome and Edge for most controllers. Everything runs in your browser.</p>
+        </div>
+        <!-- RELATED:START -->
+        <nav class="related-tools" aria-label="Related tools">
+          <span class="related-tools__label">Related</span>
+          <a class="related-tools__link" href="keyboard-event.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></span>Keyboard Event Inspector</a>
+          <a class="related-tools__link" href="camera-test.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg></span>Camera Test</a>
+          <a class="related-tools__link" href="microphone-test.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></span>Microphone Test</a>
+          <a class="related-tools__link" href="typing-test.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M6 9h.01M9 9h.01M12 9h.01M15 9h.01M18 9h.01M7.5 13h.01M10.5 13h.01M13.5 13h.01M16.5 13h.01M9 16h6"/></svg></span>Typing Speed Test</a>
+          <a class="related-tools__more" href="../index.html#category-devtools">All dev tools<span aria-hidden="true"> →</span></a>
+        </nav>
+        <!-- RELATED:END -->
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="brand-name">Toolkit</span>
+          <p class="footer-tagline">Privacy-first developer utilities. Everything runs in your browser.</p>
+        </div>
+        <div class="footer-social">
+          <a href="https://github.com/abel0x" target="_blank" rel="noopener" class="social-link" aria-label="GitHub profile of abel0x">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            <span>abel0x</span>
+          </a>
+          <a href="https://buymeacoffee.com/abel0x" target="_blank" rel="noopener" class="social-link social-link--coffee" aria-label="Buy me a coffee">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            <span>Buy me a coffee</span>
+          </a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 Toolkit. No data leaves your device. <a class="footer-privacy" href="../privacy/index.html">Privacy</a></p>
+        <p class="footer-tech">142 tools · HTML · CSS · Vanilla JS · Web Crypto API</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/core/utils.js?v=5e15adbd1f44" defer></script>
+  <script src="../assets/js/core/nav.js?v=5e15adbd1f44" defer></script>
+  <script src="../assets/js/core/i18n.js?v=5e15adbd1f44" defer></script>
+  <script src="../assets/js/core/command-palette.js?v=5e15adbd1f44" defer></script>
+  <script src="../assets/js/tools/gamepad-tester.js?v=5e15adbd1f44" defer></script>
+</body>
+</html>

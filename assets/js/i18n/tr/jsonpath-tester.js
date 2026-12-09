@@ -5,6 +5,7 @@
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "Parser": "Ayrıştırıcı",
+    "standard": "standart",
     "JSONPath query": "JSONPath sorgusu",
     "The JSON is not valid:": "JSON geçerli değil:",
     "The query is not valid:": "Sorgu geçerli değil:",

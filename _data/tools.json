@@ -471,6 +471,17 @@
       "added": "1.16.0"
     },
     {
+      "slug": "gamepad-tester",
+      "name": "Gamepad Tester",
+      "cat": "devtools",
+      "desc": "Test a game controller: every button, trigger and stick, stick drift and vibration.",
+      "meta": "Test a game controller in the browser: see every button and analog trigger light up on a diagram, track which buttons you have tested, plot both sticks with their drift and range, try a dead zone, test vibration and read the raw Gamepad API values and an event log. Works with USB and Bluetooth controllers; nothing is uploaded.",
+      "tags": ["gamepad", "controller", "joystick", "gamepad test", "stick drift", "dead zone", "vibration", "gamepad api"],
+      "related": ["keyboard-event", "camera-test", "microphone-test", "typing-test"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M7 7h10a5 5 0 0 1 4.9 4l.9 5a2.5 2.5 0 0 1-4.3 2.2L16 16H8l-2.5 2.2A2.5 2.5 0 0 1 1.2 16l.9-5A5 5 0 0 1 7 7z\"/><path d=\"M7 10v4M5 12h4M15.5 11h.01M18 13h.01\"/></svg>",
+      "added": "1.18.0"
+    },
+    {
       "slug": "http-status",
       "name": "HTTP Status Reference",
       "cat": "devtools",
@@ -1196,6 +1207,28 @@
       "related": ["color-converter", "color-palette", "color-blindness", "image-metadata"],
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"m14 7 3 3M5 16l9-9 3 3-9 9H5v-3z\"/><path d=\"m16 5 1.5-1.5a2.1 2.1 0 0 1 3 3L19 8\"/></svg>",
       "added": "1.17.0"
+    },
+    {
+      "slug": "camera-test",
+      "name": "Camera Test",
+      "cat": "media",
+      "desc": "Check your webcam: live preview, resolution, frame rate and a test photo.",
+      "meta": "Test your webcam in the browser before a call: pick a camera, ask for HD, Full HD or 4K, and see the delivered resolution, aspect ratio and measured frame rate, with mirror, a thirds grid, full screen and a test photo to download. Nothing is uploaded.",
+      "tags": ["webcam", "camera", "webcam test", "video", "resolution", "fps", "frame rate", "getUserMedia"],
+      "related": ["microphone-test", "qr-reader", "image-dimensions", "gamepad-tester"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"2\" y=\"6\" width=\"14\" height=\"12\" rx=\"2\"/><path d=\"m16 10 6-3v10l-6-3\"/></svg>",
+      "added": "1.18.0"
+    },
+    {
+      "slug": "microphone-test",
+      "name": "Microphone Test",
+      "cat": "media",
+      "desc": "Check your microphone: live level in dBFS, waveform, spectrum and a recording to play back.",
+      "meta": "Test your microphone in the browser before a call: pick a device, watch the live level in dBFS with peak and clipping, see the waveform or frequency spectrum, switch echo cancellation, noise suppression and automatic gain, then record five seconds, listen back and save it as WAV. Nothing is uploaded.",
+      "tags": ["microphone", "mic test", "audio", "sound", "level meter", "dbfs", "recorder", "wav", "getUserMedia"],
+      "related": ["camera-test", "gamepad-tester", "keyboard-event", "qr-reader"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"9\" y=\"2\" width=\"6\" height=\"12\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8\"/></svg>",
+      "added": "1.18.0"
     },
     {
       "slug": "svg-optimizer",

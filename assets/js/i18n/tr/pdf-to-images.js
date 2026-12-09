@@ -9,6 +9,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Editor": "Editör",
     ".mjs": ".mjs",
     ".pdf": ".pdf",
+    "Supported": "Destekleniyor",
     "Opening…": "Açılıyor…",
     "This PDF needs a password to open; this tool cannot open it.": "Bu PDF açılmak için parola istiyor; bu araç onu açamaz.",
     "This page could not be drawn.": "Bu sayfa çizilemedi.",
