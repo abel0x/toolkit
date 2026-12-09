@@ -2,6 +2,19 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.19.1] - 2026-12-09
+
+Fixes found in a review of 1.19.0.
+
+### Fixed
+
+- **Regex Tester:** an error thrown while a pattern ran (such as a replacement too long for a string, "Invalid string length") turned off the half-second limit until the page was reloaded, so a later pattern like `(a+)+$` could freeze the tab again. The background worker now reports every error itself and the page shows it, and the page only runs patterns itself when the worker cannot load at all. The page also highlights at most the first 5,000 matches and says so, because drawing a million highlights froze the tab even though matching no longer did.
+- **Long runs of dots or other ligature characters:** text boxes drew JetBrains Mono's ligatures, and shaping a long run of them (32,000 dots took 4.5 seconds) froze the page. Text boxes now show text exactly as typed, without ligatures (`=>` stays two characters), and the Regex Tester's highlights stay lined up with it.
+- **Screen Test:** the canvas size came from the window width rounded to whole CSS pixels. At 150% scaling a 2560-pixel screen is 1706.67 CSS pixels wide, so the canvas had 2561 pixels and was squeezed into 2560, which drew moiré into the sharpness pattern on a screen without any fault. The canvas now takes the exact device-pixel size from the browser where it reports one (Chrome, Firefox).
+- **Updates:** a page or file the browser had fetched again while browsing lost its content hash in the offline cache and was downloaded again at the next release. It keeps the hash when its content still matches the release. The last tool page and the last tool script in the offline list were never given a hash, because they share a line with the end of the generated list; now they are. An update that changes one file now downloads only that file and the service worker.
+- **Speaker Test:** the looping pink noise dipped to half its level every three seconds; the loop now crossfades into its start. The burst, phase and tone sounds start a moment ahead, like the others, so they cannot click when the scheduled time has already passed, and switching the tone to another channel fades out and back in instead of cutting the sound.
+- **Camera Test and Microphone Test:** when the start was cancelled because the tab was hidden during the permission prompt, nothing said so. The page now explains it and how to try again.
+
 ## [1.19.0] - 2026-12-09
 
 Three more tools for testing devices: a Screen Test, a Mouse Test and a Speaker Test.
@@ -1001,6 +1014,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.19.1]: https://github.com/abel0x/toolkit/compare/v1.19.0...v1.19.1
 [1.19.0]: https://github.com/abel0x/toolkit/compare/v1.18.0...v1.19.0
 [1.18.0]: https://github.com/abel0x/toolkit/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/abel0x/toolkit/compare/v1.16.0...v1.17.0

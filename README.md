@@ -49,7 +49,11 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Web Utilities | 12 | URL, meta tags, CSP, cURL builder and converter, HTTP headers, sitemap |
 | Media | 19 | Image conversion, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, webcam, microphone, screen and speaker tests |
 
-### Latest release: 1.19.0
+### Latest release: 1.19.1
+
+Fixes from a review of 1.19.0. The Regex Tester keeps its half-second limit after any error and highlights at most 5,000 matches, text boxes no longer freeze on long runs of dots, the Screen Test's sharpness pattern is drawn pixel for pixel at 125% and 150% scaling, updates download only the files that changed even after browsing, and the Speaker Test's sounds no longer dip or click.
+
+### 1.19.0
 
 Three more tools for checking devices. The **Screen Test** shows what the browser reports about a display, measures its refresh rate and runs full-screen patterns for dead and stuck pixels, backlight bleed, banding, black and white levels, geometry, sharpness and motion. The **Mouse Test** lights up every button on a diagram, catches a worn switch that double-clicks on its own, checks the wheel for steps that jump the wrong way and measures the polling rate. The **Speaker Test** plays sound on the left, the right or both, checks the wiring with an in-phase and out-of-phase test, sweeps from bass to treble and generates tones that can be saved as WAV.
 
@@ -58,10 +62,6 @@ The release also fixes a camera or microphone that could start in the background
 ### 1.18.0
 
 Three new tools for checking devices before a call or a game. The **Camera Test** shows a webcam's live preview with the resolution and frame rate it delivers against what was asked for, and takes a test photo. The **Microphone Test** shows the input level in dBFS with peak and clipping, a waveform or spectrum, and records five seconds to play back or save as WAV. The **Gamepad Tester** shows every button, trigger and stick of a game controller on a diagram, with stick drift, range, a dead zone to try and vibration.
-
-### 1.17.0
-
-Three new tools. The **Colour Blindness Simulator** shows an image or a list of colours the way people with protanopia, deuteranopia, tritanopia or achromatopsia see them, with a severity setting for the milder forms. The **Markdown Table Generator** builds tables in an editable grid or from cells pasted from a spreadsheet, CSV, Markdown or HTML, with column alignment and lined-up Markdown or HTML output. The **Image Colour Picker** picks colours from an image with a magnifier or the keyboard, as HEX, RGB, HSL or OKLCH, and finds the image's main colours.
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 
