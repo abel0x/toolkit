@@ -823,6 +823,8 @@
 .regex-highlight {
   position: absolute;
   inset: 0;
+  /* Must draw each character as the textarea under it does (.textarea). */
+  font-variant-ligatures: none;
   padding: 0.9rem 1.1rem;
   font-family: var(--font-mono);
   font-size: 0.87rem;

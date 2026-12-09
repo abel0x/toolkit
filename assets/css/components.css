@@ -578,6 +578,9 @@
   border-radius: var(--radius-md);
   color: var(--text-primary);
   font-family: var(--font-mono);
+  /* Typed text shows as typed ("=>" stays two characters). Shaping a long run
+     of ligature characters, such as thousands of dots, also takes seconds. */
+  font-variant-ligatures: none;
   font-size: 0.87rem;
   line-height: 1.65;
   resize: vertical;

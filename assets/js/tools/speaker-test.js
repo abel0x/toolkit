@@ -148,15 +148,17 @@
     return context;
   }
 
-  // Three seconds of pink noise (Paul Kellet's filter), looped without a click.
+  // Three seconds of pink noise (Paul Kellet's filter), looped without a click:
+  // the noise that follows the loop's end is crossfaded into its start.
   function pinkNoise() {
     if (noise) return noise;
     const length = context.sampleRate * 3;
+    const fade = Math.round(context.sampleRate * 0.05);
     noise = context.createBuffer(1, length, context.sampleRate);
     const data = noise.getChannelData(0);
+    const raw = new Float32Array(length + fade);
     let b0 = 0; let b1 = 0; let b2 = 0; let b3 = 0; let b4 = 0; let b5 = 0; let b6 = 0;
-    let peak = 0;
-    for (let index = 0; index < length; index += 1) {
+    for (let index = 0; index < raw.length; index += 1) {
       const white = Math.random() * 2 - 1;
       b0 = 0.99886 * b0 + white * 0.0555179;
       b1 = 0.99332 * b1 + white * 0.0750759;
@@ -164,15 +166,18 @@
       b3 = 0.8665 * b3 + white * 0.3104856;
       b4 = 0.55 * b4 + white * 0.5329522;
       b5 = -0.7616 * b5 - white * 0.016898;
-      data[index] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
+      raw[index] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
       b6 = white * 0.115926;
-      peak = Math.max(peak, Math.abs(data[index]));
     }
-    const fade = Math.round(context.sampleRate * 0.01);
-    for (let index = 0; index < length; index += 1) {
-      const edge = Math.min(1, index / fade, (length - 1 - index) / fade);
-      data[index] = (data[index] / peak) * 0.9 * (0.5 + 0.5 * edge);
+    // Equal-power crossfade (the two noises are unrelated), so the level stays even.
+    data.set(raw.subarray(0, length));
+    for (let index = 0; index < fade; index += 1) {
+      const angle = (index / fade) * Math.PI / 2;
+      data[index] = raw[index] * Math.sin(angle) + raw[length + index] * Math.cos(angle);
     }
+    let peak = 0;
+    for (let index = 0; index < length; index += 1) peak = Math.max(peak, Math.abs(data[index]));
+    for (let index = 0; index < length; index += 1) data[index] = (data[index] / peak) * 0.9;
     return noise;
   }
 
@@ -236,7 +241,8 @@
   const CHANNEL_NAMES = { left: 'Left', right: 'Right', both: 'Both' };
 
   function burst(channel) {
-    const now = context.currentTime;
+    // A start a moment ahead cannot fall in the past, which would click.
+    const now = context.currentTime + 0.02;
     const source = noiseSource();
     const gain = envelope(now);
     gain.gain.setValueAtTime(1, now + 1.8);
@@ -298,7 +304,7 @@
   }
 
   function phase(inverted) {
-    const now = context.currentTime;
+    const now = context.currentTime + 0.02;
     const source = noiseSource();
     const gain = envelope(now);
     source.connect(gain);
@@ -353,7 +359,7 @@
 
   function tone() {
     const settings = toneSettings();
-    const now = context.currentTime;
+    const now = context.currentTime + 0.02;
     const oscillator = context.createOscillator();
     oscillator.type = settings.type;
     oscillator.frequency.setValueAtTime(settings.frequency, now);
@@ -361,6 +367,9 @@
     oscillator.connect(gain);
     let merger = route(context, gain, settings.channel);
     merger.connect(master);
+    let channel = settings.channel;
+    let stopped = false;
+    let reroute = 0;
     oscillator.start(now);
     light(settings.channel !== 'right', settings.channel !== 'left');
     announceEl.textContent = `${t('Playing')}: ${hz(settings.frequency)}`;
@@ -371,13 +380,31 @@
         const next = toneSettings();
         oscillator.type = next.type;
         oscillator.frequency.setTargetAtTime(next.frequency, context.currentTime, 0.015);
-        gain.disconnect();
-        merger.disconnect();
-        merger = route(context, gain, next.channel);
-        merger.connect(master);
         light(next.channel !== 'right', next.channel !== 'left');
+        if (next.channel === channel) return;
+        channel = next.channel;
+        // Fade out, move to the other channel and fade back in, so it does not click.
+        const at = context.currentTime;
+        gain.gain.cancelScheduledValues(at);
+        gain.gain.setValueAtTime(gain.gain.value, at);
+        gain.gain.linearRampToValueAtTime(0, at + 0.015);
+        clearTimeout(reroute);
+        reroute = setTimeout(() => {
+          if (stopped) return;
+          gain.disconnect();
+          merger.disconnect();
+          merger = route(context, gain, channel);
+          merger.connect(master);
+          const back = context.currentTime;
+          gain.gain.setValueAtTime(0, back);
+          gain.gain.linearRampToValueAtTime(1, back + 0.015);
+        }, 25);
       },
-      stop: () => fadeOut(gain, [oscillator])
+      stop: () => {
+        stopped = true;
+        clearTimeout(reroute);
+        fadeOut(gain, [oscillator]);
+      }
     };
   }
 

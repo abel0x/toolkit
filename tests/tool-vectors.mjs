@@ -536,7 +536,7 @@ await withFirefox(async (page) => {
     document.dispatchEvent(new Event('visibilitychange'));
     grant(late); await wait(100);
     delete document.hidden;
-    const raced = [late.getVideoTracks()[0].readyState, $('#camStart').hidden, $('#camVideo').srcObject];
+    const raced = [late.getVideoTracks()[0].readyState, $('#camStart').hidden, $('#camVideo').srcObject, text('#camError')];
     clearInterval(paint); URL.createObjectURL = create;
     return [['idle', before, [true, false, true]], ['denied', denied, "Camera access was denied. Allow it in the browser's site settings and try again."],
       ['asked constraints', asked, { video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }],
@@ -544,7 +544,7 @@ await withFirefox(async (page) => {
       ['measured', /^\\d+\\.\\d fps$/.test(stats['Measured frame rate'] || ''), true], ['running', running, [true, false, false, true]],
       ['photo', [photo?.download, urls[0]?.type, $('.dt-photo img')?.alt], ['camera-photo-1-640x480.png', 'image/png', 'Photo 1, 640 × 480']],
       ['stopped', [$('#camStart').hidden, $('#camVideo').srcObject, $('#camStats').children.length], [false, null, 0]],
-      ['hidden while asking', raced, ['ended', false, null]],
+      ['hidden while asking', raced, ['ended', false, null, 'The camera was not started because the tab was hidden while the browser asked. Press Start camera to try again.']],
       ['aspect ratios', [C.aspectRatio(1920, 1080), C.aspectRatio(640, 480), C.aspectRatio(1080, 1920), C.aspectRatio(1366, 768), C.aspectRatio(2560, 1080), C.aspectRatio(0, 0)], ['16:9', '4:3', '9:16', '1.78:1', '2.37:1', '']],
       ['megapixels', C.megapixels(1920, 1080), 2.0736],
       ['names', [C.resolutionName(3840, 2160), C.resolutionName(2560, 1440), C.resolutionName(1920, 1080), C.resolutionName(1080, 1920), C.resolutionName(1280, 720), C.resolutionName(640, 480), C.resolutionName(320, 240)], ['4K UHD', 'QHD', 'Full HD', 'Full HD', 'HD', 'SD', '']],
@@ -584,7 +584,7 @@ await withFirefox(async (page) => {
     document.dispatchEvent(new Event('visibilitychange'));
     grant(late.stream); await wait(100);
     delete document.hidden;
-    const raced = [late.stream.getAudioTracks()[0].readyState, $('#micStart').hidden];
+    const raced = [late.stream.getAudioTracks()[0].readyState, $('#micStart').hidden, text('#micError')];
     tone.stop(); audio.close();
     return [['sine RMS', level.rms.toFixed(6), '0.353553'], ['sine dBFS', [level.rmsDb.toFixed(4), level.peakDb.toFixed(4), level.clipped], ['-9.0309', '-6.0206', false]],
       ['full-scale square', [square.rmsDb, square.clipped], [0, true]], ['silence', [silent.rms, silent.rmsDb === -Infinity], [0, true]],
@@ -595,7 +595,7 @@ await withFirefox(async (page) => {
       ['asked processing', asked, { audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true }, video: false }],
       ['running', running, [true, false, false, true]], ['sample rate', stats['Sample rate'], { includes: ' Hz' }],
       ['stopped', [$('#micStart').hidden, text('#micLevel'), $('#micMeter').getAttribute('aria-valuetext')], [false, '-', 'Silent']],
-      ['recording kept after stop', kept, [false, false]], ['hidden while asking', raced, ['ended', false]]];`);
+      ['recording kept after stop', kept, [false, false]], ['hidden while asking', raced, ['ended', false, 'The microphone was not started because the tab was hidden while the browser asked. Press Start microphone to try again.']]];`);
 
   await check('gamepad-tester', `
     const G = window.ToolkitGamepadTester;
@@ -921,12 +921,16 @@ await withFirefox(async (page) => {
     const stopped = [$('#regexError').hidden, text('#regexError').startsWith('The pattern took longer than half a second'), text('#regexStats')];
     set('#regexPattern', 'a+!'); await settle();
     const recovered = [$('#regexError').hidden, text('#regexStats')];
+    // Only the first 5000 matches are drawn, so a huge result cannot freeze the page.
+    set('#regexTest', 'ab'.repeat(6000)); set('#regexFlags', 'g'); set('#regexPattern', 'b'); await wait(400);
+    const capped = [text('#regexStats'), document.querySelectorAll('#regexHighlight mark').length, $('#regexHighlight').textContent.length];
     return [
       ['replace every match with groups', all, ['Date: 05/01/2024 [2024-01-05], 31/12/2025 [2025-12-31]', '2 replacement(s) made', '2 matches', '2024']],
       ['without g only the first', first, ['Date: 05/01/2024 [2024-01-05], 2025-12-31', '1 replacement(s) made']],
       ['empty replacement removes', removed, 'Date: , '],
       ['invalid pattern clears the result', invalid, [false, '']],
-      ['runaway pattern stopped', [responsive, stopped], [true, [false, true, '']]], ['works again after a stop', recovered, [true, '1 match']]
+      ['runaway pattern stopped', [responsive, stopped], [true, [false, true, '']]], ['works again after a stop', recovered, [true, '1 match']],
+      ['highlights capped', capped, ['6000 matches · Only the first 5000 matches are highlighted.', 5000, 12000]]
     ];`);
 
   await check('markdown', `

@@ -21,8 +21,12 @@
   // The pattern runs in a worker, stopped after LIMIT ms, so a pattern that
   // backtracks for ever (such as (a+)+$) cannot freeze the tab.
   const LIMIT = 500;
+  // Drawing a mark for every match could freeze the tab as well: only the
+  // first SHOW_AT_MOST are highlighted (the worker sends no more than that).
+  const SHOW_AT_MOST = 5000;
   const workerUrl = new URL('regex-tester.worker.js', document.currentScript?.src || window.location.href);
   let worker = null;
+  let loaded = false;
   let job = 0;
   let busy = false;
   let timer = 0;
@@ -36,20 +40,24 @@
     replaceCount.textContent = '';
   }
 
+  const runError = (message) => `${t('The pattern could not be run on this text:')} ${message}`;
+
   // What the worker does, for browsers without workers.
   function search(pattern, flags, text, replacement) {
     const rx = new RegExp(pattern, flags.includes('g') ? flags : flags + 'g');
     const matches = [];
+    let count = 0;
     let found = null;
     for (const m of text.matchAll(rx)) {
-      matches.push([m.index, m[0].length]);
+      count += 1;
+      if (matches.length < SHOW_AT_MOST) matches.push([m.index, m[0].length]);
       if (!found) found = m.slice(1);
     }
-    return { matches, groups: found, result: text.replace(new RegExp(pattern, flags), replacement) };
+    return { matches, count, groups: found, result: text.replace(new RegExp(pattern, flags), replacement) };
   }
 
   function render(flags, text, data) {
-    const count = data.matches.length;
+    const count = data.count ?? data.matches.length;
 
     // Build highlighted HTML
     let result = '';
@@ -70,6 +78,12 @@
     // Stats
     stats.innerHTML = `<span class="match-count-badge">${count} match${count !== 1 ? 'es' : ''}</span>`;
     if (count === 0) stats.innerHTML += ' · <span class="ix-fa8d43">no matches found</span>';
+    if (count > data.matches.length) {
+      const note = document.createElement('span');
+      note.className = 'ix-fa8d43';
+      note.textContent = t('Only the first 5000 matches are highlighted.');
+      stats.append(' · ', note);
+    }
 
     // Groups
     if (count > 0 && data.groups && data.groups.length) {
@@ -82,19 +96,32 @@
   }
 
   function startWorker() {
-    worker = new Worker(workerUrl);
-    // A worker that cannot load (an old cached page, a file:// copy) falls back to the page.
-    worker.addEventListener('error', () => {
-      noWorker = true;
+    const current = new Worker(workerUrl);
+    worker = current;
+    loaded = false;
+    current.addEventListener('error', (event) => {
+      event.preventDefault();
+      if (worker !== current) return;
+      if (!loaded) {
+        // The worker never loaded (an old cached page, a file:// copy): run on the page instead.
+        noWorker = true;
+        stopWorker();
+        runRegex();
+        return;
+      }
+      // The worker sends its own errors back, so this is unexpected: report
+      // it and start a fresh worker next time, keeping the protection.
+      clearTimeout(timer);
       stopWorker();
-      runRegex();
+      showError(runError(event.message || 'unknown error'));
     });
-    worker.addEventListener('message', (event) => {
+    current.addEventListener('message', (event) => {
       const data = event.data;
-      if (data.id !== job) return;
+      if (data.ready) { loaded = true; return; }
+      if (worker !== current || data.id !== job) return;
       busy = false;
       clearTimeout(timer);
-      if (data.error) showError('Invalid regex: ' + data.error);
+      if (data.error) showError(data.invalid ? 'Invalid regex: ' + data.error : runError(data.error));
       else render(pending.flags, pending.text, data);
     });
   }
@@ -102,6 +129,7 @@
   function stopWorker() {
     worker?.terminate();
     worker = null;
+    loaded = false;
     busy = false;
   }
 
@@ -133,7 +161,14 @@
     }
 
     if (!window.Worker || noWorker) {
-      render(flags, text, search(pattern, flags, text, replacement));
+      let data;
+      try {
+        data = search(pattern, flags, text, replacement);
+      } catch (e) {
+        showError(runError(e.message));
+        return;
+      }
+      render(flags, text, data);
       return;
     }
     // A run still going may be stuck; start afresh rather than queue behind it.

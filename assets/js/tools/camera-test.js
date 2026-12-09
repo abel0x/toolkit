@@ -220,6 +220,7 @@
     if (document.hidden) {
       stream.getTracks().forEach((track) => track.stop());
       stream = null;
+      showError('The camera was not started because the tab was hidden while the browser asked. Press Start camera to try again.');
       return;
     }
     // A camera unplugged or taken by the system ends the track.

@@ -322,6 +322,7 @@
     if (document.hidden) {
       stream.getTracks().forEach((track) => track.stop());
       stream = null;
+      showError('The microphone was not started because the tab was hidden while the browser asked. Press Start microphone to try again.');
       return;
     }
     stream.getAudioTracks()[0]?.addEventListener('ended', () => {

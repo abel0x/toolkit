@@ -315,12 +315,33 @@
     animation = requestAnimationFrame(animate);
   }
 
+  // The canvas must have exactly as many pixels as the screen area it covers,
+  // or the browser scales it and draws moiré into the one-pixel patterns. At
+  // 150% scaling a 2560-pixel screen is 1706.67 CSS pixels wide; clientWidth
+  // rounds that to 1707, or 2561 device pixels. ResizeObserver reports the
+  // exact device-pixel size where the browser supports it (Chrome, Firefox);
+  // elsewhere the fractional CSS size times the ratio is the best estimate.
+  let devicePixels = null;
   function resize() {
     if (stage.hidden) return;
     const dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.max(1, Math.round(stage.clientWidth * dpr));
-    canvas.height = Math.max(1, Math.round(stage.clientHeight * dpr));
+    const box = canvas.getBoundingClientRect();
+    const [width, height] = devicePixels || [Math.round(box.width * dpr), Math.round(box.height * dpr)];
+    if (canvas.width !== Math.max(1, width)) canvas.width = Math.max(1, width);
+    if (canvas.height !== Math.max(1, height)) canvas.height = Math.max(1, height);
     render();
+  }
+  if (window.ResizeObserver) {
+    const observer = new ResizeObserver((entries) => {
+      const size = entries[entries.length - 1].devicePixelContentBoxSize?.[0];
+      devicePixels = size && size.inlineSize > 0 ? [size.inlineSize, size.blockSize] : null;
+      resize();
+    });
+    try {
+      observer.observe(canvas, { box: 'device-pixel-content-box' });
+    } catch {
+      observer.observe(canvas);
+    }
   }
 
   function showHint() {

@@ -1708,7 +1708,8 @@ def run_check():
 
 
 _LOCAL_REFERENCE = re.compile(r'\b(?:href|src)=["\']([^"\']+)["\']')
-_PRECACHE_ENTRY = re.compile(r"^\s*'([^']+)',\s*$", re.MULTILINE)
+# A list's last entry shares its line with the generated block's END marker.
+_PRECACHE_ENTRY = re.compile(r"^\s*'([^']+)',\s*(?://.*)?$", re.MULTILINE)
 
 
 def run_site():
