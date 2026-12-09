@@ -84,6 +84,8 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "MyNetwork": "EvAğı",
     "wifi": "Wi-Fi",
     "Token": "Belirteç",
+    "Choose an image file": "Bir görsel dosyası seçin",
+    "Centre": "Orta",
     "Column": "Sütun",
     "Room": "Kapasite",
     "Scale": "Ölçek",

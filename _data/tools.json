@@ -355,6 +355,18 @@
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><polyline points=\"14 2 14 8 20 8\"/><line x1=\"16\" y1=\"13\" x2=\"8\" y2=\"13\"/></svg>"
     },
     {
+      "slug": "markdown-table",
+      "name": "Markdown Table Generator",
+      "cat": "devtools",
+      "desc": "Build Markdown and HTML tables in a grid, or from pasted spreadsheet cells and CSV.",
+      "meta": "Make Markdown tables in your browser: edit cells in a grid or paste from Excel, Google Sheets, CSV, Markdown or HTML, align each column and copy GitHub Flavored Markdown with lined-up columns, or HTML. Nothing is uploaded.",
+      "tags": ["markdown", "table", "gfm", "github", "csv", "excel", "spreadsheet", "html table", "readme"],
+      "related": ["markdown", "csv-viewer", "json-to-markdown", "html-to-markdown"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 9.5h18M3 15h18M9 4v16M15 4v16\"/></svg>",
+      "added": "1.17.0",
+      "io": {"inputs": {"#mtInput": ".csv,.tsv,.md,.markdown,.html,.htm,.txt,text/csv,text/tab-separated-values,text/markdown,text/html,text/plain"}, "outputs": {"#mtOutput": {"save": "table.md", "beside": "#mtCopy"}}}
+    },
+    {
       "slug": "text-diff",
       "name": "Text Diff Checker",
       "cat": "devtools",
@@ -888,6 +900,18 @@
       "share": {"fields": ["#cbX1", "#cbY1", "#cbX2", "#cbY2", "#cbDuration", "#cbCompare"]}
     },
     {
+      "slug": "color-blindness",
+      "name": "Colour Blindness Simulator",
+      "cat": "css",
+      "desc": "See an image or a set of colours the way people with colour vision deficiency see them.",
+      "meta": "Simulate colour blindness in your browser: protanopia, deuteranopia, tritanopia and achromatopsia, with severity for the milder anomalous forms. Check images, charts and colour lists side by side and download the result. Nothing is uploaded.",
+      "tags": ["colour blindness", "color blind", "protanopia", "deuteranopia", "tritanopia", "achromatopsia", "accessibility", "simulator", "a11y"],
+      "related": ["color-contrast", "color-palette", "color-converter", "image-converter"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M4 20 20 4\"/></svg>",
+      "added": "1.17.0",
+      "share": {"fields": ["#cbsType", "#cbsSeverity", "#cbsColors"]}
+    },
+    {
       "slug": "flexbox-playground",
       "name": "Flexbox Playground",
       "cat": "css",
@@ -1161,6 +1185,17 @@
       "tags": ["image", "exif", "metadata", "dimensions", "gps"],
       "related": ["image-dimensions", "image-compressor", "file-checksum", "qr-reader"],
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M12 11v6\"/><circle cx=\"12\" cy=\"7.5\" r=\".6\" fill=\"currentColor\"/></svg>"
+    },
+    {
+      "slug": "image-color-picker",
+      "name": "Image Colour Picker",
+      "cat": "media",
+      "desc": "Pick colours from an image as HEX, RGB, HSL or OKLCH and find its main colours.",
+      "meta": "Pick colours from any image in your browser: point with a magnifier or move pixel by pixel with the keyboard, copy HEX, RGB, HSL or OKLCH, keep a list of picks and pull out the image's main colours as CSS variables. Nothing is uploaded.",
+      "tags": ["color picker", "colour picker", "eyedropper", "image", "hex", "rgb", "palette", "dominant colors", "screenshot"],
+      "related": ["color-converter", "color-palette", "color-blindness", "image-metadata"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"m14 7 3 3M5 16l9-9 3 3-9 9H5v-3z\"/><path d=\"m16 5 1.5-1.5a2.1 2.1 0 0 1 3 3L19 8\"/></svg>",
+      "added": "1.17.0"
     },
     {
       "slug": "svg-optimizer",

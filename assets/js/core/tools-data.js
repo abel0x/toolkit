@@ -296,6 +296,15 @@ const TOOLS_DATA = [
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>',
   },
   {
+    name: 'Markdown Table Generator',
+    slug: 'markdown-table',
+    cat: 'devtools',
+    catLabel: 'Dev Tools',
+    desc: 'Build Markdown and HTML tables in a grid, or from pasted spreadsheet cells and CSV.',
+    tags: ['markdown', 'table', 'gfm', 'github', 'csv', 'excel', 'spreadsheet', 'html table', 'readme'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 15h18M9 4v16M15 4v16"/></svg>',
+  },
+  {
     name: 'Text Diff Checker',
     slug: 'text-diff',
     cat: 'devtools',
@@ -719,6 +728,15 @@ const TOOLS_DATA = [
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20C10 20 9 4 20 4"/><path d="M4 20l5-2" opacity=".6"/><path d="M20 4l-6 1" opacity=".6"/><circle cx="9.5" cy="17.8" r="1.6"/><circle cx="14" cy="5" r="1.6"/></svg>',
   },
   {
+    name: 'Colour Blindness Simulator',
+    slug: 'color-blindness',
+    cat: 'css',
+    catLabel: 'CSS & Color',
+    desc: 'See an image or a set of colours the way people with colour vision deficiency see them.',
+    tags: ['colour blindness', 'color blind', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia', 'accessibility', 'simulator', 'a11y'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 20 4"/></svg>',
+  },
+  {
     name: 'Flexbox Playground',
     slug: 'flexbox-playground',
     cat: 'css',
@@ -960,6 +978,15 @@ const TOOLS_DATA = [
     desc: 'Read, edit, sign and remove an image’s EXIF data (camera, date, author and GPS location) losslessly, one image or many.',
     tags: ['image', 'exif', 'metadata', 'dimensions', 'gps'],
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg>',
+  },
+  {
+    name: 'Image Colour Picker',
+    slug: 'image-color-picker',
+    cat: 'media',
+    catLabel: 'Media',
+    desc: 'Pick colours from an image as HEX, RGB, HSL or OKLCH and find its main colours.',
+    tags: ['color picker', 'colour picker', 'eyedropper', 'image', 'hex', 'rgb', 'palette', 'dominant colors', 'screenshot'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m14 7 3 3M5 16l9-9 3 3-9 9H5v-3z"/><path d="m16 5 1.5-1.5a2.1 2.1 0 0 1 3 3L19 8"/></svg>',
   },
   {
     name: 'SVG Optimizer',

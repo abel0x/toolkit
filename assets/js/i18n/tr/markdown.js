@@ -13,7 +13,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "UUID Generator": "UUID Oluşturucu",
     "Paragraphs": "Paragraflar",
     "Welcome to Toolkit": "Araç Seti'ne hoş geldiniz",
-    "Markdown": "Markdown",
     "here and see the live preview in real time.": "burada ve canlı önizlemeyi gerçek zamanlı olarak görün.",
     "Features": "Özellikler",
     "Live rendering": "Canlı oluşturma",

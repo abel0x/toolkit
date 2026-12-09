@@ -404,6 +404,108 @@ await withFirefox(async (page) => {
       ['quote escaped', quoted, "event.key === '\\\\''"], ['quote stopped', quote.defaultPrevented, true], ['keyup off by default', keyupIgnored, true],
       ['keyup logged', firstRow, ['keyup', 'x', 'KeyX', '88', '', '']], ['prevent off', free.defaultPrevented, false], ['log cleared', $('#keLog').rows.length, 0]];`);
 
+  await check('color-blindness', `
+    const C = window.ToolkitColorBlindness;
+    let saved = '';
+    const realClick = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function captureDownload() { saved = this.download; };
+    set('#cbsColors', '#ff0000, rgb(214, 39, 40)'); await wait(300);
+    const head = [...document.querySelectorAll('#cbsSwatches th')].map((cell) => cell.textContent);
+    const rows = [...document.querySelectorAll('#cbsSwatches tbody tr')].map((row) => [...row.querySelectorAll('code')].map((code) => code.textContent));
+    click('#cbsSample'); await wait(600);
+    const views = document.querySelectorAll('.cbs-view').length;
+    document.querySelector('.cbs-save[data-type="protan"]').click(); await wait(600);
+    const fileName = saved;
+    set('#cbsSeverity', '60', 'input'); await wait(400);
+    const milder = [...document.querySelectorAll('#cbsSwatches th')].map((cell) => cell.textContent);
+    const valueText = $('#cbsSeverity').getAttribute('aria-valuetext');
+    set('#cbsType', 'achroma', 'change'); await wait(400);
+    const single = [document.querySelectorAll('.cbs-view').length, $('#cbsSeverity').disabled];
+    HTMLAnchorElement.prototype.click = realClick;
+    const files = new DataTransfer(); files.items.add(new File(['not an image'], 'notes.txt', { type: 'text/plain' }));
+    $('#cbsFile').files = files.files; $('#cbsFile').dispatchEvent(new Event('change')); await wait(100);
+    return [['red, protanopia', C.simulateColor([255, 0, 0], 'protan'), [109, 95, 0]], ['red, deuteranopia', C.simulateColor([214, 39, 40], 'deutan', 100), [139, 124, 31]],
+      ['green, protanomaly 60', C.simulateColor([44, 160, 44], 'protan', 60), [143, 148, 36]], ['blue, tritanomaly 35', C.simulateColor([31, 119, 180], 'tritan', 35), [35, 121, 170]],
+      ['orange, deuteranomaly 45 between steps', C.simulateColor([255, 128, 0], 'deutan', 45), [218, 158, 0]],
+      ['severity 0 changes nothing', C.simulateColor([12, 200, 99], 'tritan', 0), [12, 200, 99]], ['achromatopsia is luminance', C.simulateColor([255, 0, 0], 'achroma'), [127, 127, 127]],
+      ['colour list', C.parseColors('#f00, #00FF7f\\nrgb(1, 2, 3) rgba(300 0 0 / .5) nope'), [[255, 0, 0], [0, 255, 127], [1, 2, 3], [255, 0, 0]]],
+      ['table headers', head, ['Colour', 'Protanopia', 'Deuteranopia', 'Tritanopia', 'Achromatopsia']],
+      ['table values', rows, [['#ff0000', '#6d5f00', '#a39000', '#ff000f', '#7f7f7f'], ['#d62728', '#615725', '#8b7c1f', '#ec002b', '#6f6f6f']]],
+      ['sample shows five views', views, 5], ['download name', fileName, 'sample-chart-protanopia.png'],
+      ['milder forms', milder, ['Colour', 'Protanomaly', 'Deuteranomaly', 'Tritanomaly', 'Achromatopsia']], ['severity read out', valueText, '60% (anomalous trichromacy)'],
+      ['one type, severity off', single, [2, true]], ['not an image', text('#cbsError'), 'Choose an image file (PNG, JPEG, WebP, GIF or SVG).']];`);
+
+  await check('markdown-table', `
+    const M = window.ToolkitMarkdownTable;
+    const ragged = '|Key|Action|Scope|\\n|:-|:-:|-:|\\n|Ctrl+K|Find tools|Everywhere|\\n|?|Shortcut help|Every page|\\n|\`a|b\`|Code with a pipe|Docs|';
+    set('#mtInput', ragged); click('#mtImport'); await wait(100);
+    const note = text('#mtNote');
+    const markdown = $('#mtOutput').value;
+    const previewAlign = getComputedStyle(document.querySelectorAll('#mtPreview th')[1]).textAlign;
+    set('#mtFormat', 'html', 'change'); await wait(50);
+    const html = [$('#mtOutput').dataset.saveAs, $('#mtAligned').disabled, $('#mtOutput').value.split('\\n')[4]];
+    set('#mtFormat', 'markdown', 'change');
+    document.querySelector('[data-remove-column="1"]').click(); await wait(50);
+    const removed = $('#mtOutput').value.split('\\n')[0];
+    const last = document.querySelector('.mt-cell[data-row="3"][data-column="1"]');
+    last.focus(); last.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); await wait(50);
+    const added = [document.querySelectorAll('#mtGrid tbody tr').length, document.activeElement.dataset.row];
+    set('#mtInput', '   '); click('#mtImport'); await wait(50);
+    const empty = [text('#mtNote'), $('#mtNote').dataset.kind];
+    return [['import note', note, 'Read 4 rows and 3 columns from a Markdown table.'],
+      ['aligned Markdown', markdown, '| Key    |      Action      |      Scope |\\n| :----- | :--------------: | ---------: |\\n| Ctrl+K |    Find tools    | Everywhere |\\n| ?      |  Shortcut help   | Every page |\\n| \`a\\\\|b\` | Code with a pipe |       Docs |'],
+      ['preview keeps alignment', previewAlign, 'center'], ['HTML output', html, ['table.html', true, '      <th style="text-align: center">Action</th>']],
+      ['column removed', removed, '| Key    |      Scope |'], ['Enter adds a row', added, [5, '4']], ['nothing to import', empty, ['Paste or type some data to import.', 'error']],
+      ['short table', M.toMarkdown([['a', 'bb'], ['ccc', 'd']], ['', 'right']), '| a   |  bb |\\n| --- | --: |\\n| ccc |   d |'],
+      ['compact', M.toMarkdown([['x', 'y'], ['1', '2']], ['center', ''], { aligned: false }), '| x | y |\\n| :-: | --- |\\n| 1 | 2 |'],
+      ['pipe and line break', M.toMarkdown([['h'], ['a|b\\nc']], ['']), '| h         |\\n| --------- |\\n| a\\\\|b<br>c |'],
+      ['code span keeps its pipe', M.splitMarkdownRow('| \`a|b\` | x \\\\| y |'), ['\`a|b\`', 'x | y']],
+      ['semicolon CSV', [M.parse('a;b\\n"x;y";2').rows, M.parse('a;b\\n"x;y";2').format], [[['a', 'b'], ['x;y', '2']], ';']],
+      ['spreadsheet cells', M.parse('a\\tb\\n"x\\ny"\\t"say ""hi"""').rows, [['a', 'b'], ['x\\ny', 'say "hi"']]],
+      ['HTML table', [M.parse('<table><tr><th align="right">A</th><th colspan="2">B</th></tr><tr><td>1<br>2</td><td>3</td><td>4</td></tr></table>').rows, M.parse('<table><tr><th align="right">A</th><th colspan="2">B</th></tr></table>').align], [[['A', 'B', ''], ['1\\n2', '3', '4']], ['right', '', '']]],
+      ['HTML escaped', M.toHtml([['A', 'B'], ['<1>', 'x\\ny']], ['', 'center']), '<table>\\n  <thead>\\n    <tr>\\n      <th>A</th>\\n      <th style="text-align: center">B</th>\\n    </tr>\\n  </thead>\\n  <tbody>\\n    <tr>\\n      <td>&lt;1&gt;</td>\\n      <td style="text-align: center">x<br>y</td>\\n    </tr>\\n  </tbody>\\n</table>'],
+      ['wide characters', ['表格', '😀', 'é', '👨‍👩‍👧', 'abc'].map(M.displayWidth), [4, 2, 1, 2, 3]],
+      ['transpose', M.transpose([['a', 'b'], ['1', '2'], ['3', '4']], ['right', 'left']), { rows: [['a', '1', '3'], ['b', '2', '4']], align: ['right', '', ''] }]];`);
+
+  await check('image-color-picker', `
+    const P = window.ToolkitImageColorPicker;
+    const copied = []; const copy = window.copyToClipboard; window.copyToClipboard = (textValue) => copied.push(textValue);
+    const canvas = document.createElement('canvas'); canvas.width = 4; canvas.height = 2;
+    const ctx = canvas.getContext('2d');
+    [['#ff0000', 0, 0, 3, 1], ['#0000ff', 3, 0, 1, 1], ['#ff0000', 0, 1, 1, 1], ['#00ff00', 1, 1, 1, 1], ['#0000ff', 2, 1, 2, 1]].forEach(([fill, x, y, w, h]) => { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); });
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    const files = new DataTransfer(); files.items.add(new File([blob], 'grid.png', { type: 'image/png' }));
+    $('#icpFile').files = files.files; $('#icpFile').dispatchEvent(new Event('change')); await wait(400);
+    const shown = $('#icpCanvas');
+    const box = shown.getBoundingClientRect();
+    shown.dispatchEvent(new MouseEvent('click', { clientX: box.left + box.width * (1.5 / 4), clientY: box.top + box.height * (1.5 / 2), bubbles: true }));
+    const clicked = [$('#icpHex').value, $('#icpRgb').value, text('#icpPosition')];
+    shown.focus();
+    shown.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
+    shown.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', shiftKey: true, bubbles: true, cancelable: true }));
+    shown.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    const keyed = [$('#icpHex').value, text('#icpPosition'), [...document.querySelectorAll('.icp-chip code')].map((code) => code.textContent), text('#icpAnnounce')];
+    const tiles = [...document.querySelectorAll('.icp-tile')].map((tile) => tile.getAttribute('aria-label'));
+    click('#icpCopyPalette');
+    set('#icpSize', '3', 'change'); await wait(50);
+    document.querySelector('.icp-chip').click();
+    window.copyToClipboard = copy;
+    const notImage = new DataTransfer(); notImage.items.add(new File(['{}'], 'data.json', { type: 'application/json' }));
+    $('#icpFile').files = notImage.files; $('#icpFile').dispatchEvent(new Event('change')); await wait(100);
+    const data = new Uint8ClampedArray([...Array(50)].flatMap(() => [255, 0, 0, 255]).concat([...Array(30)].flatMap(() => [0, 0, 255, 255]), [...Array(20)].flatMap(() => [0, 255, 0, 255]), [...Array(10)].flatMap(() => [9, 9, 9, 0])));
+    const square = new Uint8ClampedArray([0, 0, 0, 255, 255, 255, 255, 255, 255, 0, 0, 255, 0, 0, 255, 255]);
+    return [['click picks the pixel', clicked, ['#00ff00', 'rgb(0, 255, 0)', 'x 1, y 1']],
+      ['arrow keys and Enter', keyed, ['#0000ff', 'x 3, y 0', ['#0000ff', '#00ff00'], 'Picked #0000ff']],
+      ['main colours with shares', tiles, ['#ff0000, 50%', '#0000ff, 38%', '#00ff00, 13%']],
+      ['palette as CSS', copied[0], ':root {\\n  --color-1: #ff0000;\\n  --color-2: #0000ff;\\n  --color-3: #00ff00;\\n}'], ['picked colour copies its HEX', copied[1], '#0000ff'],
+      ['not an image', text('#icpError'), 'Choose an image file (PNG, JPEG, WebP, GIF or SVG).'],
+      ['formats', P.formats([38, 70, 83]), { hex: '#264653', rgb: 'rgb(38, 70, 83)', hsl: 'hsl(197, 37%, 24%)', oklch: P.formats([38, 70, 83]).oklch }],
+      ['OKLCH of red', P.formats([255, 0, 0]).oklch, 'oklch(62.8% 0.258 29.2)'], ['OKLCH of white', P.formats([255, 255, 255]).oklch, 'oklch(100% 0 0)'],
+      ['alpha', [P.formats([255, 0, 0, 128]).hex, P.formats([255, 0, 0, 128]).rgb], ['#ff000080', 'rgba(255, 0, 0, 0.502)']],
+      ['3 × 3 average at a corner', P.average(square, 2, 2, 0, 0, 3), [128, 64, 128, 255]], ['one pixel', P.average(square, 2, 2, 1, 1, 1), [0, 0, 255, 255]],
+      ['median cut', P.palette(data, 3).map(({ rgb, share }) => [rgb, share]), [[[255, 0, 0], 0.5], [[0, 0, 255], 0.3], [[0, 255, 0], 0.2]]],
+      ['no more colours than there are', P.palette(data, 8).length, 3]];`);
+
   await check('semver-calculator', `
     set('#svRange', '^0.2.3'); set('#svVersions', '0.2.3\\n0.2.9\\n0.3.0\\n0.2.4-beta.1\\nnope'); await wait(100);
     const rows = [...document.querySelectorAll('#svResults tr')].map((row) => row.cells[0].textContent + '=' + row.cells[1].textContent);

@@ -111,6 +111,20 @@
       { name: 'Smooth page transition', values: { '#cbX1': '0.65', '#cbY1': '0', '#cbX2': '0.35', '#cbY2': '1', '#cbDuration': '900', '#cbCompare': 'ease-in-out' } },
       { name: 'Quick fade out', values: { '#cbX1': '0.4', '#cbY1': '0', '#cbX2': '1', '#cbY2': '1', '#cbDuration': '300', '#cbCompare': 'ease-in' } }
     ],
+    'color-blindness': [
+      { name: 'Line chart in four colours', values: { '#cbsType': 'all', '#cbsSeverity': '100', '#cbsColors': '#d62728, #2ca02c, #ff7f0e, #1f77b4' }, action: '#cbsSample' },
+      { name: 'Traffic light status colours', values: { '#cbsType': 'deutan', '#cbsSeverity': '60', '#cbsColors': '#e53935\n#fdd835\n#43a047' }, action: '#cbsSample' },
+      { name: 'Error and success messages', values: { '#cbsType': 'protan', '#cbsSeverity': '100', '#cbsColors': 'rgb(220, 38, 38), rgb(22, 163, 74), #f8fafc, #0f172a' }, action: '#cbsSample' }
+    ],
+    'markdown-table': [
+      { name: 'Cells copied from a spreadsheet', values: { '#mtInput': 'Plan\tPrice\tUsers\tSupport\nStarter\t$0\t1\tCommunity\nTeam\t$12\t10\tEmail\nBusiness\t$49\tUnlimited\tPhone and email' }, action: '#mtImport' },
+      { name: 'CSV with quoted fields', values: { '#mtInput': 'city,country,"population, millions",note\nLagos,Nigeria,15.9,"Largest city in Africa"\nSão Paulo,Brazil,12.3,"Pipes | stay in the cell"\nOsaka,Japan,2.7,"Two\nlines"' }, action: '#mtImport' },
+      { name: 'Tidy a ragged Markdown table', values: { '#mtInput': '|Key|Action|Scope|\n|:-|:-:|-:|\n|Ctrl+K|Find tools|Everywhere|\n|?|Shortcut help|Every page|\n|`a|b`|Code with a pipe|Docs|' }, action: '#mtImport' }
+    ],
+    'image-color-picker': [
+      { name: 'Sunset illustration', values: { '#icpSize': '1', '#icpCount': '6' }, action: '#icpSample' },
+      { name: 'Averaged picks and four main colours', values: { '#icpSize': '5', '#icpCount': '4' }, action: '#icpSample' }
+    ],
     'semver-calculator': [
       { name: 'Caret range', values: { '#svRange': '^1.4.0', '#svVersions': '1.3.9\n1.4.0\n1.9.2\n2.0.0-rc.1\n2.0.0' } },
       { name: 'Release candidates', values: { '#svRange': '>=2.0.0-beta.2 <2.1.0', '#svVersions': '2.0.0-alpha.9\n2.0.0-beta.2\n2.0.0-beta.10\n2.0.0-rc.1\n2.0.0\n2.0.1-beta.1' } }

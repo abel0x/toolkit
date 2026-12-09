@@ -135,6 +135,7 @@
     "Apply": "Uygula",
     "Copy text": "Metni kopyala",
     "Write": "Yazın",
+    "Markdown": "Markdown",
     "Author": "Yazar",
     ".html": ".html",
     ".htm": ".htm",
@@ -175,6 +176,9 @@
     "base64url": "base64url",
     "alpha": "alfa",
     "custom": "özel",
+    "Severity": "Şiddet",
+    "Default": "Varsayılan",
+    "Sample": "Örnek alanı",
     "Content": "İçerik",
     "Event": "Olay",
     "On": "Açık",
@@ -278,6 +282,14 @@
     "Button that springs back": "Geri sıçrayan düğme",
     "Smooth page transition": "Yumuşak sayfa geçişi",
     "Quick fade out": "Hızlı kararma",
+    "Line chart in four colours": "Dört renkli çizgi grafiği",
+    "Traffic light status colours": "Trafik ışığı durum renkleri",
+    "Error and success messages": "Hata ve başarı mesajları",
+    "Cells copied from a spreadsheet": "Tablolama programından kopyalanan hücreler",
+    "CSV with quoted fields": "Tırnaklı alanları olan CSV",
+    "Tidy a ragged Markdown table": "Dağınık bir Markdown tablosunu düzenle",
+    "Sunset illustration": "Gün batımı çizimi",
+    "Averaged picks and four main colours": "Ortalamalı seçimler ve dört ana renk",
     "Visa test card": "Visa test kartı",
     "Troy example": "Troy örneği",
     "American Express test card": "American Express test kartı",
@@ -863,6 +875,24 @@
     if (match) return `CSS anahtar sözcüğü ${match[1]} ile aynı`;
     match = key.match(/^Preset: (.+)$/);
     if (match) return `Hazır eğri: ${match[1]}`;
+    match = key.match(/^Read (\d+) rows? and (\d+) columns? from (.+)\.$/);
+    if (match) return `${match[1]} satır ve ${match[2]} sütun okundu: ${t(match[3])}.`;
+    match = key.match(/^Remove column (\d+)$/);
+    if (match) return `${match[1]}. sütunu kaldır`;
+    match = key.match(/^Remove row (\d+)$/);
+    if (match) return `${match[1]}. satırı kaldır`;
+    match = key.match(/^Column (\d+) alignment$/);
+    if (match) return `${match[1]}. sütunun hizası`;
+    match = key.match(/^Header, column (\d+)$/);
+    if (match) return `Başlık, ${match[1]}. sütun`;
+    match = key.match(/^Row (\d+), column (\d+)$/);
+    if (match) return `${match[1]}. satır, ${match[2]}. sütun`;
+    match = key.match(/^Image, (\d+) × (\d+) pixels\.$/);
+    if (match) return `Görsel, ${match[1]} × ${match[2]} piksel.`;
+    match = key.match(/^Picked (#[0-9a-f]{6,8})$/);
+    if (match) return `Seçildi: ${match[1]}`;
+    match = key.match(/^Copy (#[0-9a-f]{6,8})$/);
+    if (match) return `${match[1]} değerini kopyala`;
     match = key.match(/^(\d+) matches?$/);
     if (match) return `${match[1]} eşleşme`;
     match = key.match(/^Group (\d+)$/);

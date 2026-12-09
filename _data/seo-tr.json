@@ -1112,5 +1112,29 @@
       "title": "Keyboard Event Inspector | Toolkit",
       "description": "See what the browser reports for every key press: event.key, event.code, keyCode, which, location, modifiers, repeat and IME composition, with a log of keydown and keyup events and a ready-made condition for your keydown handler. Runs in your browser."
     }
+  },
+  "tools/color-blindness.html": {
+    "title": "Renk Körlüğü Simülatörü | Toolkit",
+    "description": "Tarayıcınızda renk körlüğünü canlandırın: protanopi, döteranopi, tritanopi ve akromatopsi; daha hafif anormal biçimler için şiddet ayarıyla. Görselleri, grafikleri ve renk listelerini yan yana denetleyip sonucu indirin. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Colour Blindness Simulator | Toolkit",
+      "description": "Simulate colour blindness in your browser: protanopia, deuteranopia, tritanopia and achromatopsia, with severity for the milder anomalous forms. Check images, charts and colour lists side by side and download the result. Nothing is uploaded."
+    }
+  },
+  "tools/markdown-table.html": {
+    "title": "Markdown Tablo Oluşturucu | Toolkit",
+    "description": "Tarayıcınızda Markdown tablosu yapın: hücreleri bir ızgarada düzenleyin ya da Excel, Google E-Tablolar, CSV, Markdown veya HTML'den yapıştırın, her sütunu hizalayın ve sütunları hizalı GitHub Flavored Markdown ya da HTML kopyalayın. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Markdown Table Generator | Toolkit",
+      "description": "Make Markdown tables in your browser: edit cells in a grid or paste from Excel, Google Sheets, CSV, Markdown or HTML, align each column and copy GitHub Flavored Markdown with lined-up columns, or HTML. Nothing is uploaded."
+    }
+  },
+  "tools/image-color-picker.html": {
+    "title": "Görselden Renk Seçici | Toolkit",
+    "description": "Tarayıcınızda herhangi bir görselden renk seçin: büyüteçle işaret edin ya da klavyeyle piksel piksel ilerleyin, HEX, RGB, HSL veya OKLCH kopyalayın, seçtiklerinizi bir listede tutun ve görselin ana renklerini CSS değişkenleri olarak alın. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Image Colour Picker | Toolkit",
+      "description": "Pick colours from any image in your browser: point with a magnifier or move pixel by pixel with the keyboard, copy HEX, RGB, HSL or OKLCH, keep a list of picks and pull out the image's main colours as CSS variables. Nothing is uploaded."
+    }
   }
 }
