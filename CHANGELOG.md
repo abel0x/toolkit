@@ -2,6 +2,39 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.19.0] - 2026-12-09
+
+Three more tools for testing devices: a Screen Test, a Mouse Test and a Speaker Test.
+
+### Added
+
+- **Screen Test:** shows what the browser reports about the display (screen size in CSS and device pixels, pixel ratio, window size, aspect ratio, colour depth, colour gamut, HDR, orientation and touch points) and measures its refresh rate from animation frames. Twelve full-screen test patterns follow, changed with a click, the arrow keys or Space: black, white, red, green and blue for dead and stuck pixels and backlight bleed, mid grey for uniformity, grey and colour gradients for banding, black and white level steps, a geometry grid with circles and an edge frame for stretching and overscan, one-device-pixel lines and checks for sharpness, and a moving block for ghosting.
+- **Mouse Test:** lights up the left, right, middle, back and forward buttons on a diagram and counts the presses of each. Two presses of the same button closer than a chosen limit (80 ms by default) are flagged as a possible double-click fault, the sign of a worn switch. The wheel counts its steps in each direction and flags a step that jumps the wrong way, and the polling rate is measured from the timestamps of every movement the browser receives. Clicks per second, the shortest gap per button and an event log are shown as well. Right and middle clicks do nothing else inside the test area, and the side buttons are stopped from going back a page where the browser allows it.
+- **Speaker Test:** plays pink noise on the left, the right or both, or left and right in turn with the matching speaker lit, and plays it in phase and out of phase to check the wiring. A logarithmic sweep runs from 20 Hz up to 20 kHz with the current frequency shown, so it can be stopped where the sound fades. The tone generator plays a sine, square, triangle or sawtooth tone at any frequency from 20 Hz to 20 kHz on either or both channels, shows the nearest musical note in cents and saves ten seconds of the tone as a 16-bit stereo WAV file. A volume control and a warning keep the first sound quiet, and every sound stops when the page is hidden.
+
+### Changed
+
+- The Camera Test, Microphone Test and Gamepad Tester link to the new device tests.
+- **Smaller updates:** the service worker keeps a content hash of every file it stores offline, so a new release downloads only the files that changed instead of all of them again (about 5.5 MB before).
+- **Lighter 404 page:** it loads a 55 KB Turkish pack of its own instead of both whole dictionaries (337 KB), and the 270 KB source dictionary is no longer stored offline. The command palette on the 404 page still shows Turkish tool names.
+- **Regex Tester:** the pattern runs in a background worker and is stopped after half a second, so a pattern that backtracks without end, such as `(a+)+$`, can no longer freeze the tab. A message explains why it stopped.
+
+### Fixed
+
+- **Camera Test and Microphone Test:** if the tab was hidden while the browser was still asking for permission, the camera or microphone could start in the background and stay on. It is now turned off at once.
+- **Microphone Test:** stopping the microphone during a recording hid the finished recording; it is now kept and can be played and saved.
+- **Gamepad Tester:** an analog trigger held near the middle no longer fills the log with presses and releases (it presses above 55% and lets go below 45%); the stick range of square gates no longer runs off the plot; and the controller details are updated in place instead of being rebuilt seven times a second, so they can be selected and copied.
+- **Release script:** checks every README screenshot that shows the tool count, not just one of them.
+
+### Security
+
+- Pages shown inside another site's frame hide themselves and offer a link that opens them in their own tab, to prevent clickjacking (GitHub Pages cannot send a `frame-ancestors` header).
+
+### Tests
+
+- Lifecycle checks: the tab hidden while the camera or microphone permission is pending, stopping during a recording, trigger hysteresis, details updated in place, and a runaway regex stopped while the page keeps responding. Chromium runs the tests with autoplay allowed so a test's own audio can play.
+- Known-answer checks for the three tools: refresh rates from frame intervals with dropped frames, aspect ratios, colour gamuts and the full-screen pattern stage with its keys, focus and closing; mouse presses and double-click faults, wheel steps that jump back, polling rates and clicks per second; and tones rendered offline (a 1 kHz sine at -6 dBFS on the left channel only), note names, the logarithmic slider, the sweep, one sound at a time, and the WAV encoder read back with Python's wave module.
+
 ## [1.18.0] - 2026-12-09
 
 Three new tools for testing devices: a Camera Test, a Microphone Test and a Gamepad Tester.
@@ -968,6 +1001,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.19.0]: https://github.com/abel0x/toolkit/compare/v1.18.0...v1.19.0
 [1.18.0]: https://github.com/abel0x/toolkit/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/abel0x/toolkit/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/abel0x/toolkit/compare/v1.15.0...v1.16.0

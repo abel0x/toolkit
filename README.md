@@ -4,10 +4,10 @@
 
 # Toolkit
 
-### 142 developer utilities that run entirely in your browser.
+### 145 developer utilities that run entirely in your browser.
 
 [![Live site](https://img.shields.io/badge/Live%20site-abel0x.github.io%2Ftoolkit-262626?style=flat-square&logo=github)](https://abel0x.github.io/toolkit/)
-[![Tools](https://img.shields.io/badge/Tools-142-262626?style=flat-square)](https://abel0x.github.io/toolkit/#tools-hub)
+[![Tools](https://img.shields.io/badge/Tools-145-262626?style=flat-square)](https://abel0x.github.io/toolkit/#tools-hub)
 [![License](https://img.shields.io/badge/License-Apache--2.0-262626?style=flat-square)](LICENSE)
 [![Runtime](https://img.shields.io/badge/Runtime-Static%20%2B%20offline-262626?style=flat-square)](#privacy-and-offline)
 
@@ -34,32 +34,34 @@ Toolkit is a static collection of developer utilities for the everyday work that
 
 ## Tool catalogue
 
-The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable catalogue of all 142 tools. The current distribution is:
+The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable catalogue of all 145 tools. The current distribution is:
 
 | Area | Tools | Examples |
 | --- | ---: | --- |
 | Security | 16 | Passwords, SHA/HMAC, AES-GCM, RSA, JWT signing, TOTP, certificates, card numbers |
 | Encoding | 10 | Base64, Base32, URL, HTML, Hex, Binary, string escaping for JSON, Java, C#, SQL and more |
-| Dev Tools | 20 | Regex, Markdown, Markdown tables, text diff, minifiers, code beautifier, .gitignore, keyboard events, game controllers, .env, cron, docker run to Compose, semver, subnets, chmod |
+| Dev Tools | 21 | Regex, Markdown, Markdown tables, text diff, minifiers, code beautifier, .gitignore, keyboard events, mice, game controllers, .env, cron, docker run to Compose, semver, subnets, chmod |
 | Data | 25 | JSON format/validate/diff, JSON to TypeScript, Go, Rust, Python, Java, C# and Kotlin, JSONPath, YAML, CSV, CSV to SQL |
 | CSS & Color | 14 | Box shadows, border radius, cubic-bezier easing, flexbox, grid, gradients, palettes, contrast, colour blindness, clamp, units |
 | Text Tools | 11 | Word count, typing speed, sorting, Unicode, slug, find and replace |
 | Generators | 8 | UUID, QR, barcodes, lorem ipsum, random numbers, names and colours, fake data |
 | Converters | 9 | Timestamp, time zones by country, date duration, bytes, number bases |
 | Web Utilities | 12 | URL, meta tags, CSP, cURL builder and converter, HTTP headers, sitemap |
-| Media | 17 | Image conversion, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, webcam and microphone tests |
+| Media | 19 | Image conversion, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, webcam, microphone, screen and speaker tests |
 
-### Latest release: 1.18.0
+### Latest release: 1.19.0
+
+Three more tools for checking devices. The **Screen Test** shows what the browser reports about a display, measures its refresh rate and runs full-screen patterns for dead and stuck pixels, backlight bleed, banding, black and white levels, geometry, sharpness and motion. The **Mouse Test** lights up every button on a diagram, catches a worn switch that double-clicks on its own, checks the wheel for steps that jump the wrong way and measures the polling rate. The **Speaker Test** plays sound on the left, the right or both, checks the wiring with an in-phase and out-of-phase test, sweeps from bass to treble and generates tones that can be saved as WAV.
+
+The release also fixes a camera or microphone that could start in the background when the tab was hidden during the permission prompt, stops a runaway pattern in the Regex Tester after half a second instead of freezing the tab, makes updates download only the files that changed, and keeps pages from being shown inside other sites.
+
+### 1.18.0
 
 Three new tools for checking devices before a call or a game. The **Camera Test** shows a webcam's live preview with the resolution and frame rate it delivers against what was asked for, and takes a test photo. The **Microphone Test** shows the input level in dBFS with peak and clipping, a waveform or spectrum, and records five seconds to play back or save as WAV. The **Gamepad Tester** shows every button, trigger and stick of a game controller on a diagram, with stick drift, range, a dead zone to try and vibration.
 
 ### 1.17.0
 
 Three new tools. The **Colour Blindness Simulator** shows an image or a list of colours the way people with protanopia, deuteranopia, tritanopia or achromatopsia see them, with a severity setting for the milder forms. The **Markdown Table Generator** builds tables in an editable grid or from cells pasted from a spreadsheet, CSV, Markdown or HTML, with column alignment and lined-up Markdown or HTML output. The **Image Colour Picker** picks colours from an image with a magnifier or the keyboard, as HEX, RGB, HSL or OKLCH, and finds the image's main colours.
-
-### 1.16.0
-
-Three new tools. The **Barcode Generator** makes EAN-13, UPC-A, EAN-8, Code 128 and Code 39 barcodes and downloads them as PNG or SVG. The **Cubic-Bezier Editor** shapes a CSS easing curve by dragging it and plays it beside another timing function. The **Keyboard Event Inspector** shows the key, code, keyCode and modifiers of each key press, with a condition to paste into a keydown handler.
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 
@@ -197,7 +199,7 @@ CHROMIUM_BINARY=/absolute/path/to/chrome node tests/typing-regressions.mjs
 # Guard audit fixes: Turkish İ search and folding, palette copy, Markdown parsing, Base64 image, checksum ordering, blob cleanup, CSP-safe copy buttons, and keyboard access to the QR Reader drop zone.
 node tests/audit-regressions.mjs
 
-# Check the output of 97 tools against independently computed known answers (hashes and MD5, bcrypt under every prefix, JWT signatures Node signed with HS/RS/PS/ES/EdDSA keys, UUID v7, OKLCH, passphrases, a QR code shown to the camera, text diffs, JSON trees, regex replacement, Markdown as HTML, encodings, conversions, XML, SQL …).
+# Check the output of 100 tools against independently computed known answers (hashes and MD5, bcrypt under every prefix, JWT signatures Node signed with HS/RS/PS/ES/EdDSA keys, UUID v7, OKLCH, passphrases, a QR code shown to the camera, text diffs, JSON trees, regex replacement, Markdown as HTML, encodings, conversions, XML, SQL …).
 node tests/tool-vectors.mjs
 
 # Optional: smoke-test every page in WebKit (Safari's engine). Needs Playwright, which is test-only and never a site dependency; CI runs it in .github/workflows/webkit.yml.
@@ -220,7 +222,7 @@ node tests/accessibility-audit.mjs
 npm install --no-save --no-package-lock axe-core@4.14.0
 node tests/axe-audit.mjs
 
-# Smoke-test all 142 tool pages and the licence and privacy pages in Firefox across desktop and mobile layouts, in English and Turkish, including aligned headers, breadcrumbs and related-tools rows, file and copy buttons that stay out of side-by-side layouts, the language menu, English pages free of Turkish dictionaries, accessible control names, example starters that each produce a result, and the Ctrl+Enter run shortcut.
+# Smoke-test all 145 tool pages and the licence and privacy pages in Firefox across desktop and mobile layouts, in English and Turkish, including aligned headers, breadcrumbs and related-tools rows, file and copy buttons that stay out of side-by-side layouts, the language menu, English pages free of Turkish dictionaries, accessible control names, example starters that each produce a result, and the Ctrl+Enter run shortcut.
 node tests/tool-pages-e2e.mjs
 
 # Check that every page applies the stored theme before it paints, and that the header button switches, remembers and names it across reloads, tool, Turkish and 404 pages and other tabs.
@@ -250,7 +252,7 @@ The browser checks start and stop their own local server and require a current F
 toolkit/
   index.html                    # Hub, filters, and tool catalogue
   404.html                      # Page-not-found page (English and Turkish)
-  tools/                        # 142 individual static tool pages
+  tools/                        # 145 individual static tool pages
   license/ · privacy/           # Licence and privacy pages
   tr/                           # Turkish copies of every page (generated)
   words/                        # Reusable bilingual word-list data
@@ -292,7 +294,7 @@ toolkit/
 
 ### Localisation model
 
-English source text lives in the HTML and JavaScript source. `assets/js/core/i18n.js` is the runtime; `assets/js/core/i18n-tr.js` holds the shared Turkish translations and the rules for strings with numbers, and `assets/js/core/i18n-expansion.js` the larger Turkish catalogue for tool pages and expansion controls. These two are the source of every Turkish string, but only `404.html` (which has no Turkish twin and translates in place) loads them whole. A `/tr/` page loads small generated packs from `assets/js/i18n/tr/` instead: the strings its scripts can produce after the page has loaded, because everything static is already translated. English pages load `language-redirect.js` in `<head>` instead, which sends a visitor who chose Turkish to the `/tr/` page before anything is drawn. New visible copy must have a Turkish translation before it is merged. The selected language is read from and written to `localStorage` when a user changes it or opens a `/tr/` page. The redirect keeps one path in `sessionStorage` for that tab, so that offline, when the service worker can only offer the English twin of an unvisited `/tr/` page, it does not bounce back and forth.
+English source text lives in the HTML and JavaScript source. `assets/js/core/i18n.js` is the runtime; `assets/js/core/i18n-tr.js` holds the shared Turkish translations and the rules for strings with numbers, and `assets/js/core/i18n-expansion.js` the larger Turkish catalogue for tool pages and expansion controls. These two are the source of every Turkish string, but no page loads them whole. `404.html`, which has no Turkish twin and translates in place, loads the shared pack and a small pack of its own (`not-found.js`). A `/tr/` page loads small generated packs from `assets/js/i18n/tr/` instead: the strings its scripts can produce after the page has loaded, because everything static is already translated. English pages load `language-redirect.js` in `<head>` instead, which sends a visitor who chose Turkish to the `/tr/` page before anything is drawn. New visible copy must have a Turkish translation before it is merged. The selected language is read from and written to `localStorage` when a user changes it or opens a `/tr/` page. The redirect keeps one path in `sessionStorage` for that tab, so that offline, when the service worker can only offer the English twin of an unvisited `/tr/` page, it does not bounce back and forth.
 
 `build.py --turkish` (part of `--all`) generates `tr/` from the English pages. Each copy ships its body already in Turkish: the build translates the visible text and the `aria-label`, `title` and `placeholder` attributes with the same dictionaries and rules the browser uses (through `_scripts/translate.mjs`, so Node.js is needed to build), and the page declares `data-page-language="tr"` so text that scripts add later is translated too. The build also writes the packs (one shared by every page and one per page script, holding the dictionary entries whose English text appears as a string in those scripts), adds them to the copy, and adds the redirect script to the English page. Text that a script sets on an existing element, such as a `title` attribute, is not seen by the runtime; call `ToolkitI18n.t()` there. It gets its Turkish `<title>`, description, Open Graph and canonical tags from `_data/seo-tr.json`. Both copies carry reciprocal `hreflang` links (`x-default` is English), and `sitemap.xml` lists both with their alternates. Never edit `tr/` by hand.
 
