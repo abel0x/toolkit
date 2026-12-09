@@ -4,10 +4,10 @@
 
 # Toolkit
 
-### 130 developer utilities that run entirely in your browser.
+### 133 developer utilities that run entirely in your browser.
 
 [![Live site](https://img.shields.io/badge/Live%20site-abel0x.github.io%2Ftoolkit-262626?style=flat-square&logo=github)](https://abel0x.github.io/toolkit/)
-[![Tools](https://img.shields.io/badge/Tools-130-262626?style=flat-square)](https://abel0x.github.io/toolkit/#tools-hub)
+[![Tools](https://img.shields.io/badge/Tools-133-262626?style=flat-square)](https://abel0x.github.io/toolkit/#tools-hub)
 [![License](https://img.shields.io/badge/License-Apache--2.0-262626?style=flat-square)](LICENSE)
 [![Runtime](https://img.shields.io/badge/Runtime-Static%20%2B%20offline-262626?style=flat-square)](#privacy-and-offline)
 
@@ -34,32 +34,32 @@ Toolkit is a static collection of developer utilities for the everyday work that
 
 ## Tool catalogue
 
-The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable catalogue of all 130 tools. The current distribution is:
+The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable catalogue of all 133 tools. The current distribution is:
 
 | Area | Tools | Examples |
 | --- | ---: | --- |
 | Security | 16 | Passwords, SHA/HMAC, AES-GCM, RSA, JWT signing, TOTP, certificates, card numbers |
-| Encoding | 9 | Base64, Base32, URL, HTML, Hex, Binary |
-| Dev Tools | 16 | Regex, Markdown, text diff, minifiers, code beautifier, .env, cron, docker run to Compose, semver, subnets, chmod |
+| Encoding | 10 | Base64, Base32, URL, HTML, Hex, Binary, string escaping for JSON, Java, C#, SQL and more |
+| Dev Tools | 17 | Regex, Markdown, text diff, minifiers, code beautifier, .gitignore, .env, cron, docker run to Compose, semver, subnets, chmod |
 | Data | 25 | JSON format/validate/diff, JSON to TypeScript, Go, Rust, Python, Java, C# and Kotlin, JSONPath, YAML, CSV, CSV to SQL |
 | CSS & Color | 12 | Box shadows, border radius, flexbox, grid, gradients, palettes, contrast, clamp, units |
 | Text Tools | 11 | Word count, typing speed, sorting, Unicode, slug, find and replace |
 | Generators | 7 | UUID, QR, lorem ipsum, random numbers, names and colours, fake data |
 | Converters | 9 | Timestamp, time zones by country, date duration, bytes, number bases |
-| Web Utilities | 11 | URL, meta tags, CSP, cURL, HTTP headers, sitemap |
+| Web Utilities | 12 | URL, meta tags, CSP, cURL builder and converter, HTTP headers, sitemap |
 | Media | 14 | Image conversion, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon |
 
-### Latest release: 1.14.1
+### Latest release: 1.15.0
 
-The screenshots below were retaken from the current site (130 tools, both themes, phone and Turkish pages), and the release script now checks that the screenshots and the repository description keep up with the tool count.
+Three new tools. The **cURL Converter** turns a curl command, such as one copied from the browser's developer tools, into fetch, Python requests, Go net/http or PHP cURL code. **String Escape** escapes and unescapes text for JSON, JavaScript, Python, Java, C#, SQL and regular expressions. The **.gitignore Generator** builds a .gitignore from GitHub's templates, without repeated patterns.
+
+### 1.14.1
+
+The README screenshots were retaken with the tool count of that release (both themes, phone and Turkish pages), and the release script now checks that the screenshots and the repository description keep up with the tool count.
 
 ### 1.14.0
 
 A new **Code Beautifier** formats HTML, CSS and JavaScript: it detects the language, lets you choose the indent, line length and blank lines, and changes only whitespace. It runs on a self-hosted copy of js-beautify, so it works offline too.
-
-### 1.13.0
-
-A second theme, **Midnight**, a deep blue beside the default Graphite. The button in the header switches them (a stone for Graphite, a moon for Midnight), and every page opens in the chosen theme without a flash.
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 
@@ -124,7 +124,7 @@ Toolkit is hosted as static files on GitHub Pages. It has no application server,
 
 The site's [privacy page](https://abel0x.github.io/toolkit/privacy/) lists each item kept in the browser's storage; `tests/site-audit.mjs` fails if a script uses a storage key the page does not name. After a release, the service worker takes over open pages and they offer a Reload instead of reloading on their own.
 
-Some tools use pinned, self-hosted vendor scripts for QR-code, bcrypt, PDF and code formatting support; they are part of the published offline cache and do not call a third-party service. Their upstream licence texts are retained beside the distributions in `assets/js/vendor/`. QR generation uses the MIT-licensed QR Code Generator with its UTF-8 adapter, QR reading uses Apache-2.0-licensed jsQR, bcrypt support retains its bundled upstream notices, and the PDF tools use MIT-licensed pdf-lib, plus Apache-2.0-licensed pdf.js for page previews and PDF to Images, which is downloaded only when first needed. The Code Beautifier uses MIT-licensed js-beautify.
+Some tools use pinned, self-hosted vendor scripts for QR-code, bcrypt, PDF and code formatting support; they are part of the published offline cache and do not call a third-party service. Their upstream licence texts are retained beside the distributions in `assets/js/vendor/`. QR generation uses the MIT-licensed QR Code Generator with its UTF-8 adapter, QR reading uses Apache-2.0-licensed jsQR, bcrypt support retains its bundled upstream notices, and the PDF tools use MIT-licensed pdf-lib, plus Apache-2.0-licensed pdf.js for page previews and PDF to Images, which is downloaded only when first needed. The Code Beautifier uses MIT-licensed js-beautify. The .gitignore Generator's templates are a copy of GitHub's CC0-licensed github/gitignore collection, stored in `assets/js/data/` and refreshed with `_scripts/gitignore_templates.py`.
 
 ## Word lists
 
@@ -197,7 +197,7 @@ CHROMIUM_BINARY=/absolute/path/to/chrome node tests/typing-regressions.mjs
 # Guard audit fixes: Turkish İ search and folding, palette copy, Markdown parsing, Base64 image, checksum ordering, blob cleanup, CSP-safe copy buttons, and keyboard access to the QR Reader drop zone.
 node tests/audit-regressions.mjs
 
-# Check the output of 85 tools against independently computed known answers (hashes and MD5, bcrypt under every prefix, JWT signatures Node signed with HS/RS/PS/ES/EdDSA keys, UUID v7, OKLCH, passphrases, a QR code shown to the camera, text diffs, JSON trees, regex replacement, Markdown as HTML, encodings, conversions, XML, SQL …).
+# Check the output of 88 tools against independently computed known answers (hashes and MD5, bcrypt under every prefix, JWT signatures Node signed with HS/RS/PS/ES/EdDSA keys, UUID v7, OKLCH, passphrases, a QR code shown to the camera, text diffs, JSON trees, regex replacement, Markdown as HTML, encodings, conversions, XML, SQL …).
 node tests/tool-vectors.mjs
 
 # Optional: smoke-test every page in WebKit (Safari's engine). Needs Playwright, which is test-only and never a site dependency; CI runs it in .github/workflows/webkit.yml.
@@ -220,7 +220,7 @@ node tests/accessibility-audit.mjs
 npm install --no-save --no-package-lock axe-core@4.14.0
 node tests/axe-audit.mjs
 
-# Smoke-test all 130 tool pages and the licence and privacy pages in Firefox across desktop and mobile layouts, in English and Turkish, including aligned headers, breadcrumbs and related-tools rows, file and copy buttons that stay out of side-by-side layouts, the language menu, English pages free of Turkish dictionaries, accessible control names, example starters that each produce a result, and the Ctrl+Enter run shortcut.
+# Smoke-test all 133 tool pages and the licence and privacy pages in Firefox across desktop and mobile layouts, in English and Turkish, including aligned headers, breadcrumbs and related-tools rows, file and copy buttons that stay out of side-by-side layouts, the language menu, English pages free of Turkish dictionaries, accessible control names, example starters that each produce a result, and the Ctrl+Enter run shortcut.
 node tests/tool-pages-e2e.mjs
 
 # Check that every page applies the stored theme before it paints, and that the header button switches, remembers and names it across reloads, tool, Turkish and 404 pages and other tabs.
@@ -250,7 +250,7 @@ The browser checks start and stop their own local server and require a current F
 toolkit/
   index.html                    # Hub, filters, and tool catalogue
   404.html                      # Page-not-found page (English and Turkish)
-  tools/                        # 130 individual static tool pages
+  tools/                        # 133 individual static tool pages
   license/ · privacy/           # Licence and privacy pages
   tr/                           # Turkish copies of every page (generated)
   words/                        # Reusable bilingual word-list data
