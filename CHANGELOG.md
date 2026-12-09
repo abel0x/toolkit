@@ -2,6 +2,20 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.17.0] - 2026-12-09
+
+Three new tools: a Colour Blindness Simulator, a Markdown Table Generator and an Image Colour Picker.
+
+### Added
+
+- **Colour Blindness Simulator:** shows a dropped, pasted or chosen image beside the way people with protanopia, deuteranopia, tritanopia and achromatopsia see it, all four at once or one at a time. Below full severity it shows the milder anomalous forms (protanomaly, deuteranomaly, tritanomaly). A list of colours (HEX or rgb()) is shown as each type sees it, and each simulated image downloads as a PNG at full size. The simulation follows Machado, Oliveira and Fernandes (2009) in linear RGB. Settings and colours can be shared as a link, and three samples show a chart, traffic light colours and status messages.
+- **Markdown Table Generator:** edits a table in a grid (add, remove and swap rows and columns; Enter moves down and adds a row) or imports one pasted or opened from a file: cells copied from Excel or Google Sheets, CSV with comma, semicolon or quoted fields, a Markdown table (alignment kept, pipes in code spans left alone) or an HTML table. Each column can be aligned. The output is GitHub Flavored Markdown with the columns lined up, counting wide East Asian characters and emoji as two, or compact Markdown, or HTML, with a preview, Copy and Download.
+- **Image Colour Picker:** picks a pixel, or the average of 3 × 3 to 11 × 11 pixels, from an image by pointing with a magnifier or by moving a crosshair with the arrow keys, and shows it as HEX, RGB, HSL and OKLCH (with alpha where the pixel has it). Picks are kept in a list, and the image's main colours are found by median cut, with their share of the image, to copy as CSS variables. Where the browser offers EyeDropper (Chrome and Edge), a colour can be picked from anywhere on the screen.
+
+### Tests
+
+- Known-answer checks for the three tools: simulated colours against the colorspacious library at full severity and between the table's steps, the colour table, downloads and file errors; Markdown output with alignment, escaped pipes, line breaks and wide characters, CSV, spreadsheet, Markdown and HTML imports, and grid editing; picked pixels by pointer and keyboard, colour formats (OKLCH against published values), averages and median cut shares. Outside the suite, 612 simulated colours matched colorspacious exactly.
+
 ## [1.16.0] - 2026-12-09
 
 Three new tools: a Barcode Generator, a Cubic-Bezier Editor and a Keyboard Event Inspector.
@@ -932,6 +946,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.17.0]: https://github.com/abel0x/toolkit/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/abel0x/toolkit/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/abel0x/toolkit/compare/v1.14.1...v1.15.0
 [1.14.1]: https://github.com/abel0x/toolkit/compare/v1.14.0...v1.14.1
