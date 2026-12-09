@@ -2,6 +2,27 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.14.0] - 2026-12-09
+
+A Code Beautifier for HTML, CSS and JavaScript.
+
+### Added
+
+- **Code Beautifier:** formats HTML, CSS and JavaScript with clean indentation. The language is detected from the code (a tag means HTML, a CSS rule or at-rule means CSS, anything else is JavaScript) or chosen by hand, and the indent (2 or 4 spaces, or tabs), line length (no limit, 80 or 120 characters) and blank lines kept in a row (up to 2, up to 1 or none) can be set. Only whitespace and line breaks change: HTML keeps the content of `pre` and `textarea` as it is and indents inline styles and scripts, and JavaScript keeps the language's line rules. The result can be copied or saved as `formatted.html`, `.css` or `.js`, files can be opened or dropped, the input can be shared as a link, and three samples show a minified page, stylesheet and script. Formatting uses js-beautify 2.0.3 (MIT), self-hosted in `assets/js/vendor/` and cached for offline use.
+
+### Changed
+
+- **Vendor audit:** the monthly check now runs `_scripts/vendor_audit.mjs`. It still fails on any advisory for a pinned library or the code it ships; advisories reached only through dependencies that `_data/vendor.json` lists under `_notShipped` (code a package uses outside the published file, such as js-beautify's command line) are reported as notices.
+- **MIME Lookup and HTTP Status:** their styles use the shared monospace font token and the muted text colour, and the decorative arrow in MIME Lookup is hidden from screen readers.
+
+### Fixed
+
+- **Stylesheet cleanup:** four colour fallbacks that referred to themselves and an unused HTTP Status rule were removed.
+
+### Tests
+
+- Known-answer checks for the Code Beautifier cover each language, detection after a leading comment, tabs, blank lines, line length, a chosen language and the saved file name.
+
 ## [1.13.0] - 2026-12-09
 
 A second theme: Midnight, a deep blue beside the default Graphite.
@@ -865,6 +886,8 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.14.0]: https://github.com/abel0x/toolkit/compare/v1.13.0...v1.14.0
+[1.13.0]: https://github.com/abel0x/toolkit/compare/v1.12.1...v1.13.0
 [1.12.1]: https://github.com/abel0x/toolkit/compare/v1.12.0...v1.12.1
 [1.12.0]: https://github.com/abel0x/toolkit/compare/v1.11.2...v1.12.0
 [1.11.2]: https://github.com/abel0x/toolkit/compare/v1.11.1...v1.11.2

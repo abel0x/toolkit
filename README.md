@@ -4,10 +4,10 @@
 
 # Toolkit
 
-### 129 developer utilities that run entirely in your browser.
+### 130 developer utilities that run entirely in your browser.
 
 [![Live site](https://img.shields.io/badge/Live%20site-abel0x.github.io%2Ftoolkit-262626?style=flat-square&logo=github)](https://abel0x.github.io/toolkit/)
-[![Tools](https://img.shields.io/badge/Tools-129-262626?style=flat-square)](https://abel0x.github.io/toolkit/#tools-hub)
+[![Tools](https://img.shields.io/badge/Tools-130-262626?style=flat-square)](https://abel0x.github.io/toolkit/#tools-hub)
 [![License](https://img.shields.io/badge/License-Apache--2.0-262626?style=flat-square)](LICENSE)
 [![Runtime](https://img.shields.io/badge/Runtime-Static%20%2B%20offline-262626?style=flat-square)](#privacy-and-offline)
 
@@ -34,13 +34,13 @@ Toolkit is a static collection of developer utilities for the everyday work that
 
 ## Tool catalogue
 
-The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable catalogue of all 129 tools. The current distribution is:
+The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable catalogue of all 130 tools. The current distribution is:
 
 | Area | Tools | Examples |
 | --- | ---: | --- |
 | Security | 16 | Passwords, SHA/HMAC, AES-GCM, RSA, JWT signing, TOTP, certificates, card numbers |
 | Encoding | 9 | Base64, Base32, URL, HTML, Hex, Binary |
-| Dev Tools | 15 | Regex, Markdown, text diff, minifiers, .env, cron, docker run to Compose, semver, subnets, chmod |
+| Dev Tools | 16 | Regex, Markdown, text diff, minifiers, code beautifier, .env, cron, docker run to Compose, semver, subnets, chmod |
 | Data | 25 | JSON format/validate/diff, JSON to TypeScript, Go, Rust, Python, Java, C# and Kotlin, JSONPath, YAML, CSV, CSV to SQL |
 | CSS & Color | 12 | Box shadows, border radius, flexbox, grid, gradients, palettes, contrast, clamp, units |
 | Text Tools | 11 | Word count, typing speed, sorting, Unicode, slug, find and replace |
@@ -49,17 +49,17 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Web Utilities | 11 | URL, meta tags, CSP, cURL, HTTP headers, sitemap |
 | Media | 14 | Image conversion, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon |
 
-### Latest release: 1.13.0
+### Latest release: 1.14.0
+
+A new **Code Beautifier** formats HTML, CSS and JavaScript: it detects the language, lets you choose the indent, line length and blank lines, and changes only whitespace. It runs on a self-hosted copy of js-beautify, so it works offline too.
+
+### 1.13.0
 
 A second theme, **Midnight**, a deep blue beside the default Graphite. The button in the header switches them (a stone for Graphite, a moon for Midnight), and every page opens in the chosen theme without a flash.
 
 ### 1.12.1
 
 The home page now has a **Recently used** tab beside "New in Toolkit", with the last eight tools you opened and a Clear button. It reads the list the tool finder already kept in your browser.
-
-### 1.12.0
-
-Eight new tools: **JSON to Go, Rust, Python, Java, C# and Kotlin** on one engine with JSON to TypeScript, a **Docker Run to Compose** converter that works both ways, and a **Semver Calculator** that matches npm ranges exactly. Eight more tools gained a "Try a sample" button.
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 
@@ -118,12 +118,13 @@ Toolkit is hosted as static files on GitHub Pages. It has no application server,
 | Files and image metadata | FileReader and browser file APIs |
 | Image resize, compression and conversion | Canvas API |
 | PDF merging, editing and rendering | Self-hosted pdf-lib and pdf.js, Canvas API |
+| HTML, CSS and JavaScript formatting | Self-hosted js-beautify |
 | Time-zone rendering | `Intl` and browser locale data |
 | Offline availability | Service Worker and Cache Storage |
 
 The site's [privacy page](https://abel0x.github.io/toolkit/privacy/) lists each item kept in the browser's storage; `tests/site-audit.mjs` fails if a script uses a storage key the page does not name. After a release, the service worker takes over open pages and they offer a Reload instead of reloading on their own.
 
-Some tools use pinned, self-hosted vendor scripts for QR-code, bcrypt and PDF support; they are part of the published offline cache and do not call a third-party service. Their upstream licence texts are retained beside the distributions in `assets/js/vendor/`. QR generation uses the MIT-licensed QR Code Generator with its UTF-8 adapter, QR reading uses Apache-2.0-licensed jsQR, bcrypt support retains its bundled upstream notices, and the PDF tools use MIT-licensed pdf-lib, plus Apache-2.0-licensed pdf.js for page previews and PDF to Images, which is downloaded only when first needed.
+Some tools use pinned, self-hosted vendor scripts for QR-code, bcrypt, PDF and code formatting support; they are part of the published offline cache and do not call a third-party service. Their upstream licence texts are retained beside the distributions in `assets/js/vendor/`. QR generation uses the MIT-licensed QR Code Generator with its UTF-8 adapter, QR reading uses Apache-2.0-licensed jsQR, bcrypt support retains its bundled upstream notices, and the PDF tools use MIT-licensed pdf-lib, plus Apache-2.0-licensed pdf.js for page previews and PDF to Images, which is downloaded only when first needed. The Code Beautifier uses MIT-licensed js-beautify.
 
 ## Word lists
 
@@ -219,7 +220,7 @@ node tests/accessibility-audit.mjs
 npm install --no-save --no-package-lock axe-core@4.14.0
 node tests/axe-audit.mjs
 
-# Smoke-test all 129 tool pages and the licence and privacy pages in Firefox across desktop and mobile layouts, in English and Turkish, including aligned headers, breadcrumbs and related-tools rows, file and copy buttons that stay out of side-by-side layouts, the language menu, English pages free of Turkish dictionaries, accessible control names, example starters that each produce a result, and the Ctrl+Enter run shortcut.
+# Smoke-test all 130 tool pages and the licence and privacy pages in Firefox across desktop and mobile layouts, in English and Turkish, including aligned headers, breadcrumbs and related-tools rows, file and copy buttons that stay out of side-by-side layouts, the language menu, English pages free of Turkish dictionaries, accessible control names, example starters that each produce a result, and the Ctrl+Enter run shortcut.
 node tests/tool-pages-e2e.mjs
 
 # Check that every page applies the stored theme before it paints, and that the header button switches, remembers and names it across reloads, tool, Turkish and 404 pages and other tabs.
@@ -249,7 +250,7 @@ The browser checks start and stop their own local server and require a current F
 toolkit/
   index.html                    # Hub, filters, and tool catalogue
   404.html                      # Page-not-found page (English and Turkish)
-  tools/                        # 129 individual static tool pages
+  tools/                        # 130 individual static tool pages
   license/ · privacy/           # Licence and privacy pages
   tr/                           # Turkish copies of every page (generated)
   words/                        # Reusable bilingual word-list data
