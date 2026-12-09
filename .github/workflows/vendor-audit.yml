@@ -3,8 +3,11 @@ name: Audit self-hosted libraries
 # The libraries in assets/js/vendor/ are pinned copies, so nothing updates
 # them by itself. Once a month (and on demand) their versions, listed in
 # _data/vendor.json, are checked against the GitHub Advisory Database through
-# npm audit, which also covers the code they bundle. A finding fails the run,
-# and GitHub tells the maintainer; newer releases are only reported.
+# npm audit, which also covers the code they bundle. A finding in a published
+# file fails the run, and GitHub tells the maintainer. Advisories reached only
+# through dependencies listed in _notShipped (code a package uses outside the
+# file Toolkit publishes, such as its command line) and newer releases are
+# only reported.
 on:
   schedule:
     - cron: '0 6 1 * *'
@@ -31,7 +34,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/vendor"
           node -e "
             const pinned = require('./_data/vendor.json');
-            delete pinned._comment;
+            for (const key of Object.keys(pinned)) if (key.startsWith('_')) delete pinned[key];
             require('fs').writeFileSync(process.argv[1], JSON.stringify({ name: 'vendor-audit', private: true, dependencies: pinned }, null, 2));
           " "$RUNNER_TEMP/vendor/package.json"
           cd "$RUNNER_TEMP/vendor" && npm install --package-lock-only --ignore-scripts --no-fund
@@ -49,5 +52,4 @@ jobs:
           "
 
       - name: Check against the GitHub Advisory Database
-        working-directory: ${{ runner.temp }}/vendor
-        run: npm audit --audit-level=low
+        run: node _scripts/vendor_audit.mjs "$RUNNER_TEMP/vendor"

@@ -4,5 +4,10 @@
   "jsqr": "1.4.0",
   "qrcode-generator": "2.0.4",
   "pdf-lib": "1.17.1",
-  "pdfjs-dist": "6.5.438"
+  "pdfjs-dist": "6.5.438",
+  "js-beautify": "2.0.3",
+  "_notShipped": {
+    "_comment": "Dependencies a pinned package uses only outside the file we publish (its command line, for example). The audit reports advisories reached only through them as notices instead of failing.",
+    "js-beautify": ["config-chain", "editorconfig", "glob", "js-cookie", "nopt"]
+  }
 }

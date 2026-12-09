@@ -328,6 +328,8 @@ for (const asset of [
   'assets/js/vendor/bcrypt.LICENSE.txt',
   'assets/js/vendor/pdf-lib.min.js',
   'assets/js/vendor/pdf-lib.LICENSE.txt',
+  'assets/js/vendor/js-beautify.min.js',
+  'assets/js/vendor/js-beautify.LICENSE.txt',
   'words/manifest.json',
   'license/',
   'license/index.html',
@@ -405,6 +407,12 @@ assert.equal(
   'The pinned pdf-lib 1.17.1 distribution has changed unexpectedly.'
 );
 assert(existsSync(join(root, 'assets/js/vendor/pdfjs.LICENSE.txt')), 'The pdf.js licence is missing.');
+assert(existsSync(join(root, 'assets/js/vendor/js-beautify.LICENSE.txt')), 'The js-beautify licence is missing.');
+assert.equal(
+  createHash('sha256').update(readFileSync(join(root, 'assets/js/vendor/js-beautify.min.js'))).digest('hex'),
+  '921fbb92e4042e4cf07985d402c26e1f577c109f9b19ccf7e98005cc3d461212',
+  'The pinned js-beautify 2.0.3 distribution has changed unexpectedly.'
+);
 // The monthly vendor audit checks the versions in _data/vendor.json; they must be the documented ones.
 const vendorReadme = readFileSync(join(root, 'assets/js/vendor/README.md'), 'utf8');
 for (const [name, version] of Object.entries(JSON.parse(readFileSync(join(root, '_data/vendor.json'), 'utf8')))) {
