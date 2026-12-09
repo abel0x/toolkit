@@ -2,6 +2,28 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.18.0] - 2026-12-09
+
+Three new tools for testing devices: a Camera Test, a Microphone Test and a Gamepad Tester.
+
+### Added
+
+- **Camera Test:** starts a webcam (any camera the browser lists) and shows its live preview, mirrored or not, with a thirds grid and full screen. The resolution (up to 4K) and frame rate can be asked for, and the page shows what the camera actually delivers: resolution and its common name, aspect ratio, megapixels, the reported frame rate and one measured from the frames shown, and the largest size and highest frame rate the camera offers. Test photos are taken at the delivered resolution and download as PNG. The camera turns off when it is stopped, the tab is hidden or the page is left.
+- **Microphone Test:** starts a microphone (any input the browser lists) and shows its level in dBFS on a meter with peak hold and a clipping warning, a live waveform or frequency spectrum, and the settings the browser applied (sample rate, channels, latency). Echo cancellation, noise suppression and automatic gain can be switched off to hear the microphone as it is. Five seconds can be recorded, played back and saved as a 16-bit WAV file. Nothing is played through the speakers while testing, so there is no feedback.
+- **Gamepad Tester:** reads USB and Bluetooth game controllers with the Gamepad API. A diagram in the W3C standard layout lights up each button and fills the analog triggers, a list shows every button and axis with its value (raw buttons and axes for controllers without the standard mapping), and the page keeps count of the buttons tested so far. Plots of both sticks show their resting distance (drift), the range drawn around the edge and a dead zone to try. Vibration can be tested where the browser supports it, and a log records connections and every press and release. Several controllers can be connected at once.
+
+### Changed
+
+- **Privacy page:** now explains when the camera and microphone tests turn a device on and off, that video, sound, photos and recordings never leave the page unless you download them, and how game controllers are read.
+
+### Fixed
+
+- **Image Colour Picker:** palette shares now follow the page language's percent format, so the Turkish page shows "%10" instead of "10%".
+
+### Tests
+
+- Known-answer checks for the three tools: the camera flow with a canvas stream standing in for a webcam (asked constraints, delivered resolution, photo, stop) and its aspect ratios, resolution names and errors; levels in dBFS against a Python calculation, the meter, and a 16-bit stereo WAV read back with Python's wave module; and a simulated controller for the diagram, log, tested buttons, details and disconnection, with gamepad ids as Chrome and Firefox write them, dead zones and stick directions. Outside the suite, both device pages were run in Chromium with its fake camera and microphone.
+
 ## [1.17.0] - 2026-12-09
 
 Three new tools: a Colour Blindness Simulator, a Markdown Table Generator and an Image Colour Picker.
@@ -946,6 +968,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.18.0]: https://github.com/abel0x/toolkit/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/abel0x/toolkit/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/abel0x/toolkit/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/abel0x/toolkit/compare/v1.14.1...v1.15.0
