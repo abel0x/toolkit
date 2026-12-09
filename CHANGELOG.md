@@ -2,6 +2,22 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.21.0] - 2026-12-10
+
+Three tools for recording and editing: a Screen Recorder, an Audio Trimmer and an Image Redactor.
+
+### Added
+
+- **Screen Recorder:** records a screen, a window or a tab with getDisplayMedia, with the tab or system sound and the microphone mixed into one track where the browser shares them, at 15, 30 or 60 fps and three quality levels. MP4 (H.264) and WebM (VP9, VP8 or AV1) are offered as far as the browser can record them. A countdown, pause and resume, the time and size so far and a live preview come with it, and the browser's own Stop sharing button ends the recording too. Browsers leave the duration out of WebM recordings, so players could not seek in them; it is now written into the file. Recordings can be played, downloaded and deleted in the page, which asks before it is closed with a recording that was not downloaded.
+- **Audio Trimmer:** opens MP3, WAV, M4A, AAC, OGG, Opus and FLAC files and the sound of MP4, MOV and WebM videos, and decodes them at the sample rate the file declares instead of the browser's own. A part is chosen on the waveform, with draggable edges, the arrow keys or typed times, and is kept or cut out, the rest joined with a 10 ms crossfade. Fades in and out, trimming silence below -50 dBFS, mixing down to mono and normalising the peak to -1 dBFS are optional; the selection and the result play in the page and are saved as 16-bit, 24-bit or 32-bit float WAV.
+- **Image Redactor:** covers areas of a screenshot or photo, dragged on the image or added with the keyboard, with a solid box in any colour, pixels or a blur. Areas can be chosen, moved, resized, removed and undone. The image is saved as PNG, JPEG or WebP drawn again from the covered pixels, and the PNG keeps only the chunks that describe the picture, so no text, time, EXIF or browser chunk stays in it.
+
+### Changed
+
+- The Camera Test, Microphone Test, Speaker Test, Image Metadata Viewer and Image Converter link to the new tools.
+- The privacy page describes the screen recorder.
+- The Content Security Policy of every page allows media from `blob:` addresses that the page itself creates (`media-src 'self' blob:`), so a recording can be played back.
+
 ## [1.20.0] - 2026-12-09
 
 Three more tools for checking a device: a Keyboard Test, a Touch Screen Test and Browser and Device Info.
@@ -1029,6 +1045,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.21.0]: https://github.com/abel0x/toolkit/compare/v1.20.0...v1.21.0
 [1.20.0]: https://github.com/abel0x/toolkit/compare/v1.19.1...v1.20.0
 [1.19.1]: https://github.com/abel0x/toolkit/compare/v1.19.0...v1.19.1
 [1.19.0]: https://github.com/abel0x/toolkit/compare/v1.18.0...v1.19.0

@@ -4,10 +4,10 @@
 
 # Toolkit
 
-### 148 developer utilities that run entirely in your browser.
+### 151 developer utilities that run entirely in your browser.
 
 [![Live site](https://img.shields.io/badge/Live%20site-abel0x.github.io%2Ftoolkit-262626?style=flat-square&logo=github)](https://abel0x.github.io/toolkit/)
-[![Tools](https://img.shields.io/badge/Tools-148-262626?style=flat-square)](https://abel0x.github.io/toolkit/#tools-hub)
+[![Tools](https://img.shields.io/badge/Tools-151-262626?style=flat-square)](https://abel0x.github.io/toolkit/#tools-hub)
 [![License](https://img.shields.io/badge/License-Apache--2.0-262626?style=flat-square)](LICENSE)
 [![Runtime](https://img.shields.io/badge/Runtime-Static%20%2B%20offline-262626?style=flat-square)](#privacy-and-offline)
 
@@ -34,7 +34,7 @@ Toolkit is a static collection of developer utilities for the everyday work that
 
 ## Tool catalogue
 
-The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable catalogue of all 148 tools. The current distribution is:
+The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable catalogue of all 151 tools. The current distribution is:
 
 | Area | Tools | Examples |
 | --- | ---: | --- |
@@ -47,21 +47,19 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Generators | 8 | UUID, QR, barcodes, lorem ipsum, random numbers, names and colours, fake data |
 | Converters | 9 | Timestamp, time zones by country, date duration, bytes, number bases |
 | Web Utilities | 13 | Browser and device info, URL, meta tags, CSP, cURL builder and converter, HTTP headers, sitemap |
-| Media | 20 | Image conversion, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, webcam, microphone, screen, touch screen and speaker tests |
+| Media | 23 | Image conversion, redaction, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, screen recording, audio trimming, webcam, microphone, screen, touch screen and speaker tests |
 
-### Latest release: 1.20.0
+### Latest release: 1.21.0
+
+Three tools for recording and editing. The **Screen Recorder** records a screen, a window or a tab with its sound and the microphone, pauses and resumes, and saves MP4 or WebM files that players can seek in. The **Audio Trimmer** opens an audio file or the sound of a video at its own sample rate, cuts a part on the waveform with fades, trims silence and saves WAV. The **Image Redactor** hides names, numbers and faces in a screenshot under a solid box, pixels or a blur, and saves an image that carries nothing but the covered pixels.
+
+### 1.20.0
 
 Three more tools for checking a device. The **Keyboard Test** lights up every key on an ANSI or ISO diagram, with or without the number pad, shows how many keys the keyboard reports at once (rollover and ghosting), flags a key that chatters and measures the key repeat delay and rate. The **Touch Screen Test** draws every finger in its own colour, counts the touch points, measures the report rate, shows a pen's pressure and tilt and fills a coverage grid to find dead zones. **Browser and Device Info** shows what the browser reports about itself and the device, from the graphics card, memory and storage to the video, audio and image formats it can play, and copies everything as one report for a support request.
 
 ### 1.19.1
 
 Fixes from a review of 1.19.0. The Regex Tester keeps its half-second limit after any error and highlights at most 5,000 matches, text boxes no longer freeze on long runs of dots, the Screen Test's sharpness pattern is drawn pixel for pixel at 125% and 150% scaling, updates download only the files that changed even after browsing, and the Speaker Test's sounds no longer dip or click.
-
-### 1.19.0
-
-Three more tools for checking devices. The **Screen Test** shows what the browser reports about a display, measures its refresh rate and runs full-screen patterns for dead and stuck pixels, backlight bleed, banding, black and white levels, geometry, sharpness and motion. The **Mouse Test** lights up every button on a diagram, catches a worn switch that double-clicks on its own, checks the wheel for steps that jump the wrong way and measures the polling rate. The **Speaker Test** plays sound on the left, the right or both, checks the wiring with an in-phase and out-of-phase test, sweeps from bass to treble and generates tones that can be saved as WAV.
-
-The release also fixes a camera or microphone that could start in the background when the tab was hidden during the permission prompt, stops a runaway pattern in the Regex Tester after half a second instead of freezing the tab, makes updates download only the files that changed, and keeps pages from being shown inside other sites.
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 
@@ -199,7 +197,7 @@ CHROMIUM_BINARY=/absolute/path/to/chrome node tests/typing-regressions.mjs
 # Guard audit fixes: Turkish İ search and folding, palette copy, Markdown parsing, Base64 image, checksum ordering, blob cleanup, CSP-safe copy buttons, and keyboard access to the QR Reader drop zone.
 node tests/audit-regressions.mjs
 
-# Check the output of 103 tools against independently computed known answers (hashes and MD5, bcrypt under every prefix, JWT signatures Node signed with HS/RS/PS/ES/EdDSA keys, UUID v7, OKLCH, passphrases, a QR code shown to the camera, text diffs, JSON trees, regex replacement, Markdown as HTML, encodings, conversions, XML, SQL …).
+# Check the output of 106 tools against independently computed known answers (hashes and MD5, bcrypt under every prefix, JWT signatures Node signed with HS/RS/PS/ES/EdDSA keys, UUID v7, OKLCH, passphrases, a QR code shown to the camera, text diffs, JSON trees, regex replacement, Markdown as HTML, encodings, conversions, XML, SQL …).
 node tests/tool-vectors.mjs
 
 # Optional: smoke-test every page in WebKit (Safari's engine). Needs Playwright, which is test-only and never a site dependency; CI runs it in .github/workflows/webkit.yml.
@@ -222,7 +220,7 @@ node tests/accessibility-audit.mjs
 npm install --no-save --no-package-lock axe-core@4.14.0
 node tests/axe-audit.mjs
 
-# Smoke-test all 148 tool pages and the licence and privacy pages in Firefox across desktop and mobile layouts, in English and Turkish, including aligned headers, breadcrumbs and related-tools rows, file and copy buttons that stay out of side-by-side layouts, the language menu, English pages free of Turkish dictionaries, accessible control names, example starters that each produce a result, and the Ctrl+Enter run shortcut.
+# Smoke-test all 151 tool pages and the licence and privacy pages in Firefox across desktop and mobile layouts, in English and Turkish, including aligned headers, breadcrumbs and related-tools rows, file and copy buttons that stay out of side-by-side layouts, the language menu, English pages free of Turkish dictionaries, accessible control names, example starters that each produce a result, and the Ctrl+Enter run shortcut.
 node tests/tool-pages-e2e.mjs
 
 # Check that every page applies the stored theme before it paints, and that the header button switches, remembers and names it across reloads, tool, Turkish and 404 pages and other tabs.
@@ -252,7 +250,7 @@ The browser checks start and stop their own local server and require a current F
 toolkit/
   index.html                    # Hub, filters, and tool catalogue
   404.html                      # Page-not-found page (English and Turkish)
-  tools/                        # 148 individual static tool pages
+  tools/                        # 151 individual static tool pages
   license/ · privacy/           # Licence and privacy pages
   tr/                           # Turkish copies of every page (generated)
   words/                        # Reusable bilingual word-list data
