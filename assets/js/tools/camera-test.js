@@ -216,6 +216,12 @@
       return;
     }
     starting = false;
+    // The tab was hidden while the browser asked: never start the camera behind the user's back.
+    if (document.hidden) {
+      stream.getTracks().forEach((track) => track.stop());
+      stream = null;
+      return;
+    }
     // A camera unplugged or taken by the system ends the track.
     stream.getVideoTracks()[0]?.addEventListener('ended', () => {
       stop();

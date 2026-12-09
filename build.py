@@ -1015,6 +1015,8 @@ _I18N_RUNTIME = re.compile(r'([ \t]*)<script src="([./]*)assets/js/core/i18n\.js
 _PAGE_SCRIPT = re.compile(r'<script src="[./]*(assets/js/[^"?]+\.js)(?:\?[^"]*)?"')
 _PACK_DIR = os.path.join(ROOT, 'assets', 'js', 'i18n', 'tr')
 _PACK_URL = 'assets/js/i18n/tr/'
+# The pack 404.html loads in place of the whole dictionaries.
+_NOT_FOUND_PACK = 'not-found'
 # Scripts that never ask for Turkish strings themselves.
 _NOT_TRANSLATED_SCRIPTS = ('assets/js/core/i18n-', 'assets/js/core/language-redirect.js', 'assets/js/core/theme.js', 'assets/js/vendor/')
 # The tool catalogue is one pack of its own: the home page loads it with the
@@ -1293,7 +1295,8 @@ def _turkish_packs(english_pages):
     shared pack for the core scripts every page loads, plus one small pack
     per page module (tools/*.js, pages/*.js) and one for the tool catalogue
     (see _CATALOGUE_SCRIPTS) for the rest. The pack replaces
-    i18n-tr.js and i18n-expansion.js, which only 404.html loads whole.
+    i18n-tr.js and i18n-expansion.js, which no page loads whole: 404.html,
+    which has no Turkish twin, loads the shared pack and one of its own.
     """
     core_scripts, module_scripts = set(), set()
     page_modules = {}
@@ -1313,6 +1316,10 @@ def _turkish_packs(english_pages):
             source += '\n' + _read(os.path.join(ROOT, *data.split('/')))
         name = _pack_name(path)
         module_sources[name] = module_sources[name] + '\n' + source if name in module_sources else source
+    # 404.html has no Turkish twin and translates its own body in place, so
+    # its pack holds the strings of its markup as well.
+    # Text as the browser sees it: one space for each line break, entities decoded.
+    module_sources[_NOT_FOUND_PACK] = html_lib.unescape(re.sub(r'\s+', ' ', _read(os.path.join(ROOT, '404.html'))))
     packs = _run_translator({'shared': shared_source, 'modules': module_sources}, '--packs')
 
     pattern = _PATTERN_SOURCE.search(_read(os.path.join(CORE_JS_DIR, 'i18n-tr.js')))
@@ -1600,6 +1607,28 @@ def _without_asset_versions(html):
     return _ASSET_REFERENCE.sub(r'\1\2\3', html)
 
 
+def _precache_hashes(service_worker):
+    """A short content hash of every precached file, for sw.js's FILE_HASHES.
+
+    A new release copies a file whose hash is unchanged from the previous
+    cache instead of downloading it again. Pages are hashed without their
+    ?v= asset versions, which change with every release.
+    """
+    lines, seen = [], set()
+    for entry in _PRECACHE_ENTRY.findall(service_worker):
+        if entry in seen:
+            continue
+        seen.add(entry)
+        relative = entry + 'index.html' if entry.endswith('/') else entry
+        path = os.path.join(ROOT, *relative.split('/'))
+        if relative.endswith('.html'):
+            data = _without_asset_versions(_read(path)).encode('utf-8')
+        else:
+            data = _read_bytes(path)
+        lines.append(f"  {_js_string(entry)}: '{hashlib.sha256(data).hexdigest()[:10]}',")
+    return lines
+
+
 def run_cache_version():
     """Derive CACHE_VERSION from the bytes of every published file.
 
@@ -1620,6 +1649,10 @@ def run_cache_version():
     service_worker = _read(sw_path)
     if len(re.findall(_CACHE_VERSION_PATTERN, service_worker)) != 1:
         raise RuntimeError('sw.js must declare exactly one CACHE_VERSION.')
+    hashed = replace_marker(service_worker, '// FILE-HASHES', _precache_hashes(service_worker))
+    if hashed != service_worker:
+        _write(sw_path, hashed)
+        service_worker = hashed
     digest = hashlib.sha256()
     for relative in _published_files():
         path = os.path.join(ROOT, *relative.split('/'))

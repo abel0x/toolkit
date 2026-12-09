@@ -10,6 +10,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     ".bin": ".bin",
     ".yaml": ".yaml",
     ".ini": ".ini",
+    "Volume": "Ses düzeyi",
     "docker run commands": "docker run komutları",
     "A single quote is not closed.": "Bir tek tırnak kapatılmamış.",
     "A double quote is not closed.": "Bir çift tırnak kapatılmamış.",

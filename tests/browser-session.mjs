@@ -172,6 +172,8 @@ async function withChromium(callback) {
   const profile = await mkdtemp(join(tmpdir(), 'toolkit-chromium-'));
   const browser = spawn(process.env.CHROMIUM_BINARY, [
     '--headless', '--no-sandbox', '--disable-gpu', '--disable-background-networking',
+    // Lets a test's own AudioContext run, as Firefox's headless mode does.
+    '--autoplay-policy=no-user-gesture-required',
     '--remote-debugging-port=' + port, '--user-data-dir=' + profile, 'about:blank'
   ], { stdio: 'ignore' });
   let cdp;

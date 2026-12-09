@@ -106,14 +106,27 @@ await withFirefox(async (page) => {
   assert.deepEqual(license.failed, [], `The Turkish license page requested missing files: ${license.failed.join(', ')}`);
 
   // The static Turkish body must equal what i18n.js makes of the English body,
-  // and leave the runtime nothing more to translate. 404.html is the one page
-  // that loads the complete dictionaries, so the comparison runs there.
+  // and leave the runtime nothing more to translate. 404.html translates in
+  // place but loads only its packs, so the complete dictionaries are added to
+  // it first: i18n.js reads TOOLKIT_I18N_EXTRA on every lookup.
   const localized = ['index.html', 'license/index.html', 'privacy/index.html',
     ...(await readdir(join(root, 'tr', 'tools'))).filter((name) => name.endsWith('.html')).sort()
       .map((name) => `tools/${name}`)];
   await page.evaluate(() => localStorage.setItem('toolkit-language', 'tr'));
   await page.navigate('/404.html');
   assert.equal(await page.evaluate(() => window.ToolkitI18n.getLanguage()), 'tr', '404.html did not load the Turkish dictionaries.');
+  const dictionaries = await page.evaluate(async () => {
+    const load = (src) => new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src; script.onload = resolve; script.onerror = reject;
+      document.head.append(script);
+    });
+    await load('assets/js/core/i18n-tr.js');
+    await load('assets/js/core/i18n-expansion.js');
+    window.TOOLKIT_I18N_EXTRA = { tr: { ...window.TOOLKIT_I18N_TR.strings, ...window.TOOLKIT_I18N_EXTRA.tr } };
+    return Object.keys(window.TOOLKIT_I18N_EXTRA.tr).length;
+  });
+  assert(dictionaries > 3000, `The complete Turkish dictionaries did not load (${dictionaries} strings).`);
   const drift = await page.evaluate(async (paths) => {
     const parse = (html) => new DOMParser().parseFromString(html, 'text/html');
     const strings = (doc) => {

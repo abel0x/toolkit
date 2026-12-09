@@ -528,6 +528,15 @@ await withFirefox(async (page) => {
     const photo = $('.dt-photo a');
     const running = [$('#camStart').hidden, $('#camStop').hidden, $('#camPhoto').disabled, $('#camVideo').classList.contains('dt-video--mirror')];
     click('#camStop'); await wait(50);
+    // The tab is hidden while the browser asks: the camera must not start behind the user's back.
+    let grant; const late = canvas.captureStream(30);
+    navigator.mediaDevices.getUserMedia = () => new Promise((resolve) => { grant = resolve; });
+    click('#camStart'); await wait(50);
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    grant(late); await wait(100);
+    delete document.hidden;
+    const raced = [late.getVideoTracks()[0].readyState, $('#camStart').hidden, $('#camVideo').srcObject];
     clearInterval(paint); URL.createObjectURL = create;
     return [['idle', before, [true, false, true]], ['denied', denied, "Camera access was denied. Allow it in the browser's site settings and try again."],
       ['asked constraints', asked, { video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }],
@@ -535,6 +544,7 @@ await withFirefox(async (page) => {
       ['measured', /^\\d+\\.\\d fps$/.test(stats['Measured frame rate'] || ''), true], ['running', running, [true, false, false, true]],
       ['photo', [photo?.download, urls[0]?.type, $('.dt-photo img')?.alt], ['camera-photo-1-640x480.png', 'image/png', 'Photo 1, 640 × 480']],
       ['stopped', [$('#camStart').hidden, $('#camVideo').srcObject, $('#camStats').children.length], [false, null, 0]],
+      ['hidden while asking', raced, ['ended', false, null]],
       ['aspect ratios', [C.aspectRatio(1920, 1080), C.aspectRatio(640, 480), C.aspectRatio(1080, 1920), C.aspectRatio(1366, 768), C.aspectRatio(2560, 1080), C.aspectRatio(0, 0)], ['16:9', '4:3', '9:16', '1.78:1', '2.37:1', '']],
       ['megapixels', C.megapixels(1920, 1080), 2.0736],
       ['names', [C.resolutionName(3840, 2160), C.resolutionName(2560, 1440), C.resolutionName(1920, 1080), C.resolutionName(1080, 1920), C.resolutionName(1280, 720), C.resolutionName(640, 480), C.resolutionName(320, 240)], ['4K UHD', 'QHD', 'Full HD', 'Full HD', 'HD', 'SD', '']],
@@ -561,7 +571,21 @@ await withFirefox(async (page) => {
     click('#micStart'); await wait(400);
     const stats = Object.fromEntries([...document.querySelectorAll('#micStats .dt-stat')].map((group) => [group.firstChild.textContent, group.lastChild.textContent]));
     const running = [$('#micStart').hidden, $('#micStop').hidden, $('#micRecordBox').hidden, $('#micPlaceholder').hidden];
-    click('#micStop'); tone.stop(); audio.close();
+    // Stopping the microphone mid-recording still keeps the recording.
+    click('#micRecord'); await wait(700);
+    click('#micStop'); await wait(1000);
+    const kept = [$('#micRecordBox').hidden, $('#micPlay').disabled];
+    // The tab is hidden while the browser asks: the microphone must not start behind the user's back.
+    const late = audio.createMediaStreamDestination(); tone.connect(late);
+    let grant;
+    navigator.mediaDevices.getUserMedia = () => new Promise((resolve) => { grant = resolve; });
+    click('#micStart'); await wait(50);
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    grant(late.stream); await wait(100);
+    delete document.hidden;
+    const raced = [late.stream.getAudioTracks()[0].readyState, $('#micStart').hidden];
+    tone.stop(); audio.close();
     return [['sine RMS', level.rms.toFixed(6), '0.353553'], ['sine dBFS', [level.rmsDb.toFixed(4), level.peakDb.toFixed(4), level.clipped], ['-9.0309', '-6.0206', false]],
       ['full-scale square', [square.rmsDb, square.clipped], [0, true]], ['silence', [silent.rms, silent.rmsDb === -Infinity], [0, true]],
       ['meter', [M.meterPercent(-60), M.meterPercent(-30), M.meterPercent(0), M.meterPercent(6), M.meterPercent(-Infinity), M.meterPercent(-75)], [0, 50, 100, 100, 0, 0]],
@@ -570,7 +594,8 @@ await withFirefox(async (page) => {
       ['busy', busy, 'The microphone is in use by another app or could not be started. Close the other app and try again.'],
       ['asked processing', asked, { audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true }, video: false }],
       ['running', running, [true, false, false, true]], ['sample rate', stats['Sample rate'], { includes: ' Hz' }],
-      ['stopped', [$('#micStart').hidden, text('#micLevel'), $('#micMeter').getAttribute('aria-valuetext')], [false, '-', 'Silent']]];`);
+      ['stopped', [$('#micStart').hidden, text('#micLevel'), $('#micMeter').getAttribute('aria-valuetext')], [false, '-', 'Silent']],
+      ['recording kept after stop', kept, [false, false]], ['hidden while asking', raced, ['ended', false]]];`);
 
   await check('gamepad-tester', `
     const G = window.ToolkitGamepadTester;
@@ -590,6 +615,15 @@ await withFirefox(async (page) => {
     const details = Object.fromEntries([...document.querySelectorAll('#gpDetails .dt-stat')].map((group) => [group.firstChild.textContent, group.lastChild.textContent]));
     const lists = [$('#gpButtons').children.length, $('#gpAxes').children.length, document.querySelector('#gpButtons li:nth-child(8) .gp-btn__value').textContent, document.querySelector('#gpAxes li .gp-btn__value').textContent];
     const shown = [$('#gpMain').hidden, text('#gpStatus'), text('#gpTested'), text('#gpPlotText0'), $('#gpRumble').hidden];
+    // An analog trigger near the middle does not flicker: once pressed it lets go only below 45%.
+    const firstDetail = $('#gpDetails').firstChild;
+    const rows = $('#gpLog').rows.length;
+    buttons[7] = { pressed: true, touched: true, value: 0.5 }; pad.timestamp += 1; await wait(120);
+    const held = $('#gpLog').rows.length - rows;
+    buttons[7] = { pressed: false, touched: true, value: 0.4 }; pad.timestamp += 1; await wait(120);
+    const letGo = [$('#gpLog').rows.length - rows, $('#gpLog').rows[0].cells[2].textContent];
+    await wait(200);
+    const sameDetails = $('#gpDetails').firstChild === firstDetail;
     click('#gpReset'); await wait(250);
     const reset = text('#gpTested');
     Object.defineProperty(navigator, 'getGamepads', { value: () => [null, null, null, null], configurable: true });
@@ -601,6 +635,7 @@ await withFirefox(async (page) => {
       ['details', [details['Name'], details['Vendor ID'], details['Product ID'], details['Mapping'], details['Buttons'], details['Axes'], details['Vibration']], ['Wireless Controller', '054c', '09cc', 'standard', '17', '4', 'Not supported']],
       ['lists', lists, [17, 4, '0.75', '+0.0400']],
       ['connected', shown, [false, 'Controller connected: Wireless Controller. Press every button and move both sticks around their edges.', 'Buttons tested: 2 / 17', 'X +0.040 · Y -0.030 · distance 5% · after dead zone 0.00, 0.00', true]],
+      ['trigger hysteresis', [held, letGo], [0, [1, 'Released: Right trigger (RT / R2)']]], ['details updated in place', sameDetails, true],
       ['reset', reset, 'Buttons tested: 0 / 17'], ['disconnected', [$('#gpMain').hidden, text('#gpStatus'), $('#gpLog').rows[0].cells[2].textContent], [true, 'Controller disconnected. Connect a controller by USB or Bluetooth and press any button on it. Browsers only show a controller to a page after one of its buttons is pressed.', 'Disconnected']],
       ['Chrome id', G.parseId('Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)'), { name: 'Wireless Controller', vendor: '054c', product: '09cc' }],
       ['Firefox id', G.parseId('45e-2ea-Microsoft X-Box One S pad'), { name: 'Microsoft X-Box One S pad', vendor: '045e', product: '02ea' }],
@@ -609,6 +644,107 @@ await withFirefox(async (page) => {
       ['dead zone', [G.applyDeadzone(0.05, 0, 0.1), G.applyDeadzone(1, 0, 0.1), G.applyDeadzone(0.55, 0, 0.1).map((v) => +v.toFixed(6)), G.applyDeadzone(0.3, 0.4, 0.2).map((v) => +v.toFixed(6)), G.applyDeadzone(0.6, 0.8, 0.1).map((v) => +v.toFixed(6))], [[0, 0], [1, 0], [0.5, 0], [0.225, 0.3], [0.6, 0.8]]],
       ['directions', [G.bucketOf(1, 0), G.bucketOf(0, 1), G.bucketOf(-1, 0), G.bucketOf(0, -1)], [0, 18, 36, 54]],
       ['range', G.rangeStats([1, 0.9, 0, 0]), { covered: 0.5, average: 0.95 }]];`);
+
+  await check('screen-test', `
+    const S = window.ToolkitScreenTest;
+    const steady = Array.from({ length: 60 }, () => 16.667);
+    const jittered = [...Array.from({ length: 40 }, () => 6.944), 13.9, 20.8, 6.9, 7.0];
+    const stats = Object.fromEntries([...document.querySelectorAll('#scrStats .dt-stat')].map((group) => [group.firstChild.textContent, group.lastChild.textContent]));
+    const patterns = [...document.querySelectorAll('#scrPatterns .st-pattern')].map((button) => button.textContent);
+    const key = (name) => document.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
+    click('#scrStart'); await wait(100);
+    const stage = $('#scrStage');
+    const opened = [stage.hidden, stage.parentElement === document.body, document.documentElement.classList.contains('st-open'), text('#scrHintName'), $('#scrCanvas').width > 0];
+    key('ArrowRight'); key('ArrowRight'); const forward = text('#scrHintName');
+    key('ArrowLeft'); key('ArrowLeft'); key('ArrowLeft'); const wrapped = text('#scrHintName');
+    stage.click(); const clicked = text('#scrHintName');
+    key('h'); const hint = $('#scrHint').classList.contains('st-hint--hidden');
+    key('Escape'); await wait(50);
+    const closed = [stage.hidden, document.documentElement.classList.contains('st-open'), document.activeElement === $('#scrStart')];
+    document.querySelectorAll('#scrPatterns .st-pattern')[8].click(); await wait(50);
+    const direct = text('#scrHintName'); $('#scrClose').click();
+    return [['60 Hz', S.refreshRate(steady).toFixed(2), '60.00'], ['144 Hz with dropped frames', Math.round(S.refreshRate(jittered)), 144],
+      ['too few frames', S.refreshRate([16, 17]), 0], ['nearest rates', [S.nearestRate(59.94), S.nearestRate(143.2), S.nearestRate(119.6), S.nearestRate(97), S.nearestRate(93), S.nearestRate(0)], [60, 144, 120, 100, 93, 0]],
+      ['aspect ratios', [S.aspectRatio(1920, 1080), S.aspectRatio(1440, 900), S.aspectRatio(2560, 1080), S.aspectRatio(1366, 768), S.aspectRatio(1080, 2400), S.aspectRatio(0, 5)], ['16:9', '16:10', '2.37:1', '1.78:1', '9:20', '']],
+      ['gamuts', [S.gamutName({ rec2020: true, p3: true, srgb: true }), S.gamutName({ p3: true, srgb: true }), S.gamutName({ srgb: true }), S.gamutName({})], ['Rec. 2020', 'Display P3', 'sRGB', 'Not reported']],
+      ['stats', Object.keys(stats), ['Screen', 'Pixel ratio', 'Screen in device pixels', 'Browser window', 'Aspect ratio', 'Refresh rate', 'Measured frame interval', 'Colour depth', 'Colour gamut', 'HDR', 'Orientation', 'Touch points']],
+      ['screen size', stats['Screen'], screen.width + ' × ' + screen.height],
+      ['patterns', [patterns.length, patterns[0], patterns[11], S.patterns.length], [12, 'Black', 'Moving block', 12]],
+      ['opened', opened, [false, true, true, '1 / 12 · Black', true]], ['keys', [forward, wrapped, clicked], ['3 / 12 · Red', '12 / 12 · Moving block', '1 / 12 · Black']],
+      ['hint toggled off', hint, true], ['closed', closed, [true, false, true]], ['open at a pattern', direct, '9 / 12 · Black and white levels'],
+      ['closed again', $('#scrStage').hidden, true]];`);
+
+  await check('mouse-test', `
+    const M = window.ToolkitMouseTest;
+    const pad = $('#moPad');
+    const mouse = (type, button) => { const event = new MouseEvent(type, { button, bubbles: true, cancelable: true }); pad.dispatchEvent(event); return event.defaultPrevented; };
+    const wheel = (deltaY, deltaX = 0) => { const event = new WheelEvent('wheel', { deltaY, deltaX, deltaMode: 1, bubbles: true, cancelable: true }); pad.dispatchEvent(event); return event.defaultPrevented; };
+    const blocked = [mouse('mousedown', 0), mouse('contextmenu', 2)]; mouse('mouseup', 0);
+    await wait(150);
+    mouse('mousedown', 0); mouse('mouseup', 0); mouse('mousedown', 0); mouse('mouseup', 0);
+    mouse('mousedown', 2); mouse('mouseup', 2); mouse('mousedown', 4); mouse('mouseup', 4);
+    const row = (button) => [...$('#moButtons tr[data-row="' + button + '"]').cells].map((cell) => cell.textContent);
+    const rows = [row(0).slice(0, 2), row(2), row(4).slice(0, 2), row(3)];
+    const faults = [$('#moButtons tr[data-row="0"]').className, $('#moAlert').hidden, text('#moAlert').startsWith('Possible double-click fault: Left button, ')];
+    const lit = [...document.querySelectorAll('#moSvg .gp-done')].map((part) => part.dataset.button).sort();
+    set('#moThreshold', '30', 'change'); await wait(20);
+    const relaxed = row(0)[2];
+    const scroll = [wheel(3)]; await wait(150); wheel(3); wheel(-3);
+    const wheelText = [text('#moWheel'), text('#moWheelInfo')];
+    const log = [...$('#moLog').rows].map((tableRow) => tableRow.cells[1].textContent);
+    click('#moReset'); await wait(20);
+    const reset = [row(0), text('#moWheel'), text('#moWheelInfo'), $('#moAlert').hidden, document.querySelectorAll('#moSvg .gp-done').length];
+    const times = Array.from({ length: 50 }, (_, index) => index * 1.0);
+    const slow = Array.from({ length: 50 }, (_, index) => index * 8);
+    return [['prevents browser actions', [...blocked, scroll[0]], [true, true, true]],
+      ['button rows', rows, [['Left button', '3'], ['Right button', '1', '0', '-'], ['Forward button', '1'], ['Back button', '0', '0', '-']]],
+      ['double-click fault', faults, ['mo-row--done mo-row--fault', false, true]], ['diagram', lit, ['0', '2', '4']],
+      ['lower limit recounts', [relaxed, $('#moThreshold').value], ['1', '30']],
+      ['wheel', wheelText, ['↑ 1 · ↓ 2', 'Wrong-way steps: 1']],
+      ['log', [log[0], log[2], log.includes('Too fast: Left button'), log.includes('Pressed: Forward button')], ['Wheel ↑ 3 lines', 'Wheel ↓ 3 lines', true, true]],
+      ['reset', reset, [['Left button', '0', '0', '-'], '↑ 0 · ↓ 0', 'Wrong-way steps: 0', true, 0]],
+      ['names', [M.buttonName(0), M.buttonName(1), M.buttonName(3), M.buttonName(7)], ['Left button', 'Middle button (wheel)', 'Back button', 'Button 7']],
+      ['polling', [Math.round(M.rateFromTimes(times)), Math.round(M.rateFromTimes(slow)), M.rateFromTimes([0, 1, 2])], [1000, 125, 0]],
+      ['nearest polling', [M.nearestPollingRate(980), M.nearestPollingRate(470), M.nearestPollingRate(60), M.nearestPollingRate(7600)], [1000, 500, 60, 8000]],
+      ['clicks per second', M.clicksPerSecond([100, 500, 900, 1200, 1600], 1650), 3],
+      ['wheel directions', [M.wheelDirection(0, -3), M.wheelDirection(0, 120), M.wheelDirection(-40, 2), M.wheelDirection(15, 0), M.wheelDirection(0, 0)], ['up', 'down', 'left', 'right', null]],
+      ['reversed', [M.isReversed('down', 'up', 40), M.isReversed('down', 'up', 150), M.isReversed('down', 'down', 10), M.isReversed(null, 'up', 5)], [true, false, false, false]]];`);
+
+  await check('speaker-test', `
+    const S = window.ToolkitSpeakerTest;
+    const wav = new Uint8Array(S.encodeWav([new Float32Array([0, 0.5, -0.5, 1, -1, 1.5]), new Float32Array([0.25, -0.25, 0.001, -0.001, 0.75, -2])], 8000));
+    const hex = [...wav].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+    const tone = await S.renderTone({ frequency: 1000, type: 'sine', seconds: 1, channel: 'left', gainDb: -6 });
+    const left = tone.getChannelData(0); const right = tone.getChannelData(1);
+    let peak = 0; let sum = 0; let rightPeak = 0;
+    for (let index = 4800; index < 43200; index += 1) { peak = Math.max(peak, Math.abs(left[index])); sum += left[index] * left[index]; rightPeak = Math.max(rightPeak, Math.abs(right[index])); }
+    const both = await S.renderTone({ frequency: 440, type: 'square', seconds: 0.5, channel: 'both', gainDb: -20 });
+    let squarePeak = 0; const bothLeft = both.getChannelData(0); const bothRight = both.getChannelData(1); let same = true;
+    for (let index = 2400; index < 21600; index += 1) { squarePeak = Math.max(squarePeak, Math.abs(bothLeft[index])); if (bothLeft[index] !== bothRight[index]) same = false; }
+    const idle = [text('#spTone'), text('#spNote'), $('#spFreqSlider').value, text('#spVolumeOut')];
+    click('#spTone'); await wait(150);
+    const playing = [text('#spTone'), $('#spLeftBox').classList.contains('sp-speaker--on'), $('#spRightBox').classList.contains('sp-speaker--on')];
+    document.querySelector('[data-freq="1000"]').click(); set('#spChannel', 'right', 'change'); await wait(50);
+    const changed = [$('#spFreq').value, $('#spFreqSlider').value, text('#spNote'), $('#spLeftBox').classList.contains('sp-speaker--on'), $('#spRightBox').classList.contains('sp-speaker--on')];
+    click('#spAlternate'); await wait(250);
+    const alternating = [text('#spTone'), text('#spAlternate'), $('#spLeftBox').classList.contains('sp-speaker--on'), $('#spRightBox').classList.contains('sp-speaker--on')];
+    click('#spAlternate'); await wait(50);
+    const stopped = [text('#spAlternate'), text('#spAnnounce'), document.querySelectorAll('.sp-speaker--on').length];
+    set('#spFreq', '27.5'); $('#spFreq').dispatchEvent(new Event('change', { bubbles: true }));
+    const low = [$('#spFreq').value, text('#spNote')];
+    set('#spVolume', '-35'); const volume = text('#spVolumeOut');
+    return [['16-bit stereo WAV (read back with Python wave)', hex, '524946463c00000057415645666d74201000000001000200401f0000007d000004001000646174611800000000000020004000e000c02100ff7fdfff0080ff5fff7f0080'],
+      ['1 kHz sine at -6 dBFS on the left', [tone.numberOfChannels, tone.length, tone.sampleRate, peak.toFixed(3), Math.sqrt(sum / 38400).toFixed(3), rightPeak], [2, 48000, 48000, '0.501', '0.354', 0]],
+      ['square at -20 dBFS on both', [squarePeak > 0.09 && squarePeak < 0.13, same], [true, true]],
+      ['gain', [S.dbToGain(0), S.dbToGain(-20).toFixed(4), S.dbToGain(-6).toFixed(4)], [1, '0.1000', '0.5012']],
+      ['notes', [S.noteName(440), S.noteName(1000), S.noteName(261.63), S.noteName(27.5), S.noteName(0)], [{ note: 'A4', cents: 0 }, { note: 'B5', cents: 21 }, { note: 'C4', cents: 0 }, { note: 'A0', cents: 0 }, null]],
+      ['log slider', [S.frequencyToSlider(20), S.frequencyToSlider(20000), S.frequencyToSlider(632.46), Math.round(S.sliderToFrequency(500)), S.frequencyToSlider(5), S.frequencyToSlider(99999)], [0, 1000, 500, 632, 0, 1000]],
+      ['sweep', [S.sweepFrequency(20, 20000, 10, 0), S.sweepFrequency(20, 20000, 10, 5).toFixed(2), S.sweepFrequency(20, 20000, 10, 99)], [20, '632.46', 20000]],
+      ['clamp', [S.clampFrequency(5), S.clampFrequency(30000), S.clampFrequency(NaN)], [20, 20000, 440]],
+      ['idle', idle, ['Play tone', 'A4', '447', '-20 dB']], ['playing', playing, ['Stop', true, true]],
+      ['changed while playing', changed, ['1000', '566', 'B5 +21 cents', false, true]],
+      ['one sound at a time', alternating, ['Play tone', 'Stop', true, false]], ['stopped', stopped, ['Play left, then right', 'Sound stopped.', 0]],
+      ['low A', low, ['27.5', 'A0']], ['volume', volume, '-35 dB']];`);
 
   await check('semver-calculator', `
     set('#svRange', '^0.2.3'); set('#svVersions', '0.2.3\\n0.2.9\\n0.3.0\\n0.2.4-beta.1\\nnope'); await wait(100);
@@ -767,20 +903,30 @@ await withFirefox(async (page) => {
     ];`);
 
   await check('regex-tester', `
+    // The pattern runs in a worker, so results arrive a moment later.
+    const settle = () => wait(150);
     set('#regexTest', 'Date: 2024-01-05, 2025-12-31');
-    set('#regexPattern', '(?<y>\\\\d{4})-(\\\\d{2})-(\\\\d{2})'); set('#regexFlags', 'g'); set('#regexReplace', '$3/$2/$<y> [$&]');
-    const all = [value('#regexResult'), text('#regexReplaceCount'), text('#regexStats')];
-    set('#regexFlags', '');
+    set('#regexPattern', '(?<y>\\\\d{4})-(\\\\d{2})-(\\\\d{2})'); set('#regexFlags', 'g'); set('#regexReplace', '$3/$2/$<y> [$&]'); await settle();
+    const all = [value('#regexResult'), text('#regexReplaceCount'), text('#regexStats'), text('.group-value')];
+    set('#regexFlags', ''); await settle();
     const first = [value('#regexResult'), text('#regexReplaceCount')];
-    set('#regexFlags', 'gi'); set('#regexReplace', '');
+    set('#regexFlags', 'gi'); set('#regexReplace', ''); await settle();
     const removed = value('#regexResult');
     set('#regexPattern', '(');
     const invalid = [$('#regexError').hidden, value('#regexResult')];
+    // A pattern that backtracks for ever is stopped and the page keeps working.
+    set('#regexTest', 'a'.repeat(40) + '!'); set('#regexPattern', '(a+)+$');
+    const tick = performance.now(); await wait(20); const responsive = performance.now() - tick < 200;
+    await wait(800);
+    const stopped = [$('#regexError').hidden, text('#regexError').startsWith('The pattern took longer than half a second'), text('#regexStats')];
+    set('#regexPattern', 'a+!'); await settle();
+    const recovered = [$('#regexError').hidden, text('#regexStats')];
     return [
-      ['replace every match with groups', all, ['Date: 05/01/2024 [2024-01-05], 31/12/2025 [2025-12-31]', '2 replacement(s) made', '2 matches']],
+      ['replace every match with groups', all, ['Date: 05/01/2024 [2024-01-05], 31/12/2025 [2025-12-31]', '2 replacement(s) made', '2 matches', '2024']],
       ['without g only the first', first, ['Date: 05/01/2024 [2024-01-05], 2025-12-31', '1 replacement(s) made']],
       ['empty replacement removes', removed, 'Date: , '],
-      ['invalid pattern clears the result', invalid, [false, '']]
+      ['invalid pattern clears the result', invalid, [false, '']],
+      ['runaway pattern stopped', [responsive, stopped], [true, [false, true, '']]], ['works again after a stop', recovered, [true, '1 match']]
     ];`);
 
   await check('markdown', `

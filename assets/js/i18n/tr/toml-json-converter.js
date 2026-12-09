@@ -4,6 +4,7 @@
 
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
+    "White": "Beyaz",
     "Right": "Sağ",
     "Left": "Sol",
     "JSON has no inf or nan; they are written as strings.": "JSON’da inf ya da nan yoktur; metin olarak yazıldılar.",

@@ -182,3 +182,8 @@ button   { font-family: inherit; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* A page framed by another site (theme.js) shows only a link to itself. */
+html.is-framed, html.is-framed body { overflow: hidden; }
+html.is-framed body > :not(.framed-notice) { display: none !important; }
+.framed-notice { display: block; max-width: 32rem; margin: 3rem auto; padding: 1rem 1.25rem; border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); text-align: center; }

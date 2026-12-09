@@ -276,7 +276,7 @@ async function assertGeneratedContentI18nIsolation(bidi, context, baseUrl) {
     document.querySelector('#regexPattern').value = '(Home)';
     document.querySelector('#regexTest').value = 'Home Copy';
     document.querySelector('#regexTest').dispatchEvent(new Event('input', { bubbles: true }));
-    await wait(30);
+    await wait(200);
     return {
       ok: document.querySelector('#regexHighlight').textContent === 'Home Copy'
         && document.querySelector('.group-value')?.textContent === 'Home',

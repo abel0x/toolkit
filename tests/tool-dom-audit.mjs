@@ -20,7 +20,8 @@ const dynamicElementIds = new Map([
 ]);
 
 const modules = (await readdir(modulesDirectory))
-  .filter((file) => file.endsWith('.js') && file !== 'expansion-tools.js')
+  // Workers (*.worker.js) belong to a tool's module and have no page of their own.
+  .filter((file) => file.endsWith('.js') && file !== 'expansion-tools.js' && !file.endsWith('.worker.js'))
   .sort();
 const missingPages = [];
 const unresolved = [];

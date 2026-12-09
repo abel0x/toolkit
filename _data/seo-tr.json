@@ -1160,5 +1160,29 @@
       "title": "Gamepad Tester | Toolkit",
       "description": "Test a game controller in the browser: see every button and analog trigger light up on a diagram, track which buttons you have tested, plot both sticks with their drift and range, try a dead zone, test vibration and read the raw Gamepad API values and an event log. Works with USB and Bluetooth controllers; nothing is uploaded."
     }
+  },
+  "tools/screen-test.html": {
+    "title": "Ekran Testi | Toolkit",
+    "description": "Monitörünüzü ya da telefon ekranınızı tarayıcıda test edin: ölü ve takılı pikseller ile arka ışık sızması için tam ekran düz renkler, bantlaşma için geçişler, siyah ve beyaz seviye basamakları, geometri ızgarası, tek piksellik netlik çizgileri ve gölgelenme için hareketli blok. Ölçülen yenileme hızı, çözünürlük, piksel oranı, renk gamı ve HDR desteği de gösterilir. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Screen Test | Toolkit",
+      "description": "Test your monitor or phone screen in the browser: full-screen solid colours for dead and stuck pixels and backlight bleed, gradients for banding, black and white level steps, a geometry grid, one-pixel sharpness lines and a moving block for ghosting, with the measured refresh rate, resolution, pixel ratio, colour gamut and HDR support. Nothing is uploaded."
+    }
+  },
+  "tools/speaker-test.html": {
+    "title": "Hoparlör Testi | Toolkit",
+    "description": "Hoparlörlerinizi ve kulaklığınızı tarayıcıda test edin: sesi solda, sağda ya da ikisinde çalın, aynı fazlı ve ters fazlı testle bağlantıyı denetleyin, sesin nerede kesildiğini bulmak için baştan tize tarama yapın, istediğiniz frekansta sinüs, kare, üçgen ya da testere dişi ton üretip müzik notasını görün ve WAV dosyası olarak kaydedin. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Speaker Test | Toolkit",
+      "description": "Test speakers and headphones in the browser: play sound on the left, the right or both, check the wiring with an in-phase and out-of-phase test, sweep from bass to treble to find where the sound stops, and generate a sine, square, triangle or sawtooth tone at any frequency with its musical note, then save it as a WAV file. Nothing is uploaded."
+    }
+  },
+  "tools/mouse-test.html": {
+    "title": "Fare Testi | Toolkit",
+    "description": "Farenizi tarayıcıda test edin: sol, sağ, orta, geri ve ileri tuşlarının yandığını görün, kendi kendine çift tıklayan yıpranmış bir tuşu yakalayın, kaydırma tekerleğinde ters yöne atlayan adımları denetleyin, yoklama hızını ve saniyedeki tıklama sayınızı ölçün; olay kaydı da var. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Mouse Test | Toolkit",
+      "description": "Test your mouse in the browser: see the left, right, middle, back and forward buttons light up, catch a worn switch that double-clicks on its own, check the scroll wheel for steps that jump the wrong way, and measure the polling rate and your clicks per second, with an event log. Nothing is uploaded."
+    }
   }
 }

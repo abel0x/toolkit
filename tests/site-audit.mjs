@@ -82,15 +82,18 @@ for (const file of pages) {
     `${relativeName} does not use the new navigation logo.`);
 
   // English pages ship no Turkish dictionary; only 404.html, which has no
-  // Turkish twin, translates in place and needs both dictionaries first.
-  const dictionaryIndex = html.indexOf(`${prefix}assets/js/core/i18n-tr.js`);
-  const extensionIndex = html.indexOf(`${prefix}assets/js/core/i18n-expansion.js`);
+  // Turkish twin, translates in place and loads the shared pack and its own
+  // small pack first (not the whole dictionaries).
+  const dictionaryIndex = html.indexOf(`${prefix}assets/js/i18n/tr/shared.js`);
+  const extensionIndex = html.indexOf(`${prefix}assets/js/i18n/tr/not-found.js`);
   const runtimeIndex = html.indexOf(`${prefix}assets/js/core/i18n.js`);
   const redirect = `<script src="${prefix}assets/js/core/language-redirect.js"></script>`;
   assert(runtimeIndex !== -1, `${relativeName} does not load the i18n runtime.`);
   if (relativeName === '404.html') {
     assert(dictionaryIndex !== -1 && dictionaryIndex < extensionIndex && extensionIndex < runtimeIndex,
-      `${relativeName} must load i18n-tr.js, then i18n-expansion.js, before i18n.js.`);
+      `${relativeName} must load the shared Turkish pack, then not-found.js, before i18n.js.`);
+    assert(!html.includes('i18n-tr.js') && !html.includes('i18n-expansion.js'),
+      `${relativeName} loads a whole Turkish dictionary; it needs only its packs.`);
     assert(!html.includes('language-redirect.js'), `${relativeName} has no Turkish twin to redirect to.`);
   } else {
     assert(dictionaryIndex === -1 && extensionIndex === -1,
@@ -337,8 +340,8 @@ for (const asset of [
   'privacy/index.html',
   'assets/js/core/example-starters.js',
   'assets/js/core/share-link.js',
-  'assets/js/core/i18n-tr.js',
-  'assets/js/core/i18n-expansion.js',
+  'assets/js/i18n/tr/shared.js',
+  'assets/js/i18n/tr/not-found.js',
   'assets/js/core/language-redirect.js'
 ]) {
   assert(serviceWorker.includes(`'${asset}'`), `Service worker does not precache ${asset}.`);

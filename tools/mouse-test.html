@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Test your mouse in the browser: see the left, right, middle, back and forward buttons light up, catch a worn switch that double-clicks on its own, check the scroll wheel for steps that jump the wrong way, and measure the polling rate and your clicks per second, with an event log. Nothing is uploaded." />
+  <link rel="canonical" href="https://abel0x.github.io/toolkit/tools/mouse-test.html" />
+  <link rel="alternate" hreflang="en" href="https://abel0x.github.io/toolkit/tools/mouse-test.html" />
+  <link rel="alternate" hreflang="tr" href="https://abel0x.github.io/toolkit/tr/tools/mouse-test.html" />
+  <link rel="alternate" hreflang="x-default" href="https://abel0x.github.io/toolkit/tools/mouse-test.html" />
+  <script src="../assets/js/core/language-redirect.js?v=968c0a32be8b"></script>
+  <meta property="og:title" content="Mouse Test | Toolkit" />
+  <meta property="og:description" content="Test your mouse in the browser: see the left, right, middle, back and forward buttons light up, catch a worn switch that double-clicks on its own, check the scroll wheel for steps that jump the wrong way, and measure the polling rate and your clicks per second, with an event log. Nothing is uploaded." />
+  <meta property="og:url" content="https://abel0x.github.io/toolkit/tools/mouse-test.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Toolkit" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="tr_TR" />
+  <meta property="og:image" content="https://abel0x.github.io/toolkit/assets/images/og-en.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Toolkit: everyday developer utilities, without the backend." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Mouse Test | Toolkit" />
+  <meta name="twitter:description" content="Test your mouse in the browser: see the left, right, middle, back and forward buttons light up, catch a worn switch that double-clicks on its own, check the scroll wheel for steps that jump the wrong way, and measure the polling rate and your clicks per second, with an event log. Nothing is uploaded." />
+  <meta name="twitter:image" content="https://abel0x.github.io/toolkit/assets/images/og-en.png" />
+  <meta name="twitter:image:alt" content="Toolkit: everyday developer utilities, without the backend." />
+  <title>Mouse Test | Toolkit</title>
+  <script src="../assets/js/core/theme.js?v=968c0a32be8b"></script>
+  <link rel="stylesheet" href="../assets/css/core.css?v=968c0a32be8b" />
+  <link rel="stylesheet" href="../assets/css/components.css?v=968c0a32be8b" />
+  <link rel="stylesheet" href="../assets/css/compatibility.css?v=968c0a32be8b" />
+  <link rel="stylesheet" href="../assets/css/pages/tool.css?v=968c0a32be8b" />
+  <link rel="stylesheet" href="../assets/css/inline-styles.css?v=968c0a32be8b" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png" />
+  <link rel="apple-touch-icon" href="../assets/images/favicon-256.png" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Mouse Test", "url": "https://abel0x.github.io/toolkit/tools/mouse-test.html", "description": "Test your mouse in the browser: see the left, right, middle, back and forward buttons light up, catch a worn switch that double-clicks on its own, check the scroll wheel for steps that jump the wrong way, and measure the polling rate and your clicks per second, with an event log. Nothing is uploaded.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "browserRequirements": "Requires a modern browser with JavaScript enabled.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Toolkit", "url": "https://abel0x.github.io/toolkit/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Toolkit", "item": "https://abel0x.github.io/toolkit/"}, {"@type": "ListItem", "position": 2, "name": "Mouse Test", "item": "https://abel0x.github.io/toolkit/tools/mouse-test.html"}]}]}</script>
+</head>
+<body>
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- NAV:START -->
+<nav class="navbar" id="navbar" aria-label="Main navigation">
+  <div class="nav-container">
+    <a href="../index.html" class="nav-brand" aria-label="Toolkit home">
+      <span class="brand-icon" aria-hidden="true">
+        <img src="../assets/images/logo.png" width="36" height="36" alt="" />
+      </span>
+      <span class="brand-name">Toolkit</span>
+    </a>
+    <div class="nav-actions">
+      <a href="../license/index.html" class="nav-license-link" aria-label="View project license" title="View project license">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3.75h8.25L18 7.5v12.75H6z" />
+          <path d="M14.25 3.75V7.5H18M9 12h6M9 15.5h6" />
+        </svg>
+      </a>
+      <button type="button" class="nav-theme-toggle" id="themeToggle" aria-label="Theme: Graphite" title="Theme: Graphite">
+        <svg class="nav-theme-icon nav-theme-icon--graphite" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 14.5L6.5 7l6-3.5 6.5 3 1.5 7.5-5 6H8.5z" />
+          <path d="M6.5 7l5.5 4 6.5-4.5M12 11l2.5 9.5M12 11l-8 3.5" />
+        </svg>
+        <svg class="nav-theme-icon nav-theme-icon--midnight" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+<!-- NAV:END -->
+
+  <main class="tool-page-main">
+    <div class="container">
+      <nav class="tool-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">← All Tools</a><span class="tool-breadcrumb-sep">/</span><a href="../index.html#category-devtools">Dev Tools</a><span class="tool-breadcrumb-sep">/</span><span aria-current="page">Mouse Test</span></nav>
+    </div>
+
+    <section class="section" id="mouse-test" aria-labelledby="mouseTestHeading">
+      <div class="container">
+        <!-- TOOL-HEADER:START -->
+        <div class="tool-header reveal">
+          <div class="tool-header__text">
+            <div class="tool-header__title"><span class="tool-header__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg></span><h1 class="section-title" id="mouseTestHeading">Mouse Test</h1></div>
+            <p class="section-desc">Test a mouse: every button, double-click faults, the scroll wheel and polling rate.</p>
+          </div>
+        </div>
+        <!-- TOOL-HEADER:END -->
+        <div class="card glass reveal" role="region" aria-label="Mouse Test Tool">
+          <div class="mo-layout">
+            <div class="mo-pad" id="moPad" tabindex="0" role="group" aria-label="Mouse test area" aria-describedby="moPadHint">
+              <svg class="gp-svg mo-svg" id="moSvg" viewBox="0 0 232 250" role="img" aria-label="Mouse diagram">
+                <path class="gp-body" d="M90 8c-40 0-66 28-66 72v86c0 44 28 76 66 76s66-32 66-76V80c0-44-26-72-66-72z"/>
+                <path data-button="0" d="M88 12c-36 2-60 29-60 68v18h60z"/>
+                <path data-button="2" d="M92 12c36 2 60 29 60 68v18H92z"/>
+                <rect data-button="1" x="80" y="34" width="20" height="40" rx="10"/>
+                <rect data-button="4" x="16" y="112" width="12" height="28" rx="5"/>
+                <rect data-button="3" x="16" y="146" width="12" height="28" rx="5"/>
+                <path class="mo-arrow" data-wheel="up" d="M196 30l-12 16h24z"/>
+                <path class="mo-arrow" data-wheel="down" d="M196 90l-12-16h24z"/>
+                <path class="mo-arrow" data-wheel="left" d="M168 60l14-10v20z"/>
+                <path class="mo-arrow" data-wheel="right" d="M224 60l-14-10v20z"/>
+              </svg>
+              <p class="mo-pad__hint" id="moPadHint">Click every button, turn the wheel both ways and move the mouse quickly in circles inside this area. Here right and middle clicks do nothing else, and the side buttons are stopped from going back a page where the browser allows it.</p>
+            </div>
+            <div class="mo-side">
+              <div class="dt-readouts mo-readouts">
+                <div class="dt-readout"><span class="dt-readout__label">Polling rate</span><strong id="moRate" data-i18n-skip>-</strong><small class="mo-sub" id="moRateMax" data-i18n-skip></small></div>
+                <div class="dt-readout"><span class="dt-readout__label">Clicks per second</span><strong id="moCps" data-i18n-skip>0</strong><small class="mo-sub" id="moCpsBest" data-i18n-skip></small></div>
+                <div class="dt-readout"><span class="dt-readout__label">Wheel</span><strong id="moWheel" data-i18n-skip>↑ 0 · ↓ 0</strong><small class="mo-sub" id="moWheelInfo" data-i18n-skip></small></div>
+              </div>
+            </div>
+          </div>
+          <div class="ctz-table-wrap mo-table-wrap" role="region" aria-label="Button presses" tabindex="0">
+            <table class="ctz-table mo-table">
+              <thead><tr><th scope="col">Mouse button</th><th scope="col">Presses</th><th scope="col">Too fast</th><th scope="col">Shortest gap</th></tr></thead>
+              <tbody id="moButtons">
+                <tr data-row="0"><th scope="row">Left button</th><td data-i18n-skip>0</td><td data-i18n-skip>0</td><td data-i18n-skip>-</td></tr>
+                <tr data-row="2"><th scope="row">Right button</th><td data-i18n-skip>0</td><td data-i18n-skip>0</td><td data-i18n-skip>-</td></tr>
+                <tr data-row="1"><th scope="row">Middle button (wheel)</th><td data-i18n-skip>0</td><td data-i18n-skip>0</td><td data-i18n-skip>-</td></tr>
+                <tr data-row="3"><th scope="row">Back button</th><td data-i18n-skip>0</td><td data-i18n-skip>0</td><td data-i18n-skip>-</td></tr>
+                <tr data-row="4"><th scope="row">Forward button</th><td data-i18n-skip>0</td><td data-i18n-skip>0</td><td data-i18n-skip>-</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mo-settings">
+            <div class="form-group">
+              <label class="form-label" for="moThreshold">Too fast limit</label>
+              <select id="moThreshold" class="form-control form-select">
+                <option value="30">30 ms</option>
+                <option value="50">50 ms</option>
+                <option value="80" selected>80 ms</option>
+                <option value="100">100 ms</option>
+                <option value="150">150 ms</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn--secondary" id="moReset">Reset</button>
+          </div>
+          <p class="mo-alert" id="moAlert" role="status" hidden></p>
+          <div class="gp-log-wrap" id="moLogWrap" hidden>
+            <div class="tool-col-header ke-log-header">
+              <h2 class="control-label" id="moLogTitle">Event log</h2>
+              <button type="button" class="btn btn--ghost btn--sm" id="moClear" disabled>Clear</button>
+            </div>
+            <div class="ctz-table-wrap ke-log" role="region" aria-labelledby="moLogTitle" tabindex="0">
+              <table class="ctz-table ke-table">
+                <thead><tr><th scope="col">Time</th><th scope="col">Event</th><th scope="col">Interval</th></tr></thead>
+                <tbody id="moLog"></tbody>
+              </table>
+            </div>
+          </div>
+          <p class="ctz-source">A worn switch bounces and sends two presses for one click, usually less than 50 ms apart; a person rarely double-clicks faster than about 80 ms. "Too fast" counts presses of the same button closer than the limit you pick. The polling rate is how often the mouse reports its position: it is measured while you move the mouse, from the timestamps of every movement the browser receives, and reads low when the mouse moves slowly. Chrome and Edge pass on every report; some browsers deliver at most one per screen frame. A wheel step that goes the opposite way within 100 ms of the step before it usually means a dirty or worn wheel encoder.</p>
+        </div>
+        <!-- RELATED:START -->
+        <nav class="related-tools" aria-label="Related tools">
+          <span class="related-tools__label">Related</span>
+          <a class="related-tools__link" href="keyboard-event.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></span>Keyboard Event Inspector</a>
+          <a class="related-tools__link" href="gamepad-tester.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 7h10a5 5 0 0 1 4.9 4l.9 5a2.5 2.5 0 0 1-4.3 2.2L16 16H8l-2.5 2.2A2.5 2.5 0 0 1 1.2 16l.9-5A5 5 0 0 1 7 7z"/><path d="M7 10v4M5 12h4M15.5 11h.01M18 13h.01"/></svg></span>Gamepad Tester</a>
+          <a class="related-tools__link" href="screen-test.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>Screen Test</a>
+          <a class="related-tools__link" href="typing-test.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M6 9h.01M9 9h.01M12 9h.01M15 9h.01M18 9h.01M7.5 13h.01M10.5 13h.01M13.5 13h.01M16.5 13h.01M9 16h6"/></svg></span>Typing Speed Test</a>
+          <a class="related-tools__more" href="../index.html#category-devtools">All dev tools<span aria-hidden="true"> →</span></a>
+        </nav>
+        <!-- RELATED:END -->
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="brand-name">Toolkit</span>
+          <p class="footer-tagline">Privacy-first developer utilities. Everything runs in your browser.</p>
+        </div>
+        <div class="footer-social">
+          <a href="https://github.com/abel0x" target="_blank" rel="noopener" class="social-link" aria-label="GitHub profile of abel0x">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            <span>abel0x</span>
+          </a>
+          <a href="https://buymeacoffee.com/abel0x" target="_blank" rel="noopener" class="social-link social-link--coffee" aria-label="Buy me a coffee">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            <span>Buy me a coffee</span>
+          </a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 Toolkit. No data leaves your device. <a class="footer-privacy" href="../privacy/index.html">Privacy</a></p>
+        <p class="footer-tech">145 tools · HTML · CSS · Vanilla JS · Web Crypto API</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/core/utils.js?v=968c0a32be8b" defer></script>
+  <script src="../assets/js/core/nav.js?v=968c0a32be8b" defer></script>
+  <script src="../assets/js/core/i18n.js?v=968c0a32be8b" defer></script>
+  <script src="../assets/js/core/command-palette.js?v=968c0a32be8b" defer></script>
+  <script src="../assets/js/tools/mouse-test.js?v=968c0a32be8b" defer></script>
+</body>
+</html>

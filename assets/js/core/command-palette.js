@@ -42,7 +42,8 @@
   function loadCatalogue() {
     if (typeof TOOLS_DATA !== 'undefined' && window.EXPANSION_TOOLS) return Promise.resolve(true);
     if (!catalogue) {
-      const turkish = document.documentElement.dataset.pageLanguage === 'tr'
+      // 404.html has no Turkish twin but translates in place, so ask the runtime too.
+      const turkish = document.documentElement.dataset.pageLanguage === 'tr' || window.ToolkitI18n?.getLanguage?.() === 'tr'
         ? loadScript('i18n/tr/catalogue.js').catch(() => {})
         : Promise.resolve();
       // tools-data.js declares a const, so it must never run twice.

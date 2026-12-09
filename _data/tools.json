@@ -477,9 +477,20 @@
       "desc": "Test a game controller: every button, trigger and stick, stick drift and vibration.",
       "meta": "Test a game controller in the browser: see every button and analog trigger light up on a diagram, track which buttons you have tested, plot both sticks with their drift and range, try a dead zone, test vibration and read the raw Gamepad API values and an event log. Works with USB and Bluetooth controllers; nothing is uploaded.",
       "tags": ["gamepad", "controller", "joystick", "gamepad test", "stick drift", "dead zone", "vibration", "gamepad api"],
-      "related": ["keyboard-event", "camera-test", "microphone-test", "typing-test"],
+      "related": ["mouse-test", "keyboard-event", "screen-test", "typing-test"],
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M7 7h10a5 5 0 0 1 4.9 4l.9 5a2.5 2.5 0 0 1-4.3 2.2L16 16H8l-2.5 2.2A2.5 2.5 0 0 1 1.2 16l.9-5A5 5 0 0 1 7 7z\"/><path d=\"M7 10v4M5 12h4M15.5 11h.01M18 13h.01\"/></svg>",
       "added": "1.18.0"
+    },
+    {
+      "slug": "mouse-test",
+      "name": "Mouse Test",
+      "cat": "devtools",
+      "desc": "Test a mouse: every button, double-click faults, the scroll wheel and polling rate.",
+      "meta": "Test your mouse in the browser: see the left, right, middle, back and forward buttons light up, catch a worn switch that double-clicks on its own, check the scroll wheel for steps that jump the wrong way, and measure the polling rate and your clicks per second, with an event log. Nothing is uploaded.",
+      "tags": ["mouse test", "double click test", "mouse polling rate", "click test", "cps", "scroll wheel test", "mouse buttons"],
+      "related": ["keyboard-event", "gamepad-tester", "screen-test", "typing-test"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"7\"/><path d=\"M12 6v4\"/></svg>",
+      "added": "1.19.0"
     },
     {
       "slug": "http-status",
@@ -1215,7 +1226,7 @@
       "desc": "Check your webcam: live preview, resolution, frame rate and a test photo.",
       "meta": "Test your webcam in the browser before a call: pick a camera, ask for HD, Full HD or 4K, and see the delivered resolution, aspect ratio and measured frame rate, with mirror, a thirds grid, full screen and a test photo to download. Nothing is uploaded.",
       "tags": ["webcam", "camera", "webcam test", "video", "resolution", "fps", "frame rate", "getUserMedia"],
-      "related": ["microphone-test", "qr-reader", "image-dimensions", "gamepad-tester"],
+      "related": ["microphone-test", "screen-test", "qr-reader", "speaker-test"],
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"2\" y=\"6\" width=\"14\" height=\"12\" rx=\"2\"/><path d=\"m16 10 6-3v10l-6-3\"/></svg>",
       "added": "1.18.0"
     },
@@ -1226,9 +1237,31 @@
       "desc": "Check your microphone: live level in dBFS, waveform, spectrum and a recording to play back.",
       "meta": "Test your microphone in the browser before a call: pick a device, watch the live level in dBFS with peak and clipping, see the waveform or frequency spectrum, switch echo cancellation, noise suppression and automatic gain, then record five seconds, listen back and save it as WAV. Nothing is uploaded.",
       "tags": ["microphone", "mic test", "audio", "sound", "level meter", "dbfs", "recorder", "wav", "getUserMedia"],
-      "related": ["camera-test", "gamepad-tester", "keyboard-event", "qr-reader"],
+      "related": ["speaker-test", "camera-test", "screen-test", "gamepad-tester"],
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"9\" y=\"2\" width=\"6\" height=\"12\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8\"/></svg>",
       "added": "1.18.0"
+    },
+    {
+      "slug": "screen-test",
+      "name": "Screen Test",
+      "cat": "media",
+      "desc": "Check a display: dead pixels, banding, black levels, sharpness and refresh rate.",
+      "meta": "Test your monitor or phone screen in the browser: full-screen solid colours for dead and stuck pixels and backlight bleed, gradients for banding, black and white level steps, a geometry grid, one-pixel sharpness lines and a moving block for ghosting, with the measured refresh rate, resolution, pixel ratio, colour gamut and HDR support. Nothing is uploaded.",
+      "tags": ["screen test", "monitor test", "dead pixel", "stuck pixel", "refresh rate", "hz", "backlight bleed", "banding", "display"],
+      "related": ["camera-test", "color-blindness", "aspect-ratio", "image-dimensions"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"2\" y=\"3\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M8 21h8M12 17v4\"/></svg>",
+      "added": "1.19.0"
+    },
+    {
+      "slug": "speaker-test",
+      "name": "Speaker Test",
+      "cat": "media",
+      "desc": "Test speakers and headphones: left and right, phase, a frequency sweep and a tone generator.",
+      "meta": "Test speakers and headphones in the browser: play sound on the left, the right or both, check the wiring with an in-phase and out-of-phase test, sweep from bass to treble to find where the sound stops, and generate a sine, square, triangle or sawtooth tone at any frequency with its musical note, then save it as a WAV file. Nothing is uploaded.",
+      "tags": ["speaker test", "headphone test", "left right audio test", "stereo test", "tone generator", "frequency sweep", "hearing test", "phase test"],
+      "related": ["microphone-test", "camera-test", "screen-test", "mouse-test"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M11 5 6 9H2v6h4l5 4V5z\"/><path d=\"M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14\"/></svg>",
+      "added": "1.19.0"
     },
     {
       "slug": "svg-optimizer",

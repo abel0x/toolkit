@@ -17,6 +17,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Found": "Bulundu",
     "video": "video",
     "wifi": "Wi-Fi",
+    "Stop": "Durdur",
     "detected": "algılandı",
     "Drop": "Damla",
     "Both": "İkisi de",

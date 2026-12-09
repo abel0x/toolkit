@@ -32,9 +32,14 @@ esac
 PREVIOUS=$(git describe --tags --abbrev=0)
 PREVIOUS_TOOLS=$(git show "$PREVIOUS:_data/tools.json" | count_tools)
 SCREENSHOTS=(assets/images/Main.webp assets/images/Category.webp assets/images/Finder.webp assets/images/Theme.webp assets/images/Mobile.webp)
-if [ "$TOOLS" != "$PREVIOUS_TOOLS" ] && git diff --quiet "$PREVIOUS" -- "${SCREENSHOTS[@]}"; then
-  echo "The tool count changed ($PREVIOUS_TOOLS in $PREVIOUS, $TOOLS now) but the README screenshots that show it did not: retake them."
-  exit 1
+# Every screenshot that shows the count must change, not just one of them.
+if [ "$TOOLS" != "$PREVIOUS_TOOLS" ]; then
+  for shot in "${SCREENSHOTS[@]}"; do
+    if git diff --quiet "$PREVIOUS" -- "$shot"; then
+      echo "The tool count changed ($PREVIOUS_TOOLS in $PREVIOUS, $TOOLS now) but $shot, which shows it, did not: retake it."
+      exit 1
+    fi
+  done
 fi
 python3 build.py --check | tail -1
 git add -A

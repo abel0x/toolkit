@@ -9,6 +9,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Generator": "Oluşturucu",
     "Angle": "Açı",
     "Remove color stop": "Renk durağını kaldır",
-    "Need at least 2 stops": "En az 2 durak gerekir"
+    "Need at least 2 stops": "En az 2 durak gerekir",
+    "Stop": "Durdur"
   }))
 });

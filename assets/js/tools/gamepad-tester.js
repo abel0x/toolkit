@@ -102,7 +102,7 @@
   function stateFor(pad) {
     let state = states.get(pad.index);
     if (!state) {
-      state = { pressed: [], tested: new Set(), ranges: [new Array(BUCKETS).fill(0), new Array(BUCKETS).fill(0)], stamp: pad.timestamp, updates: 0, rate: null, since: performance.now() };
+      state = { pressed: [], analog: [], tested: new Set(), ranges: [new Array(BUCKETS).fill(0), new Array(BUCKETS).fill(0)], stamp: pad.timestamp, updates: 0, rate: null, since: performance.now() };
       states.set(pad.index, state);
     }
     return state;
@@ -220,7 +220,9 @@
       if (!(value > 0.5)) return;
       const point = (bucket) => {
         const angle = (bucket / BUCKETS) * Math.PI * 2;
-        return [middle + Math.cos(angle) * range[bucket % BUCKETS] * radius, middle + Math.sin(angle) * range[bucket % BUCKETS] * radius];
+        // Square gates reach about 1.41 in the corners; draw up to the canvas edge.
+        const reach = Math.min(range[bucket % BUCKETS], (middle - 2) / radius) * radius;
+        return [middle + Math.cos(angle) * reach, middle + Math.sin(angle) * reach];
       };
       const [px, py] = point(index);
       ctx.moveTo(px, py);
@@ -248,6 +250,16 @@
       ['Updates per second', state.rate === null ? t('Move a stick to measure') : String(Math.round(state.rate))],
       ['Full id', pad.id]
     ];
+    // Built once per controller and then updated in place, so the values can be selected and copied.
+    const key = rows.map(([name]) => name).join('|') + pad.index;
+    if (detailsEl.dataset.key === key) {
+      rows.forEach(([, value], index) => {
+        const description = detailsEl.children[index]?.lastChild;
+        if (description && description.textContent !== value) description.textContent = value;
+      });
+      return;
+    }
+    detailsEl.dataset.key = key;
     detailsEl.replaceChildren(...rows.map(([name, value]) => {
       const group = document.createElement('div');
       group.className = name === 'Full id' ? 'dt-stat dt-stat--wide' : 'dt-stat';
@@ -282,8 +294,12 @@
         state.since = now;
       }
       pad.buttons.forEach((button, index) => {
-        const pressed = button.pressed || button.value > 0.5;
-        if (pressed === Boolean(state.pressed[index])) return;
+        // Analog triggers press past 55% and release below 45%, so a trigger
+        // held near the middle does not fill the log.
+        if (button.value > 0 && button.value < 1) state.analog[index] = true;
+        const was = Boolean(state.pressed[index]);
+        const pressed = state.analog[index] ? button.value > (was ? 0.45 : 0.55) : button.pressed || button.value > 0.5;
+        if (pressed === was) return;
         state.pressed[index] = pressed;
         if (pressed) state.tested.add(index);
         log(pad, `${t(pressed ? 'Pressed' : 'Released')}: ${t(buttonName(index, pad.mapping === 'standard'))}`, button.value % 1 ? amount(button.value, 2) : String(button.value));

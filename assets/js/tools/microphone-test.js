@@ -318,6 +318,12 @@
       return;
     }
     starting = false;
+    // The tab was hidden while the browser asked: never start the microphone behind the user's back.
+    if (document.hidden) {
+      stream.getTracks().forEach((track) => track.stop());
+      stream = null;
+      return;
+    }
     stream.getAudioTracks()[0]?.addEventListener('ended', () => {
       stop();
       showError('The microphone stopped sending sound. It may have been unplugged or taken by another app.');
@@ -389,6 +395,8 @@
         downloadBtn.disabled = true;
         return;
       }
+      // Stopping the microphone mid-recording hides the box; the recording is still worth keeping.
+      recordBox.hidden = false;
       const level = levels(recording.getChannelData(0));
       recordNote.textContent = t(`Recorded ${number(recording.duration, 1)} s, peak ${dbText(level.peakDb)}`);
       playBtn.disabled = false;
