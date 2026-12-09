@@ -5,7 +5,10 @@
 #
 #   _scripts/release.sh VERSION commit-message.txt tag-message.txt
 #
-# It commits the work (everything except CHANGELOG.md and README.md), then
+# It first checks that the GitHub repository description starts with the
+# tool count and, when the count changed since the last tag, that the README
+# screenshots showing it were retaken. Then it commits the work (everything
+# except CHANGELOG.md and README.md), then
 # "chore(release): Toolkit vVERSION" with those two, both signed; refuses
 # Co-Authored-By lines; pushes main; waits for every CI run of that commit;
 # checks that GitHub shows both commits as verified; then pushes a signed tag
@@ -16,6 +19,23 @@ VERSION=$1; COMMIT_MESSAGE=$2; TAG_MESSAGE=$3
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 grep -q "^## \[$VERSION\]" CHANGELOG.md || { echo "CHANGELOG.md has no section for $VERSION."; exit 1; }
+# The tool count also appears where no test reads it: the repository
+# description on GitHub and the README screenshots. Stop before committing
+# when either is behind the catalogue.
+count_tools() { python3 -c 'import json, sys; print(len(json.load(sys.stdin)["tools"]))'; }
+TOOLS=$(count_tools < _data/tools.json)
+DESCRIPTION=$(gh repo view --json description --jq .description)
+case "$DESCRIPTION" in
+  "$TOOLS "*) ;;
+  *) echo "The repository description does not start with $TOOLS, the tool count: gh repo edit --description \"...\""; exit 1 ;;
+esac
+PREVIOUS=$(git describe --tags --abbrev=0)
+PREVIOUS_TOOLS=$(git show "$PREVIOUS:_data/tools.json" | count_tools)
+SCREENSHOTS=(assets/images/Main.webp assets/images/Category.webp assets/images/Finder.webp assets/images/Theme.webp assets/images/Mobile.webp)
+if [ "$TOOLS" != "$PREVIOUS_TOOLS" ] && git diff --quiet "$PREVIOUS" -- "${SCREENSHOTS[@]}"; then
+  echo "The tool count changed ($PREVIOUS_TOOLS in $PREVIOUS, $TOOLS now) but the README screenshots that show it did not: retake them."
+  exit 1
+fi
 python3 build.py --check | tail -1
 git add -A
 git reset -q CHANGELOG.md README.md

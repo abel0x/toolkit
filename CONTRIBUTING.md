@@ -43,7 +43,7 @@ git config core.hooksPath .githooks
 
 ### 1. Decide the implementation shape
 
-Use an existing, independently structured page as a starting point for a conventional tool. The 22 expansion tools share a generated shell and `assets/js/tools/expansion-tools.js`; use that route when the existing component system is a close fit.
+Use an existing, independently structured page as a starting point for a conventional tool. The 21 expansion tools share a generated shell and `assets/js/tools/expansion-tools.js`; use that route when the existing component system is a close fit.
 
 Never copy a page without updating its title, description, canonical URL, Open Graph/Twitter values, breadcrumb, module path, Turkish text, and its entry in `_data/seo-tr.json`.
 
@@ -190,7 +190,7 @@ The static checks verify publication structure, word data, localisation, the gen
 | `set_description.py SLUG …` | Change a tool's `desc` and `meta` in English and Turkish together. |
 | `screenshot.mjs URL out.png W H [script]` | Capture a page in Firefox, full height (`SCREENSHOT_VIEWPORT=1` for the viewport only); used for the README screenshots. |
 | `release_notes.py VERSION PREVIOUS changelog.md readme.md` | Add a dated CHANGELOG section and its compare link, and the README summary, keeping the latest three releases there. |
-| `release.sh VERSION commit.txt tag.txt` | Maintainers only: signed commits, push, wait for CI, check the commits are verified, then a signed tag and the GitHub release from the CHANGELOG section. |
+| `release.sh VERSION commit.txt tag.txt` | Maintainers only: checks the repository description and the README screenshots against the tool count, then signed commits, push, wait for CI, check the commits are verified, then a signed tag and the GitHub release from the CHANGELOG section. |
 
 `.github/workflows/vendor-audit.yml` checks the versions pinned in `_data/vendor.json` once a month with `_scripts/vendor_audit.mjs`, which reads `npm audit`, and reports newer upstream releases. Any advisory for a pinned package or for code it ships fails the run. An advisory reached only through a dependency listed under `_notShipped` for that package (one the published file does not contain, such as a command-line helper) is reported as a notice; add a dependency there only after checking the published file. When a library in `assets/js/vendor/` is updated, update its entry there and in `assets/js/vendor/README.md` together; the site audit checks they agree.
 
@@ -248,7 +248,7 @@ Any task also recomputes `CACHE_VERSION` in `sw.js` and writes it into every pag
 
 `.github/social-preview.png` (1280×640, not published) is the English card centred on the page background, for the repository's social preview. GitHub has no API for it: upload it under **Settings → General → Social preview** after it changes.
 
-`assets/images/logo.png` is the navigation logo; `favicon-*.png` are the same mark on a dark tile for browser tabs, the PWA and Apple touch icons. The README screenshots (`Main`, `Category`, `Finder`, `Password`, `Turkish`, `Mobile` `.webp`) are 1280×720 captures of the live design; retake them when the design changes.
+`assets/images/logo.png` is the navigation logo; `favicon-*.png` are the same mark on a dark tile for browser tabs, the PWA and Apple touch icons. The README screenshots (`Main`, `Category`, `Finder`, `Password`, `Turkish`, `Theme`, `Mobile` `.webp`) are 1280×720 captures of the live design; retake them when the design or the tool count changes. `Theme` joins the left half of a Graphite capture to the right half of a Midnight one, and `Mobile` sets three 390×844 phone captures side by side. `_scripts/release.sh` refuses to publish when the tool count changed since the last tag but `Main`, `Category`, `Finder`, `Theme` and `Mobile` did not, or when the GitHub repository description does not start with the tool count.
 
 ## Commit messages
 
