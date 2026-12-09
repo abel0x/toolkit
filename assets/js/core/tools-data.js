@@ -341,6 +341,15 @@ const TOOLS_DATA = [
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="7" y1="17" x2="17" y2="7"/></svg>',
   },
   {
+    name: 'Code Beautifier',
+    slug: 'code-beautifier',
+    cat: 'devtools',
+    catLabel: 'Dev Tools',
+    desc: 'Format HTML, CSS and JavaScript with clean indentation; the language is detected for you.',
+    tags: ['beautify', 'format', 'prettify', 'unminify', 'html', 'css', 'javascript', 'indent'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1"/><path d="M16 4h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/><path d="M9 9h6M11 12h4M9 15h6"/></svg>',
+  },
+  {
     name: 'HTTP Status Reference',
     slug: 'http-status',
     cat: 'devtools',

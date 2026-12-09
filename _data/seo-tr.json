@@ -1056,5 +1056,13 @@
       "title": "Semver Calculator | Toolkit",
       "description": "Test semantic version ranges in your browser with npm rules: caret, tilde, x-ranges, hyphen ranges and || alternatives rewritten into plain comparators, pre-release handling, the highest matching version, an explained comparison of two versions and the next major, minor, patch and pre-release versions. Semantic Versioning 2.0.0."
     }
+  },
+  "tools/code-beautifier.html": {
+    "title": "Kod Güzelleştirici | Toolkit",
+    "description": "HTML, CSS ve JavaScript kodunu tarayıcınızda güzelleştirin: girintiyi, satır uzunluğunu ve boş satırları seçin, sonucu kopyalayın ya da kaydedin. Küçültülmüş kod yeniden okunur hâle gelir, dil otomatik algılanır ve hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Code Beautifier | Toolkit",
+      "description": "Beautify HTML, CSS and JavaScript in your browser: choose the indent, line length and blank lines, and copy or save the result. Minified code becomes readable again, the language is detected automatically, and nothing is uploaded."
+    }
   }
 }

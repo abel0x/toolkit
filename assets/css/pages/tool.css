@@ -1589,6 +1589,9 @@
 .error-msg.error-msg--note { color: var(--yellow); }
 .dc-notes { margin: 1rem 0 0; padding-left: 1.2rem; font-size: 0.86rem; color: var(--yellow); display: grid; gap: 0.35rem; }
 .dc-notes[hidden] { display: none; }
+.cb-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) { .cb-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .cb-options { grid-template-columns: 1fr; } }
 
 /* Semver Calculator */
 .sv-heading { margin: 1.75rem 0 0.75rem; font-size: 1rem; font-weight: 600; color: var(--text-primary); }

@@ -215,7 +215,7 @@ for (const tool of catalogue) {
     assert(html.includes(prefix ? 'Bağlantıyı kopyala</button>' : 'Copy link</button>'), `${page} has an untranslated or missing "Copy link" label.`);
   }
 }
-assert.equal(catalogue.filter((tool) => tool.share).length, 20, 'Expected twenty tools with a share link.');
+assert.equal(catalogue.filter((tool) => tool.share).length, 21, 'Expected twenty-one tools with a share link.');
 
 // tool-io.js (Open file, Copy, Download) loads exactly on the tools with "io",
 // carrying that entry, in English and Turkish.
@@ -583,7 +583,7 @@ for (const source of [
 }
 const exampleStarterSource = readFileSync(join(root, 'assets/js/core/example-starters.js'), 'utf8');
 const exampleNames = [...exampleStarterSource.matchAll(/name: '([^']+)'/g)].map((match) => match[1]);
-assert.equal(exampleNames.length, 165, 'Example starter definitions unexpectedly changed.');
+assert.equal(exampleNames.length, 168, 'Example starter definitions unexpectedly changed.');
 for (const source of exampleNames) {
   assert(i18nExpansion.includes(`'${source}'`), `Turkish i18n is missing the example name: ${source}`);
 }

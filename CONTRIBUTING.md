@@ -192,7 +192,7 @@ The static checks verify publication structure, word data, localisation, the gen
 | `release_notes.py VERSION PREVIOUS changelog.md readme.md` | Add a dated CHANGELOG section and its compare link, and the README summary, keeping the latest three releases there. |
 | `release.sh VERSION commit.txt tag.txt` | Maintainers only: signed commits, push, wait for CI, check the commits are verified, then a signed tag and the GitHub release from the CHANGELOG section. |
 
-`.github/workflows/vendor-audit.yml` checks the versions pinned in `_data/vendor.json` once a month with `npm audit` and reports newer upstream releases. When a library in `assets/js/vendor/` is updated, update its entry there and in `assets/js/vendor/README.md` together; the site audit checks they agree.
+`.github/workflows/vendor-audit.yml` checks the versions pinned in `_data/vendor.json` once a month with `_scripts/vendor_audit.mjs`, which reads `npm audit`, and reports newer upstream releases. Any advisory for a pinned package or for code it ships fails the run. An advisory reached only through a dependency listed under `_notShipped` for that package (one the published file does not contain, such as a command-line helper) is reported as a notice; add a dependency there only after checking the published file. When a library in `assets/js/vendor/` is updated, update its entry there and in `assets/js/vendor/README.md` together; the site audit checks they agree.
 
 ## Style guide
 

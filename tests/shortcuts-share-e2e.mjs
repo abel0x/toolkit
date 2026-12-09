@@ -271,7 +271,7 @@ function snapshot(fields) {
 
 async function inspectShare(bidi, context, baseUrl, issues, catalogue) {
   const sharing = catalogue.filter((tool) => tool.share);
-  assert.equal(sharing.length, 20, 'Expected twenty tools with a share link.');
+  assert.equal(sharing.length, 21, 'Expected twenty-one tools with a share link.');
   for (const tool of sharing) {
     const { fields } = tool.share;
     const page = `${baseUrl}/tools/${tool.slug}.html`;

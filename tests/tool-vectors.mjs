@@ -176,6 +176,35 @@ await withFirefox(async (page) => {
       ['health condition note', text('#dcNotes'), { includes: 'app: docker run does not wait for db (service_healthy)' }],
       ['saves as a shell script', document.querySelector('#dcOutput').dataset.saveAs, 'docker-run.sh']];`);
 
+  await check('code-beautifier', `
+    set('#cbInput', '<div class="a"><p>Hi <b>there</b></p><pre>  keep\\n   me</pre><style>body{margin:0}</style></div>'); await wait(200);
+    const html = value('#cbOutput');
+    const htmlStats = text('#cbStats');
+    const htmlName = document.querySelector('#cbOutput').dataset.saveAs;
+    set('#cbInput', '/* theme */ :root{--a:1}@media (max-width:600px){.a,.b{color:red}}'); await wait(200);
+    const css = value('#cbOutput');
+    const cssName = document.querySelector('#cbOutput').dataset.saveAs;
+    set('#cbIndent', 'tab', 'change'); set('#cbInput', 'function f(a,b){return a/b+/x/g.test("s")}const t=\\\`a\\\${1+2}\\\`;let y=1\\n[1,2].map(x=>x)'); await wait(200);
+    const js = value('#cbOutput');
+    set('#cbIndent', '4', 'change'); set('#cbBlank', '0', 'change'); set('#cbInput', 'a=1\\n\\n\\n\\nb=2'); await wait(200);
+    const noBlank = value('#cbOutput');
+    set('#cbBlank', '1', 'change'); await wait(100);
+    const oneBlank = value('#cbOutput');
+    set('#cbWrap', '80', 'change'); set('#cbInput', 'const longVariableName = someFunction(argumentNumberOne, argumentNumberTwo, argumentNumberThree, four);'); await wait(200);
+    const wrapped = value('#cbOutput');
+    set('#cbLanguage', 'css', 'change'); set('#cbWrap', '0', 'change'); set('#cbInput', 'if(a){b:1}'); await wait(200);
+    const forced = text('#cbStats');
+    set('#cbLanguage', 'auto', 'change'); set('#cbInput', 'class A{constructor(){}}'); await wait(200);
+    return [['HTML indent', html, '<div class="a">\\n  <p>Hi <b>there</b></p>\\n  <pre>  keep\\n   me</pre>\\n  <style>\\n    body {\\n      margin: 0\\n    }\\n  </style>\\n</div>\\n'],
+      ['HTML detected', htmlStats, 'HTML (detected), 10 lines'], ['HTML file name', htmlName, 'formatted.html'],
+      ['CSS after a comment', css, '/* theme */\\n:root {\\n  --a: 1\\n}\\n\\n@media (max-width:600px) {\\n\\n  .a,\\n  .b {\\n    color: red\\n  }\\n}\\n'],
+      ['CSS file name', cssName, 'formatted.css'],
+      ['JavaScript with tabs', js, 'function f(a, b) {\\n\\treturn a / b + /x/g.test("s")\\n}\\nconst t = \\\`a\\\${1+2}\\\`;\\nlet y = 1[1, 2].map(x => x)\\n'],
+      ['no blank lines', noBlank, 'a = 1\\nb = 2\\n'], ['one blank line', oneBlank, 'a = 1\\n\\nb = 2\\n'],
+      ['line length 80', wrapped, 'const longVariableName = someFunction(argumentNumberOne, argumentNumberTwo,\\n    argumentNumberThree, four);\\n'],
+      ['chosen language', forced, 'CSS, 3 lines'], ['class is JavaScript', text('#cbStats'), { includes: 'JavaScript (detected)' }],
+      ['JavaScript file name', document.querySelector('#cbOutput').dataset.saveAs, 'formatted.js']];`);
+
   await check('semver-calculator', `
     set('#svRange', '^0.2.3'); set('#svVersions', '0.2.3\\n0.2.9\\n0.3.0\\n0.2.4-beta.1\\nnope'); await wait(100);
     const rows = [...document.querySelectorAll('#svResults tr')].map((row) => row.cells[0].textContent + '=' + row.cells[1].textContent);
