@@ -2,6 +2,20 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.14.1] - 2026-12-09
+
+Up-to-date screenshots and tool counts.
+
+### Fixed
+
+- **README screenshots:** the home page, category, tool finder, theme and phone screenshots still showed 121 or 129 tools and the categories before Data and CSS & Color had their own tabs. All seven were retaken from the current site, with 130 tools and the Code Beautifier in "New in Toolkit".
+- **Repository description:** the GitHub description now says 130 tools and mentions the code beautifier.
+- **Docs:** the known-answer test is described as covering 85 tools (it said 75), and CONTRIBUTING gives 21 expansion tools (it said 22).
+
+### Changed
+
+- **Release check:** `_scripts/release.sh` now stops before committing when the GitHub repository description does not start with the tool count, or when the count changed since the last release but the README screenshots that show it were not retaken. CONTRIBUTING describes how the `Theme` and `Mobile` screenshots are put together.
+
 ## [1.14.0] - 2026-12-09
 
 A Code Beautifier for HTML, CSS and JavaScript.
@@ -886,6 +900,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.14.1]: https://github.com/abel0x/toolkit/compare/v1.14.0...v1.14.1
 [1.14.0]: https://github.com/abel0x/toolkit/compare/v1.13.0...v1.14.0
 [1.13.0]: https://github.com/abel0x/toolkit/compare/v1.12.1...v1.13.0
 [1.12.1]: https://github.com/abel0x/toolkit/compare/v1.12.0...v1.12.1

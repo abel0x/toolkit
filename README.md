@@ -49,17 +49,17 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Web Utilities | 11 | URL, meta tags, CSP, cURL, HTTP headers, sitemap |
 | Media | 14 | Image conversion, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon |
 
-### Latest release: 1.14.0
+### Latest release: 1.14.1
+
+The screenshots below were retaken from the current site (130 tools, both themes, phone and Turkish pages), and the release script now checks that the screenshots and the repository description keep up with the tool count.
+
+### 1.14.0
 
 A new **Code Beautifier** formats HTML, CSS and JavaScript: it detects the language, lets you choose the indent, line length and blank lines, and changes only whitespace. It runs on a self-hosted copy of js-beautify, so it works offline too.
 
 ### 1.13.0
 
 A second theme, **Midnight**, a deep blue beside the default Graphite. The button in the header switches them (a stone for Graphite, a moon for Midnight), and every page opens in the chosen theme without a flash.
-
-### 1.12.1
-
-The home page now has a **Recently used** tab beside "New in Toolkit", with the last eight tools you opened and a Clear button. It reads the list the tool finder already kept in your browser.
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 
@@ -197,7 +197,7 @@ CHROMIUM_BINARY=/absolute/path/to/chrome node tests/typing-regressions.mjs
 # Guard audit fixes: Turkish İ search and folding, palette copy, Markdown parsing, Base64 image, checksum ordering, blob cleanup, CSP-safe copy buttons, and keyboard access to the QR Reader drop zone.
 node tests/audit-regressions.mjs
 
-# Check the output of 75 tools against independently computed known answers (hashes and MD5, bcrypt under every prefix, JWT signatures Node signed with HS/RS/PS/ES/EdDSA keys, UUID v7, OKLCH, passphrases, a QR code shown to the camera, text diffs, JSON trees, regex replacement, Markdown as HTML, encodings, conversions, XML, SQL …).
+# Check the output of 85 tools against independently computed known answers (hashes and MD5, bcrypt under every prefix, JWT signatures Node signed with HS/RS/PS/ES/EdDSA keys, UUID v7, OKLCH, passphrases, a QR code shown to the camera, text diffs, JSON trees, regex replacement, Markdown as HTML, encodings, conversions, XML, SQL …).
 node tests/tool-vectors.mjs
 
 # Optional: smoke-test every page in WebKit (Safari's engine). Needs Playwright, which is test-only and never a site dependency; CI runs it in .github/workflows/webkit.yml.
