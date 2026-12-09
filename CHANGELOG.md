@@ -2,6 +2,21 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.20.0] - 2026-12-09
+
+Three more tools for checking a device: a Keyboard Test, a Touch Screen Test and Browser and Device Info.
+
+### Added
+
+- **Keyboard Test:** lights up every key on a diagram of an ANSI or ISO keyboard, full size or without the number pad, and counts the keys tested. Keys are matched by their place on the keyboard, so any language layout works, and each key shows what it types once pressed (Chrome and Edge know the labels in advance). The ISO layout is chosen for European languages and is switched to when the key beside the left Shift is pressed. "Most keys held at once" shows the rollover, so ghosting and six-key limits are easy to find. A second press of the same key within a chosen limit (30 ms by default) is flagged as possible chatter from a worn switch, and holding a key measures the system's repeat delay and rate. Keys that are not on the diagram are listed, an event log shows every press and release, and pressing Esc twice leaves the test area.
+- **Touch Screen Test:** draws every finger, pen or mouse in its own colour and number, with every sample the browser coalesced, and shows how many touch points are down now, the most at once and how many the device reports. The report rate is measured from a steadily moving finger. A pen also shows its pressure, as a thicker line, and its tilt. The coverage grid fills each cell that is touched and shows the share of the screen reached, so a dead zone stays empty. The test can run full screen with an exit button.
+- **Browser and Device Info:** shows what the browser reports, without asking for a permission: the browser, engine and version, languages and time zone, the system, processor, memory, pointer and battery, the display and its colour features, the graphics card through WebGL and WebGPU, the storage this site may use, the connection, and which video, audio and image formats the browser can play, show and record, with "smooth" and "power efficient" from Media Capabilities. Thirty-four web features are checked as well. The whole report can be copied or downloaded as text.
+
+### Changed
+
+- The Mouse Test, Screen Test, Gamepad Tester, Keyboard Event Inspector and User Agent Parser link to the new tools.
+- The privacy page describes the three new tools.
+
 ## [1.19.1] - 2026-12-09
 
 Fixes found in a review of 1.19.0.
@@ -1014,6 +1029,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.20.0]: https://github.com/abel0x/toolkit/compare/v1.19.1...v1.20.0
 [1.19.1]: https://github.com/abel0x/toolkit/compare/v1.19.0...v1.19.1
 [1.19.0]: https://github.com/abel0x/toolkit/compare/v1.18.0...v1.19.0
 [1.18.0]: https://github.com/abel0x/toolkit/compare/v1.17.0...v1.18.0
