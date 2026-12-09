@@ -22,6 +22,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "image/png": "resim/png",
     "index, nofollow": "index, nofollow",
     "noindex, nofollow": "noindex, nofollow",
+    "Notifications": "Bildirimler",
     "Subtle": "Hafif"
   }))
 });

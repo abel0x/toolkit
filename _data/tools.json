@@ -460,13 +460,24 @@
       "share": {"fields": ["#giSelected", "#giComments", "#giCustom"]}
     },
     {
+      "slug": "keyboard-test",
+      "name": "Keyboard Test",
+      "cat": "devtools",
+      "desc": "Check a keyboard: every key on a diagram, rollover and ghosting, chatter and key repeat.",
+      "meta": "Test your keyboard in the browser: every key lights up on an ANSI or ISO diagram and stays marked once tested, with the most keys held at once for rollover and ghosting, presses that come too fast for a worn switch (chatter), the key repeat delay and rate, and an event log. Works with any language layout. Nothing you type is stored or sent.",
+      "tags": ["keyboard test", "key tester", "n-key rollover", "nkro", "ghosting", "key chatter", "stuck key", "mechanical keyboard", "keyboard"],
+      "related": ["keyboard-event", "mouse-test", "typing-test", "gamepad-tester"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8\"/></svg>",
+      "added": "1.20.0"
+    },
+    {
       "slug": "keyboard-event",
       "name": "Keyboard Event Inspector",
       "cat": "devtools",
       "desc": "Press any key to see its key, code, keyCode, location and modifiers, with a condition to copy.",
       "meta": "See what the browser reports for every key press: event.key, event.code, keyCode, which, location, modifiers, repeat and IME composition, with a log of keydown and keyup events and a ready-made condition for your keydown handler. Runs in your browser.",
       "tags": ["keyboard", "keydown", "keycode", "event.key", "event.code", "shortcut", "javascript"],
-      "related": ["unicode-inspector", "regex-tester", "code-beautifier", "ascii"],
+      "related": ["keyboard-test", "unicode-inspector", "regex-tester", "code-beautifier"],
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/><path d=\"M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10\"/></svg>",
       "added": "1.16.0"
     },
@@ -477,7 +488,7 @@
       "desc": "Test a game controller: every button, trigger and stick, stick drift and vibration.",
       "meta": "Test a game controller in the browser: see every button and analog trigger light up on a diagram, track which buttons you have tested, plot both sticks with their drift and range, try a dead zone, test vibration and read the raw Gamepad API values and an event log. Works with USB and Bluetooth controllers; nothing is uploaded.",
       "tags": ["gamepad", "controller", "joystick", "gamepad test", "stick drift", "dead zone", "vibration", "gamepad api"],
-      "related": ["mouse-test", "keyboard-event", "screen-test", "typing-test"],
+      "related": ["keyboard-test", "mouse-test", "touch-test", "screen-test"],
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M7 7h10a5 5 0 0 1 4.9 4l.9 5a2.5 2.5 0 0 1-4.3 2.2L16 16H8l-2.5 2.2A2.5 2.5 0 0 1 1.2 16l.9-5A5 5 0 0 1 7 7z\"/><path d=\"M7 10v4M5 12h4M15.5 11h.01M18 13h.01\"/></svg>",
       "added": "1.18.0"
     },
@@ -488,7 +499,7 @@
       "desc": "Test a mouse: every button, double-click faults, the scroll wheel and polling rate.",
       "meta": "Test your mouse in the browser: see the left, right, middle, back and forward buttons light up, catch a worn switch that double-clicks on its own, check the scroll wheel for steps that jump the wrong way, and measure the polling rate and your clicks per second, with an event log. Nothing is uploaded.",
       "tags": ["mouse test", "double click test", "mouse polling rate", "click test", "cps", "scroll wheel test", "mouse buttons"],
-      "related": ["keyboard-event", "gamepad-tester", "screen-test", "typing-test"],
+      "related": ["keyboard-test", "touch-test", "gamepad-tester", "screen-test"],
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"7\"/><path d=\"M12 6v4\"/></svg>",
       "added": "1.19.0"
     },
@@ -1136,13 +1147,24 @@
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><line x1=\"12\" y1=\"5\" x2=\"12\" y2=\"19\"/><line x1=\"5\" y1=\"12\" x2=\"19\" y2=\"12\"/></svg>"
     },
     {
+      "slug": "device-info",
+      "name": "Browser and Device Info",
+      "cat": "web",
+      "desc": "See what your browser and device report: GPU, video and image formats, storage, network and web features.",
+      "meta": "See everything your browser tells a web page, in one report: browser and version, operating system, processor cores, memory, screen and colour gamut, graphics card (WebGL and WebGPU), storage quota, connection, which video (H.264, HEVC, VP9, AV1), audio and image formats (WebP, AVIF, JPEG XL, HEIC) it can play or show, which formats it can record, and which web features it supports. Copy or download the report for a support request. Asks for no permission; nothing is sent.",
+      "tags": ["browser info", "device info", "what is my browser", "system info", "gpu info", "webgl", "codec support", "avif support", "browser features", "support report"],
+      "related": ["user-agent", "screen-test", "http-header-analyzer", "keyboard-test"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M8 20h8M12 16v4M12 8v.01M12 11v2\"/></svg>",
+      "added": "1.20.0"
+    },
+    {
       "slug": "user-agent",
       "name": "User Agent Parser",
       "cat": "web",
       "desc": "Parse User-Agent strings to extract browser, OS, device and engine info.",
       "meta": "Decode and analyse any User-Agent string to identify browser, OS, engine and device type.",
       "tags": ["user agent", "browser", "os", "device", "parse"],
-      "related": ["http-header-analyzer", "url-parser", "curl-builder", "http-status"],
+      "related": ["device-info", "http-header-analyzer", "url-parser", "curl-builder"],
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"5\" y=\"2\" width=\"14\" height=\"20\" rx=\"2\" ry=\"2\"/><line x1=\"12\" y1=\"18\" x2=\"12.01\" y2=\"18\"/></svg>"
     },
     {
@@ -1248,7 +1270,7 @@
       "desc": "Check a display: dead pixels, banding, black levels, sharpness and refresh rate.",
       "meta": "Test your monitor or phone screen in the browser: full-screen solid colours for dead and stuck pixels and backlight bleed, gradients for banding, black and white level steps, a geometry grid, one-pixel sharpness lines and a moving block for ghosting, with the measured refresh rate, resolution, pixel ratio, colour gamut and HDR support. Nothing is uploaded.",
       "tags": ["screen test", "monitor test", "dead pixel", "stuck pixel", "refresh rate", "hz", "backlight bleed", "banding", "display"],
-      "related": ["camera-test", "color-blindness", "aspect-ratio", "image-dimensions"],
+      "related": ["touch-test", "camera-test", "color-blindness", "device-info"],
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"2\" y=\"3\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M8 21h8M12 17v4\"/></svg>",
       "added": "1.19.0"
     },
@@ -1262,6 +1284,17 @@
       "related": ["microphone-test", "camera-test", "screen-test", "mouse-test"],
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M11 5 6 9H2v6h4l5 4V5z\"/><path d=\"M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14\"/></svg>",
       "added": "1.19.0"
+    },
+    {
+      "slug": "touch-test",
+      "name": "Touch Screen Test",
+      "cat": "media",
+      "desc": "Check a touch screen or pen: multi-touch points, dead zones, report rate, pressure and tilt.",
+      "meta": "Test a phone, tablet or laptop touch screen in the browser: every finger draws in its own colour with the number of touch points at once and the number the device supports, a coverage grid shows dead zones that do not respond, and the report rate is measured. A pen also shows its pressure and tilt. Works full screen. Nothing is recorded or sent.",
+      "tags": ["touch screen test", "touchscreen", "multi-touch", "dead zone", "digitizer", "stylus", "pen pressure", "tablet", "touch"],
+      "related": ["screen-test", "mouse-test", "keyboard-test", "camera-test"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 11V5a2 2 0 0 1 4 0v5\"/><path d=\"M13 10V9a2 2 0 0 1 4 0v2\"/><path d=\"M17 11a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-1a7 7 0 0 1-5.6-2.8L4 16a2 2 0 0 1 3-2.6L9 15\"/></svg>",
+      "added": "1.20.0"
     },
     {
       "slug": "svg-optimizer",

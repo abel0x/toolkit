@@ -7,6 +7,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Remove": "Kaldır",
     "Generator": "Oluşturucu",
     "Robots": "Robotlar",
+    "Delay": "Gecikme",
     "Allow rule": "İzin kuralı",
     "Disallow rule": "Engelleme kuralı",
     "Remove rule": "Kuralı kaldır"

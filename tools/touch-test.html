@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Test a phone, tablet or laptop touch screen in the browser: every finger draws in its own colour with the number of touch points at once and the number the device supports, a coverage grid shows dead zones that do not respond, and the report rate is measured. A pen also shows its pressure and tilt. Works full screen. Nothing is recorded or sent." />
+  <link rel="canonical" href="https://abel0x.github.io/toolkit/tools/touch-test.html" />
+  <link rel="alternate" hreflang="en" href="https://abel0x.github.io/toolkit/tools/touch-test.html" />
+  <link rel="alternate" hreflang="tr" href="https://abel0x.github.io/toolkit/tr/tools/touch-test.html" />
+  <link rel="alternate" hreflang="x-default" href="https://abel0x.github.io/toolkit/tools/touch-test.html" />
+  <script src="../assets/js/core/language-redirect.js?v=97bdab5774d9"></script>
+  <meta property="og:title" content="Touch Screen Test | Toolkit" />
+  <meta property="og:description" content="Test a phone, tablet or laptop touch screen in the browser: every finger draws in its own colour with the number of touch points at once and the number the device supports, a coverage grid shows dead zones that do not respond, and the report rate is measured. A pen also shows its pressure and tilt. Works full screen. Nothing is recorded or sent." />
+  <meta property="og:url" content="https://abel0x.github.io/toolkit/tools/touch-test.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Toolkit" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="tr_TR" />
+  <meta property="og:image" content="https://abel0x.github.io/toolkit/assets/images/og-en.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Toolkit: everyday developer utilities, without the backend." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Touch Screen Test | Toolkit" />
+  <meta name="twitter:description" content="Test a phone, tablet or laptop touch screen in the browser: every finger draws in its own colour with the number of touch points at once and the number the device supports, a coverage grid shows dead zones that do not respond, and the report rate is measured. A pen also shows its pressure and tilt. Works full screen. Nothing is recorded or sent." />
+  <meta name="twitter:image" content="https://abel0x.github.io/toolkit/assets/images/og-en.png" />
+  <meta name="twitter:image:alt" content="Toolkit: everyday developer utilities, without the backend." />
+  <title>Touch Screen Test | Toolkit</title>
+  <script src="../assets/js/core/theme.js?v=97bdab5774d9"></script>
+  <link rel="stylesheet" href="../assets/css/core.css?v=97bdab5774d9" />
+  <link rel="stylesheet" href="../assets/css/components.css?v=97bdab5774d9" />
+  <link rel="stylesheet" href="../assets/css/compatibility.css?v=97bdab5774d9" />
+  <link rel="stylesheet" href="../assets/css/pages/tool.css?v=97bdab5774d9" />
+  <link rel="stylesheet" href="../assets/css/inline-styles.css?v=97bdab5774d9" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png" />
+  <link rel="apple-touch-icon" href="../assets/images/favicon-256.png" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Touch Screen Test", "url": "https://abel0x.github.io/toolkit/tools/touch-test.html", "description": "Test a phone, tablet or laptop touch screen in the browser: every finger draws in its own colour with the number of touch points at once and the number the device supports, a coverage grid shows dead zones that do not respond, and the report rate is measured. A pen also shows its pressure and tilt. Works full screen. Nothing is recorded or sent.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "browserRequirements": "Requires a modern browser with JavaScript enabled.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Toolkit", "url": "https://abel0x.github.io/toolkit/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Toolkit", "item": "https://abel0x.github.io/toolkit/"}, {"@type": "ListItem", "position": 2, "name": "Touch Screen Test", "item": "https://abel0x.github.io/toolkit/tools/touch-test.html"}]}]}</script>
+</head>
+<body>
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- NAV:START -->
+<nav class="navbar" id="navbar" aria-label="Main navigation">
+  <div class="nav-container">
+    <a href="../index.html" class="nav-brand" aria-label="Toolkit home">
+      <span class="brand-icon" aria-hidden="true">
+        <img src="../assets/images/logo.png" width="36" height="36" alt="" />
+      </span>
+      <span class="brand-name">Toolkit</span>
+    </a>
+    <div class="nav-actions">
+      <a href="../license/index.html" class="nav-license-link" aria-label="View project license" title="View project license">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3.75h8.25L18 7.5v12.75H6z" />
+          <path d="M14.25 3.75V7.5H18M9 12h6M9 15.5h6" />
+        </svg>
+      </a>
+      <button type="button" class="nav-theme-toggle" id="themeToggle" aria-label="Theme: Graphite" title="Theme: Graphite">
+        <svg class="nav-theme-icon nav-theme-icon--graphite" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 14.5L6.5 7l6-3.5 6.5 3 1.5 7.5-5 6H8.5z" />
+          <path d="M6.5 7l5.5 4 6.5-4.5M12 11l2.5 9.5M12 11l-8 3.5" />
+        </svg>
+        <svg class="nav-theme-icon nav-theme-icon--midnight" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+<!-- NAV:END -->
+
+  <main class="tool-page-main">
+    <div class="container">
+      <nav class="tool-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">← All Tools</a><span class="tool-breadcrumb-sep">/</span><a href="../index.html#category-media">Media</a><span class="tool-breadcrumb-sep">/</span><span aria-current="page">Touch Screen Test</span></nav>
+    </div>
+
+    <section class="section" id="touch-test" aria-labelledby="touchTestHeading">
+      <div class="container">
+        <!-- TOOL-HEADER:START -->
+        <div class="tool-header reveal">
+          <div class="tool-header__text">
+            <div class="tool-header__title"><span class="tool-header__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5a2 2 0 0 1 4 0v5"/><path d="M13 10V9a2 2 0 0 1 4 0v2"/><path d="M17 11a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-1a7 7 0 0 1-5.6-2.8L4 16a2 2 0 0 1 3-2.6L9 15"/></svg></span><h1 class="section-title" id="touchTestHeading">Touch Screen Test</h1></div>
+            <p class="section-desc">Check a touch screen or pen: multi-touch points, dead zones, report rate, pressure and tilt.</p>
+          </div>
+        </div>
+        <!-- TOOL-HEADER:END -->
+        <div class="card glass reveal" role="region" aria-label="Touch Screen Test Tool">
+          <div class="ts-top">
+            <fieldset class="dt-options ts-modes">
+              <legend class="form-label">Mode</legend>
+              <label class="form-check"><input type="radio" name="tsMode" value="draw" checked> Free drawing</label>
+              <label class="form-check"><input type="radio" name="tsMode" value="grid"> Coverage grid</label>
+            </fieldset>
+            <div class="ts-actions">
+              <button type="button" class="btn btn--secondary" id="tsFull">Full screen</button>
+              <button type="button" class="btn btn--ghost" id="tsClear">Clear</button>
+            </div>
+          </div>
+          <div class="ts-stage" id="tsStage" role="img" aria-label="Touch test area: touch or draw here">
+            <canvas class="ts-canvas" id="tsTrail"></canvas>
+            <canvas class="ts-canvas" id="tsLive"></canvas>
+            <p class="dt-placeholder ts-placeholder" id="tsPlaceholder">Touch here with one or more fingers, or draw with a pen or the mouse.</p>
+            <button type="button" class="btn btn--secondary btn--sm ts-exit" id="tsExit">Exit full screen</button>
+          </div>
+          <div class="dt-readouts ts-readouts">
+            <div class="dt-readout"><span class="dt-readout__label">Touch points now</span><strong id="tsNow" data-i18n-skip>0</strong><small class="mo-sub" id="tsMost" data-i18n-skip></small></div>
+            <div class="dt-readout"><span class="dt-readout__label">Device supports</span><strong id="tsSupported" data-i18n-skip>-</strong><small class="mo-sub" id="tsSupportedSub" data-i18n-skip></small></div>
+            <div class="dt-readout"><span class="dt-readout__label">Report rate</span><strong id="tsRate" data-i18n-skip>-</strong><small class="mo-sub" id="tsRateSub" data-i18n-skip></small></div>
+            <div class="dt-readout"><span class="dt-readout__label">Coverage</span><strong id="tsCoverage" data-i18n-skip>-</strong><small class="mo-sub" id="tsCoverageSub" data-i18n-skip></small></div>
+          </div>
+          <dl class="dt-stats ts-stats" id="tsStats" aria-label="Last input" data-i18n-skip></dl>
+          <p class="sr-only" id="tsAnnounce" aria-live="polite"></p>
+          <p class="ctz-source">Every finger gets its own colour and number, so you can see how many touches the screen follows at once and whether one jumps or drops out. Slide a finger slowly from edge to edge: a broken or jagged line, or a cell of the coverage grid that stays empty, points to a dead zone. The report rate is measured while one finger moves steadily; screens usually report 60 to 240 times a second. A pen also shows its pressure and tilt, and thicker lines mean more pressure. The coverage grid starts again when the screen is rotated or goes full screen. Nothing is recorded or sent.</p>
+        </div>
+        <!-- RELATED:START -->
+        <nav class="related-tools" aria-label="Related tools">
+          <span class="related-tools__label">Related</span>
+          <a class="related-tools__link" href="screen-test.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>Screen Test</a>
+          <a class="related-tools__link" href="mouse-test.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg></span>Mouse Test</a>
+          <a class="related-tools__link" href="keyboard-test.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8"/></svg></span>Keyboard Test</a>
+          <a class="related-tools__link" href="camera-test.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg></span>Camera Test</a>
+          <a class="related-tools__more" href="../index.html#category-media">All media tools<span aria-hidden="true"> →</span></a>
+        </nav>
+        <!-- RELATED:END -->
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="brand-name">Toolkit</span>
+          <p class="footer-tagline">Privacy-first developer utilities. Everything runs in your browser.</p>
+        </div>
+        <div class="footer-social">
+          <a href="https://github.com/abel0x" target="_blank" rel="noopener" class="social-link" aria-label="GitHub profile of abel0x">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            <span>abel0x</span>
+          </a>
+          <a href="https://buymeacoffee.com/abel0x" target="_blank" rel="noopener" class="social-link social-link--coffee" aria-label="Buy me a coffee">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            <span>Buy me a coffee</span>
+          </a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 Toolkit. No data leaves your device. <a class="footer-privacy" href="../privacy/index.html">Privacy</a></p>
+        <p class="footer-tech">148 tools · HTML · CSS · Vanilla JS · Web Crypto API</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/core/utils.js?v=97bdab5774d9" defer></script>
+  <script src="../assets/js/core/nav.js?v=97bdab5774d9" defer></script>
+  <script src="../assets/js/core/i18n.js?v=97bdab5774d9" defer></script>
+  <script src="../assets/js/core/command-palette.js?v=97bdab5774d9" defer></script>
+  <script src="../assets/js/tools/touch-test.js?v=97bdab5774d9" defer></script>
+</body>
+</html>

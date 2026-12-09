@@ -10,6 +10,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Editor": "Editör",
     ".mjs": ".mjs",
     ".pdf": ".pdf",
+    "at least": "en az",
     "pixels": "piksel",
     "standard": "standart",
     "Supported": "Destekleniyor",

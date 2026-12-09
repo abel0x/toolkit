@@ -22,6 +22,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "and code blocks": "ve kod blokları",
     "Blockquotes, tables, links and more": "Blok alıntılar, tablolar, bağlantılar ve daha fazlası",
     "Rendering is fully client-side. Nothing leaves your browser.": "Oluşturma tamamen istemci tarafındadır. Hiçbir şey tarayıcınızdan ayrılmaz.",
+    "Light": "Açık",
     "Restore": "Geri al",
     "NFKD": "NFKD"
   }))

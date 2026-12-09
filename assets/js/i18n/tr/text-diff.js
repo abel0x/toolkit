@@ -7,6 +7,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Checker": "Denetleyici",
     "Both fields are empty": "Her iki alan da boş.",
     "Words": "Kelimeler",
+    "cells": "hücre",
     "deleted": "silindi",
     "Both": "İkisi de",
     "Too many different lines to compare at once. Compare smaller parts.": "Bir seferde karşılaştırılamayacak kadar çok farklı satır var. Daha küçük parçaları karşılaştırın.",

@@ -8,6 +8,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Remove": "Kaldır",
     "From": "Başlangıç",
     "Parser": "Ayrıştırıcı",
+    "cells": "hücre",
     "Centre": "Orta",
     "Paste or type some data to import.": "Aktarmak için biraz veri yapıştırın ya da yazın.",
     "No rows were found in this text.": "Bu metinde satır bulunamadı.",

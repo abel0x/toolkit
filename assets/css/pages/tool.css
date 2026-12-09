@@ -1933,3 +1933,51 @@ html.st-open, html.st-open body { overflow: hidden; }
 .sp-presets { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.5rem; }
 .sp-note-inline { font-family: var(--font-mono); }
 @media (max-width: 600px) { .sp-stereo { grid-template-columns: 1fr 1fr; } .sp-stereo__buttons { grid-column: 1 / -1; grid-row: 2; } .sp-sweep { grid-template-columns: 1fr auto; } .sp-sweep__bar { grid-column: 1 / -1; } }
+
+/* Keyboard Test */
+.kb-settings { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem 1rem; margin-bottom: 1rem; }
+.kb-settings .form-group { flex: 1 1 10rem; margin: 0; }
+.kb-readouts { margin-bottom: 1rem; }
+.kb-area { display: grid; gap: 0.75rem; padding: 1rem; overflow-x: auto; border: 1px dashed var(--border); border-radius: var(--radius-md); background: rgb(var(--shade) / 0.35); cursor: pointer; user-select: none; -webkit-user-select: none; }
+.kb-area:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.kb-area--active { border-style: solid; border-color: var(--accent); cursor: default; }
+.kb-hint { margin: 0 0 0.5rem; text-align: center; font-size: 0.84rem; color: var(--text-muted); }
+.kb-hint--active { color: var(--text-secondary); }
+.kb-board { display: grid; grid-template-columns: repeat(var(--kb-cols, 90), minmax(0, 1fr)); grid-template-rows: repeat(var(--kb-rows, 26), minmax(0, 1fr)); aspect-ratio: var(--kb-ratio, 22.5 / 6.5); min-width: calc(var(--kb-cols, 90) * 0.5rem); }
+.kb-key { display: flex; align-items: center; justify-content: center; min-width: 0; margin: 2px; padding: 0 0.2rem; overflow: hidden; border: 1px solid rgb(var(--tint) / 0.3); border-radius: 5px; background: var(--bg-surface); color: var(--text-muted); font: 500 0.68rem/1.1 var(--font-mono); font-variant-ligatures: none; text-align: center; white-space: nowrap; transition: background-color 60ms linear, border-color 60ms linear; }
+.kb-key--small { font-size: 0.55rem; letter-spacing: -0.02em; }
+.kb-key--done { border-color: var(--green); box-shadow: inset 0 -2px 0 var(--green); color: var(--text-primary); }
+.kb-key--fault { border-color: var(--red); box-shadow: inset 0 -2px 0 var(--red); }
+.kb-key--on { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
+.kb-other-wrap { margin-top: 1rem; }
+.kb-other-wrap[hidden] { display: none; }
+.kb-other { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.kb-chip { padding: 0.2rem 0.6rem; border: 1px solid var(--green); border-radius: 999px; font: 0.78rem var(--font-mono); color: var(--text-primary); }
+.kb-chip--on { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
+@media (max-width: 640px) { .kb-readouts { grid-template-columns: 1fr; } }
+
+/* Touch Screen Test */
+.ts-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.5rem 1rem; }
+.ts-modes { margin: 0; }
+.ts-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+.ts-actions [hidden] { display: none; }
+.ts-stage { position: relative; height: 60vh; min-height: 20rem; overflow: hidden; border: 1px dashed var(--border); border-radius: var(--radius-md); background: rgb(var(--shade) / 0.35); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
+.ts-stage:fullscreen { height: 100%; border: 0; border-radius: 0; background: var(--bg-base); }
+.ts-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ts-placeholder { position: absolute; inset: 0; display: grid; place-items: center; margin: auto; pointer-events: none; }
+.ts-exit { position: absolute; top: 0.75rem; right: 0.75rem; display: none; }
+.ts-stage:fullscreen .ts-exit { display: inline-flex; }
+.ts-readouts { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 1rem; }
+.ts-stats { margin-top: 0.75rem; }
+@media (max-width: 640px) { .ts-readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ts-stage { height: 55vh; } }
+
+/* Browser and Device Info */
+.di-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-bottom: 0.5rem; }
+.di-summary { margin: 0; font: 600 0.95rem var(--font-mono); color: var(--text-primary); overflow-wrap: anywhere; }
+.di-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.di-section { margin-top: 1.25rem; }
+.di-heading { margin: 0 0 0.5rem; }
+.di-section .dt-stat { border-left-width: 3px; }
+.di-section .di-yes { border-left-color: var(--green); }
+.di-section .di-no { border-left-color: rgb(var(--tint) / 0.2); }
+.di-section .di-no dd { color: var(--text-muted); }

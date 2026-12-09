@@ -12,6 +12,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Keywords": "Anahtar Kelimeler",
     "Minimum": "Asgari",
     "Maximum": "Maksimum",
+    "at least": "en az",
     "Column": "Sütun",
     "Items": "Öğeler",
     "JSON Schema": "JSON Schema",

@@ -7,6 +7,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "CSV needs at least a header and one data row.": "CSV için en az bir başlık ve bir veri satırı gerekir.",
     "Converted to JSON!": "JSON’a dönüştürüldü!",
     "Please enter CSV.": "Lütfen CSV girin.",
+    "at least": "en az",
     "Quotes": "Alıntılar"
   }))
 });

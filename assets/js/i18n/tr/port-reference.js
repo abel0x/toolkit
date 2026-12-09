@@ -7,6 +7,8 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Servers": "Sunucu",
     "Next": "İleri",
     "Reference": "Referans",
+    "Blocked": "Engellendi",
+    "cells": "hücre",
     "Red": "Kırmızı",
     "Screen": "Ekran",
     "standard": "standart",

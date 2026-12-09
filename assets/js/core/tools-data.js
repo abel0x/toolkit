@@ -377,6 +377,15 @@ const TOOLS_DATA = [
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M14.5 3v4.5H19"/><path d="M9 12h3M9 16h2"/><path d="M14 13l4 4M18 13l-4 4"/></svg>',
   },
   {
+    name: 'Keyboard Test',
+    slug: 'keyboard-test',
+    cat: 'devtools',
+    catLabel: 'Dev Tools',
+    desc: 'Check a keyboard: every key on a diagram, rollover and ghosting, chatter and key repeat.',
+    tags: ['keyboard test', 'key tester', 'n-key rollover', 'nkro', 'ghosting', 'key chatter', 'stuck key', 'mechanical keyboard', 'keyboard'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8"/></svg>',
+  },
+  {
     name: 'Keyboard Event Inspector',
     slug: 'keyboard-event',
     cat: 'devtools',
@@ -935,6 +944,15 @@ const TOOLS_DATA = [
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
   },
   {
+    name: 'Browser and Device Info',
+    slug: 'device-info',
+    cat: 'web',
+    catLabel: 'Web Utils',
+    desc: 'See what your browser and device report: GPU, video and image formats, storage, network and web features.',
+    tags: ['browser info', 'device info', 'what is my browser', 'system info', 'gpu info', 'webgl', 'codec support', 'avif support', 'browser features', 'support report'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 8v.01M12 11v2"/></svg>',
+  },
+  {
     name: 'User Agent Parser',
     slug: 'user-agent',
     cat: 'web',
@@ -1041,6 +1059,15 @@ const TOOLS_DATA = [
     desc: 'Test speakers and headphones: left and right, phase, a frequency sweep and a tone generator.',
     tags: ['speaker test', 'headphone test', 'left right audio test', 'stereo test', 'tone generator', 'frequency sweep', 'hearing test', 'phase test'],
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
+  },
+  {
+    name: 'Touch Screen Test',
+    slug: 'touch-test',
+    cat: 'media',
+    catLabel: 'Media',
+    desc: 'Check a touch screen or pen: multi-touch points, dead zones, report rate, pressure and tilt.',
+    tags: ['touch screen test', 'touchscreen', 'multi-touch', 'dead zone', 'digitizer', 'stylus', 'pen pressure', 'tablet', 'touch'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5a2 2 0 0 1 4 0v5"/><path d="M13 10V9a2 2 0 0 1 4 0v2"/><path d="M17 11a2 2 0 0 1 4 0v3a8 8 0 0 1-8 8h-1a7 7 0 0 1-5.6-2.8L4 16a2 2 0 0 1 3-2.6L9 15"/></svg>',
   },
   {
     name: 'SVG Optimizer',

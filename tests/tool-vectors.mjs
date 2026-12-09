@@ -746,6 +746,133 @@ await withFirefox(async (page) => {
       ['one sound at a time', alternating, ['Play tone', 'Stop', true, false]], ['stopped', stopped, ['Play left, then right', 'Sound stopped.', 0]],
       ['low A', low, ['27.5', 'A0']], ['volume', volume, '-35 dB']];`);
 
+  await check('keyboard-test', `
+    const K = window.ToolkitKeyboardTest;
+    const area = $('#kbArea');
+    area.focus();
+    const key = (type, code, name, extra = {}) => area.dispatchEvent(new KeyboardEvent(type, { code, key: name, bubbles: true, cancelable: true, ...extra }));
+    $('#kbForm').value = 'ansi'; $('#kbForm').dispatchEvent(new Event('change'));
+    const total = text('#kbTested');
+    key('keydown', 'KeyA', 'a');
+    const lit = $('[data-code="KeyA"]').classList.contains('kb-key--on');
+    key('keydown', 'KeyS', 's'); key('keydown', 'KeyD', 'd');
+    const held = [text('#kbHeld'), text('#kbHeldSub')];
+    key('keyup', 'KeyA', 'a'); key('keyup', 'KeyS', 's'); key('keyup', 'KeyD', 'd');
+    const released = [$('[data-code="KeyA"]').classList.contains('kb-key--on'), $('[data-code="KeyA"]').classList.contains('kb-key--done'), text('#kbHeldSub'), text('#kbTested')];
+    await wait(60);
+    key('keydown', 'KeyA', 'a'); key('keyup', 'KeyA', 'a');
+    const calm = $('#kbAlert').hidden;
+    key('keydown', 'KeyA', 'a'); key('keyup', 'KeyA', 'a');
+    const chatter = [$('#kbAlert').hidden, text('#kbAlert').startsWith('Possible key chatter: A (KeyA), '), $('[data-code="KeyA"]').classList.contains('kb-key--fault')];
+    key('keydown', 'KeyF', 'f'); await wait(40);
+    for (let n = 0; n < 4; n += 1) { key('keydown', 'KeyF', 'f', { repeat: true }); await wait(30); }
+    key('keyup', 'KeyF', 'f');
+    const repeat = [/^\\d+(\\.\\d)? per second$/.test(text('#kbRepeat')), /^Delay: \\d+ ms$/.test(text('#kbRepeatSub')), text('#kbHeld')];
+    key('keydown', 'Quote', 'i'); key('keyup', 'Quote', 'i');
+    const learned = $('[data-code="Quote"]').textContent;
+    key('keydown', 'IntlBackslash', '<'); key('keyup', 'IntlBackslash', '<');
+    const iso = [$('#kbForm').value, $('[data-code="IntlBackslash"]')?.classList.contains('kb-key--done'), $('[data-code="Quote"]').textContent, text('#kbTested')];
+    key('keydown', 'F13', 'F13'); key('keyup', 'F13', 'F13');
+    const other = [$('#kbOtherWrap').hidden, text('#kbOther')];
+    const log = [...$('#kbLog').rows].slice(0, 2).map((row) => row.cells[1].textContent);
+    key('keydown', 'Escape', 'Escape'); key('keyup', 'Escape', 'Escape');
+    const stayed = document.activeElement === area;
+    key('keydown', 'Escape', 'Escape');
+    const left = document.activeElement === $('#kbForm');
+    $('#kbSize').value = 'tkl'; $('#kbSize').dispatchEvent(new Event('change'));
+    const tkl = [text('#kbTested'), Boolean($('[data-code="Numpad5"]'))];
+    click('#kbReset');
+    const reset = [text('#kbTested'), $('#kbLogWrap').hidden, $('#kbAlert').hidden, $('#kbOtherWrap').hidden];
+    const overlap = (board) => {
+      const keys = board.keys;
+      for (let i = 0; i < keys.length; i += 1) for (let j = i + 1; j < keys.length; j += 1) {
+        const a = keys[i]; const b = keys[j];
+        if (a.x < b.x + b.w - 1e-9 && b.x < a.x + a.w - 1e-9 && a.y < b.y + b.h - 1e-9 && b.y < a.y + a.h - 1e-9) return a.code + '/' + b.code;
+      }
+      return keys.every((k) => k.x >= 0 && k.y >= 0 && k.x + k.w <= board.width + 1e-9 && k.y + k.h <= board.height + 1e-9) ? '' : 'outside';
+    };
+    const codes = (form, size) => new Set(K.layout(form, size).keys.map((k) => k.code)).size;
+    return [['empty board', total, '0 / 104'], ['held key lit', lit, true], ['three held', held, ['3', 'Held now: 3']],
+      ['released', released, [false, true, 'Held now: 0', '3 / 104']], ['a calm second press', calm, true],
+      ['chatter', chatter, [false, true, true]], ['key repeat', repeat, [true, true, '3']],
+      ['label learned from the key', learned, 'I'], ['ISO key switches the layout', iso, ['iso', true, 'I', '6 / 105']],
+      ['key not on the board', other, [false, 'F13']], ['log', log, ['Released: F13', 'Pressed: F13']],
+      ['one Esc is a key', stayed, true], ['two Esc leave', left, true], ['tenkeyless', tkl, ['7 / 88', false]],
+      ['reset', reset, ['0 / 88', true, true, true]],
+      ['key counts', [K.layout('ansi', 'full').keys.length, K.layout('ansi', 'tkl').keys.length, K.layout('iso', 'full').keys.length, K.layout('iso', 'tkl').keys.length], [104, 87, 105, 88]],
+      ['unique codes', [codes('ansi', 'full'), codes('iso', 'full')], [104, 105]],
+      ['no overlaps', [overlap(K.layout('ansi', 'full')), overlap(K.layout('iso', 'full')), overlap(K.layout('ansi', 'tkl'))], ['', '', '']],
+      ['Mac labels', K.layout('ansi', 'full', 'mac').keys.filter((k) => /^(Meta|Alt)Left$/.test(k.code)).map((k) => k.label), ['⌘', '⌥']],
+      ['default layout', [K.defaultForm('tr-TR'), K.defaultForm('en-US'), K.defaultForm('en-GB'), K.defaultForm('de'), K.defaultForm('ja-JP'), K.defaultForm('pt-BR')], ['iso', 'ansi', 'iso', 'iso', 'ansi', 'iso']],
+      ['labels', [K.keyLabel('ı', 'tr'), K.keyLabel('i', 'tr'), K.keyLabel('ß', 'de'), K.keyLabel('Dead'), K.keyLabel(' '), K.keyLabel('ö')], ['I', 'İ', 'ß', '', '', 'Ö']],
+      ['repeat stats', K.repeatStats([500, 520], [33, 34, 33, 5000]), { delay: 510, rate: 1000 / 33 }]];`);
+
+  await check('touch-test', `
+    const T = window.ToolkitTouchTest;
+    const stage = $('#tsStage');
+    const box = stage.getBoundingClientRect();
+    const fire = (type, id, x, y, extra = {}) => stage.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', isPrimary: id === 1, clientX: box.left + x, clientY: box.top + y, bubbles: true, cancelable: true, width: 20, height: 24, pressure: 0.5, ...extra }));
+    const idle = [$('#tsPlaceholder').hidden, text('#tsNow'), text('#tsCoverage')];
+    fire('pointerdown', 1, 50, 50); fire('pointerdown', 2, 150, 80); fire('pointerdown', 3, 250, 120);
+    const three = [text('#tsNow'), text('#tsMost'), $('#tsPlaceholder').hidden];
+    fire('pointerup', 3, 250, 120);
+    const two = [text('#tsNow'), text('#tsMost')];
+    await wait(150);
+    const stats = Object.fromEntries([...document.querySelectorAll('#tsStats .dt-stat')].map((group) => [group.firstChild.textContent, group.lastChild.textContent]));
+    fire('pointerup', 1, 50, 50); fire('pointerup', 2, 150, 80);
+    const grid = document.querySelector('input[name="tsMode"][value="grid"]');
+    grid.checked = true; grid.dispatchEvent(new Event('change', { bubbles: true }));
+    click('#tsClear');
+    const { cols, rows } = T.gridSize(box.width, box.height);
+    const middle = box.height / 2;
+    fire('pointerdown', 4, 1, middle); fire('pointermove', 4, box.width - 1, middle); fire('pointerup', 4, box.width - 1, middle);
+    const row = [text('#tsCoverageSub'), text('#tsCoverage')];
+    fire('pointerdown', 9, 10, 10, { pointerType: 'pen', pressure: 0.75, tiltX: 10, tiltY: -5, width: 1, height: 1 });
+    await wait(150);
+    const pen = Object.fromEntries([...document.querySelectorAll('#tsStats .dt-stat')].map((group) => [group.firstChild.textContent, group.lastChild.textContent]));
+    fire('pointerup', 9, 10, 10, { pointerType: 'pen' });
+    click('#tsClear');
+    const cleared = [text('#tsCoverage'), text('#tsNow')];
+    return [['idle', idle, [false, '0', '0%']], ['three fingers', three, ['3', 'Most at once: 3', true]], ['one lifted', two, ['2', 'Most at once: 3']],
+      ['finger details', [stats['Last input'], stats['Pressure'], stats['Contact size'], stats['Tilt']], ['Finger', '50%', '20 × 24 px', '-']],
+      ['a swipe fills one row', row, [cols + ' / ' + (cols * rows) + ' cells', Math.round(100 / rows) + '%']],
+      ['pen', [pen['Last input'], pen['Pressure'], pen['Tilt'], pen['Contact size']], ['Pen', '75%', 'X 10° · Y -5°', 'Not reported']],
+      ['cleared', cleared, ['0%', '0']],
+      ['device supports', text('#tsSupported'), String(navigator.maxTouchPoints || 0)],
+      ['grid size', [T.gridSize(480, 320), T.gridSize(100, 100)], [{ cols: 10, rows: 7 }, { cols: 4, rows: 4 }]],
+      ['cell index', [T.cellIndex(0, 0, 480, 320, 10, 7), T.cellIndex(479, 319, 480, 320, 10, 7), T.cellIndex(480, 320, 480, 320, 10, 7), T.cellIndex(-1, 5, 480, 320, 10, 7), T.cellIndex(250, 100, 480, 320, 10, 7)], [0, 69, 69, -1, 25]],
+      ['cells along a stroke', [T.cellsAlong(0, 10, 479, 10, 480, 320, 10, 7).length, T.cellsAlong(5, 5, 475, 315, 480, 320, 10, 7).includes(69), T.cellsAlong(5, 5, 5, 5, 480, 320, 10, 7)], [10, true, [0]]],
+      ['report rate', [Math.round(T.rateFromTimes(Array.from({ length: 30 }, (_, i) => i * 1000 / 120))), T.rateFromTimes([0, 8, 16])], [120, 0]]];`);
+
+  await check('device-info', `
+    const D = window.ToolkitDeviceInfo;
+    for (let n = 0; n < 40 && $('#diCopy').disabled; n += 1) await wait(100);
+    const sections = [...document.querySelectorAll('.di-section h2')].map((heading) => heading.textContent);
+    const value = (label) => [...document.querySelectorAll('#diSections .dt-stat')].find((group) => group.firstChild.textContent === label)?.lastChild.textContent;
+    const pending = [...document.querySelectorAll('#diSections dd')].filter((item) => item.textContent === 'Checking…').length;
+    let copied = '';
+    const copy = window.copyToClipboard;
+    window.copyToClipboard = (body) => { copied = body; };
+    click('#diCopy');
+    window.copyToClipboard = copy;
+    return [['sections', sections, ['Browser', 'System', 'Display', 'Graphics', 'Storage', 'Network', 'Video formats it can play', 'Audio formats it can play', 'Image formats it can show', 'Formats it can record', 'Web features']],
+      ['every answer arrived', [pending, $('#diCopy').disabled, $('#diDownload').disabled], [0, false, false]],
+      ['user agent', value('User agent') === navigator.userAgent, true],
+      ['formats every browser has', [value('WebP'), value('WAV'), value('Web Workers'), value('WebAssembly')], ['Yes', 'Yes', 'Yes', 'Yes']],
+      ['yes and no marked', [document.querySelector('#diSections .di-yes') !== null, [...document.querySelectorAll('#diSections .di-yes dd')].every((item) => item.textContent.startsWith('Yes'))], [true, true]],
+      ['report', [copied.startsWith('Device report · '), copied.includes('\\nBrowser\\n  Browser: '), copied.includes('\\n  WebP: Yes\\n')], [true, true, true]],
+      ['Chrome on Windows', D.parseUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'), { browser: 'Chrome', version: '131.0.0.0', engine: 'Blink', os: 'Windows 10 or 11' }],
+      ['Edge', D.parseUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.2903.86'), { browser: 'Edge', version: '131.0.2903.86', engine: 'Blink', os: 'Windows 10 or 11' }],
+      ['Firefox on Linux', D.parseUserAgent('Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0'), { browser: 'Firefox', version: '133.0', engine: 'Gecko', os: 'Linux' }],
+      ['Safari on iPhone', D.parseUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1'), { browser: 'Safari', version: '18.1', engine: 'WebKit', os: 'iOS 18.1' }],
+      ['Chrome on iPhone is WebKit', D.parseUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1'), { browser: 'Chrome', version: '131.0.6778.73', engine: 'WebKit', os: 'iOS 17.4' }],
+      ['Samsung Internet', D.parseUserAgent('Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0.0.0 Mobile Safari/537.36'), { browser: 'Samsung Internet', version: '26.0', engine: 'Blink', os: 'Android 14' }],
+      ['Safari on a Mac', D.parseUserAgent('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15'), { browser: 'Safari', version: '18.1', engine: 'WebKit', os: 'macOS' }],
+      ['unknown', D.parseUserAgent('curl/8.5.0'), { browser: '', version: '', engine: '', os: '' }],
+      ['Windows from client hints', [D.windowsName('15.0.0'), D.windowsName('13.0.0'), D.windowsName('10.0.0'), D.windowsName('0.3.0'), D.windowsName('')], ['Windows 11', 'Windows 11', 'Windows 10', 'Windows 7, 8 or 8.1', 'Windows']],
+      ['bytes', [D.formatBytes(0), D.formatBytes(1536), D.formatBytes(10 * 1024 ** 3), D.formatBytes(300 * 1024 ** 2), D.formatBytes(-1)], ['0 B', '1.5 KB', '10 GB', '300 MB', '']],
+      ['report text', D.reportText([{ name: 'A', items: [['x', '1'], ['y', '2']] }, { name: 'B', items: [] }], 'T'), 'T\\n\\nA\\n  x: 1\\n  y: 2\\n\\nB\\n']];`);
+
   await check('semver-calculator', `
     set('#svRange', '^0.2.3'); set('#svVersions', '0.2.3\\n0.2.9\\n0.3.0\\n0.2.4-beta.1\\nnope'); await wait(100);
     const rows = [...document.querySelectorAll('#svResults tr')].map((row) => row.cells[0].textContent + '=' + row.cells[1].textContent);

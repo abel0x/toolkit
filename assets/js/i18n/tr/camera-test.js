@@ -11,6 +11,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "image/png": "resim/png",
     "Megapixels": "Megapiksel",
     "video": "video",
+    "Report": "Rapor",
     "The camera was not started because the tab was hidden while the browser asked. Press Start camera to try again.": "Tarayıcı izin isterken sekme gizlendiği için kamera başlatılmadı. Yeniden denemek için Kamerayı başlat düğmesine basın.",
     "Interval": "Aralık",
     "Highest": "En yüksek",

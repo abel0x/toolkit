@@ -114,6 +114,8 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "weekly": "haftalık",
     "monthly": "aylık",
     "daily": "günlük",
+    "at least": "en az",
+    "Contrast": "Kontrast",
     "Interval": "Aralık",
     "Choose an image file": "Bir görsel dosyası seçin",
     "Off": "Kapalı",

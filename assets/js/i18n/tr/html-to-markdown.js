@@ -7,6 +7,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "From": "Başlangıç",
     "Parser": "Ayrıştırıcı",
     "strikethrough": "üstü çizili",
+    "cells": "hücre",
     "Items": "Öğeler",
     "Emphasis": "Vurgu",
     "Characters": "Karakterler"

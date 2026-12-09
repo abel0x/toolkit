@@ -14,6 +14,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Words": "Kelimeler",
     "Fair": "Orta",
     "Strong": "Güçlü",
+    "at least": "en az",
     "The word list could not be loaded.": "Kelime listesi yüklenemedi.",
     "≈{{bits}} bits": "≈{{bits}} bit"
   }))

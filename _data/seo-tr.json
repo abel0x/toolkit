@@ -1184,5 +1184,29 @@
       "title": "Mouse Test | Toolkit",
       "description": "Test your mouse in the browser: see the left, right, middle, back and forward buttons light up, catch a worn switch that double-clicks on its own, check the scroll wheel for steps that jump the wrong way, and measure the polling rate and your clicks per second, with an event log. Nothing is uploaded."
     }
+  },
+  "tools/keyboard-test.html": {
+    "title": "Klavye Testi | Toolkit",
+    "description": "Klavyenizi tarayıcıda test edin: her tuş ANSI ya da ISO şemasında yanar ve test edildikten sonra işaretli kalır. Aynı anda basılı tutulabilen en çok tuş (rollover ve ghosting), aşınmış bir anahtarın fazladan gönderdiği çok hızlı basışlar (çiftleme), tuş tekrarının gecikmesi ve hızı ile bir olay günlüğü gösterilir. Her dil düzeniyle çalışır. Yazdığınız hiçbir şey saklanmaz ya da gönderilmez.",
+    "source": {
+      "title": "Keyboard Test | Toolkit",
+      "description": "Test your keyboard in the browser: every key lights up on an ANSI or ISO diagram and stays marked once tested, with the most keys held at once for rollover and ghosting, presses that come too fast for a worn switch (chatter), the key repeat delay and rate, and an event log. Works with any language layout. Nothing you type is stored or sent."
+    }
+  },
+  "tools/touch-test.html": {
+    "title": "Dokunmatik Ekran Testi | Toolkit",
+    "description": "Telefon, tablet ya da dizüstü dokunmatik ekranını tarayıcıda test edin: her parmak kendi renginde çizer, aynı anda kaç dokunma noktasının izlendiği ve cihazın kaç noktayı desteklediği gösterilir. Kaplama ızgarası dokunmaya yanıt vermeyen ölü bölgeleri ortaya çıkarır ve rapor hızı ölçülür. Kalem için basınç ve eğim de gösterilir. Tam ekran çalışır. Hiçbir şey kaydedilmez ya da gönderilmez.",
+    "source": {
+      "title": "Touch Screen Test | Toolkit",
+      "description": "Test a phone, tablet or laptop touch screen in the browser: every finger draws in its own colour with the number of touch points at once and the number the device supports, a coverage grid shows dead zones that do not respond, and the report rate is measured. A pen also shows its pressure and tilt. Works full screen. Nothing is recorded or sent."
+    }
+  },
+  "tools/device-info.html": {
+    "title": "Tarayıcı ve Cihaz Bilgisi | Toolkit",
+    "description": "Tarayıcınızın bir web sayfasına bildirdiği her şeyi tek raporda görün: tarayıcı ve sürümü, işletim sistemi, işlemci çekirdekleri, bellek, ekran ve renk gamı, ekran kartı (WebGL ve WebGPU), depolama kotası, bağlantı, hangi video (H.264, HEVC, VP9, AV1), ses ve görsel formatlarını (WebP, AVIF, JPEG XL, HEIC) oynatıp gösterebildiği, hangi formatlarda kayıt yapabildiği ve hangi web özelliklerini desteklediği. Destek talebi için raporu kopyalayın ya da indirin. Hiçbir izin istemez; hiçbir şey gönderilmez.",
+    "source": {
+      "title": "Browser and Device Info | Toolkit",
+      "description": "See everything your browser tells a web page, in one report: browser and version, operating system, processor cores, memory, screen and colour gamut, graphics card (WebGL and WebGPU), storage quota, connection, which video (H.264, HEVC, VP9, AV1), audio and image formats (WebP, AVIF, JPEG XL, HEIC) it can play or show, which formats it can record, and which web features it supports. Copy or download the report for a support request. Asks for no permission; nothing is sent."
+    }
   }
 }
