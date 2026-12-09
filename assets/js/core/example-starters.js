@@ -101,6 +101,16 @@
       { name: 'Python data project', values: { '#giSelected': 'Python,community/Python/JupyterNotebooks,Global/JetBrains,Global/Linux', '#giComments': 'keep', '#giCustom': 'data/raw/\n*.parquet' } },
       { name: 'Unity game', values: { '#giSelected': 'Unity,VisualStudio,Global/macOS,Global/Windows', '#giComments': 'remove', '#giCustom': '' } }
     ],
+    'barcode-generator': [
+      { name: 'Product barcode (EAN-13)', values: { '#bcType': 'ean13', '#bcData': '400638133393', '#bcModule': '2', '#bcHeight': '80', '#bcText': true, '#bcCheck': false } },
+      { name: 'Shipping label (Code 128)', values: { '#bcType': 'code128', '#bcData': 'SHIP-2026-000481', '#bcModule': '2', '#bcHeight': '70', '#bcText': true, '#bcCheck': false } },
+      { name: 'Badge number (Code 39)', values: { '#bcType': 'code39', '#bcData': 'EMP-0042', '#bcModule': '2', '#bcHeight': '60', '#bcText': true, '#bcCheck': true } }
+    ],
+    'cubic-bezier': [
+      { name: 'Button that springs back', values: { '#cbX1': '0.34', '#cbY1': '1.56', '#cbX2': '0.64', '#cbY2': '1', '#cbDuration': '600', '#cbCompare': 'ease-out' } },
+      { name: 'Smooth page transition', values: { '#cbX1': '0.65', '#cbY1': '0', '#cbX2': '0.35', '#cbY2': '1', '#cbDuration': '900', '#cbCompare': 'ease-in-out' } },
+      { name: 'Quick fade out', values: { '#cbX1': '0.4', '#cbY1': '0', '#cbX2': '1', '#cbY2': '1', '#cbDuration': '300', '#cbCompare': 'ease-in' } }
+    ],
     'semver-calculator': [
       { name: 'Caret range', values: { '#svRange': '^1.4.0', '#svVersions': '1.3.9\n1.4.0\n1.9.2\n2.0.0-rc.1\n2.0.0' } },
       { name: 'Release candidates', values: { '#svRange': '>=2.0.0-beta.2 <2.1.0', '#svVersions': '2.0.0-alpha.9\n2.0.0-beta.2\n2.0.0-beta.10\n2.0.0-rc.1\n2.0.0\n2.0.1-beta.1' } }

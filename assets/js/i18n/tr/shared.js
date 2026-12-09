@@ -83,6 +83,7 @@
     "Decode": "Kodu Çöz",
     "Error": "Hata",
     "Width": "Genişlik",
+    "Height": "Yükseklik",
     "Color": "Renk",
     "Background": "Arka plan",
     "Options": "Seçenekler",
@@ -174,6 +175,10 @@
     "base64url": "base64url",
     "alpha": "alfa",
     "custom": "özel",
+    "Content": "İçerik",
+    "Event": "Olay",
+    "On": "Açık",
+    "yes": "evet",
     "Escape": "Kaçışla",
     "Unescape": "Kaçışı çöz",
     "JSON string": "JSON dizesi",
@@ -267,6 +272,12 @@
     "Node.js web app": "Node.js web uygulaması",
     "Python data project": "Python veri projesi",
     "Unity game": "Unity oyunu",
+    "Product barcode (EAN-13)": "Ürün barkodu (EAN-13)",
+    "Shipping label (Code 128)": "Kargo etiketi (Code 128)",
+    "Badge number (Code 39)": "Kart numarası (Code 39)",
+    "Button that springs back": "Geri sıçrayan düğme",
+    "Smooth page transition": "Yumuşak sayfa geçişi",
+    "Quick fade out": "Hızlı kararma",
     "Visa test card": "Visa test kartı",
     "Troy example": "Troy örneği",
     "American Express test card": "American Express test kartı",
@@ -435,6 +446,7 @@
     "Locked diary": "Kilitli günlük",
     "Turkish": "Türkçe",
     "Quote": "Alıntı",
+    "Duration": "Süre",
     "Short": "Kısa",
     "Long": "Uzun",
     "Punctuation": "Noktalama işaretleri",
@@ -831,6 +843,26 @@
     if (match) return `${match[1]} kalıp`;
     match = key.match(/^(\d+) repeated patterns left out$/);
     if (match) return `Tekrar eden ${match[1]} kalıp çıkarıldı`;
+    match = key.match(/^(\d+) modules, (\d+) × (\d+) px$/);
+    if (match) return `${match[1]} modül, ${match[2]} × ${match[3]} piksel`;
+    match = key.match(/^(EAN-13|UPC-A|EAN-8) holds digits only\.$/);
+    if (match) return `${match[1]} yalnızca rakam içerir.`;
+    match = key.match(/^(EAN-13|UPC-A|EAN-8) needs (\d+) digits, or (\d+) with the check digit\.$/);
+    if (match) return `${match[1]} ${match[2]} rakam ister, kontrol hanesiyle ${match[3]}.`;
+    match = key.match(/^The check digit should be (\d), not (\d)\.$/);
+    if (match) return `Kontrol hanesi ${match[2]} değil, ${match[1]} olmalı.`;
+    match = key.match(/^Code 128 holds ASCII characters only; (.+) is not one\.$/);
+    if (match) return `Code 128 yalnızca ASCII karakterleri içerir; ${match[1]} bunlardan biri değil.`;
+    match = key.match(/^Code 39 cannot hold “(.+)”; it has 0 to 9, A to Z, space and - \. \$ \/ \+ %\.$/);
+    if (match) return `Code 39 “${match[1]}” karakterini içeremez; 0'dan 9'a, A'dan Z'ye, boşluk ve - . $ / + % içerir.`;
+    match = key.match(/^The check digit (\d) was added\.$/);
+    if (match) return `${match[1]} kontrol hanesi eklendi.`;
+    match = key.match(/^The check character (.) was added\.$/);
+    if (match) return `${match[1]} kontrol karakteri eklendi.`;
+    match = key.match(/^Same as the CSS keyword (.+)$/);
+    if (match) return `CSS anahtar sözcüğü ${match[1]} ile aynı`;
+    match = key.match(/^Preset: (.+)$/);
+    if (match) return `Hazır eğri: ${match[1]}`;
     match = key.match(/^(\d+) matches?$/);
     if (match) return `${match[1]} eşleşme`;
     match = key.match(/^Group (\d+)$/);

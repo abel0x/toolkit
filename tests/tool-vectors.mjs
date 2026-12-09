@@ -301,6 +301,109 @@ await withFirefox(async (page) => {
       ['stats', fourStats, '4 templates, 224 patterns'], ['clear keeps your own rules', value('#giOutput'), '### Custom ###\\n*.log\\n!keep.log\\n*.log\\n.env\\n'],
       ['clear disables itself', $('#giClear').disabled, true]];`);
 
+  await check('barcode-generator', `
+    let saved = '';
+    const realClick = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function captureDownload() { saved = this.download; };
+    set('#bcType', 'ean13', 'change'); set('#bcData', '400638133393'); await wait(250);
+    const eanNotes = text('#bcNotes');
+    const eanBars = $('#bcPreview svg path').getAttribute('d').match(/M/g).length;
+    const eanLabel = $('#bcPreview [role="img"]').getAttribute('aria-label');
+    click('#bcSvg'); await wait(50);
+    const svgName = saved;
+    click('#bcPng'); await wait(400);
+    const pngName = saved;
+    HTMLAnchorElement.prototype.click = realClick;
+    set('#bcData', '4006381333932'); await wait(250);
+    const wrongCheck = text('#bcError');
+    const disabled = $('#bcPng').disabled;
+    set('#bcType', 'upca', 'change'); set('#bcData', '03600029145'); await wait(250);
+    const upc = $('#bcPreview [role="img"]').getAttribute('aria-label');
+    set('#bcType', 'ean8', 'change'); set('#bcData', '9638507'); await wait(250);
+    const ean8 = text('#bcNotes');
+    set('#bcType', 'code39', 'change'); set('#bcCheck', true, 'change'); set('#bcData', 'code 39'); await wait(250);
+    const c39 = text('#bcNotes');
+    const checkShown = !$('#bcCheckRow').hidden;
+    set('#bcData', 'a_b'); await wait(250);
+    const c39Error = text('#bcError');
+    set('#bcType', 'code128', 'change'); set('#bcData', 'Hello'); await wait(250);
+    const stats = text('#bcStats');
+    const values = window.ToolkitBarcode.code128Values;
+    return [['EAN-13 check digit added', eanNotes, 'The check digit 1 was added.'], ['EAN-13 has 30 bars', eanBars, 30],
+      ['EAN-13 value', eanLabel, 'EAN-13: 4006381333931'], ['SVG file name', svgName, 'ean13-4006381333931.svg'], ['PNG file name', pngName, 'ean13-4006381333931.png'],
+      ['wrong check digit', wrongCheck, 'The check digit should be 1, not 2.'], ['no download on error', disabled, true],
+      ['UPC-A check digit', upc, 'UPC-A: 036000291452'], ['EAN-8 check digit', ean8, 'The check digit 4 was added.'],
+      ['Code 39 mod 43 and capitals', c39, 'The check character R was added.Code 39 has no lowercase letters, so the text is in capitals.'],
+      ['Code 39 option shown', checkShown, true], ['Code 39 refuses _', c39Error, { includes: 'Code 39 cannot hold “_”' }],
+      ['Code 128 size with quiet zones', stats, '110 modules, 220 × 117 px'],
+      ['Code 128 set B', values('Hello'), [104, 40, 69, 76, 76, 79, 76, 106]], ['Code 128 set C', values('123456'), [105, 12, 34, 56, 44, 106]],
+      ['Code 128 shortest mix', values('AB12345'), [104, 33, 34, 17, 99, 23, 45, 7, 106]], ['Code 128 set A for a tab', values('\\tA'), [103, 73, 33, 36, 106]]];`);
+
+  await check('cubic-bezier', `
+    set('#cbValue', 'ease-in-out'); await wait(50);
+    const fromKeyword = [$('#cbX1').value, $('#cbY1').value, $('#cbX2').value, $('#cbY2').value];
+    const keyword = text('#cbName');
+    set('#cbValue', 'cubic-bezier(1.2, 0, 0, 1)'); await wait(50);
+    const xError = text('#cbError');
+    set('#cbValue', 'cubic-bezier(.17,.67,.83,.67);'); await wait(50);
+    const pasted = [$('#cbX1').value, $('#cbY2').value, $('#cbError').hidden];
+    click('[data-cb-preset="out-back"]'); await wait(50);
+    const preset = [$('#cbValue').value, $('[data-cb-preset="out-back"]').getAttribute('aria-pressed'), text('#cbName')];
+    set('#cbY1', '-0.5'); await wait(50);
+    const typed = $('#cbValue').value;
+    const graph = $('#cbGraph');
+    const matrix = graph.getScreenCTM();
+    const at = (x, y) => new DOMPoint(x * 200, (1 - y) * 200).matrixTransform(matrix);
+    const start = at(0.34, -0.5);
+    const end = at(0.8, 0.2);
+    graph.dispatchEvent(new PointerEvent('pointerdown', { clientX: start.x, clientY: start.y, pointerId: 1, bubbles: true }));
+    graph.dispatchEvent(new PointerEvent('pointermove', { clientX: end.x, clientY: end.y, pointerId: 1, bubbles: true }));
+    graph.dispatchEvent(new PointerEvent('pointerup', { clientX: end.x, clientY: end.y, pointerId: 1, bubbles: true }));
+    const dragged = $('#cbValue').value;
+    const sample = window.ToolkitCubicBezier.sample;
+    return [['keyword to points', fromKeyword, ['0.42', '0', '0.58', '1']], ['keyword named', keyword, 'Same as the CSS keyword ease-in-out'],
+      ['x out of range', xError, 'x1 and x2 must be between 0 and 1, or CSS ignores the value.'], ['pasted value', pasted, ['0.17', '0.67', true]],
+      ['preset', preset, ['cubic-bezier(0.34, 1.56, 0.64, 1)', 'true', 'Preset: out-back']], ['typed point', typed, 'cubic-bezier(0.34, -0.5, 0.64, 1)'],
+      ['dragged point', dragged, 'cubic-bezier(0.8, 0.2, 0.64, 1)'],
+      ['linear is identity', sample([0, 0, 1, 1], 0.3).toFixed(6), '0.300000'], ['ease-in-out is symmetric', sample([0.42, 0, 0.58, 1], 0.5).toFixed(6), '0.500000'],
+      ['ease at a quarter', sample([0.25, 0.1, 0.25, 1], 0.25).toFixed(4), '0.4085'], ['ease at half', sample([0.25, 0.1, 0.25, 1], 0.5).toFixed(4), '0.8024']];`);
+
+  await check('keyboard-event', `
+    const capture = $('#keCapture');
+    capture.focus();
+    const press = (init, type = 'keydown') => { const event = new KeyboardEvent(type, { bubbles: true, cancelable: true, ...init }); capture.dispatchEvent(event); return event; };
+    const ctrlS = press({ key: 's', code: 'KeyS', keyCode: 83, ctrlKey: true });
+    const byKey = $('#keCheck').value;
+    set('#keMatch', 'code', 'change');
+    const byCode = $('#keCheck').value;
+    const shiftA = press({ key: 'A', code: 'KeyA', keyCode: 65, shiftKey: true });
+    const shiftByCode = $('#keCheck').value;
+    set('#keMatch', 'key', 'change');
+    const shiftByKey = $('#keCheck').value;
+    const tab = press({ key: 'Tab', code: 'Tab', keyCode: 9 });
+    press({ key: 'k', code: 'KeyK', keyCode: 75, ctrlKey: true });
+    const paletteClosed = !document.querySelector('.command-palette:not([hidden])');
+    press({ key: 'Shift', code: 'ShiftRight', keyCode: 16, shiftKey: true, location: 2 });
+    const location = [...$('#keDetails').children].find((node, index, all) => all[index - 1]?.textContent === 'event.location').textContent;
+    const shiftOwn = $('#keCheck').value;
+    const quote = press({ key: "'", code: 'Quote', keyCode: 222 });
+    const quoted = $('#keCheck').value;
+    const rowsBefore = $('#keLog').rows.length;
+    press({ key: 'x', code: 'KeyX', keyCode: 88 }, 'keyup');
+    const keyupIgnored = $('#keLog').rows.length === rowsBefore;
+    set('#keKeyup', true, 'change');
+    press({ key: 'x', code: 'KeyX', keyCode: 88 }, 'keyup');
+    const firstRow = [...$('#keLog').rows[0].cells].map((cell) => cell.textContent);
+    set('#kePrevent', false, 'change');
+    const free = press({ key: 'b', code: 'KeyB', keyCode: 66, ctrlKey: true });
+    click('#keClear');
+    return [['Ctrl+S by key', byKey, "event.ctrlKey && event.key === 's'"], ['Ctrl+S by code', byCode, "event.ctrlKey && event.code === 'KeyS'"],
+      ['browser action stopped', ctrlS.defaultPrevented, true], ['Shift kept by code', shiftByCode, "event.shiftKey && event.code === 'KeyA'"],
+      ['Shift in the character', shiftByKey, "event.key === 'A'"], ['Tab still moves focus', tab.defaultPrevented, false],
+      ['site shortcuts stay out', paletteClosed, true], ['right Shift', location, '2 (Right)'], ['modifier on its own', shiftOwn, "event.key === 'Shift'"],
+      ['quote escaped', quoted, "event.key === '\\\\''"], ['quote stopped', quote.defaultPrevented, true], ['keyup off by default', keyupIgnored, true],
+      ['keyup logged', firstRow, ['keyup', 'x', 'KeyX', '88', '', '']], ['prevent off', free.defaultPrevented, false], ['log cleared', $('#keLog').rows.length, 0]];`);
+
   await check('semver-calculator', `
     set('#svRange', '^0.2.3'); set('#svVersions', '0.2.3\\n0.2.9\\n0.3.0\\n0.2.4-beta.1\\nnope'); await wait(100);
     const rows = [...document.querySelectorAll('#svResults tr')].map((row) => row.cells[0].textContent + '=' + row.cells[1].textContent);

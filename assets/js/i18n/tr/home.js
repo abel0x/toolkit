@@ -5,6 +5,7 @@
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "From": "Başlangıç",
+    "Right": "Sağ",
     "Recently used and new tools": "Son kullanılan ve yeni araçlar",
     "Clear recently used tools": "Son kullanılan araçları temizle",
     "New in Toolkit": "Toolkit’te yeni",

@@ -6,7 +6,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "Preview": "Önizle",
     "Reset": "Sıfırla",
-    "Height": "Yükseklik",
     "From": "Başlangıç",
     "Converter": "Dönüştürücü",
     "Choose an image file.": "Bir görsel dosyası seçin.",
@@ -14,6 +13,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "image/png": "resim/png",
     "Editor": "Editör",
     ".svg": ".svg",
+    "Right": "Sağ",
     "Export": "Dışa aktar",
     "Crop": "Kırp",
     "Left": "Sol",

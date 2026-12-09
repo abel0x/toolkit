@@ -7,6 +7,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Formatter": "Biçimlendirici",
     "Please enter SQL.": "Lütfen SQL girin.",
     "SQL formatted!": "SQL biçimlendirildi!",
-    "Token": "Belirteç"
+    "Token": "Belirteç",
+    "Condition": "Koşul"
   }))
 });

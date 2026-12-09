@@ -368,6 +368,15 @@ const TOOLS_DATA = [
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M14.5 3v4.5H19"/><path d="M9 12h3M9 16h2"/><path d="M14 13l4 4M18 13l-4 4"/></svg>',
   },
   {
+    name: 'Keyboard Event Inspector',
+    slug: 'keyboard-event',
+    cat: 'devtools',
+    catLabel: 'Dev Tools',
+    desc: 'Press any key to see its key, code, keyCode, location and modifiers, with a condition to copy.',
+    tags: ['keyboard', 'keydown', 'keycode', 'event.key', 'event.code', 'shortcut', 'javascript'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>',
+  },
+  {
     name: 'HTTP Status Reference',
     slug: 'http-status',
     cat: 'devtools',
@@ -656,6 +665,15 @@ const TOOLS_DATA = [
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="4" height="4"/></svg>',
   },
   {
+    name: 'Barcode Generator',
+    slug: 'barcode-generator',
+    cat: 'generators',
+    catLabel: 'Generators',
+    desc: 'Create EAN-13, UPC-A, EAN-8, Code 128 and Code 39 barcodes as PNG or SVG.',
+    tags: ['barcode', 'ean-13', 'upc', 'ean-8', 'code 128', 'code 39', 'png', 'svg', 'label'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6v12M6.5 6v12M9 6v12M13 6v12M15.5 6v12M19 6v12M21 6v12"/></svg>',
+  },
+  {
     name: 'Gradient Generator',
     slug: 'gradient',
     cat: 'css',
@@ -690,6 +708,15 @@ const TOOLS_DATA = [
     desc: 'Round each corner in px or %, make elliptical corners and organic blobs, and copy the CSS.',
     tags: ['css', 'border-radius', 'rounded corners', 'blob', 'shape', 'generator'],
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20v-7a9 9 0 0 1 9-9h7"/><path d="M15 20h5v-5"/></svg>',
+  },
+  {
+    name: 'Cubic-Bezier Editor',
+    slug: 'cubic-bezier',
+    cat: 'css',
+    catLabel: 'CSS & Color',
+    desc: 'Shape a CSS cubic-bezier() timing function by dragging its curve and watch it animate.',
+    tags: ['cubic-bezier', 'easing', 'timing function', 'css animation', 'transition', 'ease-in-out', 'curve'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20C10 20 9 4 20 4"/><path d="M4 20l5-2" opacity=".6"/><path d="M20 4l-6 1" opacity=".6"/><circle cx="9.5" cy="17.8" r="1.6"/><circle cx="14" cy="5" r="1.6"/></svg>',
   },
   {
     name: 'Flexbox Playground',

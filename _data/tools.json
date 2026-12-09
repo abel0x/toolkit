@@ -448,6 +448,17 @@
       "share": {"fields": ["#giSelected", "#giComments", "#giCustom"]}
     },
     {
+      "slug": "keyboard-event",
+      "name": "Keyboard Event Inspector",
+      "cat": "devtools",
+      "desc": "Press any key to see its key, code, keyCode, location and modifiers, with a condition to copy.",
+      "meta": "See what the browser reports for every key press: event.key, event.code, keyCode, which, location, modifiers, repeat and IME composition, with a log of keydown and keyup events and a ready-made condition for your keydown handler. Runs in your browser.",
+      "tags": ["keyboard", "keydown", "keycode", "event.key", "event.code", "shortcut", "javascript"],
+      "related": ["unicode-inspector", "regex-tester", "code-beautifier", "ascii"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"2\" y=\"6\" width=\"20\" height=\"12\" rx=\"2\"/><path d=\"M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10\"/></svg>",
+      "added": "1.16.0"
+    },
+    {
       "slug": "http-status",
       "name": "HTTP Status Reference",
       "cat": "devtools",
@@ -811,6 +822,18 @@
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\"/><rect x=\"14\" y=\"14\" width=\"4\" height=\"4\"/></svg>"
     },
     {
+      "slug": "barcode-generator",
+      "name": "Barcode Generator",
+      "cat": "generators",
+      "desc": "Create EAN-13, UPC-A, EAN-8, Code 128 and Code 39 barcodes as PNG or SVG.",
+      "meta": "Generate barcodes in your browser: EAN-13, UPC-A and EAN-8 with the check digit added or checked, Code 128 for text and numbers, and Code 39. Set the bar width and height and download a sharp PNG or SVG. Nothing is uploaded.",
+      "tags": ["barcode", "ean-13", "upc", "ean-8", "code 128", "code 39", "png", "svg", "label"],
+      "related": ["qr-generator", "qr-batch", "credit-card-validator", "random-number"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M3 6v12M6.5 6v12M9 6v12M13 6v12M15.5 6v12M19 6v12M21 6v12\"/></svg>",
+      "added": "1.16.0",
+      "share": {"fields": ["#bcType", "#bcData", "#bcModule", "#bcHeight", "#bcText", "#bcCheck"]}
+    },
+    {
       "slug": "gradient",
       "name": "Gradient Generator",
       "cat": "css",
@@ -851,6 +874,18 @@
       "tags": ["css", "border-radius", "rounded corners", "blob", "shape", "generator"],
       "related": ["box-shadow-generator", "gradient", "aspect-ratio", "css-clamp"],
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M4 20v-7a9 9 0 0 1 9-9h7\"/><path d=\"M15 20h5v-5\"/></svg>"
+    },
+    {
+      "slug": "cubic-bezier",
+      "name": "Cubic-Bezier Editor",
+      "cat": "css",
+      "desc": "Shape a CSS cubic-bezier() timing function by dragging its curve and watch it animate.",
+      "meta": "Edit CSS easing curves in your browser: drag the two control points, type them or paste a cubic-bezier() value, start from ease, ease-in-out or back and expo presets, and compare the animation with another timing function before copying it.",
+      "tags": ["cubic-bezier", "easing", "timing function", "css animation", "transition", "ease-in-out", "curve"],
+      "related": ["box-shadow-generator", "css-clamp", "gradient", "css-grid-generator"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M4 20C10 20 9 4 20 4\"/><path d=\"M4 20l5-2\" opacity=\".6\"/><path d=\"M20 4l-6 1\" opacity=\".6\"/><circle cx=\"9.5\" cy=\"17.8\" r=\"1.6\"/><circle cx=\"14\" cy=\"5\" r=\"1.6\"/></svg>",
+      "added": "1.16.0",
+      "share": {"fields": ["#cbX1", "#cbY1", "#cbX2", "#cbY2", "#cbDuration", "#cbCompare"]}
     },
     {
       "slug": "flexbox-playground",

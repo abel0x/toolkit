@@ -32,6 +32,8 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     ".conf": ".conf",
     ".apk": ".apk",
     "Reference": "Referans",
+    "Play": "Oynat",
+    "Off": "Kapalı",
     "Convert to": "Hedef dil",
     "Derive": "Derive",
     "Auto": "Otomatik",

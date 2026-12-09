@@ -8,7 +8,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Preview": "Önizle",
     "Copy output": "Çıktıyı kopyala",
     "Length": "Uzunluk",
-    "Height": "Yükseklik",
     "From": "Başlangıç",
     "Generator": "Oluşturucu",
     "Parser": "Ayrıştırıcı",
@@ -116,6 +115,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "weekly": "haftalık",
     "monthly": "aylık",
     "daily": "günlük",
+    "Off": "Kapalı",
     "Convert to": "Hedef dil",
     "Original": "Orijinal",
     "Quality": "Kalite",
@@ -148,7 +148,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Fields: minute={{minute}}, hour={{hour}}, day={{day}}, month={{month}}, weekday={{weekday}}.": "Alanlar: dakika={{minute}}, saat={{hour}}, gün={{day}}, ay={{month}}, hafta günü={{weekday}}.",
     "{{days}} day{{daySuffix}} • {{weeks}} weeks • {{months}} whole average months": "{{days}} gün • {{weeks}} hafta • {{months}} tam ortalama ay",
     "Contrast ratio: {{ratio}}:1\nNormal text AA: {{normalAa}} • AAA: {{normalAaa}}\nLarge text AA: {{largeAa}} • AAA: {{largeAaa}}": "Kontrast oranı: {{ratio}}:1\nNormal metin AA: {{normalAa}} • AAA: {{normalAaa}}\nBüyük metin AA: {{largeAa}} • AAA: {{largeAaa}}",
-    "Duration": "Süre",
     "Generating…": "Oluşturuluyor…"
   }))
 });

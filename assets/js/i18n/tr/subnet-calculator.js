@@ -7,6 +7,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Remove": "Kaldır",
     "Length": "Uzunluk",
     "From": "Başlangıç",
+    "Off": "Kapalı",
     "Plan inside an IPv4 network, such as 10.0.0.0/24.": "10.0.0.0/24 gibi bir IPv4 ağı içinde planlayın.",
     "Subnet": "Alt ağ",
     "Hosts": "Host",

@@ -7,7 +7,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "The camera": "Kamera",
     "Media": "Medya",
     "Password": "Parola",
-    "Height": "Yükseklik",
     "Yes": "Evet",
     "About": "Hakkında",
     "Reader": "Okuyucu",
