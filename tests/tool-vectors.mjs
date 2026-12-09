@@ -873,6 +873,204 @@ await withFirefox(async (page) => {
       ['bytes', [D.formatBytes(0), D.formatBytes(1536), D.formatBytes(10 * 1024 ** 3), D.formatBytes(300 * 1024 ** 2), D.formatBytes(-1)], ['0 B', '1.5 KB', '10 GB', '300 MB', '']],
       ['report text', D.reportText([{ name: 'A', items: [['x', '1'], ['y', '2']] }, { name: 'B', items: [] }], 'T'), 'T\\n\\nA\\n  x: 1\\n  y: 2\\n\\nB\\n']];`);
 
+  await check('screen-recorder', `
+    const R = window.ToolkitScreenRecorder;
+    const idle = [$('#srStart').disabled, $('#srPause').hidden, $('#srStop').hidden, text('#srState')];
+    const vp8 = [...$('#srFormat').options].some((option) => option.value === 'vp8');
+    // A canvas with a tone stands in for the shared screen.
+    const canvas = document.createElement('canvas'); canvas.width = 320; canvas.height = 180;
+    const ctx = canvas.getContext('2d'); let frame = 0;
+    const paint = setInterval(() => { frame += 1; ctx.fillStyle = 'hsl(' + (frame * 7 % 360) + ' 70% 50%)'; ctx.fillRect(0, 0, 320, 180); }, 30);
+    const audio = new AudioContext(); const tone = audio.createOscillator(); const sink = audio.createMediaStreamDestination(); tone.connect(sink); tone.start();
+    let asked = null; let shared = null;
+    navigator.mediaDevices.getDisplayMedia = async () => { const error = new Error('denied'); error.name = 'NotAllowedError'; throw error; };
+    set('#srCountdown', false, 'change');
+    click('#srStart'); await wait(100);
+    const denied = [text('#srError'), $('#srStart').hidden];
+    navigator.mediaDevices.getDisplayMedia = async (constraints) => { asked = constraints; shared = new MediaStream([...canvas.captureStream(30).getVideoTracks(), sink.stream.getAudioTracks()[0].clone()]); return shared; };
+    const blobs = []; const create = URL.createObjectURL; URL.createObjectURL = (blob) => { blobs.push(blob); return create(blob); };
+    set('#srFormat', 'vp8', 'change');
+    click('#srStart'); await wait(1300);
+    const live = [$('#srStart').hidden, $('#srPause').hidden, $('#srStop').hidden, text('#srState'), text('#srTime'), $('#srError').hidden, $('#srFormat').disabled];
+    click('#srPause'); await wait(50);
+    const paused = [text('#srState'), text('#srPause')];
+    await wait(400);
+    click('#srPause'); await wait(500);
+    click('#srStop');
+    for (let n = 0; n < 40 && !$('.sr-take'); n += 1) await wait(100);
+    const take = blobs[blobs.length - 1];
+    const stated = take ? R.readWebmDuration(await take.arrayBuffer()) : null;
+    const video = $('.sr-take__video');
+    await new Promise((resolve) => { if (video.readyState >= 1) resolve(); video.onloadedmetadata = resolve; video.onerror = resolve; setTimeout(resolve, 3000); });
+    const saved = [text('#srState'), $('#srStart').hidden, shared.getVideoTracks()[0].readyState, take?.type.split(';')[0], text('.sr-take__meta').startsWith('Recording 1 · 0:01 · '), text('.sr-take__meta').includes('WebM, VP8 · 320 × 180')];
+    // The browser's own Stop sharing button ends the track, and with it the recording.
+    click('#srStart'); await wait(800);
+    shared.getVideoTracks()[0].stop();
+    for (let n = 0; n < 40 && document.querySelectorAll('.sr-take').length < 2; n += 1) await wait(100);
+    const ended = [document.querySelectorAll('.sr-take').length, $('#srStart').hidden, text('.sr-take__meta').startsWith('Recording 2 · ')];
+    document.querySelector('.sr-take .btn--ghost').click();
+    const deleted = [document.querySelectorAll('.sr-take').length, $('#srTakesBox').hidden];
+    clearInterval(paint); tone.stop(); audio.close(); URL.createObjectURL = create;
+    // A minimal WebM: EBML header, Segment of unknown size, Info with a time scale, one empty Cluster.
+    const ebml = [0x1a, 0x45, 0xdf, 0xa3, 0x84, 0x42, 0x82, 0x81, 0x77];
+    const info = [0x15, 0x49, 0xa9, 0x66, 0x87, 0x2a, 0xd7, 0xb1, 0x83, 0x0f, 0x42, 0x40];
+    const cluster = [0x1f, 0x43, 0xb6, 0x75, 0x83, 0xe7, 0x81, 0x00];
+    const webm = (segmentSize, extra = []) => new Uint8Array([...ebml, 0x18, 0x53, 0x80, 0x67, ...segmentSize, ...info, ...extra, ...cluster]).buffer;
+    const unknown = webm([0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff]);
+    const patched = R.fixWebmDuration(unknown, 1234);
+    const known = webm([0x80 | (info.length + cluster.length)]);
+    const knownPatched = new Uint8Array(R.fixWebmDuration(known, 2500));
+    const withCues = webm([0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff], [0x1c, 0x53, 0xbb, 0x6b, 0x80]);
+    const once = R.fixWebmDuration(unknown, 1000);
+    return [['idle', idle, [false, true, true, 'Ready']], ['WebM VP8 offered', vp8, true],
+      ['sharing cancelled', denied, ['Screen sharing was cancelled or is blocked. Press Start recording and choose what to share.', false]],
+      ['asked for', [asked?.video, asked?.audio], [{ frameRate: { ideal: 30, max: 30 } }, true]],
+      ['recording', live, [true, false, false, 'Recording…', '0:01', true, true]], ['paused', paused, ['Paused', 'Resume']],
+      ['saved', saved, ['Saved', false, 'ended', 'video/webm', true, true]],
+      ['duration written', stated > 1300 && stated < 2600, true], ['seekable in the browser', Number.isFinite(video.duration) && video.duration > 1.2, true],
+      ['Stop sharing ends it', ended, [2, false, true]], ['deleted', deleted, [1, false]],
+      ['duration added', [R.readWebmDuration(unknown), R.readWebmDuration(patched), patched.byteLength - unknown.byteLength], [null, 1234, 18]],
+      ['known Segment size grows', [R.readWebmDuration(knownPatched.buffer), knownPatched[13], knownPatched.slice(14, 21).reduce((sum, byte) => sum * 256 + byte, 0)], [2500, 0x01, info.length + cluster.length + 18]],
+      ['an index stops it', R.fixWebmDuration(withCues, 1000) === withCues, true], ['a stated duration is kept', R.readWebmDuration(R.fixWebmDuration(once, 5000)), 1000],
+      ['formats', R.pickFormats((type) => type === 'video/webm;codecs=vp8' || type === 'video/mp4').map((format) => format.id + ' ' + format.type), ['mp4 video/mp4', 'vp8 video/webm;codecs=vp8']],
+      ['clock', [R.formatClock(0), R.formatClock(75500), R.formatClock(3723000)], ['0:00', '1:15', '1:02:03']],
+      ['file name', R.fileName(new Date(2026, 11, 9, 14, 5, 9), 'webm'), 'screen-recording-2026-12-09-14-05-09.webm'],
+      ['blocked by the system', R.errorMessage({ name: 'NotReadableError' }), { includes: 'allow screen recording for the browser' }]];`);
+
+  await check('audio-trimmer', `
+    const A = window.ToolkitAudioTrimmer;
+    const rate = 22050; const length = rate * 3;
+    const left = new Float32Array(length); const right = new Float32Array(length);
+    for (let i = rate; i < rate * 2; i += 1) { left[i] = 0.5 * Math.sin(2 * Math.PI * 440 * i / rate); right[i] = -left[i]; }
+    const wav = A.encodeWav([left, right], rate, 16);
+    const files = new DataTransfer(); files.items.add(new File([wav], 'tone.wav', { type: 'audio/wav' }));
+    $('#atFile').files = files.files; $('#atFile').dispatchEvent(new Event('change'));
+    for (let n = 0; n < 40 && $('#atEditor').hidden; n += 1) await wait(100);
+    await wait(100);
+    const loaded = [text('#atSource'), value('#atStart'), value('#atEnd'), text('#atResult'), text('#atSize')];
+    click('#atSilence');
+    const silence = [value('#atStart'), value('#atEnd'), text('#atLength')];
+    const blobs = []; const create = URL.createObjectURL; URL.createObjectURL = (blob) => { blobs.push(blob); return create(blob); };
+    const anchorClick = HTMLAnchorElement.prototype.click; let name = ''; HTMLAnchorElement.prototype.click = function () { name = this.download; };
+    set('#atFadeIn', '100', 'change');
+    click('#atDownload'); await wait(100);
+    const out = new DataView(await blobs[0].arrayBuffer());
+    const saved = [name, out.getUint32(24, true), out.getUint16(22, true), (out.byteLength - 44) / 4, out.getInt16(44, true)];
+    set('#atDepth', '24', 'change'); set('#atMono', true, 'change');
+    const size = text('#atSize');
+    click('#atDownload'); await wait(100);
+    const mono = new DataView(await blobs[1].arrayBuffer());
+    const mono24 = [mono.getUint16(22, true), mono.getUint16(34, true), mono.byteLength];
+    set('#atMono', false, 'change'); set('#atDepth', '16', 'change');
+    $('#atStart').value = '1,5'; $('#atStart').dispatchEvent(new Event('change'));
+    set('#atMode', 'remove', 'change');
+    const removed = [text('#atLength'), text('#atResult'), $('.at-selection').classList.contains('at-selection--remove')];
+    $('#atEnd').value = 'soon'; $('#atEnd').dispatchEvent(new Event('change'));
+    const invalid = [$('#atEnd').classList.contains('is-invalid'), text('#atLength')];
+    const handle = $('#atHandleStart'); handle.focus();
+    handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', shiftKey: true, bubbles: true }));
+    const keyed = [handle.getAttribute('aria-valuetext'), value('#atStart')];
+    click('#atSample'); await wait(100);
+    const sample = [text('#atSource'), value('#atMode'), value('#atEnd')];
+    URL.createObjectURL = create; HTMLAnchorElement.prototype.click = anchorClick;
+    const bytes = (list) => new Uint8Array(list);
+    const ascii = (value) => [...value].map((c) => c.charCodeAt(0));
+    const flac = bytes([...ascii('fLaC'), 0, 0, 0, 34, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x0a, 0xc4, 0x42, 0, 0, 0]);
+    const ogg = bytes([...ascii('OggS'), 0, 2, ...new Array(20).fill(0), 1, 19, ...ascii('OpusHead'), 1, 2]);
+    const mp4 = bytes([0, 0, 0, 16, ...ascii('ftypM4A '), 0, 0, 0, 0, 0, 0, 0, 0, ...ascii('mp4a'), ...new Array(24).fill(0), 0xac, 0x44, 0, 0]);
+    const ones = new Float32Array(1000).fill(1);
+    const kept = A.render([ones], 1000, { start: 0.1, end: 0.6, mode: 'keep', fadeIn: 100, fadeOut: 0 })[0];
+    const cut = A.render([ones, ones], 1000, { start: 0.2, end: 0.5, mode: 'remove' });
+    const mixed = A.render([ones, new Float32Array(1000)], 1000, { start: 0, end: 1, mode: 'keep', mono: true });
+    const loud = A.render([new Float32Array(10).fill(0.5)], 1000, { start: 0, end: 0.01, mode: 'keep', normalize: true })[0];
+    const quiet = new Float32Array(1000); quiet[100] = 0.2; quiet[199] = -0.2; quiet[500] = 0.001;
+    const deep = new DataView(A.encodeWav([new Float32Array([-1, 1])], 8000, 24));
+    const float = new DataView(A.encodeWav([new Float32Array([0.25])], 8000, 32));
+    return [['loaded at its own rate', loaded, ['tone.wav · 0:03.000 · 22,050 Hz · Stereo', '0:00.000', '0:03.000', '0:03.000', '258.4 KB']],
+      ['trim silence', silence, ['0:00.950', '0:02.050', '0:01.100']],
+      ['saved WAV', saved, ['tone-trimmed.wav', 22050, 2, 24255, 0]], ['size before saving', size, '71.1 KB'], ['24-bit mono', mono24, [1, 24, 44 + 24255 * 3]],
+      ['cut out with a crossfade', removed, ['0:00.550', '0:02.440', true]], ['bad time', invalid, [true, '0:00.550']],
+      ['edge moved with Shift', keyed, ['0:00.500', '0:00.500']], ['sample resets the mode', sample, ['sample.wav · 0:06.000 · 44,100 Hz · Stereo', 'keep', '0:06.000']],
+      ['sample rates', [A.sniffSampleRate(wav), A.sniffSampleRate(flac), A.sniffSampleRate(bytes([0xff, 0xfb, 0x90, 0, 0, 0, 0, 0, 0, 0, 0, 0])), A.sniffSampleRate(bytes([...ascii('ID3'), 4, 0, 0, 0, 0, 0, 2, 0, 0, 0xff, 0xfb, 0x94, 0, 0, 0, 0, 0])), A.sniffSampleRate(ogg), A.sniffSampleRate(mp4), A.sniffSampleRate(bytes(new Array(16).fill(7)))], [22050, 44100, 44100, 48000, 48000, 44100, 0]],
+      ['times', [A.parseTime('1:02.5'), A.parseTime('62.5'), A.parseTime('1:00:02'), A.parseTime('2,5'), A.parseTime('abc'), A.parseTime('-3')], [62.5, 62.5, 3602, 2.5, null, null]],
+      ['time text', [A.formatTime(62.5), A.formatTime(3602.25), A.formatTime(0)], ['1:02.500', '1:00:02.250', '0:00.000']],
+      ['sound found', [A.findSound([quiet], 1000, -50, 0.01), A.findSound([new Float32Array(50)], 1000)], [{ start: 90, end: 210 }, null]],
+      ['keep with a fade in', [kept.length, kept[0] < 0.001, kept[99] < 1, kept[100], kept[499]], [500, true, true, 1, 1]],
+      ['cut length', [cut.length, cut[0].length, cut[1][400]], [2, 690, 1]], ['mono', [mixed.length, mixed[0][10]], [1, 0.5]],
+      ['normalised to -1 dBFS', Math.round(loud[0] * 1e6) / 1e6, 0.891251],
+      ['24-bit samples', [deep.getUint8(44), deep.getUint8(45), deep.getUint8(46), deep.getUint8(47), deep.getUint8(48), deep.getUint8(49)], [0, 0, 0x80, 0xff, 0xff, 0x7f]],
+      ['32-bit float', [float.getUint16(20, true), float.getFloat32(44, true)], [3, 0.25]],
+      ['file names', [A.outputName('talk.final.mp3'), A.outputName('noext'), A.outputName('a:b.wav')], ['talk.final-trimmed.wav', 'noext-trimmed.wav', 'a-b-trimmed.wav']]];`);
+
+  await check('image-redactor', `
+    const R = window.ToolkitImageRedactor;
+    click('#irSample');
+    for (let n = 0; n < 40 && $('#irEditor').hidden; n += 1) await wait(50);
+    await wait(150);
+    const canvas = $('#irCanvas');
+    const at = (x, y) => { const box = canvas.getBoundingClientRect(); return { clientX: box.left + (x / 960) * box.width, clientY: box.top + (y / 540) * box.height }; };
+    const fire = (type, x, y) => canvas.dispatchEvent(new PointerEvent(type, { pointerId: 1, button: 0, bubbles: true, ...at(x, y) }));
+    const start = [text('#irInfo'), $('#irUndo').disabled, $('#irColorGroup').hidden, $('#irStrengthGroup').hidden];
+    fire('pointerdown', 210, 292); fire('pointermove', 330, 310); fire('pointermove', 450, 322); fire('pointerup', 450, 322);
+    set('input[name="irStyle"][value="pixelate"]', true, 'change');
+    const switched = [$('#irColorGroup').hidden, $('#irStrengthGroup').hidden];
+    fire('pointerdown', 210, 180); fire('pointermove', 520, 205); fire('pointerup', 520, 205);
+    // A click on the image adds nothing; a click on an area chooses it.
+    fire('pointerdown', 600, 400); fire('pointermove', 601, 401); fire('pointerup', 601, 401);
+    fire('pointerdown', 300, 300); fire('pointerup', 300, 300);
+    await wait(100);
+    const drawn = [text('#irInfo'), $('input[name="irStyle"]:checked').value, $('#irDelete').disabled];
+    const blobs = []; const create = URL.createObjectURL; URL.createObjectURL = (blob) => { blobs.push(blob); return create(blob); };
+    const anchorClick = HTMLAnchorElement.prototype.click; const names = []; HTMLAnchorElement.prototype.click = function () { names.push(this.download); };
+    click('#irDownload'); await wait(500);
+    const png = new Uint8Array(await blobs[0].arrayBuffer());
+    const chunks = []; for (let p = 8; p < png.length;) { const size = new DataView(png.buffer).getUint32(p); chunks.push(String.fromCharCode(...png.slice(p + 4, p + 8))); p += 12 + size; }
+    const bitmap = await createImageBitmap(blobs[0]); const check = document.createElement('canvas'); check.width = bitmap.width; check.height = bitmap.height;
+    const draw = check.getContext('2d'); draw.drawImage(bitmap, 0, 0);
+    const box = draw.getImageData(215, 296, 230, 22).data; let notBlack = 0; for (let i = 0; i < box.length; i += 4) if (box[i] || box[i + 1] || box[i + 2]) notBlack += 1;
+    const email = draw.getImageData(216, 184, 300, 18).data; const colours = new Set(); for (let i = 0; i < email.length; i += 4) colours.add(email[i] + ',' + email[i + 1] + ',' + email[i + 2]);
+    const untouched = [...draw.getImageData(100, 450, 1, 1).data];
+    set('#irFormat', 'image/jpeg', 'change'); click('#irDownload'); await wait(500);
+    const jpegBytes = new Uint8Array(await blobs[1].arrayBuffer()); const markers = [];
+    for (let p = 2; p + 4 <= jpegBytes.length && jpegBytes[p] === 0xff && jpegBytes[p + 1] !== 0xda;) { markers.push(jpegBytes[p + 1].toString(16)); p += 2 + (jpegBytes[p + 2] << 8 | jpegBytes[p + 3]); }
+    const jpeg = [names[1], blobs[1]?.type, markers.filter((m) => /^e[1-9a-f]$/.test(m) && m !== 'e2')];
+    click('#irUndo'); await wait(50);
+    const undone = text('#irInfo');
+    canvas.focus(); canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await wait(50);
+    const added = [text('#irInfo'), $('#irDelete').disabled];
+    canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true })); await wait(50);
+    const removed = text('#irInfo');
+    click('#irClear'); await wait(50);
+    const cleared = [text('#irInfo'), $('#irClear').disabled];
+    URL.createObjectURL = create; HTMLAnchorElement.prototype.click = anchorClick;
+    const image = new ImageData(new Uint8ClampedArray([10, 0, 0, 255, 30, 0, 0, 255, 200, 0, 0, 255, 0, 0, 0, 255, 20, 0, 0, 255, 40, 0, 0, 255, 100, 0, 0, 255, 100, 0, 0, 255]), 4, 2);
+    R.pixelate(image.data, 4, { x: 0, y: 0, w: 4, h: 2 }, 2);
+    const flat = new ImageData(new Uint8ClampedArray(new Array(5 * 5 * 4).fill(90)), 5, 5);
+    R.blur(flat.data, 5, { x: 0, y: 0, w: 5, h: 5 }, 2);
+    const dot = new ImageData(5, 5); dot.data[(2 * 5 + 2) * 4] = 250; for (let i = 3; i < dot.data.length; i += 4) dot.data[i] = 255;
+    R.blur(dot.data, 5, { x: 1, y: 1, w: 3, h: 3 }, 1);
+    return [['loaded', start, ['960 × 540 · 0 areas covered', true, false, true]], ['style switches its setting', switched, [true, false]],
+      ['two areas, a click chooses one', drawn, ['960 × 540 · 2 areas covered', 'box', false]],
+      ['PNG holds only image data', [...new Set(chunks)], ['IHDR', 'IDAT', 'IEND']], ['solid box', notBlack, 0], ['pixels', colours.size < 60, true],
+      ['outside untouched', untouched, [255, 255, 255, 255]], ['names', [names[0], jpeg[0], jpeg[1]], ['sample-screenshot-redacted.png', 'sample-screenshot-redacted.jpg', 'image/jpeg']], ['JPEG has no EXIF or other app data', jpeg[2], []],
+      ['undo', undone, '960 × 540 · 1 area covered'], ['Enter adds an area', added, ['960 × 540 · 2 areas covered', false]],
+      ['Delete removes it', removed, '960 × 540 · 1 area covered'], ['remove all', cleared, ['960 × 540 · 0 areas covered', true]],
+      ['block averages', [...image.data].filter((_, i) => i % 4 === 0), [25, 25, 100, 100, 25, 25, 100, 100]],
+      ['blur keeps a flat colour', flat.data.every((v) => v === 90), true],
+      ['blur stays in its area', [dot.data[0], dot.data[(2 * 5 + 2) * 4] < 250, dot.data[(1 * 5 + 1) * 4] > 0, dot.data[(2 * 5 + 2) * 4 + 3]], [0, true, true, 255]],
+      ['clamped', R.clampRect({ x: -5, y: 2.5, w: 10, h: -3 }, 20, 20), { x: 0, y: 0, w: 5, h: 3 }],
+      ['outside the image', R.clampRect({ x: 30, y: 0, w: 5, h: 5 }, 20, 20), null],
+      ['hit test', [R.hitTest([{ x: 0, y: 0, w: 10, h: 10 }, { x: 5, y: 5, w: 10, h: 10 }], 7, 7, 1), R.hitTest([{ x: 0, y: 0, w: 10, h: 10 }], 10.5, 10.5, 1), R.hitTest([{ x: 0, y: 0, w: 10, h: 10 }], 30, 30, 1)], [{ index: 1, corner: false }, { index: 0, corner: true }, null]],
+      ['effect size', [R.effectSize(6, 960, 540), R.effectSize(1, 4000, 3000), R.effectSize(10, 100, 100)], [14, 13, 22]],
+      ['file names', [R.outputName('Screenshot 2026.png', 'png'), R.outputName('a/b.jpeg', 'jpg')], ['Screenshot 2026-redacted.png', 'a-b-redacted.jpg']],
+      ['PNG text and EXIF dropped', (() => {
+        const chunk = (kind, size) => [0, 0, 0, size, ...[...kind].map((c) => c.charCodeAt(0)), ...new Array(size).fill(1), 9, 9, 9, 9];
+        const built = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...chunk('IHDR', 13), ...chunk('tEXt', 6), ...chunk('eXIf', 4), ...chunk('sRGB', 1), ...chunk('IDAT', 3), ...chunk('IEND', 0)]);
+        const out = new Uint8Array(R.cleanPng(built.buffer)); const kinds = [];
+        for (let p = 8; p < out.length;) { kinds.push(String.fromCharCode(...out.slice(p + 4, p + 8))); p += 12 + new DataView(out.buffer).getUint32(p); }
+        return [kinds, out.length, R.cleanPng(new Uint8Array([1, 2, 3]).buffer).byteLength];
+      })(), [['IHDR', 'sRGB', 'IDAT', 'IEND'], 8 + 25 + 13 + 15 + 12, 3]]];`);
+
   await check('semver-calculator', `
     set('#svRange', '^0.2.3'); set('#svVersions', '0.2.3\\n0.2.9\\n0.3.0\\n0.2.4-beta.1\\nnope'); await wait(100);
     const rows = [...document.querySelectorAll('#svResults tr')].map((row) => row.cells[0].textContent + '=' + row.cells[1].textContent);

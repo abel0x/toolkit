@@ -8,6 +8,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Digits": "Basamak sayısı",
     "Period": "Süre",
     "Decimal": "Ondalık",
+    "Pause": "Duraklat",
     "Layout": "Düzen",
     "Key repeat": "Tuş tekrarı",
     "Click here or move to this area with Tab, then press every key.": "Buraya tıklayın ya da Tab ile bu alana gelin, sonra her tuşa basın.",

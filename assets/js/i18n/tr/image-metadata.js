@@ -17,6 +17,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Latitude": "Enlem",
     "Longitude": "Boylam",
     "Location": "Konum",
+    "Saved": "Kaydedildi",
     "Finger": "Parmak",
     "HDR": "HDR",
     "Photos": "Fotoğraflar",

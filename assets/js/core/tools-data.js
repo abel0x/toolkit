@@ -1016,6 +1016,15 @@ const TOOLS_DATA = [
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg>',
   },
   {
+    name: 'Image Redactor',
+    slug: 'image-redactor',
+    cat: 'media',
+    catLabel: 'Media',
+    desc: 'Hide names, numbers, faces and other details in a screenshot or photo under a box, pixels or a blur.',
+    tags: ['redact', 'image redaction', 'blur image', 'pixelate', 'censor', 'hide text', 'screenshot', 'privacy', 'black box', 'anonymize'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="6" y="8" width="8" height="3" fill="currentColor"/><path d="M6 15h12"/></svg>',
+  },
+  {
     name: 'Image Colour Picker',
     slug: 'image-color-picker',
     cat: 'media',
@@ -1043,6 +1052,15 @@ const TOOLS_DATA = [
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>',
   },
   {
+    name: 'Screen Recorder',
+    slug: 'screen-recorder',
+    cat: 'media',
+    catLabel: 'Media',
+    desc: 'Record your screen, a window or a tab with sound and the microphone, and save it as MP4 or WebM.',
+    tags: ['screen recorder', 'record screen', 'screen capture', 'screencast', 'record tab', 'getDisplayMedia', 'mediarecorder', 'webm', 'mp4', 'video'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><circle cx="12" cy="10.5" r="2.5" fill="currentColor"/></svg>',
+  },
+  {
     name: 'Screen Test',
     slug: 'screen-test',
     cat: 'media',
@@ -1050,6 +1068,15 @@ const TOOLS_DATA = [
     desc: 'Check a display: dead pixels, banding, black levels, sharpness and refresh rate.',
     tags: ['screen test', 'monitor test', 'dead pixel', 'stuck pixel', 'refresh rate', 'hz', 'backlight bleed', 'banding', 'display'],
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+  },
+  {
+    name: 'Audio Trimmer',
+    slug: 'audio-trimmer',
+    cat: 'media',
+    catLabel: 'Media',
+    desc: 'Cut a part of an MP3, WAV, M4A or the sound of a video on its waveform, with fades, and save it as WAV.',
+    tags: ['audio trimmer', 'audio cutter', 'trim mp3', 'cut audio', 'ringtone', 'waveform', 'fade in', 'fade out', 'wav', 'extract audio from video'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h1M6 8v8M9 5v14M12 9v6M15 6v12M18 10v4M21 12h0"/><path d="M8 3v18M16 3v18" stroke-dasharray="2 2" opacity=".6"/></svg>',
   },
   {
     name: 'Speaker Test',

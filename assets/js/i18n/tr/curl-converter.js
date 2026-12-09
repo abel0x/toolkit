@@ -9,6 +9,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Reader": "Okuyucu",
     ".php": ".php",
     "User-Agent": "User-Agent",
+    "Saving": "Kaydediliyor",
     "Cookies": "Çerezler",
     "curl command": "curl komutu",
     "Paste a curl command.": "Bir curl komutu yapıştırın.",

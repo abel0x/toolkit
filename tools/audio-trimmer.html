@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Trim an audio file in your browser: open an MP3, WAV, M4A, OGG or FLAC, or the sound of a video, select a part on the waveform or by typing times, keep it or cut it out, add fades, trim silence, mix down to mono, normalise and save it as 16-bit, 24-bit or 32-bit WAV at the original sample rate. Nothing is uploaded." />
+  <link rel="canonical" href="https://abel0x.github.io/toolkit/tools/audio-trimmer.html" />
+  <link rel="alternate" hreflang="en" href="https://abel0x.github.io/toolkit/tools/audio-trimmer.html" />
+  <link rel="alternate" hreflang="tr" href="https://abel0x.github.io/toolkit/tr/tools/audio-trimmer.html" />
+  <link rel="alternate" hreflang="x-default" href="https://abel0x.github.io/toolkit/tools/audio-trimmer.html" />
+  <script src="../assets/js/core/language-redirect.js?v=d6f8e65bd238"></script>
+  <meta property="og:title" content="Audio Trimmer | Toolkit" />
+  <meta property="og:description" content="Trim an audio file in your browser: open an MP3, WAV, M4A, OGG or FLAC, or the sound of a video, select a part on the waveform or by typing times, keep it or cut it out, add fades, trim silence, mix down to mono, normalise and save it as 16-bit, 24-bit or 32-bit WAV at the original sample rate. Nothing is uploaded." />
+  <meta property="og:url" content="https://abel0x.github.io/toolkit/tools/audio-trimmer.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Toolkit" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="tr_TR" />
+  <meta property="og:image" content="https://abel0x.github.io/toolkit/assets/images/og-en.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Toolkit: everyday developer utilities, without the backend." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Audio Trimmer | Toolkit" />
+  <meta name="twitter:description" content="Trim an audio file in your browser: open an MP3, WAV, M4A, OGG or FLAC, or the sound of a video, select a part on the waveform or by typing times, keep it or cut it out, add fades, trim silence, mix down to mono, normalise and save it as 16-bit, 24-bit or 32-bit WAV at the original sample rate. Nothing is uploaded." />
+  <meta name="twitter:image" content="https://abel0x.github.io/toolkit/assets/images/og-en.png" />
+  <meta name="twitter:image:alt" content="Toolkit: everyday developer utilities, without the backend." />
+  <title>Audio Trimmer | Toolkit</title>
+  <script src="../assets/js/core/theme.js?v=d6f8e65bd238"></script>
+  <link rel="stylesheet" href="../assets/css/core.css?v=d6f8e65bd238" />
+  <link rel="stylesheet" href="../assets/css/components.css?v=d6f8e65bd238" />
+  <link rel="stylesheet" href="../assets/css/compatibility.css?v=d6f8e65bd238" />
+  <link rel="stylesheet" href="../assets/css/pages/tool.css?v=d6f8e65bd238" />
+  <link rel="stylesheet" href="../assets/css/inline-styles.css?v=d6f8e65bd238" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png" />
+  <link rel="apple-touch-icon" href="../assets/images/favicon-256.png" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Audio Trimmer", "url": "https://abel0x.github.io/toolkit/tools/audio-trimmer.html", "description": "Trim an audio file in your browser: open an MP3, WAV, M4A, OGG or FLAC, or the sound of a video, select a part on the waveform or by typing times, keep it or cut it out, add fades, trim silence, mix down to mono, normalise and save it as 16-bit, 24-bit or 32-bit WAV at the original sample rate. Nothing is uploaded.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "browserRequirements": "Requires a modern browser with JavaScript enabled.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Toolkit", "url": "https://abel0x.github.io/toolkit/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Toolkit", "item": "https://abel0x.github.io/toolkit/"}, {"@type": "ListItem", "position": 2, "name": "Audio Trimmer", "item": "https://abel0x.github.io/toolkit/tools/audio-trimmer.html"}]}]}</script>
+</head>
+<body>
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- NAV:START -->
+<nav class="navbar" id="navbar" aria-label="Main navigation">
+  <div class="nav-container">
+    <a href="../index.html" class="nav-brand" aria-label="Toolkit home">
+      <span class="brand-icon" aria-hidden="true">
+        <img src="../assets/images/logo.png" width="36" height="36" alt="" />
+      </span>
+      <span class="brand-name">Toolkit</span>
+    </a>
+    <div class="nav-actions">
+      <a href="../license/index.html" class="nav-license-link" aria-label="View project license" title="View project license">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3.75h8.25L18 7.5v12.75H6z" />
+          <path d="M14.25 3.75V7.5H18M9 12h6M9 15.5h6" />
+        </svg>
+      </a>
+      <button type="button" class="nav-theme-toggle" id="themeToggle" aria-label="Theme: Graphite" title="Theme: Graphite">
+        <svg class="nav-theme-icon nav-theme-icon--graphite" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 14.5L6.5 7l6-3.5 6.5 3 1.5 7.5-5 6H8.5z" />
+          <path d="M6.5 7l5.5 4 6.5-4.5M12 11l2.5 9.5M12 11l-8 3.5" />
+        </svg>
+        <svg class="nav-theme-icon nav-theme-icon--midnight" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+<!-- NAV:END -->
+
+  <main class="tool-page-main">
+    <div class="container">
+      <nav class="tool-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">← All Tools</a><span class="tool-breadcrumb-sep">/</span><a href="../index.html#category-media">Media</a><span class="tool-breadcrumb-sep">/</span><span aria-current="page">Audio Trimmer</span></nav>
+    </div>
+
+    <section class="section" id="audio-trimmer" aria-labelledby="audioTrimmerHeading">
+      <div class="container">
+        <!-- TOOL-HEADER:START -->
+        <div class="tool-header reveal">
+          <div class="tool-header__text">
+            <div class="tool-header__title"><span class="tool-header__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h1M6 8v8M9 5v14M12 9v6M15 6v12M18 10v4M21 12h0"/><path d="M8 3v18M16 3v18" stroke-dasharray="2 2" opacity=".6"/></svg></span><h1 class="section-title" id="audioTrimmerHeading">Audio Trimmer</h1></div>
+            <p class="section-desc">Cut a part of an MP3, WAV, M4A or the sound of a video on its waveform, with fades, and save it as WAV.</p>
+          </div>
+        </div>
+        <!-- TOOL-HEADER:END -->
+        <div class="card glass reveal" role="region" aria-label="Audio Trimmer Tool">
+          <div id="atDrop" class="drop-zone" role="button" tabindex="0">
+            <p>Drop an audio file or a video here or <strong>click to choose a file</strong></p>
+            <input hidden type="file" id="atFile" accept="audio/*,video/*,.mp3,.wav,.ogg,.oga,.opus,.m4a,.aac,.flac,.webm,.mp4,.mov" aria-label="Choose an audio or video file" />
+          </div>
+          <p class="error-msg" id="atError" role="alert" hidden></p>
+          <div class="mt-toolbar">
+            <button type="button" class="btn btn--ghost btn--sm" id="atSample">Use a sample sound</button>
+          </div>
+          <div id="atEditor" hidden>
+            <p class="at-source" id="atSource" data-i18n-skip></p>
+            <div class="at-wave" id="atWave">
+              <canvas class="at-canvas" id="atCanvas" aria-hidden="true"></canvas>
+              <div class="at-selection" id="atSelection"></div>
+              <div class="at-playhead" id="atPlayhead" hidden></div>
+              <button type="button" class="at-handle at-handle--start" id="atHandleStart" role="slider" aria-label="Start of the selection"></button>
+              <button type="button" class="at-handle at-handle--end" id="atHandleEnd" role="slider" aria-label="End of the selection"></button>
+            </div>
+            <p class="mt-hint">Drag across the waveform to select a part, or drag its edges. A focused edge moves 10 ms with the arrow keys, a second with Shift.</p>
+            <div class="dt-controls">
+              <div class="form-group">
+                <label class="form-label" for="atStart">Start</label>
+                <input id="atStart" class="form-control" inputmode="decimal" autocomplete="off" spellcheck="false" data-i18n-skip />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="atEnd">End</label>
+                <input id="atEnd" class="form-control" inputmode="decimal" autocomplete="off" spellcheck="false" data-i18n-skip />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="atMode">The selection</label>
+                <select id="atMode" class="form-control form-select">
+                  <option value="keep" selected>Keep it</option>
+                  <option value="remove">Cut it out</option>
+                </select>
+              </div>
+            </div>
+            <div class="dt-controls">
+              <div class="form-group">
+                <label class="form-label" for="atFadeIn">Fade in (ms)</label>
+                <input id="atFadeIn" class="form-control" type="number" min="0" max="60000" step="50" value="0" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="atFadeOut">Fade out (ms)</label>
+                <input id="atFadeOut" class="form-control" type="number" min="0" max="60000" step="50" value="0" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="atDepth">WAV format</label>
+                <select id="atDepth" class="form-control form-select">
+                  <option value="16" selected>16-bit (CD quality)</option>
+                  <option value="24">24-bit</option>
+                  <option value="32">32-bit float</option>
+                </select>
+              </div>
+            </div>
+            <fieldset class="dt-options">
+              <legend class="form-label">Options</legend>
+              <label class="diff-option"><input type="checkbox" id="atMono" /> Mix down to mono</label>
+              <label class="diff-option"><input type="checkbox" id="atNormalize" /> Normalise the peak to -1 dBFS</label>
+            </fieldset>
+            <div class="mt-toolbar">
+              <button type="button" class="btn btn--secondary" id="atPlay">Play selection</button>
+              <button type="button" class="btn btn--secondary" id="atPreview">Play the result</button>
+              <button type="button" class="btn btn--ghost" id="atSilence">Trim silence</button>
+              <button type="button" class="btn btn--primary" id="atDownload">Download WAV</button>
+            </div>
+            <div class="dt-readouts">
+              <div class="dt-readout"><span class="dt-readout__label">Selection</span><strong id="atLength" data-i18n-skip>-</strong></div>
+              <div class="dt-readout"><span class="dt-readout__label">Result</span><strong id="atResult" data-i18n-skip>-</strong></div>
+              <div class="dt-readout"><span class="dt-readout__label">WAV size</span><strong id="atSize" data-i18n-skip>-</strong></div>
+            </div>
+            <p class="sr-only" id="atAnnounce" aria-live="polite"></p>
+          </div>
+          <p class="ctz-source">Opens MP3, WAV, M4A, AAC, OGG, Opus and FLAC, and the sound of MP4, MOV and WebM videos, as far as the browser can decode them. The file is decoded at its own sample rate and saved as uncompressed WAV, so nothing is lost to a second compression; times can be typed as seconds or minutes, such as 1:02.5. Cutting out a part joins the rest with a 10 ms crossfade so the cut does not click. Trim silence keeps everything from the first to the last sound above -50 dBFS. The file never leaves your device.</p>
+        </div>
+        <!-- RELATED:START -->
+        <nav class="related-tools" aria-label="Related tools">
+          <span class="related-tools__label">Related</span>
+          <a class="related-tools__link" href="microphone-test.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></span>Microphone Test</a>
+          <a class="related-tools__link" href="speaker-test.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></span>Speaker Test</a>
+          <a class="related-tools__link" href="screen-recorder.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><circle cx="12" cy="10.5" r="2.5" fill="currentColor"/></svg></span>Screen Recorder</a>
+          <a class="related-tools__link" href="file-checksum.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 12 11 14 15 10"/></svg></span>File Checksum</a>
+          <a class="related-tools__more" href="../index.html#category-media">All media tools<span aria-hidden="true"> →</span></a>
+        </nav>
+        <!-- RELATED:END -->
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="brand-name">Toolkit</span>
+          <p class="footer-tagline">Privacy-first developer utilities. Everything runs in your browser.</p>
+        </div>
+        <div class="footer-social">
+          <a href="https://github.com/abel0x" target="_blank" rel="noopener" class="social-link" aria-label="GitHub profile of abel0x">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            <span>abel0x</span>
+          </a>
+          <a href="https://buymeacoffee.com/abel0x" target="_blank" rel="noopener" class="social-link social-link--coffee" aria-label="Buy me a coffee">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            <span>Buy me a coffee</span>
+          </a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 Toolkit. No data leaves your device. <a class="footer-privacy" href="../privacy/index.html">Privacy</a></p>
+        <p class="footer-tech">151 tools · HTML · CSS · Vanilla JS · Web Crypto API</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/core/utils.js?v=d6f8e65bd238" defer></script>
+  <script src="../assets/js/core/nav.js?v=d6f8e65bd238" defer></script>
+  <script src="../assets/js/core/i18n.js?v=d6f8e65bd238" defer></script>
+  <script src="../assets/js/core/command-palette.js?v=d6f8e65bd238" defer></script>
+  <script src="../assets/js/tools/audio-trimmer.js?v=d6f8e65bd238" defer></script>
+</body>
+</html>

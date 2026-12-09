@@ -1208,5 +1208,29 @@
       "title": "Browser and Device Info | Toolkit",
       "description": "See everything your browser tells a web page, in one report: browser and version, operating system, processor cores, memory, screen and colour gamut, graphics card (WebGL and WebGPU), storage quota, connection, which video (H.264, HEVC, VP9, AV1), audio and image formats (WebP, AVIF, JPEG XL, HEIC) it can play or show, which formats it can record, and which web features it supports. Copy or download the report for a support request. Asks for no permission; nothing is sent."
     }
+  },
+  "tools/screen-recorder.html": {
+    "title": "Ekran Kaydedici | Toolkit",
+    "description": "Ekranınızı, bir pencereyi ya da tarayıcı sekmesini tarayıcıda kaydedin: sekme ya da sistem sesiyle ve mikrofonunuzla, 15, 30 ya da 60 fps. Duraklatıp sürdürün, sonra kaydı oynatın ve MP4 ya da WebM olarak indirin; süre bilgisi yazıldığı için oynatıcılarda ileri sarılabilir. Kurulum, filigran ya da süre sınırı yok ve hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Screen Recorder | Toolkit",
+      "description": "Record your screen, a window or a browser tab in the browser, with the tab or system sound and your microphone, at 15, 30 or 60 fps. Pause and resume, then play the recording back and save it as MP4 or WebM, with the duration written so players can seek. No install, no watermark, no time limit, and nothing is uploaded."
+    }
+  },
+  "tools/audio-trimmer.html": {
+    "title": "Ses Kırpıcı | Toolkit",
+    "description": "Ses dosyasını tarayıcınızda kırpın: bir MP3, WAV, M4A, OGG ya da FLAC dosyasını veya bir videonun sesini açın, dalga formu üzerinde ya da süreleri yazarak bir bölüm seçin, onu tutun ya da çıkarın, giriş ve çıkış geçişleri ekleyin, sessizliği kırpın, monoya indirin, normalize edin ve özgün örnekleme hızında 16, 24 ya da 32 bit WAV olarak kaydedin. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Audio Trimmer | Toolkit",
+      "description": "Trim an audio file in your browser: open an MP3, WAV, M4A, OGG or FLAC, or the sound of a video, select a part on the waveform or by typing times, keep it or cut it out, add fades, trim silence, mix down to mono, normalise and save it as 16-bit, 24-bit or 32-bit WAV at the original sample rate. Nothing is uploaded."
+    }
+  },
+  "tools/image-redactor.html": {
+    "title": "Görsel Sansürleme | Toolkit",
+    "description": "Paylaşmadan önce bir ekran görüntüsünü ya da fotoğrafı tarayıcınızda sansürleyin: adların, e-posta adreslerinin, kart numaralarının, yüzlerin ya da başka bir şeyin üzerine sürükleyin ve onları istediğiniz renkte düz bir kutu, piksel ya da bulanıklıkla kapatın. Alanları taşıyın, boyutlandırın ve geri alın, sonra kapatılmış piksellerden yeniden çizilen, EXIF verisi ya da GPS konumu içermeyen bir PNG, JPEG ya da WebP indirin. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Image Redactor | Toolkit",
+      "description": "Redact a screenshot or photo in your browser before you share it: drag over names, email addresses, card numbers, faces or anything else and cover them with a solid box in any colour, pixels or a blur. Move, resize and undo areas, then download a PNG, JPEG or WebP drawn from the covered pixels, with no EXIF data or GPS location. Nothing is uploaded."
+    }
   }
 }

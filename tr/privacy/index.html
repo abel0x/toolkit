@@ -3,7 +3,7 @@
 <html lang="tr" data-page-language="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Toolkit&#x27;in tarayıcınızda neleri sakladığı, nelerin asla oradan çıkmadığı ve sitenin barındırıcısının neler görebildiği." />
   <link rel="canonical" href="https://abel0x.github.io/toolkit/tr/privacy/" />
@@ -27,12 +27,12 @@
   <meta name="twitter:image" content="https://abel0x.github.io/toolkit/assets/images/og-tr.png" />
   <meta name="twitter:image:alt" content="Toolkit: günlük geliştirici araçları, sunucu olmadan." />
   <title>Gizlilik | Toolkit</title>
-  <script src="../../assets/js/core/theme.js?v=97bdab5774d9"></script>
-  <link rel="stylesheet" href="../../assets/css/core.css?v=97bdab5774d9" />
-  <link rel="stylesheet" href="../../assets/css/components.css?v=97bdab5774d9" />
-  <link rel="stylesheet" href="../../assets/css/compatibility.css?v=97bdab5774d9" />
-  <link rel="stylesheet" href="../../assets/css/pages/tool.css?v=97bdab5774d9" />
-  <link rel="stylesheet" href="../../assets/css/inline-styles.css?v=97bdab5774d9" />
+  <script src="../../assets/js/core/theme.js?v=d6f8e65bd238"></script>
+  <link rel="stylesheet" href="../../assets/css/core.css?v=d6f8e65bd238" />
+  <link rel="stylesheet" href="../../assets/css/components.css?v=d6f8e65bd238" />
+  <link rel="stylesheet" href="../../assets/css/compatibility.css?v=d6f8e65bd238" />
+  <link rel="stylesheet" href="../../assets/css/pages/tool.css?v=d6f8e65bd238" />
+  <link rel="stylesheet" href="../../assets/css/inline-styles.css?v=d6f8e65bd238" />
   <link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/favicon-32.png" />
   <link rel="apple-touch-icon" href="../../assets/images/favicon-256.png" />
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Gizlilik", "url": "https://abel0x.github.io/toolkit/tr/privacy/", "description": "Toolkit'in tarayıcınızda neleri sakladığı, nelerin asla oradan çıkmadığı ve sitenin barındırıcısının neler görebildiği.", "inLanguage": "tr", "isPartOf": {"@type": "WebSite", "name": "Toolkit", "url": "https://abel0x.github.io/toolkit/tr/"}}</script>
@@ -112,6 +112,7 @@
             <li><strong>Metin ve dosyalar</strong> tarayıcıda okunur ve sayfayı kapatana ya da yenileyene kadar sayfada kalır.</li>
             <li><strong>Kamera</strong> (QR Kod Okuyucu) yalnızca “Kamerayla tara”ya bastığınızda başlar; bir kod okunduğunda, Durdur'a bastığınızda ya da sekmeden ayrıldığınızda kapanır. Kareler asla saklanmaz ya da gönderilmez.</li>
             <li><strong>Kamera ve mikrofon testleri</strong> bir cihazı yalnızca “Kamerayı başlat” ya da “Mikrofonu başlat”a bastığınızda ve tarayıcınız izin verdiğinde açar. Cihaz, Durdur'a bastığınızda, sekme değiştirdiğinizde ya da sayfadan ayrıldığınızda kapanır. Görüntü ve ses asla gönderilmez: test fotoğrafları ve beş saniyelik kayıt, sayfayı yenileyene kadar sayfada kalır ve yalnızca indirdiğinizde cihazınıza kaydedilir. Test sırasında mikrofon sesi hoparlörlerden çalınmaz.</li>
+            <li><strong>Ekran kaydedici</strong> yalnızca “Kaydı başlat”a bastıktan sonra tarayıcının paylaşım penceresinde seçtiğiniz şeyi yakalar; mikrofonu ise yalnızca onu işaretleyip izin verdiğinizde kullanır. Yakalama, Durdur'a ya da tarayıcının Paylaşımı durdur düğmesine bastığınızda sona erer. Kayıtlar asla gönderilmez: sayfayı yenileyene kadar sayfada kalır ve cihazınıza yalnızca onları indirdiğinizde ulaşır.</li>
             <li><strong>Oyun kumandaları</strong> (Gamepad Testi) yalnızca sayfa açıkken okunur; tarayıcılar bir kumandayı sayfaya ancak düğmelerinden birine bastığınızda gösterir. Kumandanın adı, düğmeleri ve çubukları sayfada gösterilir; asla saklanmaz ya da gönderilmez.</li>
             <li><strong>Tuşlar, dokunmalar ve cihaz bilgileri</strong> (Klavye Testi, Dokunmatik Ekran Testi, Tarayıcı ve Cihaz Bilgisi) izin istenmeden sayfada okunur. Bastığınız tuşlar, çizdiğiniz çizgiler ve cihaz raporu asla saklanmaz ya da gönderilmez; rapor sayfadan yalnızca onu kopyaladığınızda ya da indirdiğinizde çıkar.</li>
             <li><strong>Pano</strong> yalnızca bir Kopyala düğmesine bastığınızda yazılır.</li>
@@ -127,7 +128,7 @@
 
           <h2>Sorular</h2>
           <p><a href="https://github.com/abel0x/toolkit/issues" target="_blank" rel="noopener">GitHub'da bir issue açın</a>.</p>
-          <p class="privacy-updated">Son güncelleme: 9 Aralık 2026.</p>
+          <p class="privacy-updated">Son güncelleme: 10 Aralık 2026.</p>
         </article>
       </div>
     </section>
@@ -153,15 +154,15 @@
       </div>
       <div class="footer-bottom">
         <p>© 2026 Toolkit. Verileriniz cihazınızdan ayrılmaz. <a class="footer-privacy" href="../privacy/index.html">Gizlilik</a></p>
-        <p class="footer-tech">148 araç · HTML · CSS · Vanilla JS · Web Crypto API</p>
+        <p class="footer-tech">151 araç · HTML · CSS · Vanilla JS · Web Crypto API</p>
       </div>
     </div>
   </footer>
 
-  <script src="../../assets/js/core/utils.js?v=97bdab5774d9" defer></script>
-  <script src="../../assets/js/core/nav.js?v=97bdab5774d9" defer></script>
-  <script src="../../assets/js/i18n/tr/shared.js?v=97bdab5774d9" defer></script>
-  <script src="../../assets/js/core/i18n.js?v=97bdab5774d9" defer></script>
-  <script src="../../assets/js/core/command-palette.js?v=97bdab5774d9" defer></script>
+  <script src="../../assets/js/core/utils.js?v=d6f8e65bd238" defer></script>
+  <script src="../../assets/js/core/nav.js?v=d6f8e65bd238" defer></script>
+  <script src="../../assets/js/i18n/tr/shared.js?v=d6f8e65bd238" defer></script>
+  <script src="../../assets/js/core/i18n.js?v=d6f8e65bd238" defer></script>
+  <script src="../../assets/js/core/command-palette.js?v=d6f8e65bd238" defer></script>
 </body>
 </html>

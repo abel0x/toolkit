@@ -63,7 +63,7 @@ CORE_JS_DIR = os.path.join(ROOT, 'assets', 'js', 'core')
 # Shared by every published page; tests/site-audit.mjs enforces it.
 CONTENT_SECURITY_POLICY = (
     "default-src 'self'; script-src 'self'; style-src 'self'; "
-    "img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; "
+    "img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; "
     "worker-src 'self'; manifest-src 'self'; object-src 'none'; "
     "base-uri 'self'; form-action 'none'"
 )

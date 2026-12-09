@@ -16,6 +16,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Remove comments": "Yorumları kaldır",
     "Remove DOCTYPE": "DOCTYPE'ı kaldır",
     "Optimize": "İyileştir",
+    "Saved": "Kaydedildi",
     "Serializer": "Serileştirici",
     "errors": "hata"
   }))

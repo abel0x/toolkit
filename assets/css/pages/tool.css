@@ -1981,3 +1981,51 @@ html.st-open, html.st-open body { overflow: hidden; }
 .di-section .di-yes { border-left-color: var(--green); }
 .di-section .di-no { border-left-color: rgb(var(--tint) / 0.2); }
 .di-section .di-no dd { color: var(--text-muted); }
+
+/* Screen Recorder */
+.sr-stage { min-height: 16rem; }
+.sr-stage--recording { outline: 2px solid var(--red); outline-offset: 2px; }
+.sr-count { position: absolute; inset: 0; display: grid; place-items: center; font: 700 clamp(3rem, 12vw, 7rem) var(--font-mono); color: #fff; background: rgb(0 0 0 / 0.45); }
+.sr-count[hidden] { display: none; }
+.sr-note { margin: 0.25rem 0 0.75rem; padding: 0.6rem 0.8rem; border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 0.86rem; color: var(--text-secondary); }
+.sr-note[hidden] { display: none; }
+.sr-takes { margin-top: 1.5rem; }
+.sr-take-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.sr-take { display: grid; gap: 0.5rem; align-content: start; }
+.sr-take__video { display: block; width: 100%; max-height: 20rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: #000; }
+.sr-take__meta { margin: 0; font: 0.8rem var(--font-mono); color: var(--text-secondary); overflow-wrap: anywhere; }
+.sr-take .mt-toolbar { margin: 0; }
+
+/* Audio Trimmer */
+.at-source { margin: 0.75rem 0; font: 0.84rem var(--font-mono); color: var(--text-secondary); overflow-wrap: anywhere; }
+.at-wave { position: relative; height: 10rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: rgb(var(--shade) / 0.35); touch-action: none; user-select: none; -webkit-user-select: none; cursor: text; }
+.at-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.at-selection { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; background: rgb(var(--tint) / 0.07); border-left: 1px solid var(--text-primary); border-right: 1px solid var(--text-primary); pointer-events: none; }
+.at-selection--remove { background: rgb(248 113 113 / 0.16); border-color: var(--red); }
+.at-playhead { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--green); pointer-events: none; }
+.at-playhead[hidden] { display: none; }
+.at-handle { position: absolute; top: 0; bottom: 0; width: 1.25rem; margin-left: -0.625rem; padding: 0; border: 0; background: transparent; cursor: ew-resize; }
+.at-handle::after { content: ""; position: absolute; top: 50%; left: 50%; width: 0.5rem; height: 2.25rem; transform: translate(-50%, -50%); border: 1px solid var(--bg-base); border-radius: 999px; background: var(--text-primary); }
+#atEditor .dt-controls { margin-top: 0.75rem; }
+#atEditor .dt-readouts { margin-top: 1rem; }
+@media (max-width: 640px) { .at-wave { height: 8rem; } }
+
+/* Image Redactor */
+.ir-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem 1.5rem; margin-top: 0.75rem; }
+.ir-styles { margin: 0; }
+.ir-setting { margin: 0; }
+.ir-setting[hidden] { display: none; }
+/* The colour and strength controls share a height, so switching them does not move the image. */
+.ir-setting input[type="range"] { display: block; height: 2.25rem; margin: 0; }
+.ir-color { display: block; width: 3rem; height: 2.25rem; padding: 0.15rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: transparent; cursor: pointer; }
+.ir-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-left: auto; }
+.ir-stage { display: flex; justify-content: center; margin-top: 0.75rem; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: rgb(var(--shade) / 0.35); }
+.ir-canvas { display: block; max-width: 100%; touch-action: none; cursor: crosshair; }
+.ir-canvas[data-cursor="move"] { cursor: move; }
+.ir-canvas[data-cursor="resize"] { cursor: nwse-resize; }
+.ir-info { margin: 0.5rem 0 0; font: 0.8rem var(--font-mono); color: var(--text-secondary); }
+.ir-save { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem 1rem; margin-top: 1rem; }
+.ir-save .form-group { margin: 0; min-width: 10rem; }
+.ir-save .mt-toolbar { margin: 0; }
+.ir-save [hidden] { display: none; }
+@media (max-width: 640px) { .ir-actions { margin-left: 0; } }

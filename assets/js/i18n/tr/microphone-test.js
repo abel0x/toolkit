@@ -12,6 +12,8 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     ".mov": ".mov",
     "video": "video",
     "player": "oyuncu",
+    "Recording": "Kayıt",
+    "channels": "kanal",
     "The microphone was not started because the tab was hidden while the browser asked. Press Start microphone to try again.": "Tarayıcı izin isterken sekme gizlendiği için mikrofon başlatılmadı. Yeniden denemek için Mikrofonu başlat düğmesine basın.",
     "Interval": "Aralık",
     "held": "basılı tutuldu",

@@ -1227,8 +1227,19 @@
       "desc": "Read, edit, sign and remove an image’s EXIF data (camera, date, author and GPS location) losslessly, one image or many.",
       "meta": "Read an image's EXIF metadata (camera, exposure, date and GPS location), write a new description, author, date or location, sign a JPEG or PNG to prove it is unchanged, and remove metadata from many images at once, without re-compressing. In your browser.",
       "tags": ["image", "exif", "metadata", "dimensions", "gps"],
-      "related": ["image-dimensions", "image-compressor", "file-checksum", "qr-reader"],
+      "related": ["image-redactor", "image-dimensions", "image-compressor", "file-checksum"],
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M12 11v6\"/><circle cx=\"12\" cy=\"7.5\" r=\".6\" fill=\"currentColor\"/></svg>"
+    },
+    {
+      "slug": "image-redactor",
+      "name": "Image Redactor",
+      "cat": "media",
+      "desc": "Hide names, numbers, faces and other details in a screenshot or photo under a box, pixels or a blur.",
+      "meta": "Redact a screenshot or photo in your browser before you share it: drag over names, email addresses, card numbers, faces or anything else and cover them with a solid box in any colour, pixels or a blur. Move, resize and undo areas, then download a PNG, JPEG or WebP drawn from the covered pixels, with no EXIF data or GPS location. Nothing is uploaded.",
+      "tags": ["redact", "image redaction", "blur image", "pixelate", "censor", "hide text", "screenshot", "privacy", "black box", "anonymize"],
+      "related": ["image-metadata", "image-converter", "image-compressor", "image-color-picker"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><rect x=\"6\" y=\"8\" width=\"8\" height=\"3\" fill=\"currentColor\"/><path d=\"M6 15h12\"/></svg>",
+      "added": "1.21.0"
     },
     {
       "slug": "image-color-picker",
@@ -1248,7 +1259,7 @@
       "desc": "Check your webcam: live preview, resolution, frame rate and a test photo.",
       "meta": "Test your webcam in the browser before a call: pick a camera, ask for HD, Full HD or 4K, and see the delivered resolution, aspect ratio and measured frame rate, with mirror, a thirds grid, full screen and a test photo to download. Nothing is uploaded.",
       "tags": ["webcam", "camera", "webcam test", "video", "resolution", "fps", "frame rate", "getUserMedia"],
-      "related": ["microphone-test", "screen-test", "qr-reader", "speaker-test"],
+      "related": ["screen-recorder", "microphone-test", "screen-test", "qr-reader"],
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"2\" y=\"6\" width=\"14\" height=\"12\" rx=\"2\"/><path d=\"m16 10 6-3v10l-6-3\"/></svg>",
       "added": "1.18.0"
     },
@@ -1259,9 +1270,20 @@
       "desc": "Check your microphone: live level in dBFS, waveform, spectrum and a recording to play back.",
       "meta": "Test your microphone in the browser before a call: pick a device, watch the live level in dBFS with peak and clipping, see the waveform or frequency spectrum, switch echo cancellation, noise suppression and automatic gain, then record five seconds, listen back and save it as WAV. Nothing is uploaded.",
       "tags": ["microphone", "mic test", "audio", "sound", "level meter", "dbfs", "recorder", "wav", "getUserMedia"],
-      "related": ["speaker-test", "camera-test", "screen-test", "gamepad-tester"],
+      "related": ["audio-trimmer", "speaker-test", "camera-test", "screen-recorder"],
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"9\" y=\"2\" width=\"6\" height=\"12\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8\"/></svg>",
       "added": "1.18.0"
+    },
+    {
+      "slug": "screen-recorder",
+      "name": "Screen Recorder",
+      "cat": "media",
+      "desc": "Record your screen, a window or a tab with sound and the microphone, and save it as MP4 or WebM.",
+      "meta": "Record your screen, a window or a browser tab in the browser, with the tab or system sound and your microphone, at 15, 30 or 60 fps. Pause and resume, then play the recording back and save it as MP4 or WebM, with the duration written so players can seek. No install, no watermark, no time limit, and nothing is uploaded.",
+      "tags": ["screen recorder", "record screen", "screen capture", "screencast", "record tab", "getDisplayMedia", "mediarecorder", "webm", "mp4", "video"],
+      "related": ["camera-test", "microphone-test", "audio-trimmer", "screen-test"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><rect x=\"2\" y=\"4\" width=\"20\" height=\"13\" rx=\"2\"/><path d=\"M8 21h8M12 17v4\"/><circle cx=\"12\" cy=\"10.5\" r=\"2.5\" fill=\"currentColor\"/></svg>",
+      "added": "1.21.0"
     },
     {
       "slug": "screen-test",
@@ -1275,13 +1297,24 @@
       "added": "1.19.0"
     },
     {
+      "slug": "audio-trimmer",
+      "name": "Audio Trimmer",
+      "cat": "media",
+      "desc": "Cut a part of an MP3, WAV, M4A or the sound of a video on its waveform, with fades, and save it as WAV.",
+      "meta": "Trim an audio file in your browser: open an MP3, WAV, M4A, OGG or FLAC, or the sound of a video, select a part on the waveform or by typing times, keep it or cut it out, add fades, trim silence, mix down to mono, normalise and save it as 16-bit, 24-bit or 32-bit WAV at the original sample rate. Nothing is uploaded.",
+      "tags": ["audio trimmer", "audio cutter", "trim mp3", "cut audio", "ringtone", "waveform", "fade in", "fade out", "wav", "extract audio from video"],
+      "related": ["microphone-test", "speaker-test", "screen-recorder", "file-checksum"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M3 12h1M6 8v8M9 5v14M12 9v6M15 6v12M18 10v4M21 12h0\"/><path d=\"M8 3v18M16 3v18\" stroke-dasharray=\"2 2\" opacity=\".6\"/></svg>",
+      "added": "1.21.0"
+    },
+    {
       "slug": "speaker-test",
       "name": "Speaker Test",
       "cat": "media",
       "desc": "Test speakers and headphones: left and right, phase, a frequency sweep and a tone generator.",
       "meta": "Test speakers and headphones in the browser: play sound on the left, the right or both, check the wiring with an in-phase and out-of-phase test, sweep from bass to treble to find where the sound stops, and generate a sine, square, triangle or sawtooth tone at any frequency with its musical note, then save it as a WAV file. Nothing is uploaded.",
       "tags": ["speaker test", "headphone test", "left right audio test", "stereo test", "tone generator", "frequency sweep", "hearing test", "phase test"],
-      "related": ["microphone-test", "camera-test", "screen-test", "mouse-test"],
+      "related": ["audio-trimmer", "microphone-test", "camera-test", "screen-test"],
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M11 5 6 9H2v6h4l5 4V5z\"/><path d=\"M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14\"/></svg>",
       "added": "1.19.0"
     },
@@ -1388,7 +1421,7 @@
       "desc": "Convert images between PNG, JPEG, WebP and AVIF, crop to any ratio, rotate, flip and resize to exact pixels.",
       "meta": "Convert an image to PNG, JPEG, WebP or AVIF in your browser, and turn SVG into PNG at any size. Crop by dragging or by numbers, with ratios for squares, stories and link previews; rotate, flip and resize to exact pixels. The image is never uploaded and the result carries no EXIF data.",
       "tags": ["image", "convert", "png", "jpeg", "webp", "avif", "svg to png", "crop", "resize", "rotate"],
-      "related": ["image-compressor", "image-metadata", "favicon-generator", "image-dimensions"],
+      "related": ["image-compressor", "image-redactor", "image-metadata", "favicon-generator"],
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M6 2v14a2 2 0 0 0 2 2h14\"/><path d=\"M18 22V8a2 2 0 0 0-2-2H2\"/></svg>"
     },
     {

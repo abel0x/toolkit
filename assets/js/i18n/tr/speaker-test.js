@@ -9,6 +9,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Digits": "Basamak sayısı",
     ".wav": ".wav",
     "Starts": "Başlangıç",
+    "channels": "kanal",
     "Interval": "Aralık",
     "Volume": "Ses düzeyi",
     "In phase": "Aynı faz",

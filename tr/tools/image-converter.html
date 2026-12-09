@@ -3,7 +3,7 @@
 <html lang="tr" data-page-language="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Tarayıcınızda bir görseli PNG, JPEG, WebP ya da AVIF’e dönüştürün, SVG’yi istediğiniz boyutta PNG’ye çevirin. Sürükleyerek ya da sayılarla kırpın; kare, hikâye ve bağlantı önizlemesi oranları hazır. Döndürün, çevirin ve tam piksele boyutlandırın. Görsel hiç yüklenmez, sonuç EXIF verisi taşımaz." />
   <link rel="canonical" href="https://abel0x.github.io/toolkit/tr/tools/image-converter.html" />
@@ -27,12 +27,12 @@
   <meta name="twitter:image" content="https://abel0x.github.io/toolkit/assets/images/og-tr.png" />
   <meta name="twitter:image:alt" content="Toolkit: günlük geliştirici araçları, sunucu olmadan." />
   <title>Görsel Dönüştürücü | Toolkit</title>
-  <script src="../../assets/js/core/theme.js?v=97bdab5774d9"></script>
-  <link rel="stylesheet" href="../../assets/css/core.css?v=97bdab5774d9" />
-  <link rel="stylesheet" href="../../assets/css/components.css?v=97bdab5774d9" />
-  <link rel="stylesheet" href="../../assets/css/compatibility.css?v=97bdab5774d9" />
-  <link rel="stylesheet" href="../../assets/css/pages/tool.css?v=97bdab5774d9" />
-  <link rel="stylesheet" href="../../assets/css/inline-styles.css?v=97bdab5774d9" />
+  <script src="../../assets/js/core/theme.js?v=d6f8e65bd238"></script>
+  <link rel="stylesheet" href="../../assets/css/core.css?v=d6f8e65bd238" />
+  <link rel="stylesheet" href="../../assets/css/components.css?v=d6f8e65bd238" />
+  <link rel="stylesheet" href="../../assets/css/compatibility.css?v=d6f8e65bd238" />
+  <link rel="stylesheet" href="../../assets/css/pages/tool.css?v=d6f8e65bd238" />
+  <link rel="stylesheet" href="../../assets/css/inline-styles.css?v=d6f8e65bd238" />
   <link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/favicon-32.png" />
   <link rel="apple-touch-icon" href="../../assets/images/favicon-256.png" />
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Görsel Dönüştürücü", "url": "https://abel0x.github.io/toolkit/tr/tools/image-converter.html", "description": "Tarayıcınızda bir görseli PNG, JPEG, WebP ya da AVIF’e dönüştürün, SVG’yi istediğiniz boyutta PNG’ye çevirin. Sürükleyerek ya da sayılarla kırpın; kare, hikâye ve bağlantı önizlemesi oranları hazır. Döndürün, çevirin ve tam piksele boyutlandırın. Görsel hiç yüklenmez, sonuç EXIF verisi taşımaz.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "browserRequirements": "JavaScript etkin, güncel bir tarayıcı gerektirir.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": "tr", "isPartOf": {"@type": "WebSite", "name": "Toolkit", "url": "https://abel0x.github.io/toolkit/tr/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Toolkit", "item": "https://abel0x.github.io/toolkit/tr/"}, {"@type": "ListItem", "position": 2, "name": "Görsel Dönüştürücü", "item": "https://abel0x.github.io/toolkit/tr/tools/image-converter.html"}]}]}</script>
@@ -181,9 +181,9 @@
         <nav class="related-tools" aria-label="İlgili araçlar">
           <span class="related-tools__label">İlgili</span>
           <a class="related-tools__link" href="image-compressor.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="M14 10l7-7"/><path d="M3 21l7-7"/></svg></span>Görsel Sıkıştırıcı</a>
+          <a class="related-tools__link" href="image-redactor.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="6" y="8" width="8" height="3" fill="currentColor"/><path d="M6 15h12"/></svg></span>Görsel Sansürleme</a>
           <a class="related-tools__link" href="image-metadata.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/></svg></span>Görüntü Meta Verisi Görüntüleyici</a>
           <a class="related-tools__link" href="favicon-generator.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M6 6.5h2.5"/><path d="M12 12.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/></svg></span>Favicon Oluşturucu</a>
-          <a class="related-tools__link" href="image-dimensions.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="7" width="13" height="13" rx="1.5"/><path d="M7 3.5h13M7 2.5v2M20 2.5v2"/><path d="M3.5 7v13M2.5 7h2M2.5 20h2"/></svg></span>Görüntü Boyut Denetleyicisi</a>
           <a class="related-tools__more" href="../index.html#category-media">Tüm medya araçları<span aria-hidden="true"> →</span></a>
         </nav>
         <!-- RELATED:END -->
@@ -212,17 +212,17 @@
       </div>
       <div class="footer-bottom">
         <p>© 2026 Toolkit. Verileriniz cihazınızdan ayrılmaz. <a class="footer-privacy" href="../privacy/index.html">Gizlilik</a></p>
-        <p class="footer-tech">148 araç · HTML · CSS · Vanilla JS · Web Crypto API</p>
+        <p class="footer-tech">151 araç · HTML · CSS · Vanilla JS · Web Crypto API</p>
       </div>
     </div>
   </footer>
 
-  <script src="../../assets/js/core/utils.js?v=97bdab5774d9" defer></script>
-  <script src="../../assets/js/core/nav.js?v=97bdab5774d9" defer></script>
-  <script src="../../assets/js/i18n/tr/shared.js?v=97bdab5774d9" defer></script>
-  <script src="../../assets/js/i18n/tr/image-converter.js?v=97bdab5774d9" defer></script>
-  <script src="../../assets/js/core/i18n.js?v=97bdab5774d9" defer></script>
-  <script src="../../assets/js/core/command-palette.js?v=97bdab5774d9" defer></script>
-  <script src="../../assets/js/tools/image-converter.js?v=97bdab5774d9" defer></script>
+  <script src="../../assets/js/core/utils.js?v=d6f8e65bd238" defer></script>
+  <script src="../../assets/js/core/nav.js?v=d6f8e65bd238" defer></script>
+  <script src="../../assets/js/i18n/tr/shared.js?v=d6f8e65bd238" defer></script>
+  <script src="../../assets/js/i18n/tr/image-converter.js?v=d6f8e65bd238" defer></script>
+  <script src="../../assets/js/core/i18n.js?v=d6f8e65bd238" defer></script>
+  <script src="../../assets/js/core/command-palette.js?v=d6f8e65bd238" defer></script>
+  <script src="../../assets/js/tools/image-converter.js?v=d6f8e65bd238" defer></script>
 </body>
 </html>

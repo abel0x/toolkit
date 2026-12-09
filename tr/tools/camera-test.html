@@ -3,7 +3,7 @@
 <html lang="tr" data-page-language="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Görüşmeden önce web kameranızı tarayıcıda test edin: kamera seçin, HD, Full HD ya da 4K isteyin; gelen çözünürlüğü, en-boy oranını ve ölçülen kare hızını görün. Ayna, üçte bir ızgarası, tam ekran ve indirilebilir deneme fotoğrafı da var. Hiçbir şey yüklenmez." />
   <link rel="canonical" href="https://abel0x.github.io/toolkit/tr/tools/camera-test.html" />
@@ -27,12 +27,12 @@
   <meta name="twitter:image" content="https://abel0x.github.io/toolkit/assets/images/og-tr.png" />
   <meta name="twitter:image:alt" content="Toolkit: günlük geliştirici araçları, sunucu olmadan." />
   <title>Kamera Testi | Toolkit</title>
-  <script src="../../assets/js/core/theme.js?v=97bdab5774d9"></script>
-  <link rel="stylesheet" href="../../assets/css/core.css?v=97bdab5774d9" />
-  <link rel="stylesheet" href="../../assets/css/components.css?v=97bdab5774d9" />
-  <link rel="stylesheet" href="../../assets/css/compatibility.css?v=97bdab5774d9" />
-  <link rel="stylesheet" href="../../assets/css/pages/tool.css?v=97bdab5774d9" />
-  <link rel="stylesheet" href="../../assets/css/inline-styles.css?v=97bdab5774d9" />
+  <script src="../../assets/js/core/theme.js?v=d6f8e65bd238"></script>
+  <link rel="stylesheet" href="../../assets/css/core.css?v=d6f8e65bd238" />
+  <link rel="stylesheet" href="../../assets/css/components.css?v=d6f8e65bd238" />
+  <link rel="stylesheet" href="../../assets/css/compatibility.css?v=d6f8e65bd238" />
+  <link rel="stylesheet" href="../../assets/css/pages/tool.css?v=d6f8e65bd238" />
+  <link rel="stylesheet" href="../../assets/css/inline-styles.css?v=d6f8e65bd238" />
   <link rel="icon" type="image/png" sizes="32x32" href="../../assets/images/favicon-32.png" />
   <link rel="apple-touch-icon" href="../../assets/images/favicon-256.png" />
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Kamera Testi", "url": "https://abel0x.github.io/toolkit/tr/tools/camera-test.html", "description": "Görüşmeden önce web kameranızı tarayıcıda test edin: kamera seçin, HD, Full HD ya da 4K isteyin; gelen çözünürlüğü, en-boy oranını ve ölçülen kare hızını görün. Ayna, üçte bir ızgarası, tam ekran ve indirilebilir deneme fotoğrafı da var. Hiçbir şey yüklenmez.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "browserRequirements": "JavaScript etkin, güncel bir tarayıcı gerektirir.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": "tr", "isPartOf": {"@type": "WebSite", "name": "Toolkit", "url": "https://abel0x.github.io/toolkit/tr/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Toolkit", "item": "https://abel0x.github.io/toolkit/tr/"}, {"@type": "ListItem", "position": 2, "name": "Kamera Testi", "item": "https://abel0x.github.io/toolkit/tr/tools/camera-test.html"}]}]}</script>
@@ -141,10 +141,10 @@
         <!-- RELATED:START -->
         <nav class="related-tools" aria-label="İlgili araçlar">
           <span class="related-tools__label">İlgili</span>
+          <a class="related-tools__link" href="screen-recorder.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><circle cx="12" cy="10.5" r="2.5" fill="currentColor"/></svg></span>Ekran Kaydedici</a>
           <a class="related-tools__link" href="microphone-test.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></span>Mikrofon Testi</a>
           <a class="related-tools__link" href="screen-test.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>Ekran Testi</a>
           <a class="related-tools__link" href="qr-reader.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>QR Kod Okuyucu</a>
-          <a class="related-tools__link" href="speaker-test.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></span>Hoparlör Testi</a>
           <a class="related-tools__more" href="../index.html#category-media">Tüm medya araçları<span aria-hidden="true"> →</span></a>
         </nav>
         <!-- RELATED:END -->
@@ -173,17 +173,17 @@
       </div>
       <div class="footer-bottom">
         <p>© 2026 Toolkit. Verileriniz cihazınızdan ayrılmaz. <a class="footer-privacy" href="../privacy/index.html">Gizlilik</a></p>
-        <p class="footer-tech">148 araç · HTML · CSS · Vanilla JS · Web Crypto API</p>
+        <p class="footer-tech">151 araç · HTML · CSS · Vanilla JS · Web Crypto API</p>
       </div>
     </div>
   </footer>
 
-  <script src="../../assets/js/core/utils.js?v=97bdab5774d9" defer></script>
-  <script src="../../assets/js/core/nav.js?v=97bdab5774d9" defer></script>
-  <script src="../../assets/js/i18n/tr/shared.js?v=97bdab5774d9" defer></script>
-  <script src="../../assets/js/i18n/tr/camera-test.js?v=97bdab5774d9" defer></script>
-  <script src="../../assets/js/core/i18n.js?v=97bdab5774d9" defer></script>
-  <script src="../../assets/js/core/command-palette.js?v=97bdab5774d9" defer></script>
-  <script src="../../assets/js/tools/camera-test.js?v=97bdab5774d9" defer></script>
+  <script src="../../assets/js/core/utils.js?v=d6f8e65bd238" defer></script>
+  <script src="../../assets/js/core/nav.js?v=d6f8e65bd238" defer></script>
+  <script src="../../assets/js/i18n/tr/shared.js?v=d6f8e65bd238" defer></script>
+  <script src="../../assets/js/i18n/tr/camera-test.js?v=d6f8e65bd238" defer></script>
+  <script src="../../assets/js/core/i18n.js?v=d6f8e65bd238" defer></script>
+  <script src="../../assets/js/core/command-palette.js?v=d6f8e65bd238" defer></script>
+  <script src="../../assets/js/tools/camera-test.js?v=d6f8e65bd238" defer></script>
 </body>
 </html>

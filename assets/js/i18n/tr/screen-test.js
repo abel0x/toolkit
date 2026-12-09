@@ -9,6 +9,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "About": "Hakkında",
     "Digits": "Basamak sayısı",
     "Square": "Kare",
+    "Pixels": "Piksel",
     "Enabled": "Açık",
     "cells": "hücre",
     "Touch": "Dokunmatik",
