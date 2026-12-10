@@ -22,7 +22,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "This browser cannot play generated sound.": "Bu tarayıcı üretilen sesi çalamıyor.",
     "Play": "Oynat",
     "Right": "Sağ",
-    "Off": "Kapalı",
     "Left": "Sol",
     "Both": "İkisi de"
   }))

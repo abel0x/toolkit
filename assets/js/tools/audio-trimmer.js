@@ -106,43 +106,74 @@
     return mantissa * 2 ** (exponent - 16383 - 63);
   }
 
-  // Duration in a Matroska or WebM Segment Info, in seconds; null when it is not stated.
-  function matroskaSeconds(bytes) {
-    const vint = (position, keep) => {
-      const first = bytes[position];
-      if (!first) return null;
-      let length = 1;
-      while (!(first & (0x80 >> (length - 1)))) length += 1;
-      if (position + length > bytes.length) return null;
-      let value = keep ? first : first & (0xff >> length);
-      for (let index = 1; index < length; index += 1) value = value * 256 + bytes[position + index];
-      return { value, length };
-    };
-    const element = (position) => {
-      const id = vint(position, true);
-      const size = id && vint(position + id.length, false);
-      return size ? { id: id.value, start: position + id.length + size.length, size: size.value } : null;
-    };
-    const header = element(0);
-    const segment = header && element(header.start + header.size);
-    if (!segment || segment.id !== 0x18538067) return null;
-    for (let position = segment.start; position < bytes.length;) {
-      const child = element(position);
-      if (!child || child.id === 0x1f43b675) return null;
-      if (child.id === 0x1549a966) {
-        let scale = 1000000;
-        let duration = null;
-        for (let item = child.start; item < Math.min(bytes.length, child.start + child.size);) {
-          const part = element(item);
-          if (!part) break;
-          const view = new DataView(bytes.buffer, bytes.byteOffset);
-          if (part.id === 0x2ad7b1) { scale = 0; for (let index = 0; index < part.size; index += 1) scale = scale * 256 + bytes[part.start + index]; }
-          if (part.id === 0x4489 && part.start + part.size <= bytes.length) duration = part.size === 8 ? view.getFloat64(part.start) : part.size === 4 ? view.getFloat32(part.start) : null;
-          item = part.start + part.size;
+  /* MP4 boxes: [{ kind, start, end }] for the boxes from start to end of
+     some bytes, where start is the box's data. Stops at a box that does not fit. */
+  function boxes(bytes, from = 0, to = bytes.length) {
+    const found = [];
+    for (let position = from; position + 8 <= to;) {
+      let size = uint32(bytes, position);
+      let header = 8;
+      if (size === 1 && position + 16 <= to) { size = uint32(bytes, position + 8) * 2 ** 32 + uint32(bytes, position + 12); header = 16; }
+      else if (size === 0) size = to - position;
+      if (size < header || position + size > to) break;
+      found.push({ kind: text(bytes, position + 4, 4), start: position + header, end: position + size });
+      position += size;
+    }
+    return found;
+  }
+  const childBox = (bytes, box, kind) => box && boxes(bytes, box.start, box.end).find((item) => item.kind === kind);
+  // A full box's 32 or 64-bit field after its version and flags, by version.
+  const wide = (bytes, at, version) => (version === 1 ? uint32(bytes, at) * 2 ** 32 + uint32(bytes, at + 4) : uint32(bytes, at));
+
+  /* How long a fragmented MP4 is, as MediaRecorder in Chrome writes it: the
+     movie header says 0, and the length is the end of the last fragment,
+     its decode time (tfdt) plus the durations of its samples (trun), in the
+     time scale of the track. moov is the movie box, tail the file's last bytes. */
+  function fragmentedSeconds(moov, tail) {
+    const tracks = new Map();
+    for (const trak of boxes(moov).filter((box) => box.kind === 'trak')) {
+      const tkhd = childBox(moov, trak, 'tkhd');
+      const mdhd = childBox(moov, childBox(moov, trak, 'mdia'), 'mdhd');
+      if (!tkhd || !mdhd) continue;
+      const id = uint32(moov, tkhd.start + (moov[tkhd.start] === 1 ? 20 : 12));
+      tracks.set(id, { scale: uint32(moov, mdhd.start + (moov[mdhd.start] === 1 ? 20 : 12)), duration: 0 });
+    }
+    // A sample without a duration of its own lasts the track's default, from trex.
+    const mvex = boxes(moov).find((box) => box.kind === 'mvex');
+    for (const trex of mvex ? boxes(moov, mvex.start, mvex.end).filter((box) => box.kind === 'trex') : []) {
+      const track = tracks.get(uint32(moov, trex.start + 4));
+      if (track) track.duration = uint32(moov, trex.start + 12);
+    }
+    // The last moof: its size must hold an mfhd right after its header.
+    for (let position = tail.length - 16; position >= 0; position -= 1) {
+      if (tail[position + 4] !== 0x6d || text(tail, position + 4, 4) !== 'moof' || text(tail, position + 12, 4) !== 'mfhd') continue;
+      const size = uint32(tail, position);
+      if (size < 16 || position + size > tail.length) continue;
+      let seconds = 0;
+      for (const traf of boxes(tail, position + 8, position + size).filter((box) => box.kind === 'traf')) {
+        const tfhd = childBox(tail, traf, 'tfhd');
+        const tfdt = childBox(tail, traf, 'tfdt');
+        if (!tfhd || !tfdt) continue;
+        const track = tracks.get(uint32(tail, tfhd.start + 4));
+        if (!track?.scale) continue;
+        const flags = uint32(tail, tfhd.start) & 0xffffff;
+        let at = tfhd.start + 8 + (flags & 1 ? 8 : 0) + (flags & 2 ? 4 : 0);
+        const fallback = flags & 8 ? uint32(tail, at) : track.duration;
+        let end = wide(tail, tfdt.start + 4, tail[tfdt.start]);
+        for (const trun of boxes(tail, traf.start, traf.end).filter((box) => box.kind === 'trun')) {
+          const runFlags = uint32(tail, trun.start) & 0xffffff;
+          const count = uint32(tail, trun.start + 4);
+          at = trun.start + 8 + (runFlags & 1 ? 4 : 0) + (runFlags & 4 ? 4 : 0);
+          const fields = [0x100, 0x200, 0x400, 0x800].filter((bit) => runFlags & bit).length;
+          for (let sample = 0; sample < count; sample += 1) {
+            if (at + fields * 4 > trun.end) return null;
+            end += runFlags & 0x100 ? uint32(tail, at) : fallback;
+            at += fields * 4;
+          }
         }
-        return duration > 0 ? (duration * (scale || 1000000)) / 1e9 : null;
+        seconds = Math.max(seconds, end / track.scale);
       }
-      position = child.start + child.size;
+      return seconds || null;
     }
     return null;
   }
@@ -207,7 +238,15 @@
       return null;
     }
     if (kind === '\x1a\x45\xdf\xa3') {
-      const seconds = matroskaSeconds(head);
+      const ebml = window.ToolkitEbml;
+      let seconds = ebml.statedSeconds(head);
+      // A recording from MediaRecorder states no duration; its last Cluster's time is close.
+      if (!seconds) {
+        const info = ebml.findInfo(head);
+        const from = Math.max(0, size - 1048576);
+        const ticks = info ? ebml.lastClusterTime(await read(from, size - from)) : null;
+        seconds = ticks ? (ticks * info.scale) / 1e9 : null;
+      }
       return seconds ? { seconds, channels: 2, rate: 48000 } : null;
     }
     if (ascii(head, 4, 4) === 'ftyp') {
@@ -229,8 +268,19 @@
               const at = child + 12 + (version === 1 ? 16 : 8);
               if (at + (version === 1 ? 12 : 8) > moov.length) return null;
               const scale = uint32(moov, at);
-              const duration = version === 1 ? uint32(moov, at + 4) * 2 ** 32 + uint32(moov, at + 8) : uint32(moov, at + 4);
-              return scale && duration ? { seconds: duration / scale, channels: 2, rate: 0 } : null;
+              let duration = version === 1 ? uint32(moov, at + 4) * 2 ** 32 + uint32(moov, at + 8) : uint32(moov, at + 4);
+              /* In a fragmented file (one with mvex) this counts only the
+                 samples in moov, often none: the whole length is in mehd, or
+                 only at the end of the last fragment. */
+              const mvex = boxes(moov).find((box) => box.kind === 'mvex');
+              const mehd = childBox(moov, mvex, 'mehd');
+              let seconds = scale ? duration / scale : 0;
+              if (mehd && scale) seconds = Math.max(seconds, wide(moov, mehd.start + 4, moov[mehd.start]) / scale);
+              else if (mvex && moov.length >= length - header) {
+                const from = Math.max(0, size - 4194304);
+                seconds = Math.max(seconds, fragmentedSeconds(moov, await read(from, size - from)) || 0);
+              }
+              return seconds > 0 ? { seconds, channels: 2, rate: 0 } : null;
             }
             if (childLength < 8) return null;
             child += childLength;
@@ -517,9 +567,13 @@
   let waiting = null;
   let saving = false;
 
-  /* Decoded audio above this size gets a warning first: an hour of stereo
-     at 44.1 kHz is 1.3 GB, and saving or playing the result needs more. */
+  /* Opening a file reads all of it into memory and then decodes it, so the
+     file and its decoded audio are held together for a moment. Above this
+     much, the page asks first: an hour of stereo at 44.1 kHz is 1.3 GB
+     decoded, and a long video is mostly picture that is read but not kept. */
   const LARGE_BYTES = 512 * 1048576;
+  // A file whose length cannot be read is asked about from this size on.
+  const LARGE_UNKNOWN = 256 * 1048576;
 
   const announce = (message) => { announceEl.textContent = message; };
   const formatSize = (bytes) => (typeof window.formatBytes === 'function' ? window.formatBytes(bytes, 1) : `${bytes} B`);
@@ -567,11 +621,14 @@
     if (!anyway) {
       let estimate = null;
       try { estimate = await estimateLength(readFile(file), file.size); } catch { /* decoded below as usual */ }
-      const memory = estimate ? decodedBytes(estimate, decodeRate(estimate.rate)) : 0;
-      if (memory > LARGE_BYTES) {
+      const memory = file.size + (estimate ? decodedBytes(estimate, decodeRate(estimate.rate)) : 0);
+      if (estimate ? memory > LARGE_BYTES : file.size > LARGE_UNKNOWN) {
         waiting = file;
-        largeText.textContent = t('This file is about {time} long. Opening it takes about {memory} of memory, which can make the tab crash, especially on a phone. Cut it into shorter parts first, or open it anyway.')
-          .replace('{time}', roughTime(estimate.seconds)).replace('{memory}', formatSize(memory));
+        largeText.textContent = estimate
+          ? t('This file is about {time} long. Opening it takes about {memory} of memory, which can make the tab crash, especially on a phone. Cut it into shorter parts first, or open it anyway.')
+            .replace('{time}', roughTime(estimate.seconds)).replace('{memory}', formatSize(memory))
+          : t('This file is {size}, and its length could not be read in advance. Opening it reads the whole file into memory and then decodes its sound, which can make the tab crash, especially on a phone. Cut it into shorter parts first, or open it anyway.')
+            .replace('{size}', formatSize(file.size));
         largeEl.hidden = false;
         largeOpen.focus();
         return;

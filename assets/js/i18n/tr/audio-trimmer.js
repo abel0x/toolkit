@@ -4,8 +4,8 @@
 
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
+    "Media": "Medya",
     "Preview": "Önizle",
-    "Length": "Uzunluk",
     "About": "Hakkında",
     "Downloaded!": "İndirildi!",
     "Editor": "Editör",
@@ -13,6 +13,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     ".mov": ".mov",
     "video": "video",
     "player": "oyuncu",
+    "This file is {size}, and its length could not be read in advance. Opening it reads the whole file into memory and then decodes its sound, which can make the tab crash, especially on a phone. Cut it into shorter parts first, or open it anyway.": "Bu dosya {size} boyutunda ve uzunluğu önceden okunamadı. Açmak dosyanın tamamını belleğe okur, ardından sesini çözer ve bu, özellikle telefonda sekmenin çökmesine yol açabilir. Önce daha kısa parçalara bölün ya da yine de açın.",
     "This file is about {time} long. Opening it takes about {memory} of memory, which can make the tab crash, especially on a phone. Cut it into shorter parts first, or open it anyway.": "Bu dosya yaklaşık {time} uzunluğunda. Açmak yaklaşık {memory} bellek gerektirir ve bu, özellikle telefonda sekmenin çökmesine yol açabilir. Önce daha kısa parçalara bölün ya da yine de açın.",
     "Cancel": "İptal",
     "This file could not be decoded. The browser may not support its format, or the file may be too long for the memory the browser can use. Try converting it to WAV or MP3, or cutting it into shorter parts.": "Bu dosya çözülemedi. Tarayıcı biçimini desteklemiyor olabilir ya da dosya, tarayıcının kullanabildiği bellek için fazla uzun olabilir. Dosyayı WAV ya da MP3 biçimine dönüştürmeyi veya daha kısa parçalara bölmeyi deneyin.",
@@ -39,7 +40,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Channels": "Kanallar",
     "Play": "Oynat",
     "Right": "Sağ",
-    "Off": "Kapalı",
     "Left": "Sol",
     "Drop": "Damla",
     "Fit": "Yerleşim",

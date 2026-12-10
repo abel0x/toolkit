@@ -4,7 +4,6 @@
 
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
-    "Length": "Uzunluk",
     "Downloaded!": "İndirildi!",
     "Image copied!": "Görüntü kopyalandı!",
     "image/webp": "resim/webp",
@@ -27,14 +26,12 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "The image could not be saved.": "Görsel kaydedilemedi.",
     "Choose an image file (PNG, JPEG, WebP, GIF or AVIF).": "Bir görsel dosyası seçin (PNG, JPEG, WebP, GIF ya da AVIF).",
     "Red": "Kırmızı",
-    "Screen": "Ekran",
     "HDR": "HDR",
     "sRGB": "sRGB",
     "pixels": "piksel",
     "Choose an image file": "Bir görsel dosyası seçin",
     "This image could not be read.": "Bu görsel okunamadı.",
     "Right": "Sağ",
-    "Off": "Kapalı",
     "Delete": "Sil",
     "Left": "Sol",
     "Quality": "Kalite",

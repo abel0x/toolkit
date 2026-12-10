@@ -47,7 +47,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Blue": "Mavi",
     "Volume": "Ses düzeyi",
     "Play": "Oynat",
-    "Off": "Kapalı",
     "Convert to": "Hedef dil",
     "Derive": "Derive",
     "Auto": "Otomatik",

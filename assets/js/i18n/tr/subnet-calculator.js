@@ -5,11 +5,9 @@
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "Remove": "Kaldır",
-    "Length": "Uzunluk",
     "From": "Başlangıç",
     "cells": "hücre",
     "standard": "standart",
-    "Off": "Kapalı",
     "Plan inside an IPv4 network, such as 10.0.0.0/24.": "10.0.0.0/24 gibi bir IPv4 ağı içinde planlayın.",
     "Subnet": "Alt ağ",
     "Hosts": "Host",

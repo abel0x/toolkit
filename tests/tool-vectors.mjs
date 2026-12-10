@@ -1030,10 +1030,25 @@ await withFirefox(async (page) => {
     const movie = [...box('ftyp', [...chars('isom'), 0, 0, 2, 0]), ...box('mdat', new Array(3000).fill(1)), ...box('moov', mvhd)];
     const float64 = (value) => { const out = new Uint8Array(8); new DataView(out.buffer).setFloat64(0, value); return [...out]; };
     const ebmlHead = [0x1a, 0x45, 0xdf, 0xa3, 0x84, 0x42, 0x82, 0x81, 0x77, 0x18, 0x53, 0x80, 0x67, 0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff];
-    const webmTimed = [...ebmlHead, 0x15, 0x49, 0xa9, 0x66, 0x8f, 0x2a, 0xd7, 0xb1, 0x83, 0x0f, 0x42, 0x40, 0x44, 0x89, 0x88, ...float64(61000), 0x1f, 0x43, 0xb6, 0x75, 0x80];
-    const webmOpen = [...ebmlHead, 0x15, 0x49, 0xa9, 0x66, 0x86, 0x2a, 0xd7, 0xb1, 0x83, 0x0f, 0x42, 0x40, 0x1f, 0x43, 0xb6, 0x75, 0x80];
+    const webmTimed = [...ebmlHead, 0x15, 0x49, 0xa9, 0x66, 0x92, 0x2a, 0xd7, 0xb1, 0x83, 0x0f, 0x42, 0x40, 0x44, 0x89, 0x88, ...float64(61000), 0x1f, 0x43, 0xb6, 0x75, 0x80];
+    const webmOpen = [...ebmlHead, 0x15, 0x49, 0xa9, 0x66, 0x87, 0x2a, 0xd7, 0xb1, 0x83, 0x0f, 0x42, 0x40, 0x1f, 0x43, 0xb6, 0x75, 0x80];
     const aiff = [...chars('FORM'), ...be(46, 4), ...chars('AIFF'), ...chars('COMM'), ...be(18, 4), 0, 1, ...be(88200, 4), 0, 16, 0x40, 0x0e, 0xac, 0x44, 0, 0, 0, 0, 0, 0, ...chars('SSND'), ...be(8, 4), 0, 0, 0, 0, 0, 0, 0, 0];
-    const lengths = [await guess(wav), await guess(hourFlac), await guess(cbr), await guess(xing), await guess(opus), await guess(movie), await guess(webmTimed), await guess(webmOpen), await guess(aiff), await guess(new Array(64).fill(7))];
+    // Fragmented MP4, as MediaRecorder in Chrome writes it: mvhd says 0, the length is where the last fragment ends.
+    const full = (kind, version, body) => box(kind, [version, 0, 0, 0, ...body]);
+    const trak = box('trak', [...full('tkhd', 0, [...new Array(8).fill(0), ...be(1, 4), ...new Array(68).fill(0)]), ...box('mdia', full('mdhd', 0, [...new Array(8).fill(0), ...be(1000, 4), ...be(0, 4), 0, 0, 0, 0]))]);
+    const fragMoov = (movie, extra = []) => box('moov', [...full('mvhd', 0, [...new Array(8).fill(0), ...be(1000, 4), ...be(movie, 4), ...new Array(80).fill(0)]), ...trak, ...box('mvex', [...extra, ...full('trex', 0, [...be(1, 4), ...be(1, 4), ...be(40, 4), 0, 0, 0, 0, 0, 0, 0, 0])])]);
+    const fragment = (run) => [...box('moof', [...full('mfhd', 0, be(7, 4)), ...box('traf', [...full('tfhd', 0, be(1, 4)), ...full('tfdt', 1, be(60000, 8)), ...run])]), ...box('mdat', new Array(200).fill(9))];
+    const withDurations = [...box('trun', [0, 0, 1, 0, ...be(2, 4), ...be(500, 4), ...be(500, 4)])];
+    const withDefaults = [...box('trun', [0, 0, 0, 0, ...be(3, 4)])];
+    const ftyp = box('ftyp', [...chars('iso5'), 0, 0, 2, 0]);
+    const fragmented = [...ftyp, ...fragMoov(0), ...fragment([0x6d, 0x6f, 0x6f, 0x66]), ...fragment(withDurations)];
+    const fragmentDefaults = [...ftyp, ...fragMoov(0), ...fragment(withDefaults)];
+    const fragmentMehd = [...ftyp, ...fragMoov(0, full('mehd', 0, be(90000, 4)))];
+    const fragmentAfterSamples = [...ftyp, ...fragMoov(5000), ...fragment(withDurations)];
+    // WebM from MediaRecorder: no duration, so the last Cluster's time; a stray Cluster ID without a Timecode is skipped.
+    const webmClusters = [...ebmlHead, 0x15, 0x49, 0xa9, 0x66, 0x87, 0x2a, 0xd7, 0xb1, 0x83, 0x0f, 0x42, 0x40, 0x1f, 0x43, 0xb6, 0x75, 0x84, 0xe7, 0x82, 0x03, 0xe8, 0x1f, 0x43, 0xb6, 0x75, 0x85, 0xe7, 0x83, 0x00, 0xee, 0x48, 0xa3, 0x81, 0x00, 0x1f, 0x43, 0xb6, 0x75, 0x00, 0x00];
+    const lengths = [await guess(wav), await guess(hourFlac), await guess(cbr), await guess(xing), await guess(opus), await guess(movie), await guess(webmTimed), await guess(webmOpen), await guess(aiff), await guess(new Array(64).fill(7)),
+      await guess(fragmented), await guess(fragmentDefaults), await guess(fragmentMehd), await guess(fragmentAfterSamples), await guess(webmClusters)];
     // A file that would take more memory than is safe is not opened until asked.
     const longFile = (name) => { const list = new DataTransfer(); list.items.add(new File([new Uint8Array(hourFlac)], name, { type: 'audio/flac' })); $('#atFile').files = list.files; $('#atFile').dispatchEvent(new Event('change')); };
     longFile('long.flac');
@@ -1046,6 +1061,19 @@ await withFirefox(async (page) => {
     click('#atLargeOpen');
     for (let n = 0; n < 60 && $('#atError').hidden; n += 1) await wait(50);
     const opened = [$('#atLarge').hidden, text('#atError')];
+    // A video is mostly picture: ten minutes of sound with 320 MB of file still asks, as both are in memory at once.
+    const megabyte = new Blob([new Uint8Array(1048576)]);
+    const tenMinutes = [...hourFlac.slice(0, 22), ...be(600 * 44100, 4), ...hourFlac.slice(26)];
+    const drop = (parts, name, type) => { const list = new DataTransfer(); list.items.add(new File(parts, name, { type })); $('#atFile').files = list.files; $('#atFile').dispatchEvent(new Event('change')); };
+    const asked = async () => { for (let n = 0; n < 60 && $('#atLarge').hidden; n += 1) await wait(50); const shown = !$('#atLarge').hidden; const said = text('#atLargeText'); click('#atLargeCancel'); return [shown, said]; };
+    drop([new Uint8Array(tenMinutes)], 'short.flac', 'audio/flac'); await wait(300);
+    const smallAlone = $('#atLarge').hidden;
+    drop([new Uint8Array(tenMinutes), ...new Array(320).fill(megabyte)], 'talk.flac', 'audio/flac');
+    const withFile = await asked();
+    drop(new Array(257).fill(megabyte), 'clip.mov', 'video/quicktime');
+    const unknownBig = await asked();
+    drop(new Array(200).fill(megabyte), 'clip.mov', 'video/quicktime'); await wait(300);
+    const unknownSmall = $('#atLarge').hidden;
     // Saving and playing work part by part; the samples are those of the earlier whole-file render.
     const ramp = (index, count) => (1 - Math.cos((Math.PI * (index + 0.5)) / count)) / 2;
     function reference(channels, sampleRate, options) {
@@ -1134,11 +1162,14 @@ await withFirefox(async (page) => {
       ['normalised to -1 dBFS', Math.round(loud[0] * 1e6) / 1e6, 0.891251],
       ['24-bit samples', [deep.getUint8(44), deep.getUint8(45), deep.getUint8(46), deep.getUint8(47), deep.getUint8(48), deep.getUint8(49)], [0, 0, 0x80, 0xff, 0xff, 0x7f]],
       ['32-bit float with its fact chunk', [float.byteLength, float.getUint32(4, true), float.getUint32(16, true), float.getUint16(20, true), float.getUint16(36, true), tag(float, 38), float.getUint32(42, true), float.getUint32(46, true), tag(float, 50), float.getUint32(54, true), float.getFloat32(58, true)], [62, 54, 18, 3, 0, 'fact', 4, 1, 'data', 4, 0.25]],
-      ['length from the header', lengths, [{ seconds: 3, channels: 2, rate: 22050 }, { seconds: 3600, channels: 2, rate: 44100 }, { seconds: 0.521, channels: 2, rate: 44100 }, { seconds: 78.367, channels: 2, rate: 44100 }, { seconds: 90, channels: 2, rate: 48000 }, { seconds: 125.5, channels: 2, rate: 0 }, { seconds: 61, channels: 2, rate: 48000 }, null, { seconds: 2, channels: 1, rate: 44100 }, null]],
+      ['length from the header', lengths, [{ seconds: 3, channels: 2, rate: 22050 }, { seconds: 3600, channels: 2, rate: 44100 }, { seconds: 0.521, channels: 2, rate: 44100 }, { seconds: 78.367, channels: 2, rate: 44100 }, { seconds: 90, channels: 2, rate: 48000 }, { seconds: 125.5, channels: 2, rate: 0 }, { seconds: 61, channels: 2, rate: 48000 }, null, { seconds: 2, channels: 1, rate: 44100 }, null,
+        { seconds: 61, channels: 2, rate: 0 }, { seconds: 60.12, channels: 2, rate: 0 }, { seconds: 90, channels: 2, rate: 0 }, { seconds: 61, channels: 2, rate: 0 }, { seconds: 61, channels: 2, rate: 48000 }]],
       ['memory of an hour of stereo', A.decodedBytes({ seconds: 3600, channels: 2, rate: 44100 }, 44100), 1270080000],
       ['a long file asks first', warned, [false, 'This file is about 1:00:00 long. Opening it takes about 1.2 GB of memory, which can make the tab crash, especially on a phone. Cut it into shorter parts first, or open it anyway.', 'sample.wav · 0:06.000 · 44,100 Hz · Stereo', 'atLargeOpen']],
       ['cancelled', cancelled, [true, 'sample.wav · 0:06.000 · 44,100 Hz · Stereo']],
       ['opened anyway, memory named when it fails', opened, [true, 'This file could not be decoded. The browser may not support its format, or the file may be too long for the memory the browser can use. Try converting it to WAV or MP3, or cutting it into shorter parts.']],
+      ['the file counts too', [smallAlone, withFile], [true, [true, 'This file is about 10:00 long. Opening it takes about 521.9 MB of memory, which can make the tab crash, especially on a phone. Cut it into shorter parts first, or open it anyway.']]],
+      ['unknown length asks by size', [unknownBig, unknownSmall], [[true, 'This file is 257 MB, and its length could not be read in advance. Opening it reads the whole file into memory and then decodes its sound, which can make the tab crash, especially on a phone. Cut it into shorter parts first, or open it anyway.'], true]],
       ['part-by-part render matches the whole-file one', equal, [true, true, true, true]],
       ['WAV saved in parts matches', [bytesEqual, parts === 6], [[true, true, true], true]],
       ['too long for WAV', [A.wavFits(3600 * 48000 * 6, 2, 32), A.wavFits(3600 * 48000, 2, 32)], [false, true]],

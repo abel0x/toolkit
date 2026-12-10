@@ -25,7 +25,7 @@
   },
   "tools/audio-trimmer.html": {
     "date": "2026-12-10",
-    "sha256": "5a24e33309b218dc723f728acd0e95690d1ad6514fc13b2ee7a4b33973bb4edc"
+    "sha256": "ebbdee461a4667adf61a3af8dbfb6072e6fa86645586ccd7f9f665e752404e09"
   },
   "tools/barcode-generator.html": {
     "date": "2026-12-10",
@@ -481,7 +481,7 @@
   },
   "tools/screen-recorder.html": {
     "date": "2026-12-10",
-    "sha256": "1c821dac5f0405421c3e4ca46dd516d94282e695b09a33005bc7a302f04b3a09"
+    "sha256": "49e4521b09844b72170671ee2f83cc4f4b79ba9bb4483ed04b749f69a471e142"
   },
   "tools/screen-test.html": {
     "date": "2026-12-10",
@@ -641,7 +641,7 @@
   },
   "tr/tools/audio-trimmer.html": {
     "date": "2026-12-10",
-    "sha256": "aa6e54b776f29a89990d9d00d17bd391a410ab153ec02cf7769bccfdcff3f0b3"
+    "sha256": "66e6745126237307ded551e779325dc090aeccc6637406928fbf0a65752563db"
   },
   "tr/tools/barcode-generator.html": {
     "date": "2026-12-10",
@@ -1097,7 +1097,7 @@
   },
   "tr/tools/screen-recorder.html": {
     "date": "2026-12-10",
-    "sha256": "99cb6245f2bd591e8b2468b9ae3f9683a0b99edad9528489dcbaa5821b74e5fc"
+    "sha256": "c47bf937e4246fe140ae7f3932e2ae4c5d298d6adcf550af2f5ee4d6e987bb2a"
   },
   "tr/tools/screen-test.html": {
     "date": "2026-12-10",

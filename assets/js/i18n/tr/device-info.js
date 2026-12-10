@@ -89,7 +89,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Web features": "Web özellikleri",
     "Red": "Kırmızı",
     "Blue": "Mavi",
-    "Screen": "Ekran",
     "Pixel ratio": "Piksel oranı",
     "Screen in device pixels": "Cihaz pikseli olarak ekran",
     "Browser window": "Tarayıcı penceresi",
