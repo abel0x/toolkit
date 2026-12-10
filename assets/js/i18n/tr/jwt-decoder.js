@@ -5,6 +5,7 @@
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "Verify": "Doğrula",
+    "Length": "Uzunluk",
     "Converter": "Dönüştürücü",
     "Please enter a JWT token": "Lütfen bir JWT belirteci girin",
     "PEM / JWK Converter": "PEM / JWK Dönüştürücü",
@@ -13,6 +14,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Copy Payload": "Yükü Kopyala",
     "Copy Signature": "İmzayı Kopyala",
     "not verified": "doğrulanmadı",
+    "Length:": "Uzunluk:",
     "Public": "Genel",
     "Normal": "Normal",
     "No key in this JWKS has the kid \"{{kid}}\".": "Bu JWKS'de kid değeri \"{{kid}}\" olan anahtar yok.",

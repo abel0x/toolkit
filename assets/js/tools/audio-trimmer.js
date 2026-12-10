@@ -106,78 +106,6 @@
     return mantissa * 2 ** (exponent - 16383 - 63);
   }
 
-  /* MP4 boxes: [{ kind, start, end }] for the boxes from start to end of
-     some bytes, where start is the box's data. Stops at a box that does not fit. */
-  function boxes(bytes, from = 0, to = bytes.length) {
-    const found = [];
-    for (let position = from; position + 8 <= to;) {
-      let size = uint32(bytes, position);
-      let header = 8;
-      if (size === 1 && position + 16 <= to) { size = uint32(bytes, position + 8) * 2 ** 32 + uint32(bytes, position + 12); header = 16; }
-      else if (size === 0) size = to - position;
-      if (size < header || position + size > to) break;
-      found.push({ kind: text(bytes, position + 4, 4), start: position + header, end: position + size });
-      position += size;
-    }
-    return found;
-  }
-  const childBox = (bytes, box, kind) => box && boxes(bytes, box.start, box.end).find((item) => item.kind === kind);
-  // A full box's 32 or 64-bit field after its version and flags, by version.
-  const wide = (bytes, at, version) => (version === 1 ? uint32(bytes, at) * 2 ** 32 + uint32(bytes, at + 4) : uint32(bytes, at));
-
-  /* How long a fragmented MP4 is, as MediaRecorder in Chrome writes it: the
-     movie header says 0, and the length is the end of the last fragment,
-     its decode time (tfdt) plus the durations of its samples (trun), in the
-     time scale of the track. moov is the movie box, tail the file's last bytes. */
-  function fragmentedSeconds(moov, tail) {
-    const tracks = new Map();
-    for (const trak of boxes(moov).filter((box) => box.kind === 'trak')) {
-      const tkhd = childBox(moov, trak, 'tkhd');
-      const mdhd = childBox(moov, childBox(moov, trak, 'mdia'), 'mdhd');
-      if (!tkhd || !mdhd) continue;
-      const id = uint32(moov, tkhd.start + (moov[tkhd.start] === 1 ? 20 : 12));
-      tracks.set(id, { scale: uint32(moov, mdhd.start + (moov[mdhd.start] === 1 ? 20 : 12)), duration: 0 });
-    }
-    // A sample without a duration of its own lasts the track's default, from trex.
-    const mvex = boxes(moov).find((box) => box.kind === 'mvex');
-    for (const trex of mvex ? boxes(moov, mvex.start, mvex.end).filter((box) => box.kind === 'trex') : []) {
-      const track = tracks.get(uint32(moov, trex.start + 4));
-      if (track) track.duration = uint32(moov, trex.start + 12);
-    }
-    // The last moof: its size must hold an mfhd right after its header.
-    for (let position = tail.length - 16; position >= 0; position -= 1) {
-      if (tail[position + 4] !== 0x6d || text(tail, position + 4, 4) !== 'moof' || text(tail, position + 12, 4) !== 'mfhd') continue;
-      const size = uint32(tail, position);
-      if (size < 16 || position + size > tail.length) continue;
-      let seconds = 0;
-      for (const traf of boxes(tail, position + 8, position + size).filter((box) => box.kind === 'traf')) {
-        const tfhd = childBox(tail, traf, 'tfhd');
-        const tfdt = childBox(tail, traf, 'tfdt');
-        if (!tfhd || !tfdt) continue;
-        const track = tracks.get(uint32(tail, tfhd.start + 4));
-        if (!track?.scale) continue;
-        const flags = uint32(tail, tfhd.start) & 0xffffff;
-        let at = tfhd.start + 8 + (flags & 1 ? 8 : 0) + (flags & 2 ? 4 : 0);
-        const fallback = flags & 8 ? uint32(tail, at) : track.duration;
-        let end = wide(tail, tfdt.start + 4, tail[tfdt.start]);
-        for (const trun of boxes(tail, traf.start, traf.end).filter((box) => box.kind === 'trun')) {
-          const runFlags = uint32(tail, trun.start) & 0xffffff;
-          const count = uint32(tail, trun.start + 4);
-          at = trun.start + 8 + (runFlags & 1 ? 4 : 0) + (runFlags & 4 ? 4 : 0);
-          const fields = [0x100, 0x200, 0x400, 0x800].filter((bit) => runFlags & bit).length;
-          for (let sample = 0; sample < count; sample += 1) {
-            if (at + fields * 4 > trun.end) return null;
-            end += runFlags & 0x100 ? uint32(tail, at) : fallback;
-            at += fields * 4;
-          }
-        }
-        seconds = Math.max(seconds, end / track.scale);
-      }
-      return seconds || null;
-    }
-    return null;
-  }
-
   /* About how long a file is, from its header, without decoding it:
      { seconds, channels, rate } (rate 0 when the header does not say), or
      null for a format it cannot tell. read(start, length) gives the bytes at
@@ -260,32 +188,20 @@
         else if (length === 0) length = size - position;
         if (length < header) return null;
         if (ascii(box, 4, 4) === 'moov') {
+          // The MP4 reader is shared with the Screen Recorder (assets/js/core/mp4.js).
+          const mp4 = window.ToolkitMp4;
           const moov = await read(position + header, Math.min(length - header, 65536));
-          for (let child = 0; child + 8 <= moov.length;) {
-            const childLength = uint32(moov, child);
-            if (ascii(moov, child + 4, 4) === 'mvhd') {
-              const version = moov[child + 8];
-              const at = child + 12 + (version === 1 ? 16 : 8);
-              if (at + (version === 1 ? 12 : 8) > moov.length) return null;
-              const scale = uint32(moov, at);
-              let duration = version === 1 ? uint32(moov, at + 4) * 2 ** 32 + uint32(moov, at + 8) : uint32(moov, at + 4);
-              /* In a fragmented file (one with mvex) this counts only the
-                 samples in moov, often none: the whole length is in mehd, or
-                 only at the end of the last fragment. */
-              const mvex = boxes(moov).find((box) => box.kind === 'mvex');
-              const mehd = childBox(moov, mvex, 'mehd');
-              let seconds = scale ? duration / scale : 0;
-              if (mehd && scale) seconds = Math.max(seconds, wide(moov, mehd.start + 4, moov[mehd.start]) / scale);
-              else if (mvex && moov.length >= length - header) {
-                const from = Math.max(0, size - 4194304);
-                seconds = Math.max(seconds, fragmentedSeconds(moov, await read(from, size - from)) || 0);
-              }
-              return seconds > 0 ? { seconds, channels: 2, rate: 0 } : null;
-            }
-            if (childLength < 8) return null;
-            child += childLength;
+          const movie = mp4.movieHeader(moov);
+          if (!movie) return null;
+          /* In a fragmented file (one with mvex) mvhd counts only the samples
+             in moov, often none: the whole length is in mehd, or only at the
+             end of the last fragment. */
+          let seconds = Math.max(movie.stated, movie.extends);
+          if (movie.fragmented && !movie.extends && moov.length >= length - header) {
+            const from = Math.max(0, size - 4194304);
+            seconds = Math.max(seconds, mp4.fragmentEnd(moov, await read(from, size - from)) || 0);
           }
-          return null;
+          return seconds > 0 ? { seconds, channels: 2, rate: 0 } : null;
         }
         position += length;
       }

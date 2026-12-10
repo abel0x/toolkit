@@ -55,6 +55,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "The chosen microphone is not available any more. Choose another one.": "Seçilen mikrofon artık kullanılamıyor. Başka birini seçin.",
     "The microphone could not be started.": "Mikrofon başlatılamadı.",
     "Play": "Oynat",
+    "Off": "Kapalı",
     "Auto": "Otomatik",
     "Colour": "Renk",
     "Unnamed": "Adsız",

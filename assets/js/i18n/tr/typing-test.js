@@ -5,6 +5,7 @@
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "Media": "Medya",
+    "Length": "Uzunluk",
     "From": "Başlangıç",
     "Next": "İleri",
     "Finished: {{wpm}} WPM, {{accuracy}}% accuracy in {{elapsed}}.": "Tamamlandı: {{elapsed}} sürede {{wpm}} WPM ve %{{accuracy}} doğruluk.",
@@ -15,6 +16,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     ".mov": ".mov",
     ".conf": ".conf",
     "Hide": "Gizle",
+    "Length:": "Uzunluk:",
     "Token": "Belirteç",
     "daily": "günlük",
     "Enabled": "Açık",
@@ -27,6 +29,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Repeat": "Tekrar",
     "Standard": "Standart",
     "Right": "Sağ",
+    "Off": "Kapalı",
     "Classes": "Sınıflar",
     "Left": "Sol",
     "Top": "Üst",

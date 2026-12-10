@@ -10,6 +10,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Blocked": "Engellendi",
     "cells": "hücre",
     "Red": "Kırmızı",
+    "Screen": "Ekran",
     "standard": "standart",
     "Play": "Oynat",
     "Reserved": "Ayrılmış",

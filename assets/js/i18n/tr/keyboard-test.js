@@ -22,6 +22,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Left the test area.": "Test alanından çıkıldı.",
     "Listening. Press every key, and hold several at once to test rollover. Press Esc twice to leave.": "Dinleniyor. Her tuşa basın; rollover'ı test etmek için birkaçını aynı anda basılı tutun. Çıkmak için Esc'ye iki kez basın.",
     "Test reset.": "Test sıfırlandı.",
+    "Screen": "Ekran",
     "Too fast": "Çok hızlı",
     "held": "basılı tutuldu",
     "Pressed": "Basıldı",

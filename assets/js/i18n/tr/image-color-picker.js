@@ -12,6 +12,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     ".mov": ".mov",
     "Pixels": "Piksel",
     "Enabled": "Açık",
+    "Screen": "Ekran",
     "sRGB": "sRGB",
     "pixels": "piksel",
     "Stop": "Durdur",

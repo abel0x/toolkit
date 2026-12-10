@@ -13,6 +13,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "White": "Beyaz",
     "Interval": "Aralık",
     "Best": "En iyi",
+    "Off": "Kapalı",
     "Meeting planner": "Toplantı planlayıcı",
     "No hour of this day is within working hours everywhere.": "Bu günün hiçbir saati her yerde mesai saatine denk gelmiyor.",
     "Working hours everywhere:": "Her yerde mesai saati:",

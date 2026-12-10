@@ -5,6 +5,7 @@
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "From": "Başlangıç",
+    "Screen": "Ekran",
     "distance": "uzaklık",
     "Play": "Oynat",
     "Write cubic-bezier(x1, y1, x2, y2), four numbers or a CSS keyword such as ease-in-out.": "cubic-bezier(x1, y1, x2, y2), dört sayı ya da ease-in-out gibi bir CSS anahtar sözcüğü yazın.",

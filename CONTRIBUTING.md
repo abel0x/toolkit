@@ -89,7 +89,7 @@ Tool pages use the shared stylesheet modules and load shared scripts in this ord
 
 Do not load `tools-data.js` or `extra-tools-data.js` on a tool page: only the home page needs the catalogue up front. `command-palette.js` fetches it, and its Turkish pack on `/tr/` pages, when the tool finder is about to open.
 
-Code that several tools share lives in `assets/js/core/`: `zip.js` (ZIP archives), `yaml.js`, `md5.js`, `json-code.js` and `ebml.js` (WebM and Matroska structure, used by the Screen Recorder and the Audio Trimmer). Load such a helper just before the tool's own script, and add it to the list of core files in `sw.js` so the tool also works offline.
+Code that several tools share lives in `assets/js/core/`: `zip.js` (ZIP archives), `yaml.js`, `md5.js`, `json-code.js`, `ebml.js` (WebM and Matroska structure) and `mp4.js` (MP4 boxes), the last two used by the Screen Recorder and the Audio Trimmer. Load such a helper just before the tool's own script, and add it to the list of core files in `sw.js` so the tool also works offline.
 
 Start the page body with the breadcrumb and header that every tool page shares; `build.py --tool-headers` fills them in. Write just the page name in the breadcrumb, and the `<h1>` and description in a plain header, and the build turns them into the generated block between `<!-- TOOL-HEADER:START -->` and `<!-- TOOL-HEADER:END -->`:
 

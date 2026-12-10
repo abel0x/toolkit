@@ -7,6 +7,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Standard": "Standart",
     "Right": "Sağ",
     "Numpad": "Sayısal tuş takımı",
+    "Off": "Kapalı",
     "Condition": "Koşul",
     "Left": "Sol",
     "Capture": "Çekim",

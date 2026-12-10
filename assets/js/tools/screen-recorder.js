@@ -10,18 +10,25 @@
 
   /* Formats */
 
-  // Label, extension and the MIME types to try, best first.
+  /* Label, extension and the MIME types to try, best first. MP4 sound is
+     AAC where the browser can encode it (Chrome on Windows and macOS,
+     Safari); Chrome on Linux has only Opus, which some players cannot play,
+     so that MP4 comes after WebM and says so. An MP4 type that names no
+     sound codec is offered only when neither is known. */
   const FORMATS = [
-    { id: 'mp4', label: 'MP4, H.264', ext: 'mp4', types: ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4'] },
+    { id: 'mp4', label: 'MP4, H.264 + AAC', ext: 'mp4', types: ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2'] },
     { id: 'vp9', label: 'WebM, VP9', ext: 'webm', types: ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp9'] },
     { id: 'vp8', label: 'WebM, VP8', ext: 'webm', types: ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp8', 'video/webm'] },
-    { id: 'av1', label: 'WebM, AV1', ext: 'webm', types: ['video/webm;codecs=av01,opus', 'video/webm;codecs=av1,opus', 'video/webm;codecs=av01', 'video/webm;codecs=av1'] }
+    { id: 'av1', label: 'WebM, AV1', ext: 'webm', types: ['video/webm;codecs=av01,opus', 'video/webm;codecs=av1,opus', 'video/webm;codecs=av01', 'video/webm;codecs=av1'] },
+    { id: 'mp4-opus', label: 'MP4, H.264 + Opus', ext: 'mp4', types: ['video/mp4;codecs=avc1.42E01F,opus', 'video/mp4;codecs=avc1,opus'], unless: ['mp4'] },
+    { id: 'mp4-any', label: 'MP4, H.264', ext: 'mp4', types: ['video/mp4;codecs=avc1', 'video/mp4'], unless: ['mp4', 'mp4-opus'] }
   ];
 
   // The formats this browser can record, each with the first type it accepts.
   function pickFormats(isSupported) {
     const found = [];
     for (const format of FORMATS) {
+      if (format.unless?.some((id) => found.some((item) => item.id === id))) continue;
       const type = format.types.find((candidate) => {
         try { return isSupported(candidate); } catch { return false; }
       });
@@ -178,6 +185,7 @@
 
   const field = (id) => document.getElementById(id);
   const formatEl = field('srFormat');
+  const formatNote = field('srFormatNote');
   const qualityEl = field('srQuality');
   const rateEl = field('srRate');
   const systemEl = field('srSystem');
@@ -217,6 +225,11 @@
 
   function setState(text) {
     stateEl.textContent = t(text);
+  }
+
+  // Opus sound in MP4 is said where the format is chosen.
+  function noteFormat() {
+    if (formatNote) formatNote.hidden = formatEl.value !== 'mp4-opus';
   }
 
   function fillFormats() {
@@ -434,13 +447,21 @@
     if (!current.chunks.length) { setState('Stopped'); return; }
     const type = current.chunks[0].type || current.format.type.split(';')[0];
     let blob = new Blob(current.chunks, { type });
-    // Players can seek only in a WebM file that states its duration.
+    /* Players can seek only in a WebM file that states its duration, and
+       Firefox and others show a fragmented MP4 from Chrome as a tenth of a
+       second long (see assets/js/core/mp4.js). */
     let seekable = true;
-    if (current.format.ext === 'webm' && current.duration > 0) {
+    if (current.duration > 0) {
       try {
-        const fixed = await fixWebmBlob(blob, current.duration);
-        blob = fixed.blob;
-        seekable = fixed.status === 'written' || fixed.status === 'present';
+        if (current.format.ext === 'webm') {
+          const fixed = await fixWebmBlob(blob, current.duration);
+          blob = fixed.blob;
+          seekable = fixed.status === 'written' || fixed.status === 'present';
+        } else {
+          const fixed = await window.ToolkitMp4.fixFragmentedBlob(blob, current.duration / 1000);
+          blob = fixed.blob;
+          seekable = fixed.status !== 'unreadable';
+        }
       } catch { seekable = false; }
     }
     takeCount += 1;
@@ -512,6 +533,8 @@
   }
 
   fillFormats();
+  noteFormat();
+  formatEl.addEventListener('change', noteFormat);
   if (!supported || !formats.length) {
     startBtn.disabled = true;
     showError('This browser cannot record the screen. Screen recording works in Chrome, Edge, Firefox and Safari on a computer; phones and tablets do not allow it.');
