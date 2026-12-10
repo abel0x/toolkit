@@ -49,17 +49,17 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Web Utilities | 13 | Browser and device info, URL, meta tags, CSP, cURL builder and converter, HTTP headers, sitemap |
 | Media | 23 | Image conversion, redaction, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, screen recording, audio trimming, webcam, microphone, screen, touch screen and speaker tests |
 
-### Latest release: 1.21.1
+### Latest release: 1.21.2
+
+Fixes to the Audio Trimmer's check before opening a long file. It now counts the file itself, which matters for videos, reads the length of fragmented MP4 files such as the Screen Recorder's MP4 recordings and of WebM files without a stated duration, and asks before opening a large file whose length cannot be read. The Screen Recorder and the Audio Trimmer share one WebM reader.
+
+### 1.21.1
 
 Fixes from a review of 1.21.0. Screen recordings keep their duration, so players can seek in them, even when the video data happens to look like an index, and a long recording is no longer copied in memory when it is saved. The sound and the microphone are mixed by an audio context made on the Start click. The Audio Trimmer warns before opening a file that would take more than 512 MB of memory, saves and plays the result part by part, and writes 32-bit float WAV files with the chunks strict readers expect. The Image Redactor warns beside the Pixels and Blur controls that blurred text can be read back.
 
 ### 1.21.0
 
 Three tools for recording and editing. The **Screen Recorder** records a screen, a window or a tab with its sound and the microphone, pauses and resumes, and saves MP4 or WebM files that players can seek in. The **Audio Trimmer** opens an audio file or the sound of a video at its own sample rate, cuts a part on the waveform with fades, trims silence and saves WAV. The **Image Redactor** hides names, numbers and faces in a screenshot under a solid box, pixels or a blur, and saves an image that carries nothing but the covered pixels.
-
-### 1.20.0
-
-Three more tools for checking a device. The **Keyboard Test** lights up every key on an ANSI or ISO diagram, with or without the number pad, shows how many keys the keyboard reports at once (rollover and ghosting), flags a key that chatters and measures the key repeat delay and rate. The **Touch Screen Test** draws every finger in its own colour, counts the touch points, measures the report rate, shows a pen's pressure and tilt and fills a coverage grid to find dead zones. **Browser and Device Info** shows what the browser reports about itself and the device, from the graphics card, memory and storage to the video, audio and image formats it can play, and copies everything as one report for a support request.
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 

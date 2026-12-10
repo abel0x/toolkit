@@ -2,6 +2,25 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.21.2] - 2026-12-10
+
+Fixes found in a second review of the Audio Trimmer's length check.
+
+### Fixed
+
+- **Audio Trimmer:** the memory check before opening a file now counts the file itself, which is read into memory whole before its sound is decoded. A 4 GB video with ten minutes of sound used to pass, as its sound alone is about 230 MB.
+- **Audio Trimmer:** the length of a fragmented MP4, as MediaRecorder in Chrome writes it (and so the Screen Recorder's MP4 recordings), is now read from the movie extends header, or from where the last fragment ends. Before, such files stated 0 and were not checked at all, and a file with its first samples in the movie box was taken for only those seconds.
+- **Audio Trimmer:** a WebM file without a stated duration, as MediaRecorder writes it, is measured by the time of its last Cluster.
+- **Audio Trimmer:** a file whose length cannot be read is asked about from 256 MB, with a message that says so.
+
+### Changed
+
+- The Screen Recorder and the Audio Trimmer share one reader of WebM structure, `assets/js/core/ebml.js`, instead of a copy each. CONTRIBUTING describes the shared helpers and that each needs its place in the service worker's list.
+
+### Tests
+
+- New known answers: fragmented MP4 with sample durations, with the track's default durations, with a movie extends header, and with samples in the movie box; WebM measured by its last Cluster, past a stray Cluster ID; the file's size counted with ten minutes of sound; a large file of unknown length asked about, a smaller one not. The length estimates were also checked against ffprobe on real files from ffmpeg and on recordings made by Chromium and Firefox.
+
 ## [1.21.1] - 2026-12-10
 
 Fixes found in a review of 1.21.0.
@@ -1063,6 +1082,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.21.2]: https://github.com/abel0x/toolkit/compare/v1.21.1...v1.21.2
 [1.21.1]: https://github.com/abel0x/toolkit/compare/v1.21.0...v1.21.1
 [1.21.0]: https://github.com/abel0x/toolkit/compare/v1.20.0...v1.21.0
 [1.20.0]: https://github.com/abel0x/toolkit/compare/v1.19.1...v1.20.0
