@@ -80,14 +80,14 @@
     if (payload.exp) {
       const expired = payload.exp < now;
       badges += `<span class="jwt-badge ${expired ? 'jwt-badge--expired' : 'jwt-badge--ok'}">
-        ${expired ? '✕' : '✓'} EXP: ${new Date(payload.exp * 1000).toLocaleString()} (${timeAgo(payload.exp)})
+        ${expired ? '✕' : '✓'} EXP: ${new Date(payload.exp * 1000).toLocaleString()} (${t(timeAgo(payload.exp))})
       </span>`;
     }
     if (payload.iat) {
-      badges += `<span class="jwt-badge jwt-badge--info">Issued: ${new Date(payload.iat * 1000).toLocaleString()}</span>`;
+      badges += `<span class="jwt-badge jwt-badge--info">${t('Issued')}: ${new Date(payload.iat * 1000).toLocaleString()}</span>`;
     }
     if (payload.sub) {
-      badges += `<span class="jwt-badge jwt-badge--info">Subject: ${escapeHTML(String(payload.sub))}</span>`;
+      badges += `<span class="jwt-badge jwt-badge--info">${t('Subject')}: ${escapeHTML(String(payload.sub))}</span>`;
     }
     badges += '</div>';
 

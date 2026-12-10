@@ -216,6 +216,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Optimize": "İyileştir",
     "Convert between Celsius, Fahrenheit, Kelvin, Rankine and Réaumur.": "Celsius, Fahrenheit, Kelvin, Rankine ve Réaumur arasında dönüştürme yapın.",
     "Reference": "Referans",
+    "Specificity": "Özgüllük",
     "JPEG": "JPEG",
     "WebP": "WebP",
     "frames": "kare",

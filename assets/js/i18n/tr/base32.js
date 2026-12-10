@@ -9,6 +9,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Input is empty.": "Girdi boş.",
     "Invalid Base32 length.": "Base32 uzunluğu geçersiz.",
     "Invalid Base32 character.": "Geçersiz Base32 karakteri.",
-    "Decoded bytes are not valid UTF-8.": "Kodu çözülen baytlar geçerli UTF-8 değil."
+    "Decoded bytes are not valid UTF-8.": "Kodu çözülen baytlar geçerli UTF-8 değil.",
+    "Encoded to Base32!": "Base32'ye kodlandı!"
   }))
 });

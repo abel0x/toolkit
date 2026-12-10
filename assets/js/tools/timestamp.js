@@ -34,13 +34,16 @@
     unixInput.value = unit === 's' ? Math.floor(now/1000) : now;
   });
 
+  // Written out in full so the Turkish pack carries each of them.
+  const COPY_LABELS = { Local: 'Copy Local', UTC: 'Copy UTC', 'ISO 8601': 'Copy ISO 8601', Relative: 'Copy Relative' };
+
   function resultRow(label, value, copyVal) {
     const row = document.createElement('div');
     row.className = 'ts-result-row';
     row.innerHTML = `
       <span class="ts-result-label">${label}</span>
       <span class="ts-result-val">${value}</span>
-      <button class="icon-btn ix-c2bafe" aria-label="Copy ${label}" title="Copy">
+      <button class="icon-btn ix-c2bafe" aria-label="${COPY_LABELS[label] || `Copy ${label}`}" title="Copy">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
       </button>`;
     row.querySelector('button').addEventListener('click', () => copyToClipboard(copyVal || value, label));

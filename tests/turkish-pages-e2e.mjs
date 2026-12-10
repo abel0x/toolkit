@@ -137,8 +137,8 @@ await withFirefox(async (page) => {
         if (value) found.push(value);
       }
       doc.body.querySelectorAll('*').forEach((element) => {
-        ['aria-label', 'title', 'placeholder', 'value'].forEach((attribute) => {
-          if (element.hasAttribute(attribute)) found.push(`${element.localName}[${attribute}]=${element.getAttribute(attribute)}`);
+        ['aria-label', 'title', 'placeholder', 'alt', 'value'].forEach((attribute) => {
+          if (element.getAttribute(attribute)) found.push(`${element.localName}[${attribute}]=${element.getAttribute(attribute)}`);
         });
       });
       return found;
@@ -178,8 +178,8 @@ await withFirefox(async (page) => {
       if (value && node.parentElement && !node.parentElement.closest(skipped)) found.add(value);
     }
     document.body.querySelectorAll('*').forEach((element) => {
-      ['aria-label', 'title', 'placeholder'].forEach((name) => {
-        if (element.hasAttribute(name)) found.add(element.getAttribute(name));
+      ['aria-label', 'title', 'placeholder', 'alt'].forEach((name) => {
+        if (element.getAttribute(name)) found.add(element.getAttribute(name));
       });
     });
     return [...found];
@@ -257,6 +257,19 @@ await withFirefox(async (page) => {
     untranslated(path, await page.evaluate(collectStrings));
   }
   assert.deepEqual(leftovers, [], `Turkish pages show English their packs do not cover:\n${leftovers.join('\n')}`);
+
+  // File sizes and percents in Turkish: a decimal comma, "bayt" and the
+  // percent sign first. A file that grew keeps its minus sign.
+  await page.navigate('/tr/tools/json-minifier.html');
+  const sizes = await page.evaluate(async () => {
+    const input = document.getElementById('jmin-input');
+    input.value = '{ "name": "Toolkit",  "tools": [1, 2, 3] }';
+    document.getElementById('jmin-btn').click();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    return [formatBytes(0), formatBytes(690), formatBytes(1536), formatBytes(1.5 * 1024 ** 2, 1), formatBytes(-2048), document.getElementById('jmin-savings').textContent];
+  });
+  assert.deepEqual(sizes, ['0 bayt', '690 bayt', '1,5 KB', '1,5 MB', '-2 KB', '42 bayt → 34 bayt · 8 bayt tasarruf (%19,0)'],
+    'Turkish file sizes or percents are not written the Turkish way.');
 
   assert.deepEqual(page.errors(), [], 'Turkish pages logged browser errors.');
 });

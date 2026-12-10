@@ -176,6 +176,8 @@
     "base64url": "base64url",
     "alpha": "alfa",
     "custom": "özel",
+    "Signature": "İmza",
+    "Local": "Yerel",
     "frame": "kare",
     "Ready": "Hazır",
     "Start": "Başlangıç",
@@ -509,6 +511,12 @@
   });
 
   /* Turkish for English strings that carry numbers or variable parts. */
+  // "19.4" becomes "%19,4" and "-3.2" becomes "-%3,2": Turkish puts the sign before the number.
+  function turkishPercent(number) {
+    const digits = number.replace(/^-/, '').replace('.', ',');
+    return (number.startsWith('-') ? '-%' : '%') + digits;
+  }
+
   function translatePattern(key, t) {
     let match = key.match(/^Search (\d+) tools…$/);
     if (match) return `${match[1]} araç ara…`;
@@ -914,6 +922,10 @@
     if (match) return `Seçildi: ${match[1]}`;
     match = key.match(/^Copy (#[0-9a-f]{6,8})$/);
     if (match) return `${match[1]} değerini kopyala`;
+    match = key.match(/^(\d+) differences? found$/);
+    if (match) return `${match[1]} fark bulundu`;
+    match = key.match(/^Copy UUID ([0-9a-f-]{36})$/i);
+    if (match) return `UUID'yi kopyala: ${match[1]}`;
     match = key.match(/^Download photo (\d+)$/);
     if (match) return `${match[1]}. fotoğrafı indir`;
     match = key.match(/^Recorded (.+) s, peak (.+)$/);
@@ -930,10 +942,10 @@
     if (match) return `${match[1]} boş satır kaldırıldı`;
     match = key.match(/^(\d+) duplicate\(s\) removed\. (\d+) unique line\(s\) kept\.$/);
     if (match) return `${match[1]} yinelenen satır kaldırıldı. ${match[2]} benzersiz satır korundu.`;
-    match = key.match(/^Before: (.+) → After: (.+) · Saved: ([\d.]+)%$/);
-    if (match) return `Önce: ${match[1]} → Sonra: ${match[2]} · Kazanç: ${match[3]}%`;
-    match = key.match(/^(.+) → (.+) · saved (.+) \(([\d.]+)%\)$/);
-    if (match) return `${match[1]} → ${match[2]} · ${match[3]} tasarruf (${match[4]}%)`;
+    match = key.match(/^Before: (.+) → After: (.+) · Saved: (-?[\d.]+)%$/);
+    if (match) return `Önce: ${match[1]} → Sonra: ${match[2]} · Kazanç: ${turkishPercent(match[3])}`;
+    match = key.match(/^(.+) → (.+) · saved (.+) \((-?[\d.]+)%\)$/);
+    if (match) return `${match[1]} → ${match[2]} · ${match[3]} tasarruf (${turkishPercent(match[4])})`;
     match = key.match(/^(\d+) (years?|months?|days?|hours?|minutes?|seconds?) ago$/);
     if (match) return `${match[1]} ${t(match[2])} önce`;
     match = key.match(/^in (\d+) (years?|months?|days?|hours?|minutes?|seconds?)$/);

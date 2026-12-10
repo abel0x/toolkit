@@ -1132,13 +1132,17 @@ _VOID_ELEMENTS = frozenset('area base br col embed hr img input link meta source
 _RAW_TEXT_ELEMENTS = frozenset(('script', 'style', 'textarea', 'noscript'))
 # canTranslateText() leaves text inside these alone.
 _UNTRANSLATED_TEXT = frozenset(('script', 'style', 'noscript', 'pre', 'code', 'textarea', 'input'))
-_TRANSLATED_ATTRIBUTES = ('aria-label', 'title', 'placeholder')
+_TRANSLATED_ATTRIBUTES = ('aria-label', 'title', 'placeholder', 'alt')
 _BUTTON_INPUT_TYPES = frozenset(('button', 'reset', 'submit'))
 
 
 def _attribute_text(value):
-    """Escape a double-quoted attribute value, leaving apostrophes readable."""
-    return value.replace('&', '&amp;').replace('"', '&quot;')
+    """Escape a double-quoted attribute value, leaving apostrophes readable.
+
+    Line breaks and angle brackets are written as the English pages write
+    them (&#10;, &lt;, &gt;), so a multi-line example stays on one line."""
+    return (value.replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;')
+            .replace('>', '&gt;').replace('\n', '&#10;'))
 
 
 def _text_parts(text):

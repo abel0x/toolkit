@@ -253,7 +253,7 @@
   },
   "tools/image-metadata.html": {
     "date": "2026-12-10",
-    "sha256": "2fc051257155088766316aa08e8f2867f202506387162182539b140417f92c7d"
+    "sha256": "c943d5944cbcacdd7844d81ab15b8ee7e5422085822e276dd633660930f7ea96"
   },
   "tools/image-redactor.html": {
     "date": "2026-12-10",
@@ -261,7 +261,7 @@
   },
   "tools/image-to-base64.html": {
     "date": "2026-12-10",
-    "sha256": "3dc58c099ea609b7cf6b1ad41d9c5ed11ef79cad134e9a72fe2fe1ca7059948b"
+    "sha256": "b519c5a452f38cc3a90f081225a3bc9ac2c4e48e8334f79e5524252513a6a4eb"
   },
   "tools/images-to-pdf.html": {
     "date": "2026-12-10",
@@ -661,7 +661,7 @@
   },
   "tr/tools/base64-to-image.html": {
     "date": "2026-12-10",
-    "sha256": "e8e2f6bfa747e7e9eec74791370c16c7ac8ae5ebe8a553f8c392e90b0ce3d468"
+    "sha256": "b7e9797b010001bd862fb1c9d806b9bca2c2f6275c42384b30cd34e96ff83d53"
   },
   "tr/tools/base64.html": {
     "date": "2026-12-10",
@@ -713,7 +713,7 @@
   },
   "tr/tools/color-converter.html": {
     "date": "2026-12-10",
-    "sha256": "6a64a3f272ab242564a09874869c91744a12d6c9a7c0f5e4ab5b34a2ad13c6b1"
+    "sha256": "6c0156457148e0fbfc1bf7bc7bee72d2d0297e3e88fecf0ed2ecde414ab84057"
   },
   "tr/tools/color-palette.html": {
     "date": "2026-12-10",
@@ -849,7 +849,7 @@
   },
   "tr/tools/html-to-markdown.html": {
     "date": "2026-12-10",
-    "sha256": "9ce54fb1be5c7b12d9e631c9adfdb6b516da39c80097fff6a59e349063a2ee6c"
+    "sha256": "2500133f5cd4b08960984b7ec0c16f7b09dee8915668a1e4f47c4cae6f9fdb2b"
   },
   "tr/tools/http-header-analyzer.html": {
     "date": "2026-12-10",
@@ -877,7 +877,7 @@
   },
   "tr/tools/image-metadata.html": {
     "date": "2026-12-10",
-    "sha256": "9d6de8bd54a82bc75e8a798f19a958568d0a6f5a390b53fdae20cbae24eecf98"
+    "sha256": "2a6b7a8621db6828b86182d24bbb306c17e1fd0a4560b23acc9ea34577cb734f"
   },
   "tr/tools/image-redactor.html": {
     "date": "2026-12-10",
@@ -885,7 +885,7 @@
   },
   "tr/tools/image-to-base64.html": {
     "date": "2026-12-10",
-    "sha256": "59b016c5c13c3a17127729f4f9390fe8f2ffcb524cda4ebaba07b78bb8270e86"
+    "sha256": "fbd3a9fa9871e0c78a6d84e9549ae1358d159fddb5397d9b5b117d3b8f2030cd"
   },
   "tr/tools/images-to-pdf.html": {
     "date": "2026-12-10",
@@ -993,11 +993,11 @@
   },
   "tr/tools/markdown.html": {
     "date": "2026-12-10",
-    "sha256": "3407cf4b84d8d1389ea270a62bdad8f8522d0dd815c1bc114ce6775ef0a8b0e8"
+    "sha256": "dc233ab328e73087ebc5bc254d113b1d74b4cecd308512796208d7b674893603"
   },
   "tr/tools/meta-tags.html": {
     "date": "2026-12-10",
-    "sha256": "777556d9477adc53ace1cb591b3c21a44f18c45fdd524a013248dce638f02af1"
+    "sha256": "dbf60e52b67227105aa11f499f37ff561da847467942dc0e66f8ffebaa7c4d04"
   },
   "tr/tools/microphone-test.html": {
     "date": "2026-12-10",
@@ -1017,7 +1017,7 @@
   },
   "tr/tools/open-graph.html": {
     "date": "2026-12-10",
-    "sha256": "0ada888091b807e6b6358bdf75306bd2592a3132034a6e2b6caf6caf516d9ef1"
+    "sha256": "42f94ebf5aef2a6cb274cd4dbe59472a2ab19c7f21b882732465097f8f8c0a11"
   },
   "tr/tools/password-strength.html": {
     "date": "2026-12-10",
@@ -1121,7 +1121,7 @@
   },
   "tr/tools/slug.html": {
     "date": "2026-12-10",
-    "sha256": "2eea7b9ebfb97c604af56909824882904eb6e3eaba7a2ec8d1ec589a2aa7ed3b"
+    "sha256": "a4c4900e0ff345c911fd0595db8214e9cdb2306f0bc379e11faf1265b54d07b0"
   },
   "tr/tools/speaker-test.html": {
     "date": "2026-12-10",
@@ -1229,7 +1229,7 @@
   },
   "tr/tools/video-to-gif.html": {
     "date": "2026-12-10",
-    "sha256": "cac42cfffb78d8d64327089bf8d1a81756b3aa1ae9daabe759aec37e656d0369"
+    "sha256": "f895eb8e4beecaac2fff0ebf768e407bd1409d9d815d8b87d784aceb94e9f2f8"
   },
   "tr/tools/word-counter.html": {
     "date": "2026-12-10",

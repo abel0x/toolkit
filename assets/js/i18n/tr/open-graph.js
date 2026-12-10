@@ -7,6 +7,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Preview": "Önizle",
     "Description": "Açıklama",
     "Description goes here...": "Açıklama buraya gelecek...",
+    "OG tags": "OG etiketleri",
     "Image URL should use HTTPS.": "Görsel adresi HTTPS kullanmalı.",
     "That file is not an image this browser can show.": "Bu dosya, tarayıcının gösterebildiği bir görsel değil.",
     "Image URL uses HTTPS.": "Görsel adresi HTTPS kullanıyor.",

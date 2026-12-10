@@ -84,6 +84,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "MyNetwork": "EvAğı",
     "wifi": "Wi-Fi",
     "Token": "Belirteç",
+    "Subject": "Konu",
     "channels": "kanal",
     "Pixels": "Piksel",
     "at least": "en az",

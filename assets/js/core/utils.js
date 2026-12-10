@@ -98,17 +98,22 @@ function bufferToHex(buffer) {
 }
 
 /**
- * Format bytes into a human-readable string
+ * Format bytes into a human-readable string in the page's language:
+ * "1.5 KB" and "690 Bytes" in English, "1,5 KB" and "690 bayt" in Turkish.
+ * A negative count (a file that grew) keeps its sign.
  * @param {number} bytes
  * @param {number} [decimals=2]
  * @returns {string}
  */
 function formatBytes(bytes, decimals = 2) {
-  if (bytes === 0) return '0 Bytes';
+  const turkish = document.documentElement.lang === 'tr';
+  if (!Number.isFinite(bytes)) return '';
+  if (bytes < 0) return '-' + formatBytes(-bytes, decimals);
+  const units = [turkish ? 'bayt' : 'Bytes', 'KB', 'MB', 'GB', 'TB'];
   const k = 1024;
-  const units = ['Bytes','KB','MB','GB','TB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(decimals)) + ' ' + units[i];
+  const i = bytes < 1 ? 0 : Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(k)));
+  const value = String(parseFloat((bytes / Math.pow(k, i)).toFixed(decimals)));
+  return (turkish ? value.replace('.', ',') : value) + ' ' + units[i];
 }
 
 /**

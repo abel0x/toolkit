@@ -315,10 +315,10 @@
         const list = document.createElement('div'); list.className = 'expansion-checklist';
         checks.forEach(([key, label, note]) => {
           const item = document.createElement('p');
-          item.textContent = `${headers.has(key) ? '✓' : '○'} ${label}: ${headers.has(key) ? headers.get(key) : `Not present. ${note}`}`;
+          item.textContent = `${headers.has(key) ? '✓' : '○'} ${label}: ${headers.has(key) ? headers.get(key) : `${t('Not present.')} ${t(note)}`}`;
           item.className = headers.has(key) ? 'is-good' : 'is-note'; list.appendChild(item);
         });
-        const parsed = document.createElement('pre'); parsed.className = 'expansion-pre'; parsed.textContent = [...headers].map(([key, value]) => `${key}: ${value}`).join('\n') || 'No parsable header lines found.';
+        const parsed = document.createElement('pre'); parsed.className = 'expansion-pre'; parsed.textContent = [...headers].map(([key, value]) => `${key}: ${value}`).join('\n') || t('No parsable header lines found.');
         result.append(list, parsed);
       });
     });
@@ -420,7 +420,7 @@
         const classes = (stripped.match(/\.[\w-]+|\[[^\]]+\]|(?<!:):(?!:)[\w-]+(?:\([^)]*\))?/g) || []).length;
         const cleaned = stripped.replace(/#[\w-]+|\.[\w-]+|\[[^\]]+\]|::?[\w-]+(?:\([^)]*\))?/g, ' ');
         const elements = (cleaned.match(/\b[a-z][\w-]*\b/gi) || []).filter((part) => part !== '*').length + (stripped.match(/::[\w-]+/g) || []).length;
-        $('#specificityResult').textContent = `Specificity: ${ids}-${classes}-${elements} (IDs - classes/attributes/pseudo-classes - elements/pseudo-elements)`;
+        $('#specificityResult').textContent = `${t('Specificity')}: ${ids}-${classes}-${elements} (${t('IDs - classes/attributes/pseudo-classes - elements/pseudo-elements')})`;
       });
     });
   }

@@ -9,6 +9,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Input is empty.": "Girdi boş.",
     "Invalid binary byte.": "Geçersiz ikili bayt.",
     "Decoded bytes are not valid UTF-8.": "Kodu çözülen baytlar geçerli UTF-8 değil.",
-    "Binary string length must be a multiple of 8 (or use spaces between bytes).": "İkili dizgenin uzunluğu 8'in katı olmalıdır (veya baytlar arasında boşluk kullanın)."
+    "Binary string length must be a multiple of 8 (or use spaces between bytes).": "İkili dizgenin uzunluğu 8'in katı olmalıdır (veya baytlar arasında boşluk kullanın).",
+    "Encoded to binary!": "İkiliye kodlandı!"
   }))
 });

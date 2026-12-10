@@ -105,6 +105,8 @@
   }
 
   function canTranslateAttribute(element, attribute) {
+    // An empty alt marks a picture as decoration: there is nothing to translate.
+    if (attribute === 'alt') return element.tagName === 'IMG' && Boolean(element.getAttribute('alt'));
     if (attribute !== 'value') return true;
     if (element.tagName !== 'INPUT') return false;
     return ['button', 'reset', 'submit'].includes((element.getAttribute('type') || '').toLowerCase());
@@ -140,7 +142,7 @@
       if (element.matches('[data-i18n]')) {
         element.textContent = t(element.dataset.i18n);
       }
-      ['aria-label', 'title', 'placeholder', 'value'].forEach((attribute) => {
+      ['aria-label', 'title', 'placeholder', 'alt', 'value'].forEach((attribute) => {
         if (canTranslateAttribute(element, attribute)) translateAttribute(element, attribute);
       });
     });

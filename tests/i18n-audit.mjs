@@ -183,9 +183,11 @@ implicitOption.textContent = 'weekly';
 const radio = new FakeElement('input', { type: 'radio', value: 'integer' });
 const textInput = new FakeElement('input', { type: 'text', value: 'custom value' });
 const submit = new FakeElement('input', { type: 'submit', value: 'Generate', 'aria-label': 'Open' });
+const picture = new FakeElement('img', { alt: 'Image preview' });
+const decoration = new FakeElement('img', { alt: '' });
 const controlsRoot = new FakeElement('div');
 controlsRoot.querySelectorAll = (selector) => {
-  const controls = [option, implicitOption, radio, textInput, submit];
+  const controls = [option, implicitOption, radio, textInput, submit, picture, decoration];
   return selector === 'option:not([value])' ? controls.filter((control) => control.matches(selector)) : controls;
 };
 runtime.apply(controlsRoot);
@@ -195,6 +197,8 @@ assert.equal(radio.getAttribute('value'), 'integer', 'Translation changed a radi
 assert.equal(textInput.getAttribute('value'), 'custom value', 'Translation changed user input data.');
 assert.equal(submit.getAttribute('value'), 'Oluştur', 'A submit control label was not translated.');
 assert.equal(submit.getAttribute('aria-label'), 'Aç', 'An accessible name was not translated.');
+assert.equal(picture.getAttribute('alt'), 'Görsel önizlemesi', 'A picture\'s alt text was not translated.');
+assert.equal(decoration.getAttribute('alt'), '', 'A decorative picture\'s empty alt text changed.');
 
 runtime.setLanguage('en');
 runtime.apply(controlsRoot);
@@ -204,5 +208,6 @@ assert.equal(radio.getAttribute('value'), 'integer', 'English restore changed a 
 assert.equal(textInput.getAttribute('value'), 'custom value', 'English restore changed user input data.');
 assert.equal(submit.getAttribute('value'), 'Generate', 'English restore did not restore a submit label.');
 assert.equal(submit.getAttribute('aria-label'), 'Open', 'English restore did not restore an accessible name.');
+assert.equal(picture.getAttribute('alt'), 'Image preview', 'English restore did not restore alt text.');
 
 console.log(`i18n audit passed: ${Object.keys(coreDictionary).length} core keys, ${Object.keys(expansionDictionary).length} expansion keys, and ${readdirSync(join(root, 'tools')).filter((name) => name.endsWith('.html')).length} translated tool titles.`);
