@@ -31,6 +31,14 @@ jobs:
       - name: Set up Firefox
         uses: browser-actions/setup-firefox@v1
 
+      # Firefox runs Web Audio only with an audio device, and the runner has
+      # none: without one the recorder's mixed sound is never produced.
+      - name: Start a virtual audio device
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends pulseaudio
+          pulseaudio -D --exit-idle-time=-1
+          pactl info | grep 'Default Sink'
+
       - name: Configure GitHub Pages
         if: github.event_name != 'pull_request'
         id: pages

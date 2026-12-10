@@ -4,7 +4,7 @@
 #   _scripts/test_all.sh            all suites
 #   _scripts/test_all.sh site-audit tool-vectors    only these
 #
-# Needs Node, Python, Firefox, zbar-tools and librsvg2-bin (for the QR suite).
+# Needs Node, Python, Firefox, an audio server (PipeWire or PulseAudio), zbar-tools and librsvg2-bin (for the QR suite).
 # axe-core is taken from AXE_CORE_PATH, else node_modules, else installed there
 # the way CI does it. Each suite's full output goes to $LOGS (default
 # ${TMPDIR:-/tmp}/toolkit-tests); failures are printed and the exit status is 1.

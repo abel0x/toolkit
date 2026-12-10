@@ -17,7 +17,7 @@ Fixes found in a review of 1.21.0.
 
 ### Tests
 
-- The Firefox test profile allows audio without a click, as the Chromium run already did. Until now every tone a test made in Firefox was silent, so the recorder's sound was never really checked.
+- The Firefox test profile allows audio without a click, as the Chromium run already did. Until now every tone a test made in Firefox was silent, so the recorder's sound was never really checked. Firefox also runs Web Audio only with an audio device, so CI now starts PulseAudio, whose null sink stands in for one.
 - New known answers: a recording with the microphone and the tab's sound is decoded and must be audible, with the mixer made before the sharing prompt; index IDs inside video data, a SeekHead, and an element of unknown size before the first Cluster; a 6 MB recording patched by reading only its first 64 KB; header lengths of all eight formats; the long-file warning, its cancel and the failure message; the part-by-part render and the WAV saved in parts against the previous whole-file render, sample for sample; the float WAV header; the Redactor's warning for each style.
 
 ## [1.21.0] - 2026-12-10
