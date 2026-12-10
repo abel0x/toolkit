@@ -4,10 +4,10 @@
 
 # Toolkit
 
-### 151 developer utilities that run entirely in your browser.
+### 153 developer utilities that run entirely in your browser.
 
 [![Live site](https://img.shields.io/badge/Live%20site-abel0x.github.io%2Ftoolkit-262626?style=flat-square&logo=github)](https://abel0x.github.io/toolkit/)
-[![Tools](https://img.shields.io/badge/Tools-151-262626?style=flat-square)](https://abel0x.github.io/toolkit/#tools-hub)
+[![Tools](https://img.shields.io/badge/Tools-153-262626?style=flat-square)](https://abel0x.github.io/toolkit/#tools-hub)
 [![License](https://img.shields.io/badge/License-Apache--2.0-262626?style=flat-square)](LICENSE)
 [![Runtime](https://img.shields.io/badge/Runtime-Static%20%2B%20offline-262626?style=flat-square)](#privacy-and-offline)
 
@@ -34,7 +34,7 @@ Toolkit is a static collection of developer utilities for the everyday work that
 
 ## Tool catalogue
 
-The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable catalogue of all 151 tools. The current distribution is:
+The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable catalogue of all 153 tools. The current distribution is:
 
 | Area | Tools | Examples |
 | --- | ---: | --- |
@@ -47,19 +47,19 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Generators | 8 | UUID, QR, barcodes, lorem ipsum, random numbers, names and colours, fake data |
 | Converters | 9 | Timestamp, time zones by country, date duration, bytes, number bases |
 | Web Utilities | 13 | Browser and device info, URL, meta tags, CSP, cURL builder and converter, HTTP headers, sitemap |
-| Media | 23 | Image conversion, redaction, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, screen recording, audio trimming, webcam, microphone, screen, touch screen and speaker tests |
+| Media | 25 | Image conversion, redaction, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, screen recording, audio trimming, video to GIF, video frames, webcam, microphone, screen, touch screen and speaker tests |
 
-### Latest release: 1.21.3
+### Latest release: 1.22.0
+
+Two video tools. Video to GIF turns a part of a video or a screen recording into a GIF with its own encoder, which stores only the pixels that change between frames, so screen recordings stay small. Video Frame Extractor saves the frame on screen, one every few seconds or a set number over a part, as PNG, JPEG or WebP, or all in a ZIP. Both open Chrome's MP4 recordings with their real length.
+
+### 1.21.3
 
 MP4 screen recordings get a duration every player can use. Chrome's fragmented MP4 files opened in Firefox as a twentieth of a second and could not be sought; saving now corrects their track durations and writes the whole length, changing only the start of the file. The MP4 format also names its sound: AAC where the browser records it, or Opus, listed after WebM with a note that some players cannot play it.
 
 ### 1.21.2
 
 Fixes to the Audio Trimmer's check before opening a long file. It now counts the file itself, which matters for videos, reads the length of fragmented MP4 files such as the Screen Recorder's MP4 recordings and of WebM files without a stated duration, and asks before opening a large file whose length cannot be read. The Screen Recorder and the Audio Trimmer share one WebM reader.
-
-### 1.21.1
-
-Fixes from a review of 1.21.0. Screen recordings keep their duration, so players can seek in them, even when the video data happens to look like an index, and a long recording is no longer copied in memory when it is saved. The sound and the microphone are mixed by an audio context made on the Start click. The Audio Trimmer warns before opening a file that would take more than 512 MB of memory, saves and plays the result part by part, and writes 32-bit float WAV files with the chunks strict readers expect. The Image Redactor warns beside the Pixels and Blur controls that blurred text can be read back.
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 
@@ -220,7 +220,7 @@ node tests/accessibility-audit.mjs
 npm install --no-save --no-package-lock axe-core@4.14.0
 node tests/axe-audit.mjs
 
-# Smoke-test all 151 tool pages and the licence and privacy pages in Firefox across desktop and mobile layouts, in English and Turkish, including aligned headers, breadcrumbs and related-tools rows, file and copy buttons that stay out of side-by-side layouts, the language menu, English pages free of Turkish dictionaries, accessible control names, example starters that each produce a result, and the Ctrl+Enter run shortcut.
+# Smoke-test all 153 tool pages and the licence and privacy pages in Firefox across desktop and mobile layouts, in English and Turkish, including aligned headers, breadcrumbs and related-tools rows, file and copy buttons that stay out of side-by-side layouts, the language menu, English pages free of Turkish dictionaries, accessible control names, example starters that each produce a result, and the Ctrl+Enter run shortcut.
 node tests/tool-pages-e2e.mjs
 
 # Check that every page applies the stored theme before it paints, and that the header button switches, remembers and names it across reloads, tool, Turkish and 404 pages and other tabs.
@@ -250,7 +250,7 @@ The browser checks start and stop their own local server and require a current F
 toolkit/
   index.html                    # Hub, filters, and tool catalogue
   404.html                      # Page-not-found page (English and Turkish)
-  tools/                        # 151 individual static tool pages
+  tools/                        # 153 individual static tool pages
   license/ · privacy/           # Licence and privacy pages
   tr/                           # Turkish copies of every page (generated)
   words/                        # Reusable bilingual word-list data

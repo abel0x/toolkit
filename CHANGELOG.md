@@ -2,6 +2,32 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.22.0] - 2026-12-10
+
+Two video tools: turn a part of a video or a screen recording into a GIF, and save frames of a video as images. Both work on the file in the browser, with no library and no upload.
+
+### Added
+
+- **Video to GIF:** open an MP4, WebM or (in Safari) MOV file or a Screen Recorder recording, choose the part by typing times or from the player, and set the width, frame rate (5 to 25 fps), playback speed (0.5× to 4×), number of colours (16 to 256), dithering and looping. The GIF encoder is written for the tool: one palette for the whole GIF by median cut over frames from across the part, optional Floyd-Steinberg dithering, LZW, and only the rectangle that changed from one frame to the next, with its unchanged pixels transparent, so screen recordings stay small. A frame like the one before only makes that one last longer. Up to 900 frames and 1280 pixels wide, with progress and a Stop button.
+- **Video Frame Extractor:** save the frame the player is on, one frame every so many seconds, or a set number spread evenly over a part, at the video's size or smaller, as PNG, JPEG or WebP (where the browser writes it), one by one or all in a ZIP. PNG files keep only the picture: the identifying chunk Firefox adds to canvas images is left out. Up to 300 frames at a time.
+- Both tools open a drawn sample clip whose corner block changes colour every second, and give MP4 recordings from Chrome's MediaRecorder their real length before opening them, so Firefox no longer shows them as a twentieth of a second long.
+
+### Changed
+
+- Shared code moved into `assets/js/core/`: `media.js` (typed times, a video opened to be sought frame by frame, the sample clip) and `png.js` (the PNG clean-up), used by the Audio Trimmer and the Image Redactor as well as the new tools.
+- `_scripts/readme_images.sh` retakes the README screenshots that show the tool count; the README and CONTRIBUTING describe it.
+
+### Fixed
+
+- The tool-page suite counted controls and primary actions before every page had finished drawing, so its totals changed from run to run (the Country Time Zones meeting planner is drawn when the browser is idle). It now waits for that.
+- A browser test run in Chromium could fail after passing, when the browser's helper processes were still writing to the throwaway profile as it was removed. Removal now retries.
+
+### Tests
+
+- A GIF reader written in the tests, apart from the encoder, decodes every frame the tool makes. The first frame must match the browser's own decoding pixel for pixel, and, where the browser has ImageDecoder, so must the frame count and the last frame. Every frame of the sample must show the colour of its second.
+- The encoder is checked through many LZW table resets, a one-pixel GIF, palettes that keep few colours exactly, the changed rectangle and its transparency, merged frames, timing at 15 fps, speed, looping and dithering.
+- Both tools are tried with a WebM recorded in the page, Chrome's MP4 recording, a sound-only file and a file that is not a video, in Firefox and Chromium. The frame extractor checks the time of every frame by its colour, the PNG chunks, the JPEG, WebP and size options, the player's own frame, the ZIP's names and contents, removal, limits and mistakes.
+
 ## [1.21.3] - 2026-12-10
 
 MP4 screen recordings get a duration every browser and player can use, and the MP4 format says which sound it records.
@@ -1100,6 +1126,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.22.0]: https://github.com/abel0x/toolkit/compare/v1.21.3...v1.22.0
 [1.21.3]: https://github.com/abel0x/toolkit/compare/v1.21.2...v1.21.3
 [1.21.2]: https://github.com/abel0x/toolkit/compare/v1.21.1...v1.21.2
 [1.21.1]: https://github.com/abel0x/toolkit/compare/v1.21.0...v1.21.1
