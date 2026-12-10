@@ -2,6 +2,24 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.21.1] - 2026-12-10
+
+Fixes found in a review of 1.21.0.
+
+### Fixed
+
+- **Screen Recorder:** a WebM recording was sometimes saved without its duration, so players could not seek in it, and nothing said so. To tell whether an index pointed into the file, the recorder searched the whole file for the 4-byte SeekHead and Cues IDs, and compressed video holds those bytes by chance: about 1 recording in 20 at 100 MB and 2 in 5 at 1 GB. It now walks the file's elements one by one up to the first Cluster, so only a real index counts. A recording that still cannot take a duration says so under it.
+- **Screen Recorder:** saving no longer holds a recording in memory twice, on top of the recorded data. Only the first 64 KB are read and changed, and the saved file is made of that start and the rest of the recording as it was, so a 1 GB recording no longer needs 2 GB more at the moment it is saved.
+- **Screen Recorder:** with both the tab or system sound and the microphone, the audio context that mixes them is made when Start is pressed and is resumed, instead of after the sharing and microphone prompts, where a browser can start it suspended and record silence.
+- **Audio Trimmer:** a long file could crash the tab: an hour of stereo at 44.1 kHz takes 1.3 GB once decoded, and saving made two more copies. Saving and playing the result are now done part by part, so saving needs no copy of the audio and playing needs one. Before decoding, the length is read from the file's header (WAV, AIFF, FLAC, MP3, Ogg, MP4, MOV and WebM), and a file that would take more than 512 MB asks first. When decoding fails, the message now says the file may be too long for the memory the browser can use, instead of only blaming the format. Saving shows its progress, and a result over the 4 GB a WAV file can hold is refused with an explanation.
+- **Audio Trimmer:** 32-bit float WAV files now have the 18-byte format chunk and the fact chunk the format asks of anything but PCM, so strict readers accept them.
+- **Image Redactor:** choosing Pixels or Blur now shows, beside the controls, that pixelated or blurred text can often be read back and that text needs a solid box. The tool's description says the same instead of offering the three as equals.
+
+### Tests
+
+- The Firefox test profile allows audio without a click, as the Chromium run already did. Until now every tone a test made in Firefox was silent, so the recorder's sound was never really checked.
+- New known answers: a recording with the microphone and the tab's sound is decoded and must be audible, with the mixer made before the sharing prompt; index IDs inside video data, a SeekHead, and an element of unknown size before the first Cluster; a 6 MB recording patched by reading only its first 64 KB; header lengths of all eight formats; the long-file warning, its cancel and the failure message; the part-by-part render and the WAV saved in parts against the previous whole-file render, sample for sample; the float WAV header; the Redactor's warning for each style.
+
 ## [1.21.0] - 2026-12-10
 
 Three tools for recording and editing: a Screen Recorder, an Audio Trimmer and an Image Redactor.
@@ -1045,6 +1063,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.21.1]: https://github.com/abel0x/toolkit/compare/v1.21.0...v1.21.1
 [1.21.0]: https://github.com/abel0x/toolkit/compare/v1.20.0...v1.21.0
 [1.20.0]: https://github.com/abel0x/toolkit/compare/v1.19.1...v1.20.0
 [1.19.1]: https://github.com/abel0x/toolkit/compare/v1.19.0...v1.19.1
