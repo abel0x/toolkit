@@ -49,17 +49,17 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Web Utilities | 13 | Browser and device info, URL, meta tags, CSP, cURL builder and converter, HTTP headers, sitemap |
 | Media | 25 | Image conversion, redaction, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, screen recording, audio trimming, video to GIF, video frames, webcam, microphone, screen, touch screen and speaker tests |
 
-### Latest release: 1.22.1
+### Latest release: 1.22.2
+
+The licence file is the official Apache License 2.0 text again. Some of its wording had drifted from the original, so GitHub showed the licence as "Other"; it now shows Apache-2.0. The licence page shows the same corrected text.
+
+### 1.22.1
 
 Turkish pages read Turkish all the way through. Picture descriptions are translated, file sizes and percents are written the Turkish way (`1,5 KB`, `690 bayt`, `%19,0`), and labels and messages that were still English in about twenty tools are Turkish. A file that grows when minified no longer shows `NaN undefined` as its saving.
 
 ### 1.22.0
 
 Two video tools. Video to GIF turns a part of a video or a screen recording into a GIF with its own encoder, which stores only the pixels that change between frames, so screen recordings stay small. Video Frame Extractor saves the frame on screen, one every few seconds or a set number over a part, as PNG, JPEG or WebP, or all in a ZIP. Both open Chrome's MP4 recordings with their real length.
-
-### 1.21.3
-
-MP4 screen recordings get a duration every player can use. Chrome's fragmented MP4 files opened in Firefox as a twentieth of a second and could not be sought; saving now corrects their track durations and writes the whole length, changing only the start of the file. The MP4 format also names its sound: AAC where the browser records it, or Opus, listed after WebM with a note that some players cannot play it.
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 

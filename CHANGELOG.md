@@ -2,6 +2,15 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.22.2] - 2026-12-11
+
+The licence file now holds the standard Apache License 2.0 text, so GitHub recognises the licence.
+
+### Fixed
+
+- `LICENSE` had the Apache License 2.0 with some wording that differs from the official text: the definitions of "Work", "Contribution" and "Contributor" and the NOTICE clause in section 4(d) were reworded, and the appendix on how to apply the licence was missing. GitHub could not match it and showed the licence as "Other". The file is now the official text word for word, with the copyright line `Copyright 2024-2026 abel0x` in the appendix. The licence is still Apache License 2.0.
+- The licence page (`/license/` and `/tr/license/`) shows the corrected text, since it is built from `LICENSE`.
+
 ## [1.22.1] - 2026-12-10
 
 Turkish pages read Turkish all the way through: picture descriptions, file sizes, percents and the labels and messages that tools write as they run.
@@ -1143,6 +1152,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.22.2]: https://github.com/abel0x/toolkit/compare/v1.22.1...v1.22.2
 [1.22.1]: https://github.com/abel0x/toolkit/compare/v1.22.0...v1.22.1
 [1.22.0]: https://github.com/abel0x/toolkit/compare/v1.21.3...v1.22.0
 [1.21.3]: https://github.com/abel0x/toolkit/compare/v1.21.2...v1.21.3
