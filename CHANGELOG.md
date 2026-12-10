@@ -2,6 +2,23 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.22.1] - 2026-12-10
+
+Turkish pages read Turkish all the way through: picture descriptions, file sizes, percents and the labels and messages that tools write as they run.
+
+### Fixed
+
+- Picture descriptions (`alt` text) are translated, both on the built Turkish pages and on pictures that scripts add. The previews in Base64 to Image Decoder, Image to Base64 Converter, Image Metadata Viewer and Video to GIF were described in English to screen readers. Decorative pictures (empty `alt`) stay empty. The two previews called "Preview" are now "Image preview", since the Turkish word for the button verb did not fit a picture.
+- File sizes follow the page language: Turkish pages write `1,5 KB` and `690 bayt` instead of `1.5 KB` and `690 Bytes`. This covers every tool that shows a size, from the minifiers to the PDF, image and video tools.
+- The minifiers and the SVG Optimizer write their savings percent the Turkish way (`%19,0`), and a file that grew no longer shows `NaN undefined` as its saving: the size keeps its minus sign.
+- Turkish pages had English left in: the OKLCH and HWB copy buttons and fields in the Color Converter, the copy buttons of the Hash Generator, Timestamp Converter and UUID Generator, the JWT Decoder's signature panel, issue date, subject and "in 21 days", the HTTP Header Analyzer's notes, the CSS Specificity Calculator's result, the JSON Diff Tool's count, the Base32, binary and hex encode messages, the certificate, PEM/JWK and RSA messages, the Meta Tag Generator and Open Graph Tag Generator copy messages, the Legacy mark on MD5 and SHA-1, "just now", and the example text in the Markdown Previewer, HTML to Markdown, Cron Expression Assistant and Slug Generator fields.
+- A label made from a template (`Copy ${label}`) never reached the page's Turkish pack, which only holds strings written out in full. The Hash Generator and Timestamp Converter now write each label in full.
+- Built Turkish attributes keep line breaks and angle brackets escaped, as the English pages write them.
+
+### Tests
+
+- The i18n audit translates and restores `alt` text and leaves an empty one alone. The Turkish page suite compares `alt` text between the built page and the runtime, reports any it could translate, and checks Turkish sizes and percents (`0 bayt`, `1,5 KB`, `-2 KB`, `%19,0`).
+
 ## [1.22.0] - 2026-12-10
 
 Two video tools: turn a part of a video or a screen recording into a GIF, and save frames of a video as images. Both work on the file in the browser, with no library and no upload.
@@ -1126,6 +1143,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.22.1]: https://github.com/abel0x/toolkit/compare/v1.22.0...v1.22.1
 [1.22.0]: https://github.com/abel0x/toolkit/compare/v1.21.3...v1.22.0
 [1.21.3]: https://github.com/abel0x/toolkit/compare/v1.21.2...v1.21.3
 [1.21.2]: https://github.com/abel0x/toolkit/compare/v1.21.1...v1.21.2

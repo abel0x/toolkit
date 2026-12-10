@@ -49,17 +49,17 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Web Utilities | 13 | Browser and device info, URL, meta tags, CSP, cURL builder and converter, HTTP headers, sitemap |
 | Media | 25 | Image conversion, redaction, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, screen recording, audio trimming, video to GIF, video frames, webcam, microphone, screen, touch screen and speaker tests |
 
-### Latest release: 1.22.0
+### Latest release: 1.22.1
+
+Turkish pages read Turkish all the way through. Picture descriptions are translated, file sizes and percents are written the Turkish way (`1,5 KB`, `690 bayt`, `%19,0`), and labels and messages that were still English in about twenty tools are Turkish. A file that grows when minified no longer shows `NaN undefined` as its saving.
+
+### 1.22.0
 
 Two video tools. Video to GIF turns a part of a video or a screen recording into a GIF with its own encoder, which stores only the pixels that change between frames, so screen recordings stay small. Video Frame Extractor saves the frame on screen, one every few seconds or a set number over a part, as PNG, JPEG or WebP, or all in a ZIP. Both open Chrome's MP4 recordings with their real length.
 
 ### 1.21.3
 
 MP4 screen recordings get a duration every player can use. Chrome's fragmented MP4 files opened in Firefox as a twentieth of a second and could not be sought; saving now corrects their track durations and writes the whole length, changing only the start of the file. The MP4 format also names its sound: AAC where the browser records it, or Opus, listed after WebM with a note that some players cannot play it.
-
-### 1.21.2
-
-Fixes to the Audio Trimmer's check before opening a long file. It now counts the file itself, which matters for videos, reads the length of fragmented MP4 files such as the Screen Recorder's MP4 recordings and of WebM files without a stated duration, and asks before opening a large file whose length cannot be read. The Screen Recorder and the Audio Trimmer share one WebM reader.
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 
@@ -294,7 +294,7 @@ toolkit/
 
 English source text lives in the HTML and JavaScript source. `assets/js/core/i18n.js` is the runtime; `assets/js/core/i18n-tr.js` holds the shared Turkish translations and the rules for strings with numbers, and `assets/js/core/i18n-expansion.js` the larger Turkish catalogue for tool pages and expansion controls. These two are the source of every Turkish string, but no page loads them whole. `404.html`, which has no Turkish twin and translates in place, loads the shared pack and a small pack of its own (`not-found.js`). A `/tr/` page loads small generated packs from `assets/js/i18n/tr/` instead: the strings its scripts can produce after the page has loaded, because everything static is already translated. English pages load `language-redirect.js` in `<head>` instead, which sends a visitor who chose Turkish to the `/tr/` page before anything is drawn. New visible copy must have a Turkish translation before it is merged. The selected language is read from and written to `localStorage` when a user changes it or opens a `/tr/` page. The redirect keeps one path in `sessionStorage` for that tab, so that offline, when the service worker can only offer the English twin of an unvisited `/tr/` page, it does not bounce back and forth.
 
-`build.py --turkish` (part of `--all`) generates `tr/` from the English pages. Each copy ships its body already in Turkish: the build translates the visible text and the `aria-label`, `title` and `placeholder` attributes with the same dictionaries and rules the browser uses (through `_scripts/translate.mjs`, so Node.js is needed to build), and the page declares `data-page-language="tr"` so text that scripts add later is translated too. The build also writes the packs (one shared by every page and one per page script, holding the dictionary entries whose English text appears as a string in those scripts), adds them to the copy, and adds the redirect script to the English page. Text that a script sets on an existing element, such as a `title` attribute, is not seen by the runtime; call `ToolkitI18n.t()` there. It gets its Turkish `<title>`, description, Open Graph and canonical tags from `_data/seo-tr.json`. Both copies carry reciprocal `hreflang` links (`x-default` is English), and `sitemap.xml` lists both with their alternates. Never edit `tr/` by hand.
+`build.py --turkish` (part of `--all`) generates `tr/` from the English pages. Each copy ships its body already in Turkish: the build translates the visible text and the `aria-label`, `title`, `placeholder` and `alt` attributes with the same dictionaries and rules the browser uses (through `_scripts/translate.mjs`, so Node.js is needed to build), and the page declares `data-page-language="tr"` so text that scripts add later is translated too. The build also writes the packs (one shared by every page and one per page script, holding the dictionary entries whose English text appears as a string in those scripts), adds them to the copy, and adds the redirect script to the English page. A pack only holds strings written out in full: a label built from a template, such as `` `Copy ${label}` ``, needs each finished string in the script or a pattern in `i18n-tr.js`. File sizes from `formatBytes()` follow the page language (`1,5 KB`, `690 bayt`). Text that a script sets on an existing element, such as a `title` attribute, is not seen by the runtime; call `ToolkitI18n.t()` there. It gets its Turkish `<title>`, description, Open Graph and canonical tags from `_data/seo-tr.json`. Both copies carry reciprocal `hreflang` links (`x-default` is English), and `sitemap.xml` lists both with their alternates. Never edit `tr/` by hand.
 
 ## Contributing
 
