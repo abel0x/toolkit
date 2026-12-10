@@ -32,7 +32,7 @@
 
   /* WebM duration */
 
-  const ID = { EBML: 0x1a45dfa3, SEGMENT: 0x18538067, INFO: 0x1549a966, SCALE: 0x2ad7b1, DURATION: 0x4489, SEEKHEAD: 0x114d9b74, CUES: 0x1c53bb6b };
+  const ID = { EBML: 0x1a45dfa3, SEGMENT: 0x18538067, INFO: 0x1549a966, SCALE: 0x2ad7b1, DURATION: 0x4489, SEEKHEAD: 0x114d9b74, CUES: 0x1c53bb6b, CLUSTER: 0x1f43b675 };
 
   // An EBML variable-length number: element IDs keep their length marker, sizes lose it.
   function readVint(bytes, position, keepMarker) {
@@ -71,6 +71,7 @@
   }
 
   // Segment Info of a WebM file: where it is, its time scale and its duration element.
+  // The bytes can be only the start of the file, as long as Info is in them.
   function findInfo(bytes) {
     const header = readElement(bytes, 0);
     if (!header || header.id !== ID.EBML) return null;
@@ -81,6 +82,7 @@
       const element = readElement(bytes, position);
       if (!element || element.unknown) return null;
       if (element.id === ID.INFO) {
+        if (element.end > bytes.length) return null;
         const info = { segment, element, scale: 1000000, duration: null };
         let child = element.start;
         while (child < element.end) {
@@ -105,13 +107,21 @@
     return (info.duration.value * info.scale) / 1000000;
   }
 
-  // Whether the file holds a byte pattern, such as an element ID.
-  function contains(bytes, id) {
-    const pattern = [id >>> 24, (id >>> 16) & 0xff, (id >>> 8) & 0xff, id & 0xff];
-    for (let index = bytes.indexOf(pattern[0]); index !== -1 && index < bytes.length - 3; index = bytes.indexOf(pattern[0], index + 1)) {
-      if (bytes[index + 1] === pattern[1] && bytes[index + 2] === pattern[2] && bytes[index + 3] === pattern[3]) return true;
+  /* Whether an index (SeekHead or Cues) comes before the first Cluster: true,
+     false, or null when that cannot be told from these bytes. It walks the
+     Segment's elements one by one, so bytes inside the video data that happen
+     to look like an index ID are never read as one. */
+  function indexBeforeClusters(bytes, segment) {
+    const end = Math.min(segment.end, bytes.length);
+    for (let position = segment.start; position < end;) {
+      const element = readElement(bytes, position);
+      if (!element) return null;
+      if (element.id === ID.CLUSTER) return false;
+      if (element.id === ID.SEEKHEAD || element.id === ID.CUES) return true;
+      if (element.unknown) return null;
+      position = element.end;
     }
-    return false;
+    return null;
   }
 
   // An 8-byte EBML size.
@@ -126,22 +136,28 @@
   /* Browsers write WebM recordings without a duration, so players cannot seek
      in them. This writes the duration into Segment Info. An empty duration is
      filled in place; otherwise one is added, which moves the data after it, so
-     that is done only when no index (SeekHead or Cues) points into the file. */
-  function fixWebmDuration(buffer, milliseconds) {
-    const bytes = new Uint8Array(buffer);
+     that is done only when no index (SeekHead or Cues) comes before the first
+     Cluster. The bytes can be only the start of the file: the rest follows the
+     returned bytes unchanged.
+     Returns { status, bytes }: written (bytes is the new start), present (the
+     file states a duration), index (an index points into the file), or
+     unreadable (not WebM as expected, or the bytes end too soon). */
+  function patchWebmDuration(bytes, milliseconds) {
     const info = findInfo(bytes);
-    if (!info || !(milliseconds > 0)) return buffer;
+    if (!info || !(milliseconds > 0)) return { status: 'unreadable', bytes };
     const value = (milliseconds * 1000000) / info.scale;
     if (info.duration) {
-      if (info.duration.value > 0) return buffer;
+      if (info.duration.value > 0) return { status: 'present', bytes };
+      const length = info.duration.end - info.duration.start;
+      if (length !== 8 && length !== 4) return { status: 'unreadable', bytes };
       const copy = bytes.slice();
-      const view = new DataView(copy.buffer, info.duration.start, info.duration.end - info.duration.start);
-      if (view.byteLength === 8) view.setFloat64(0, value);
-      else if (view.byteLength === 4) view.setFloat32(0, value);
-      else return buffer;
-      return copy.buffer;
+      const view = new DataView(copy.buffer, info.duration.start, length);
+      if (length === 8) view.setFloat64(0, value);
+      else view.setFloat32(0, value);
+      return { status: 'written', bytes: copy };
     }
-    if (contains(bytes, ID.SEEKHEAD) || contains(bytes, ID.CUES)) return buffer;
+    const index = indexBeforeClusters(bytes, info.segment);
+    if (index !== false) return { status: index ? 'index' : 'unreadable', bytes };
     const { element, segment } = info;
     const duration = new Uint8Array(11);
     duration.set([0x44, 0x89, 0x88]);
@@ -162,7 +178,29 @@
     const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
     let offset = 0;
     for (const part of parts) { out.set(part, offset); offset += part.length; }
-    return out.buffer;
+    return { status: 'written', bytes: out };
+  }
+
+  // The same for a whole file in memory; the file comes back as it was when nothing is written.
+  function fixWebmDuration(buffer, milliseconds) {
+    const result = patchWebmDuration(new Uint8Array(buffer), milliseconds);
+    return result.status === 'written' ? result.bytes.buffer : buffer;
+  }
+
+  /* The same for a recording: only the start of the file is read and changed,
+     and the new file is made of that start and the rest of the old one, so a
+     long recording is never copied in memory. Returns { blob, status }. */
+  async function fixWebmBlob(blob, milliseconds) {
+    let status = 'unreadable';
+    for (const size of [65536, 1048576]) {
+      const head = new Uint8Array(await blob.slice(0, size).arrayBuffer());
+      const result = patchWebmDuration(head, milliseconds);
+      status = result.status;
+      if (status === 'written') return { blob: new Blob([result.bytes, blob.slice(head.length)], { type: blob.type }), status };
+      // Only an unreadable start is worth reading again, and only when there is more of it.
+      if (status !== 'unreadable' || head.length >= blob.size) break;
+    }
+    return { blob, status };
   }
 
   // Where an element's ID starts, from where its size starts.
@@ -198,7 +236,7 @@
   };
   const errorMessage = (error) => ERRORS[error?.name] || 'The recording could not be started.';
 
-  window.ToolkitScreenRecorder = Object.freeze({ pickFormats, fixWebmDuration, readWebmDuration, formatClock, fileName, errorMessage });
+  window.ToolkitScreenRecorder = Object.freeze({ pickFormats, fixWebmDuration, fixWebmBlob, readWebmDuration, formatClock, fileName, errorMessage });
 
   /* Page */
 
@@ -271,12 +309,19 @@
     for (const stream of streams) for (const track of stream?.getTracks() || []) track.stop();
   }
 
-  // Tab or system sound and the microphone become one track; one source is used as it is.
-  function mixAudio(sources) {
-    const tracks = sources.flatMap((stream) => stream.getAudioTracks());
-    if (tracks.length <= 1) return { tracks, context: null };
+  /* Tab or system sound and the microphone become one track; one source is
+     used as it is. The audio context is made when Start is pressed, while the
+     click still counts as the person's own action: one made later, after the
+     sharing and microphone prompts, can start suspended and record silence. */
+  function newAudioContext() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    const context = new AudioContextClass();
+    try { return AudioContextClass ? new AudioContextClass() : null; } catch { return null; }
+  }
+
+  function mixAudio(sources, context) {
+    const tracks = sources.flatMap((stream) => stream.getAudioTracks());
+    if (tracks.length <= 1 || !context) return { tracks, context: null };
+    context.resume().catch(() => {});
     const destination = context.createMediaStreamDestination();
     for (const track of tracks) context.createMediaStreamSource(new MediaStream([track])).connect(destination);
     return { tracks: destination.stream.getAudioTracks(), context };
@@ -302,6 +347,8 @@
     const format = formats.find((item) => item.id === formatEl.value) || formats[0];
     if (!format) return;
     const rate = Number(rateEl.value) || 30;
+    // Two sound sources need mixing; see mixAudio.
+    const mixer = systemEl.checked && micEl.checked ? newAudioContext() : null;
     let display;
     try {
       display = await navigator.mediaDevices.getDisplayMedia({
@@ -312,6 +359,7 @@
         systemAudio: 'include'
       });
     } catch (error) {
+      mixer?.close().catch(() => {});
       showError(errorMessage(error));
       return;
     }
@@ -332,7 +380,8 @@
       noteEl.hidden = false;
     }
     const video = display.getVideoTracks()[0];
-    const { tracks, context } = mixAudio([display, microphone].filter(Boolean));
+    const { tracks, context } = mixAudio([display, microphone].filter(Boolean), mixer);
+    if (mixer && !context) mixer.close().catch(() => {});
     const stream = new MediaStream([video, ...tracks]);
     session = { format, display, microphone, context, stream, recorder: null, chunks: [], bytes: 0, startedAt: 0, pausedAt: 0, pausedFor: 0, timer: 0, cancelled: false, countdown: 0 };
     preview.srcObject = display;
@@ -449,11 +498,17 @@
     if (!current.chunks.length) { setState('Stopped'); return; }
     const type = current.chunks[0].type || current.format.type.split(';')[0];
     let blob = new Blob(current.chunks, { type });
+    // Players can seek only in a WebM file that states its duration.
+    let seekable = true;
     if (current.format.ext === 'webm' && current.duration > 0) {
-      try { blob = new Blob([fixWebmDuration(await blob.arrayBuffer(), current.duration)], { type }); } catch { /* the file stays as it was recorded */ }
+      try {
+        const fixed = await fixWebmBlob(blob, current.duration);
+        blob = fixed.blob;
+        seekable = fixed.status === 'written' || fixed.status === 'present';
+      } catch { seekable = false; }
     }
     takeCount += 1;
-    addTake({ blob, number: takeCount, duration: current.duration, format: current.format, width: current.width, height: current.height, date: new Date() });
+    addTake({ blob, number: takeCount, duration: current.duration, format: current.format, width: current.width, height: current.height, date: new Date(), seekable });
     timeEl.textContent = formatClock(current.duration);
     sizeEl.textContent = formatSize(blob.size);
     setState('Saved');
@@ -479,6 +534,13 @@
     const parts = [`${t('Recording')} ${take.number}`, formatClock(take.duration), formatSize(take.blob.size), take.format.label];
     if (take.width && take.height) parts.push(`${take.width}\u00a0×\u00a0${take.height}`);
     meta.textContent = parts.join(' · ');
+    const extra = [];
+    if (!take.seekable) {
+      const warning = document.createElement('p');
+      warning.className = 'sr-take__warning';
+      warning.textContent = t('The length could not be written into this file, so some players cannot skip around in it. It plays from the start as normal.');
+      extra.push(warning);
+    }
     const actions = document.createElement('div');
     actions.className = 'mt-toolbar';
     const download = document.createElement('button');
@@ -508,7 +570,7 @@
       startBtn.focus();
     });
     actions.append(download, remove);
-    item.append(video, meta, actions);
+    item.append(video, meta, ...extra, actions);
     takesEl.prepend(item);
     takesBox.hidden = false;
   }

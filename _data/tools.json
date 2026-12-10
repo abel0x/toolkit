@@ -1234,7 +1234,7 @@
       "slug": "image-redactor",
       "name": "Image Redactor",
       "cat": "media",
-      "desc": "Hide names, numbers, faces and other details in a screenshot or photo under a box, pixels or a blur.",
+      "desc": "Hide names, numbers, faces and other details in a screenshot or photo: a solid box for text, pixels or a blur for faces.",
       "meta": "Redact a screenshot or photo in your browser before you share it: drag over names, email addresses, card numbers, faces or anything else and cover them with a solid box in any colour, pixels or a blur. Move, resize and undo areas, then download a PNG, JPEG or WebP drawn from the covered pixels, with no EXIF data or GPS location. Nothing is uploaded.",
       "tags": ["redact", "image redaction", "blur image", "pixelate", "censor", "hide text", "screenshot", "privacy", "black box", "anonymize"],
       "related": ["image-metadata", "image-converter", "image-compressor", "image-color-picker"],

@@ -218,7 +218,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Reference": "Referans",
     "Strength": "Güç",
     "Image Redactor": "Görsel Sansürleme",
-    "Hide names, numbers, faces and other details in a screenshot or photo under a box, pixels or a blur.": "Ekran görüntüsünde ya da fotoğrafta adları, numaraları, yüzleri ve diğer ayrıntıları kutu, piksel ya da bulanıklıkla gizleyin.",
+    "Hide names, numbers, faces and other details in a screenshot or photo: a solid box for text, pixels or a blur for faces.": "Ekran görüntüsünde ya da fotoğrafta adları, numaraları, yüzleri ve diğer ayrıntıları gizleyin: metin için düz bir kutu, yüzler için piksel ya da bulanıklık.",
     "Audio Trimmer": "Ses Kırpıcı",
     "Cut a part of an MP3, WAV, M4A or the sound of a video on its waveform, with fades, and save it as WAV.": "MP3, WAV, M4A ya da bir videonun sesinden bir bölümü dalga formu üzerinde kesin, geçişler ekleyin ve WAV olarak kaydedin.",
     "Screen Recorder": "Ekran Kaydedici",

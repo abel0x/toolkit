@@ -910,6 +910,22 @@ await withFirefox(async (page) => {
     const ended = [document.querySelectorAll('.sr-take').length, $('#srStart').hidden, text('.sr-take__meta').startsWith('Recording 2 · ')];
     document.querySelector('.sr-take .btn--ghost').click();
     const deleted = [document.querySelectorAll('.sr-take').length, $('#srTakesBox').hidden];
+    // Sound and microphone together: the mixer is made on the click, before the sharing prompt, and runs.
+    const RealContext = window.AudioContext; const made = []; let madeBeforePrompt = -1;
+    window.AudioContext = class extends RealContext { constructor(...args) { super(...args); made.push(this); } };
+    const voice = audio.createOscillator(); voice.frequency.value = 660; const voiceSink = audio.createMediaStreamDestination(); voice.connect(voiceSink); voice.start();
+    navigator.mediaDevices.getDisplayMedia = async () => { madeBeforePrompt = made.length; await wait(50); shared = new MediaStream([...canvas.captureStream(30).getVideoTracks(), sink.stream.getAudioTracks()[0].clone()]); return shared; };
+    const getUserMedia = navigator.mediaDevices.getUserMedia; navigator.mediaDevices.getUserMedia = async () => new MediaStream([voiceSink.stream.getAudioTracks()[0].clone()]);
+    set('#srMic', true, 'change');
+    click('#srStart'); await wait(1200);
+    const mixerState = made[0]?.state;
+    click('#srStop');
+    for (let n = 0; n < 40 && document.querySelectorAll('.sr-take').length < 2; n += 1) await wait(100);
+    const mixedTake = blobs[blobs.length - 1];
+    let loudest = 0;
+    try { const decoded = await audio.decodeAudioData(await mixedTake.arrayBuffer()); for (const sample of decoded.getChannelData(0)) loudest = Math.max(loudest, Math.abs(sample)); } catch { loudest = -1; }
+    const mixed = [made.length, madeBeforePrompt, mixerState, loudest > 0.05, made[0]?.state, document.querySelector('.sr-take__warning') === null];
+    window.AudioContext = RealContext; navigator.mediaDevices.getUserMedia = getUserMedia; set('#srMic', false, 'change'); voice.stop();
     clearInterval(paint); tone.stop(); audio.close(); URL.createObjectURL = create;
     // A minimal WebM: EBML header, Segment of unknown size, Info with a time scale, one empty Cluster.
     const ebml = [0x1a, 0x45, 0xdf, 0xa3, 0x84, 0x42, 0x82, 0x81, 0x77];
@@ -921,17 +937,39 @@ await withFirefox(async (page) => {
     const known = webm([0x80 | (info.length + cluster.length)]);
     const knownPatched = new Uint8Array(R.fixWebmDuration(known, 2500));
     const withCues = webm([0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff], [0x1c, 0x53, 0xbb, 0x6b, 0x80]);
+    const withSeekHead = webm([0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff], [0x11, 0x4d, 0x9b, 0x74, 0x80]);
     const once = R.fixWebmDuration(unknown, 1000);
+    // Video data that happens to hold the Cues and SeekHead IDs: a SimpleBlock in a Cluster.
+    const payload = [0x81, 0x00, 0x00, 0x80, 0x1c, 0x53, 0xbb, 0x6b, 0x11, 0x4d, 0x9b, 0x74, 0x42];
+    const blockCluster = [0x1f, 0x43, 0xb6, 0x75, 0x80 | (payload.length + 2), 0xa3, 0x80 | payload.length, ...payload];
+    const lookalike = new Uint8Array([...ebml, 0x18, 0x53, 0x80, 0x67, 0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, ...info, ...blockCluster]).buffer;
+    // An element of unknown size before the first Cluster leaves the file alone.
+    const unsure = webm([0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff], [0x16, 0x54, 0xae, 0x6b, 0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff]);
+    // A 6 MB recording is patched from its first bytes only; the rest is the old file, not a copy.
+    const big = new Uint8Array(6 * 1048576); big.fill(0x1c); for (let i = 0; i < big.length; i += 4) big.set([0x1c, 0x53, 0xbb, 0x6b], i);
+    const size8 = (value) => [0x01, 0, 0, 0, (value >>> 24) & 0xff, (value >>> 16) & 0xff, (value >>> 8) & 0xff, value & 0xff];
+    const bigCluster = [0x1f, 0x43, 0xb6, 0x75, ...size8(big.length + 9), 0xa3, ...size8(big.length)];
+    const recording = new Blob([new Uint8Array([...ebml, 0x18, 0x53, 0x80, 0x67, 0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, ...info, ...bigCluster]), big], { type: 'video/webm' });
+    const reads = []; const read = Blob.prototype.arrayBuffer; Blob.prototype.arrayBuffer = function () { reads.push(this.size); return read.call(this); };
+    let fixedBig; let fixedOnce;
+    try { fixedBig = await R.fixWebmBlob(recording, 61000); fixedOnce = await R.fixWebmBlob(new Blob([once]), 5000); } finally { Blob.prototype.arrayBuffer = read; }
+    const bigBytes = new Uint8Array(await fixedBig.blob.arrayBuffer());
+    const sameTail = bigBytes.length === recording.size + 18 && bigBytes.subarray(bigBytes.length - big.length).every((byte, i) => byte === big[i]);
     return [['idle', idle, [false, true, true, 'Ready']], ['WebM VP8 offered', vp8, true],
       ['sharing cancelled', denied, ['Screen sharing was cancelled or is blocked. Press Start recording and choose what to share.', false]],
       ['asked for', [asked?.video, asked?.audio], [{ frameRate: { ideal: 30, max: 30 } }, true]],
       ['recording', live, [true, false, false, 'Recording…', '0:01', true, true]], ['paused', paused, ['Paused', 'Resume']],
       ['saved', saved, ['Saved', false, 'ended', 'video/webm', true, true]],
+      ['sound and microphone mixed', mixed, [1, 1, 'running', true, 'closed', true]],
       ['duration written', stated > 1300 && stated < 2600, true], ['seekable in the browser', Number.isFinite(video.duration) && video.duration > 1.2, true],
       ['Stop sharing ends it', ended, [2, false, true]], ['deleted', deleted, [1, false]],
       ['duration added', [R.readWebmDuration(unknown), R.readWebmDuration(patched), patched.byteLength - unknown.byteLength], [null, 1234, 18]],
       ['known Segment size grows', [R.readWebmDuration(knownPatched.buffer), knownPatched[13], knownPatched.slice(14, 21).reduce((sum, byte) => sum * 256 + byte, 0)], [2500, 0x01, info.length + cluster.length + 18]],
-      ['an index stops it', R.fixWebmDuration(withCues, 1000) === withCues, true], ['a stated duration is kept', R.readWebmDuration(R.fixWebmDuration(once, 5000)), 1000],
+      ['an index stops it', [R.fixWebmDuration(withCues, 1000) === withCues, R.fixWebmDuration(withSeekHead, 1000) === withSeekHead], [true, true]], ['a stated duration is kept', R.readWebmDuration(R.fixWebmDuration(once, 5000)), 1000],
+      ['index IDs inside the video data do not stop it', [R.readWebmDuration(R.fixWebmDuration(lookalike, 4321)), R.fixWebmDuration(lookalike, 4321).byteLength - lookalike.byteLength], [4321, 18]],
+      ['an unknown size before the first Cluster stops it', R.fixWebmDuration(unsure, 1000) === unsure, true],
+      ['a long recording is patched from its start', [fixedBig.status, R.readWebmDuration(await fixedBig.blob.slice(0, 4096).arrayBuffer()), sameTail, Math.max(...reads) <= 65536, fixedBig.blob.type], ['written', 61000, true, true, 'video/webm']],
+      ['a stated duration is reported', fixedOnce.status, 'present'],
       ['formats', R.pickFormats((type) => type === 'video/webm;codecs=vp8' || type === 'video/mp4').map((format) => format.id + ' ' + format.type), ['mp4 video/mp4', 'vp8 video/webm;codecs=vp8']],
       ['clock', [R.formatClock(0), R.formatClock(75500), R.formatClock(3723000)], ['0:00', '1:15', '1:02:03']],
       ['file name', R.fileName(new Date(2026, 11, 9, 14, 5, 9), 'webm'), 'screen-recording-2026-12-09-14-05-09.webm'],
@@ -952,13 +990,15 @@ await withFirefox(async (page) => {
     const silence = [value('#atStart'), value('#atEnd'), text('#atLength')];
     const blobs = []; const create = URL.createObjectURL; URL.createObjectURL = (blob) => { blobs.push(blob); return create(blob); };
     const anchorClick = HTMLAnchorElement.prototype.click; let name = ''; HTMLAnchorElement.prototype.click = function () { name = this.download; };
+    // Saving is done in parts, so wait for the file.
+    const savedFile = async (count) => { for (let n = 0; n < 100 && blobs.length < count; n += 1) await wait(50); };
     set('#atFadeIn', '100', 'change');
-    click('#atDownload'); await wait(100);
+    click('#atDownload'); await savedFile(1);
     const out = new DataView(await blobs[0].arrayBuffer());
     const saved = [name, out.getUint32(24, true), out.getUint16(22, true), (out.byteLength - 44) / 4, out.getInt16(44, true)];
     set('#atDepth', '24', 'change'); set('#atMono', true, 'change');
     const size = text('#atSize');
-    click('#atDownload'); await wait(100);
+    click('#atDownload'); await savedFile(2);
     const mono = new DataView(await blobs[1].arrayBuffer());
     const mono24 = [mono.getUint16(22, true), mono.getUint16(34, true), mono.byteLength];
     set('#atMono', false, 'change'); set('#atDepth', '16', 'change');
@@ -973,6 +1013,99 @@ await withFirefox(async (page) => {
     click('#atSample'); await wait(100);
     const sample = [text('#atSource'), value('#atMode'), value('#atEnd')];
     URL.createObjectURL = create; HTMLAnchorElement.prototype.click = anchorClick;
+    const chars = (value) => [...value].map((c) => c.charCodeAt(0));
+    const reader = (bytes) => async (start, length) => bytes.subarray(start, start + length);
+    const guess = async (list) => { const bytes = list instanceof Uint8Array ? list : new Uint8Array(list); const found = await A.estimateLength(reader(bytes), bytes.length); return found && { seconds: Math.round(found.seconds * 1000) / 1000, channels: found.channels, rate: found.rate }; };
+    const le = (value, size) => Array.from({ length: size }, (_, i) => Math.floor(value / 256 ** i) % 256);
+    const be = (value, size) => le(value, size).reverse();
+    // An hour of stereo FLAC at 44.1 kHz, as far as its header says.
+    const hourFlac = [...chars('fLaC'), 0x80, 0, 0, 34, 0x10, 0, 0x10, 0, 0, 0, 0, 0, 0, 0, 0x0a, 0xc4, 0x42, 0xf0, ...be(3600 * 44100, 4), ...new Array(16).fill(0)];
+    const frame = (head, length) => [...head, ...new Array(length - head.length).fill(0)];
+    const cbr = new Array(20).fill(0).flatMap(() => frame([0xff, 0xfb, 0x90, 0x00], 417));
+    const xing = [...chars('ID3'), 3, 0, 0, 0, 0, 0, 100, ...new Array(100).fill(0), ...frame([0xff, 0xfb, 0x90, 0x00, ...new Array(32).fill(0), ...chars('Xing'), 0, 0, 0, 1, ...be(3000, 4)], 417), ...frame([0xff, 0xfb, 0x90, 0x00], 417)];
+    const oggPage = (type, granule, segment) => [...chars('OggS'), 0, type, ...le(granule, 8), 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, segment.length, ...segment];
+    const opus = [...oggPage(2, 0, [...chars('OpusHead'), 1, 2, 0x38, 1, 0x80, 0xbb, 0, 0, 0, 0, 0]), ...new Array(500).fill(7), ...oggPage(4, 48000 * 90, [0])];
+    const box = (kind, body) => [...be(8 + body.length, 4), ...chars(kind), ...body];
+    const mvhd = box('mvhd', [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...be(1000, 4), ...be(125500, 4), ...new Array(80).fill(0)]);
+    const movie = [...box('ftyp', [...chars('isom'), 0, 0, 2, 0]), ...box('mdat', new Array(3000).fill(1)), ...box('moov', mvhd)];
+    const float64 = (value) => { const out = new Uint8Array(8); new DataView(out.buffer).setFloat64(0, value); return [...out]; };
+    const ebmlHead = [0x1a, 0x45, 0xdf, 0xa3, 0x84, 0x42, 0x82, 0x81, 0x77, 0x18, 0x53, 0x80, 0x67, 0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff];
+    const webmTimed = [...ebmlHead, 0x15, 0x49, 0xa9, 0x66, 0x8f, 0x2a, 0xd7, 0xb1, 0x83, 0x0f, 0x42, 0x40, 0x44, 0x89, 0x88, ...float64(61000), 0x1f, 0x43, 0xb6, 0x75, 0x80];
+    const webmOpen = [...ebmlHead, 0x15, 0x49, 0xa9, 0x66, 0x86, 0x2a, 0xd7, 0xb1, 0x83, 0x0f, 0x42, 0x40, 0x1f, 0x43, 0xb6, 0x75, 0x80];
+    const aiff = [...chars('FORM'), ...be(46, 4), ...chars('AIFF'), ...chars('COMM'), ...be(18, 4), 0, 1, ...be(88200, 4), 0, 16, 0x40, 0x0e, 0xac, 0x44, 0, 0, 0, 0, 0, 0, ...chars('SSND'), ...be(8, 4), 0, 0, 0, 0, 0, 0, 0, 0];
+    const lengths = [await guess(wav), await guess(hourFlac), await guess(cbr), await guess(xing), await guess(opus), await guess(movie), await guess(webmTimed), await guess(webmOpen), await guess(aiff), await guess(new Array(64).fill(7))];
+    // A file that would take more memory than is safe is not opened until asked.
+    const longFile = (name) => { const list = new DataTransfer(); list.items.add(new File([new Uint8Array(hourFlac)], name, { type: 'audio/flac' })); $('#atFile').files = list.files; $('#atFile').dispatchEvent(new Event('change')); };
+    longFile('long.flac');
+    for (let n = 0; n < 40 && $('#atLarge').hidden; n += 1) await wait(50);
+    const warned = [$('#atLarge').hidden, text('#atLargeText'), text('#atSource'), document.activeElement?.id];
+    click('#atLargeCancel');
+    const cancelled = [$('#atLarge').hidden, text('#atSource')];
+    longFile('long.flac');
+    for (let n = 0; n < 40 && $('#atLarge').hidden; n += 1) await wait(50);
+    click('#atLargeOpen');
+    for (let n = 0; n < 60 && $('#atError').hidden; n += 1) await wait(50);
+    const opened = [$('#atLarge').hidden, text('#atError')];
+    // Saving and playing work part by part; the samples are those of the earlier whole-file render.
+    const ramp = (index, count) => (1 - Math.cos((Math.PI * (index + 0.5)) / count)) / 2;
+    function reference(channels, sampleRate, options) {
+      const length = channels[0]?.length || 0;
+      const start = Math.max(0, Math.min(length, Math.round(options.start * sampleRate)));
+      const end = Math.max(start, Math.min(length, Math.round(options.end * sampleRate)));
+      let out;
+      if (options.mode === 'remove') {
+        const before = start;
+        const after = length - end;
+        const fade = Math.min(Math.round(0.01 * sampleRate), before, after);
+        out = channels.map((channel) => {
+          const result = new Float32Array(before + after - fade);
+          result.set(channel.subarray(0, before - fade), 0);
+          for (let index = 0; index < fade; index += 1) {
+            const gain = ramp(index, fade);
+            result[before - fade + index] = channel[before - fade + index] * (1 - gain) + channel[end + index] * gain;
+          }
+          result.set(channel.subarray(end + fade), before);
+          return result;
+        });
+      } else {
+        out = channels.map((channel) => channel.slice(start, end));
+      }
+      if (options.mono && out.length > 1) {
+        const mixed = new Float32Array(out[0].length);
+        for (const channel of out) for (let index = 0; index < mixed.length; index += 1) mixed[index] += channel[index] / out.length;
+        out = [mixed];
+      }
+      const frames = out[0]?.length || 0;
+      const fadeIn = Math.min(frames, Math.round((options.fadeIn || 0) / 1000 * sampleRate));
+      const fadeOut = Math.min(frames, Math.round((options.fadeOut || 0) / 1000 * sampleRate));
+      for (const channel of out) {
+        for (let index = 0; index < fadeIn; index += 1) channel[index] *= ramp(index, fadeIn);
+        for (let index = 0; index < fadeOut; index += 1) channel[frames - 1 - index] *= ramp(index, fadeOut);
+      }
+      if (options.normalize) {
+        let peak = 0;
+        for (const channel of out) for (let index = 0; index < frames; index += 1) peak = Math.max(peak, Math.abs(channel[index]));
+        if (peak > 0) {
+          const gain = 10 ** (-1 / 20) / peak;
+          for (const channel of out) for (let index = 0; index < frames; index += 1) channel[index] *= gain;
+        }
+      }
+      return out;
+    }
+    const big = 600000; const noise = (seed) => { let x = seed; return Float32Array.from({ length: big }, (_, i) => { x = (x * 1103515245 + 12345) % 2147483648; return 0.6 * Math.sin(i / 37) + (x / 2147483648 - 0.5) * 0.3; }); };
+    const pair = [noise(1), noise(2)];
+    const cases = [{ start: 1, end: 11.5, mode: 'keep', fadeIn: 300, fadeOut: 500, normalize: true },
+      { start: 262140 / 48000, end: 9, mode: 'remove', fadeIn: 50, fadeOut: 20, mono: true, normalize: true },
+      { start: 0, end: big / 48000, mode: 'keep' }, { start: 0, end: 0.004, mode: 'remove' }];
+    const same = (a, b) => a.length === b.length && a.every((channel, c) => channel.length === b[c].length && channel.every((v, i) => Object.is(v, b[c][i])));
+    const equal = cases.map((options) => same(A.render(pair, 48000, options), reference(pair, 48000, options)));
+    const bytesEqual = [];
+    let parts = 0;
+    for (const [options, bits] of [[cases[0], 16], [cases[1], 24], [cases[1], 32]]) {
+      const made = new Uint8Array(await (await A.wavBlob(pair, 48000, options, bits, () => { parts += 1; })).arrayBuffer());
+      const expected = new Uint8Array(A.encodeWav(reference(pair, 48000, options), 48000, bits));
+      bytesEqual.push(made.length === expected.length && made.every((v, i) => v === expected[i]));
+    }
     const bytes = (list) => new Uint8Array(list);
     const ascii = (value) => [...value].map((c) => c.charCodeAt(0));
     const flac = bytes([...ascii('fLaC'), 0, 0, 0, 34, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x0a, 0xc4, 0x42, 0, 0, 0]);
@@ -986,6 +1119,7 @@ await withFirefox(async (page) => {
     const quiet = new Float32Array(1000); quiet[100] = 0.2; quiet[199] = -0.2; quiet[500] = 0.001;
     const deep = new DataView(A.encodeWav([new Float32Array([-1, 1])], 8000, 24));
     const float = new DataView(A.encodeWav([new Float32Array([0.25])], 8000, 32));
+    const tag = (view, at) => String.fromCharCode(view.getUint8(at), view.getUint8(at + 1), view.getUint8(at + 2), view.getUint8(at + 3));
     return [['loaded at its own rate', loaded, ['tone.wav · 0:03.000 · 22,050 Hz · Stereo', '0:00.000', '0:03.000', '0:03.000', '258.4 KB']],
       ['trim silence', silence, ['0:00.950', '0:02.050', '0:01.100']],
       ['saved WAV', saved, ['tone-trimmed.wav', 22050, 2, 24255, 0]], ['size before saving', size, '71.1 KB'], ['24-bit mono', mono24, [1, 24, 44 + 24255 * 3]],
@@ -999,7 +1133,15 @@ await withFirefox(async (page) => {
       ['cut length', [cut.length, cut[0].length, cut[1][400]], [2, 690, 1]], ['mono', [mixed.length, mixed[0][10]], [1, 0.5]],
       ['normalised to -1 dBFS', Math.round(loud[0] * 1e6) / 1e6, 0.891251],
       ['24-bit samples', [deep.getUint8(44), deep.getUint8(45), deep.getUint8(46), deep.getUint8(47), deep.getUint8(48), deep.getUint8(49)], [0, 0, 0x80, 0xff, 0xff, 0x7f]],
-      ['32-bit float', [float.getUint16(20, true), float.getFloat32(44, true)], [3, 0.25]],
+      ['32-bit float with its fact chunk', [float.byteLength, float.getUint32(4, true), float.getUint32(16, true), float.getUint16(20, true), float.getUint16(36, true), tag(float, 38), float.getUint32(42, true), float.getUint32(46, true), tag(float, 50), float.getUint32(54, true), float.getFloat32(58, true)], [62, 54, 18, 3, 0, 'fact', 4, 1, 'data', 4, 0.25]],
+      ['length from the header', lengths, [{ seconds: 3, channels: 2, rate: 22050 }, { seconds: 3600, channels: 2, rate: 44100 }, { seconds: 0.521, channels: 2, rate: 44100 }, { seconds: 78.367, channels: 2, rate: 44100 }, { seconds: 90, channels: 2, rate: 48000 }, { seconds: 125.5, channels: 2, rate: 0 }, { seconds: 61, channels: 2, rate: 48000 }, null, { seconds: 2, channels: 1, rate: 44100 }, null]],
+      ['memory of an hour of stereo', A.decodedBytes({ seconds: 3600, channels: 2, rate: 44100 }, 44100), 1270080000],
+      ['a long file asks first', warned, [false, 'This file is about 1:00:00 long. Opening it takes about 1.2 GB of memory, which can make the tab crash, especially on a phone. Cut it into shorter parts first, or open it anyway.', 'sample.wav · 0:06.000 · 44,100 Hz · Stereo', 'atLargeOpen']],
+      ['cancelled', cancelled, [true, 'sample.wav · 0:06.000 · 44,100 Hz · Stereo']],
+      ['opened anyway, memory named when it fails', opened, [true, 'This file could not be decoded. The browser may not support its format, or the file may be too long for the memory the browser can use. Try converting it to WAV or MP3, or cutting it into shorter parts.']],
+      ['part-by-part render matches the whole-file one', equal, [true, true, true, true]],
+      ['WAV saved in parts matches', [bytesEqual, parts === 6], [[true, true, true], true]],
+      ['too long for WAV', [A.wavFits(3600 * 48000 * 6, 2, 32), A.wavFits(3600 * 48000, 2, 32)], [false, true]],
       ['file names', [A.outputName('talk.final.mp3'), A.outputName('noext'), A.outputName('a:b.wav')], ['talk.final-trimmed.wav', 'noext-trimmed.wav', 'a-b-trimmed.wav']]];`);
 
   await check('image-redactor', `
@@ -1011,15 +1153,21 @@ await withFirefox(async (page) => {
     const at = (x, y) => { const box = canvas.getBoundingClientRect(); return { clientX: box.left + (x / 960) * box.width, clientY: box.top + (y / 540) * box.height }; };
     const fire = (type, x, y) => canvas.dispatchEvent(new PointerEvent(type, { pointerId: 1, button: 0, bubbles: true, ...at(x, y) }));
     const start = [text('#irInfo'), $('#irUndo').disabled, $('#irColorGroup').hidden, $('#irStrengthGroup').hidden];
+    const shownWarning = () => !$('#irWarning').hidden && $('#irWarning').getBoundingClientRect().height > 0;
+    const boxWarning = shownWarning();
     fire('pointerdown', 210, 292); fire('pointermove', 330, 310); fire('pointermove', 450, 322); fire('pointerup', 450, 322);
     set('input[name="irStyle"][value="pixelate"]', true, 'change');
     const switched = [$('#irColorGroup').hidden, $('#irStrengthGroup').hidden];
+    const pixelWarning = [shownWarning(), text('#irWarning').startsWith('Not safe for text.')];
+    set('input[name="irStyle"][value="blur"]', true, 'change');
+    const blurWarning = shownWarning();
+    set('input[name="irStyle"][value="pixelate"]', true, 'change');
     fire('pointerdown', 210, 180); fire('pointermove', 520, 205); fire('pointerup', 520, 205);
     // A click on the image adds nothing; a click on an area chooses it.
     fire('pointerdown', 600, 400); fire('pointermove', 601, 401); fire('pointerup', 601, 401);
     fire('pointerdown', 300, 300); fire('pointerup', 300, 300);
     await wait(100);
-    const drawn = [text('#irInfo'), $('input[name="irStyle"]:checked').value, $('#irDelete').disabled];
+    const drawn = [text('#irInfo'), $('input[name="irStyle"]:checked').value, $('#irDelete').disabled, shownWarning()];
     const blobs = []; const create = URL.createObjectURL; URL.createObjectURL = (blob) => { blobs.push(blob); return create(blob); };
     const anchorClick = HTMLAnchorElement.prototype.click; const names = []; HTMLAnchorElement.prototype.click = function () { names.push(this.download); };
     click('#irDownload'); await wait(500);
@@ -1050,7 +1198,8 @@ await withFirefox(async (page) => {
     const dot = new ImageData(5, 5); dot.data[(2 * 5 + 2) * 4] = 250; for (let i = 3; i < dot.data.length; i += 4) dot.data[i] = 255;
     R.blur(dot.data, 5, { x: 1, y: 1, w: 3, h: 3 }, 1);
     return [['loaded', start, ['960 × 540 · 0 areas covered', true, false, true]], ['style switches its setting', switched, [true, false]],
-      ['two areas, a click chooses one', drawn, ['960 × 540 · 2 areas covered', 'box', false]],
+      ['text warning beside pixels and blur only', [boxWarning, pixelWarning, blurWarning], [false, [true, true], true]],
+      ['two areas, a click chooses one', drawn, ['960 × 540 · 2 areas covered', 'box', false, false]],
       ['PNG holds only image data', [...new Set(chunks)], ['IHDR', 'IDAT', 'IEND']], ['solid box', notBlack, 0], ['pixels', colours.size < 60, true],
       ['outside untouched', untouched, [255, 255, 255, 255]], ['names', [names[0], jpeg[0], jpeg[1]], ['sample-screenshot-redacted.png', 'sample-screenshot-redacted.jpg', 'image/jpeg']], ['JPEG has no EXIF or other app data', jpeg[2], []],
       ['undo', undone, '960 × 540 · 1 area covered'], ['Enter adds an area', added, ['960 × 540 · 2 areas covered', false]],

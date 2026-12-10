@@ -2,7 +2,7 @@
 /* Shared, dependency-free browser harness for focused regression tests. */
 
 import { createServer } from 'node:http';
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve, sep } from 'node:path';
@@ -139,6 +139,10 @@ export async function withFirefox(callback) {
   const server = await startServer();
   const port = await unusedPort();
   const profile = await mkdtemp(join(tmpdir(), 'toolkit-regression-'));
+  // Firefox blocks audio without a click, so a test's own AudioContext would
+  // stay suspended and every tone it makes silent. Allow it, as Chromium's
+  // autoplay flag below does.
+  await writeFile(join(profile, 'user.js'), 'user_pref("media.autoplay.default", 0);\nuser_pref("media.autoplay.blocking_policy", 0);\n');
   const browser = spawn(process.env.FIREFOX_BINARY || 'firefox', [
     '--headless', '--remote-debugging-port', String(port), '--profile', profile
   ], { stdio: 'ignore' });
@@ -172,7 +176,7 @@ async function withChromium(callback) {
   const profile = await mkdtemp(join(tmpdir(), 'toolkit-chromium-'));
   const browser = spawn(process.env.CHROMIUM_BINARY, [
     '--headless', '--no-sandbox', '--disable-gpu', '--disable-background-networking',
-    // Lets a test's own AudioContext run, as Firefox's headless mode does.
+    // Lets a test's own AudioContext run without a click, as the Firefox profile above does.
     '--autoplay-policy=no-user-gesture-required',
     '--remote-debugging-port=' + port, '--user-data-dir=' + profile, 'about:blank'
   ], { stdio: 'ignore' });

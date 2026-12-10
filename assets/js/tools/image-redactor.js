@@ -157,6 +157,7 @@
   const colorGroup = field('irColorGroup');
   const strengthEl = field('irStrength');
   const strengthGroup = field('irStrengthGroup');
+  const warningEl = field('irWarning');
   const undoBtn = field('irUndo');
   const deleteBtn = field('irDelete');
   const clearBtn = field('irClear');
@@ -303,6 +304,8 @@
     const shown = current ? current.style : style();
     colorGroup.hidden = shown !== 'box';
     strengthGroup.hidden = shown === 'box';
+    // Pixels and blur can be undone for text; say so where they are chosen.
+    if (warningEl) warningEl.hidden = shown === 'box';
   }
 
   function select(index) {

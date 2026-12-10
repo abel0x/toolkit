@@ -1020,7 +1020,7 @@ const TOOLS_DATA = [
     slug: 'image-redactor',
     cat: 'media',
     catLabel: 'Media',
-    desc: 'Hide names, numbers, faces and other details in a screenshot or photo under a box, pixels or a blur.',
+    desc: 'Hide names, numbers, faces and other details in a screenshot or photo: a solid box for text, pixels or a blur for faces.',
     tags: ['redact', 'image redaction', 'blur image', 'pixelate', 'censor', 'hide text', 'screenshot', 'privacy', 'black box', 'anonymize'],
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="6" y="8" width="8" height="3" fill="currentColor"/><path d="M6 15h12"/></svg>',
   },

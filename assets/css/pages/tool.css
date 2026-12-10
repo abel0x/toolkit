@@ -1994,9 +1994,14 @@ html.st-open, html.st-open body { overflow: hidden; }
 .sr-take { display: grid; gap: 0.5rem; align-content: start; }
 .sr-take__video { display: block; width: 100%; max-height: 20rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: #000; }
 .sr-take__meta { margin: 0; font: 0.8rem var(--font-mono); color: var(--text-secondary); overflow-wrap: anywhere; }
+.sr-take__warning { margin: 0; font-size: 0.8rem; color: var(--yellow); }
 .sr-take .mt-toolbar { margin: 0; }
 
 /* Audio Trimmer */
+.at-large { margin: 0.75rem 0; padding: 0.75rem 1rem; border: 1px solid rgba(227, 179, 65, 0.35); border-radius: var(--radius-md); background: rgba(227, 179, 65, 0.07); }
+.at-large[hidden] { display: none; }
+.at-large__text { margin: 0 0 0.6rem; font-size: 0.86rem; line-height: 1.55; color: var(--text-primary); }
+.at-large .mt-toolbar { margin: 0; }
 .at-source { margin: 0.75rem 0; font: 0.84rem var(--font-mono); color: var(--text-secondary); overflow-wrap: anywhere; }
 .at-wave { position: relative; height: 10rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: rgb(var(--shade) / 0.35); touch-action: none; user-select: none; -webkit-user-select: none; cursor: text; }
 .at-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -2012,6 +2017,8 @@ html.st-open, html.st-open body { overflow: hidden; }
 
 /* Image Redactor */
 .ir-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem 1.5rem; margin-top: 0.75rem; }
+.ir-warning { margin-top: 0.75rem; }
+.ir-warning[hidden] { display: none; }
 .ir-styles { margin: 0; }
 .ir-setting { margin: 0; }
 .ir-setting[hidden] { display: none; }

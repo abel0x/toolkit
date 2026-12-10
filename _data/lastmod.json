@@ -1,7 +1,7 @@
 {
   "index.html": {
     "date": "2026-12-10",
-    "sha256": "531fda99deed87e81fe391bcff6d65263793e3e3ee5550b931c1a0750a4d014a"
+    "sha256": "aad8df33e55de2aba1dad4ae240ba3458cb9a230cc04d4b6cd6e7efd0c02eb06"
   },
   "license/index.html": {
     "date": "2026-12-10",
@@ -25,7 +25,7 @@
   },
   "tools/audio-trimmer.html": {
     "date": "2026-12-10",
-    "sha256": "2994c3cdfc6766775a2e71477325c0005c7ece8173bee3fb1eec79eee85c26dc"
+    "sha256": "5a24e33309b218dc723f728acd0e95690d1ad6514fc13b2ee7a4b33973bb4edc"
   },
   "tools/barcode-generator.html": {
     "date": "2026-12-10",
@@ -257,7 +257,7 @@
   },
   "tools/image-redactor.html": {
     "date": "2026-12-10",
-    "sha256": "418633de802c425eaab62e70ca3fe283f9267751557c71ca0e3776bc9e16046f"
+    "sha256": "eb367ab9b80c76d5905e8b67800001e4aa726ba2c9b26d31319692adcf5a73f1"
   },
   "tools/image-to-base64.html": {
     "date": "2026-12-10",
@@ -617,7 +617,7 @@
   },
   "tr/index.html": {
     "date": "2026-12-10",
-    "sha256": "ba459ebd69d8a1ba3162f8b755b7dfa6bae9b6ca3a226917b0d272115dd633da"
+    "sha256": "8005f94d79e3756ab10f4f619a7d1d3d6d61975ea613a54c0b15561190a2d2e6"
   },
   "tr/license/index.html": {
     "date": "2026-12-10",
@@ -641,7 +641,7 @@
   },
   "tr/tools/audio-trimmer.html": {
     "date": "2026-12-10",
-    "sha256": "e4beb4810bf8d5deccb00da9a79a98c47244fc0c94716ec0b09e84bcc22c7799"
+    "sha256": "aa6e54b776f29a89990d9d00d17bd391a410ab153ec02cf7769bccfdcff3f0b3"
   },
   "tr/tools/barcode-generator.html": {
     "date": "2026-12-10",
@@ -873,7 +873,7 @@
   },
   "tr/tools/image-redactor.html": {
     "date": "2026-12-10",
-    "sha256": "dab162ddbd79da5e5e2a991b10f6f1f4e227830288f427b3278fbe3080ae362a"
+    "sha256": "ed9ec47e8430b90576be426b1eba89f785293bc52329ef4df37221a2283f3a20"
   },
   "tr/tools/image-to-base64.html": {
     "date": "2026-12-10",

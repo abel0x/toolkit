@@ -66,6 +66,205 @@
     return mp3Rate(bytes);
   }
 
+  /* Length before decoding: a decoded file takes 4 bytes per sample and
+     channel, so a long one can use more memory than the tab has. */
+
+  const MP3_BITRATES = {
+    '3-3': [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320],
+    '3-2': [0, 32, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384],
+    '3-1': [0, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384, 416, 448],
+    '2-3': [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160],
+    '2-1': [0, 32, 48, 56, 64, 80, 96, 112, 128, 144, 160, 176, 192, 224, 256]
+  };
+
+  // An MPEG audio frame header at a position, or null.
+  function mp3Frame(bytes, position) {
+    if (bytes[position] !== 0xff || (bytes[position + 1] & 0xe0) !== 0xe0 || position + 4 > bytes.length) return null;
+    const version = (bytes[position + 1] >> 3) & 3;
+    const layer = 4 - ((bytes[position + 1] >> 1) & 3);
+    const index = (bytes[position + 2] >> 2) & 3;
+    const bitIndex = bytes[position + 2] >> 4;
+    if (version === 1 || layer === 4 || index === 3 || bitIndex === 0 || bitIndex === 15) return null;
+    const mpeg1 = version === 3;
+    const table = MP3_BITRATES[`${mpeg1 ? 3 : 2}-${mpeg1 ? layer : layer === 1 ? 1 : 3}`];
+    const bitrate = table[bitIndex] * 1000;
+    const rate = MP3_RATES[version][index];
+    const padding = (bytes[position + 2] >> 1) & 1;
+    const samples = layer === 1 ? 384 : layer === 3 && !mpeg1 ? 576 : 1152;
+    const length = layer === 1 ? (Math.floor((12 * bitrate) / rate) + padding) * 4 : Math.floor((samples / 8) * bitrate / rate) + padding;
+    const channels = (bytes[position + 3] >> 6) === 3 ? 1 : 2;
+    return { mpeg1, layer, bitrate, rate, samples, length, channels };
+  }
+
+  const ascii = (bytes, start, length) => (start + length <= bytes.length ? text(bytes, start, length) : '');
+  const uint32 = (bytes, start, little) => new DataView(bytes.buffer, bytes.byteOffset + start, 4).getUint32(0, little);
+
+  // An 80-bit extended float, as AIFF writes its sample rate.
+  function extended(bytes, start) {
+    const exponent = ((bytes[start] & 0x7f) << 8) | bytes[start + 1];
+    const mantissa = uint32(bytes, start + 2) * 2 ** 32 + uint32(bytes, start + 6);
+    return mantissa * 2 ** (exponent - 16383 - 63);
+  }
+
+  // Duration in a Matroska or WebM Segment Info, in seconds; null when it is not stated.
+  function matroskaSeconds(bytes) {
+    const vint = (position, keep) => {
+      const first = bytes[position];
+      if (!first) return null;
+      let length = 1;
+      while (!(first & (0x80 >> (length - 1)))) length += 1;
+      if (position + length > bytes.length) return null;
+      let value = keep ? first : first & (0xff >> length);
+      for (let index = 1; index < length; index += 1) value = value * 256 + bytes[position + index];
+      return { value, length };
+    };
+    const element = (position) => {
+      const id = vint(position, true);
+      const size = id && vint(position + id.length, false);
+      return size ? { id: id.value, start: position + id.length + size.length, size: size.value } : null;
+    };
+    const header = element(0);
+    const segment = header && element(header.start + header.size);
+    if (!segment || segment.id !== 0x18538067) return null;
+    for (let position = segment.start; position < bytes.length;) {
+      const child = element(position);
+      if (!child || child.id === 0x1f43b675) return null;
+      if (child.id === 0x1549a966) {
+        let scale = 1000000;
+        let duration = null;
+        for (let item = child.start; item < Math.min(bytes.length, child.start + child.size);) {
+          const part = element(item);
+          if (!part) break;
+          const view = new DataView(bytes.buffer, bytes.byteOffset);
+          if (part.id === 0x2ad7b1) { scale = 0; for (let index = 0; index < part.size; index += 1) scale = scale * 256 + bytes[part.start + index]; }
+          if (part.id === 0x4489 && part.start + part.size <= bytes.length) duration = part.size === 8 ? view.getFloat64(part.start) : part.size === 4 ? view.getFloat32(part.start) : null;
+          item = part.start + part.size;
+        }
+        return duration > 0 ? (duration * (scale || 1000000)) / 1e9 : null;
+      }
+      position = child.start + child.size;
+    }
+    return null;
+  }
+
+  /* About how long a file is, from its header, without decoding it:
+     { seconds, channels, rate } (rate 0 when the header does not say), or
+     null for a format it cannot tell. read(start, length) gives the bytes at
+     a place in the file, so only small parts of it are read. */
+  async function estimateLength(read, size) {
+    const head = await read(0, 65536);
+    if (head.length < 12) return null;
+    const kind = ascii(head, 0, 4);
+    if ((kind === 'RIFF' || kind === 'RF64') && ascii(head, 8, 4) === 'WAVE') {
+      let format = null;
+      for (let position = 12; position + 8 <= head.length;) {
+        const id = ascii(head, position, 4);
+        const length = uint32(head, position + 4, true);
+        if (id === 'fmt ' && position + 24 <= head.length) {
+          format = { channels: head[position + 10] | (head[position + 11] << 8), rate: uint32(head, position + 12, true), block: head[position + 20] | (head[position + 21] << 8) };
+        }
+        if (id === 'data') {
+          if (!format?.block) return null;
+          // A size a streaming writer left open, or RF64's placeholder, means "to the end".
+          const data = length && length !== 0xffffffff && position + 8 + length <= size ? length : size - position - 8;
+          return { seconds: Math.floor(data / format.block) / format.rate, channels: format.channels, rate: format.rate };
+        }
+        position += 8 + length + (length & 1);
+      }
+      return null;
+    }
+    if (kind === 'FORM' && /^AIF[FC]$/.test(ascii(head, 8, 4))) {
+      for (let position = 12; position + 26 <= head.length;) {
+        const length = uint32(head, position + 4);
+        if (ascii(head, position, 4) === 'COMM') {
+          const rate = extended(head, position + 16);
+          return rate > 0 ? { seconds: uint32(head, position + 10) / rate, channels: (head[position + 8] << 8) | head[position + 9], rate: Math.round(rate) } : null;
+        }
+        position += 8 + length + (length & 1);
+      }
+      return null;
+    }
+    if (kind === 'fLaC' && head.length >= 26) {
+      const rate = (head[18] << 12) | (head[19] << 4) | (head[20] >> 4);
+      const total = (head[21] & 0x0f) * 2 ** 32 + uint32(head, 22);
+      return rate && total ? { seconds: total / rate, channels: ((head[20] >> 1) & 7) + 1, rate } : null;
+    }
+    if (kind === 'OggS') {
+      const packet = 27 + head[26];
+      let rate = 0;
+      let channels = 2;
+      if (ascii(head, packet, 8) === 'OpusHead') { rate = 48000; channels = head[packet + 9]; }
+      else if (ascii(head, packet + 1, 6) === 'vorbis' && packet + 16 <= head.length) { channels = head[packet + 11]; rate = uint32(head, packet + 12, true); }
+      else return null;
+      // The last page's granule position counts the samples so far.
+      const from = Math.max(0, size - 65536);
+      const tail = await read(from, size - from);
+      for (let position = tail.length - 27; position >= 0; position -= 1) {
+        if (tail[position] !== 0x4f || ascii(tail, position, 4) !== 'OggS' || tail[position + 4] !== 0) continue;
+        const granule = uint32(tail, position + 6, true) + uint32(tail, position + 10, true) * 2 ** 32;
+        if (granule > 0 && granule < 2 ** 52) return { seconds: granule / rate, channels, rate };
+      }
+      return null;
+    }
+    if (kind === '\x1a\x45\xdf\xa3') {
+      const seconds = matroskaSeconds(head);
+      return seconds ? { seconds, channels: 2, rate: 48000 } : null;
+    }
+    if (ascii(head, 4, 4) === 'ftyp') {
+      // The movie header in the moov box, which can be at the end of the file.
+      for (let position = 0; position + 8 <= size;) {
+        const box = await read(position, 16);
+        if (box.length < 8) return null;
+        let length = uint32(box, 0);
+        const header = length === 1 ? 16 : 8;
+        if (length === 1) length = uint32(box, 8) * 2 ** 32 + uint32(box, 12);
+        else if (length === 0) length = size - position;
+        if (length < header) return null;
+        if (ascii(box, 4, 4) === 'moov') {
+          const moov = await read(position + header, Math.min(length - header, 65536));
+          for (let child = 0; child + 8 <= moov.length;) {
+            const childLength = uint32(moov, child);
+            if (ascii(moov, child + 4, 4) === 'mvhd') {
+              const version = moov[child + 8];
+              const at = child + 12 + (version === 1 ? 16 : 8);
+              if (at + (version === 1 ? 12 : 8) > moov.length) return null;
+              const scale = uint32(moov, at);
+              const duration = version === 1 ? uint32(moov, at + 4) * 2 ** 32 + uint32(moov, at + 8) : uint32(moov, at + 4);
+              return scale && duration ? { seconds: duration / scale, channels: 2, rate: 0 } : null;
+            }
+            if (childLength < 8) return null;
+            child += childLength;
+          }
+          return null;
+        }
+        position += length;
+      }
+      return null;
+    }
+    // MP3, after any ID3 tag.
+    let start = 0;
+    if (kind.startsWith('ID3') && head.length > 10) start = 10 + ((head[6] & 0x7f) << 21 | (head[7] & 0x7f) << 14 | (head[8] & 0x7f) << 7 | (head[9] & 0x7f)) + (head[5] & 0x10 ? 10 : 0);
+    const bytes = start ? await read(start, 65536) : head;
+    for (let position = 0; position + 4 <= bytes.length; position += 1) {
+      const frame = mp3Frame(bytes, position);
+      if (!frame) continue;
+      // A frame is believed when the next one follows where it should, so stray bytes are skipped.
+      const next = position + frame.length;
+      if (next + 4 <= bytes.length && !mp3Frame(bytes, next)) continue;
+      const side = frame.mpeg1 ? (frame.channels === 1 ? 17 : 32) : (frame.channels === 1 ? 9 : 17);
+      const tag = ascii(bytes, position + 4 + side, 4);
+      let frames = 0;
+      if ((tag === 'Xing' || tag === 'Info') && bytes[position + 7 + side + 4] & 1) frames = uint32(bytes, position + 12 + side);
+      else if (ascii(bytes, position + 36, 4) === 'VBRI') frames = uint32(bytes, position + 50);
+      const seconds = frames ? (frames * frame.samples) / frame.rate : ((size - start - position) * 8) / frame.bitrate;
+      return { seconds, channels: frame.channels, rate: frame.rate };
+    }
+    return null;
+  }
+
+  // Bytes a file of this length takes once decoded, at the rate it is decoded at.
+  const decodedBytes = (estimate, rate) => estimate.seconds * (rate || estimate.rate || 48000) * Math.max(1, estimate.channels || 2) * 4;
+
   /* Time */
 
   // "1:02.5", "62.5", "1:00:02" or "2,5" → seconds; NaN when it is not a time.
@@ -103,78 +302,126 @@
   // A raised-cosine curve from 0 to 1 over n samples.
   const ramp = (index, count) => (1 - Math.cos((Math.PI * (index + 0.5)) / count)) / 2;
 
-  /* The result as one Float32Array per channel.
-     keep: the frames from start to end; remove: everything else, joined with
-     a 10 ms crossfade so the cut does not click. Then mono, fades and peak
-     normalisation to -1 dBFS, in that order. */
-  function render(channels, sampleRate, options) {
+  /* How the result is made from the source. keep: the frames from start to
+     end; remove: everything else, joined with a 10 ms crossfade so the cut
+     does not click. Then mono, fades and peak normalisation to -1 dBFS, in
+     that order. The gain for normalising comes from a first pass over the
+     result, so the result never has to be held in memory whole. */
+  function resultPlan(channels, sampleRate, options) {
     const length = channels[0]?.length || 0;
     const start = Math.max(0, Math.min(length, Math.round(options.start * sampleRate)));
     const end = Math.max(start, Math.min(length, Math.round(options.end * sampleRate)));
-    let out;
-    if (options.mode === 'remove') {
-      const before = start;
-      const after = length - end;
-      const fade = Math.min(Math.round(0.01 * sampleRate), before, after);
-      out = channels.map((channel) => {
-        const result = new Float32Array(before + after - fade);
-        result.set(channel.subarray(0, before - fade), 0);
-        for (let index = 0; index < fade; index += 1) {
-          const gain = ramp(index, fade);
-          result[before - fade + index] = channel[before - fade + index] * (1 - gain) + channel[end + index] * gain;
-        }
-        result.set(channel.subarray(end + fade), before);
-        return result;
-      });
-    } else {
-      out = channels.map((channel) => channel.slice(start, end));
-    }
-    if (options.mono && out.length > 1) {
-      const mixed = new Float32Array(out[0].length);
-      for (const channel of out) for (let index = 0; index < mixed.length; index += 1) mixed[index] += channel[index] / out.length;
-      out = [mixed];
-    }
-    const frames = out[0]?.length || 0;
-    const fadeIn = Math.min(frames, Math.round((options.fadeIn || 0) / 1000 * sampleRate));
-    const fadeOut = Math.min(frames, Math.round((options.fadeOut || 0) / 1000 * sampleRate));
-    for (const channel of out) {
-      for (let index = 0; index < fadeIn; index += 1) channel[index] *= ramp(index, fadeIn);
-      for (let index = 0; index < fadeOut; index += 1) channel[frames - 1 - index] *= ramp(index, fadeOut);
-    }
+    const remove = options.mode === 'remove';
+    const fade = remove ? Math.min(Math.round(0.01 * sampleRate), start, length - end) : 0;
+    const frames = remove ? length - end + start - fade : end - start;
+    const plan = {
+      remove, start, end, fade, frames, gain: 1,
+      channels: options.mono && channels.length > 1 ? 1 : channels.length,
+      fadeIn: Math.min(frames, Math.round((options.fadeIn || 0) / 1000 * sampleRate)),
+      fadeOut: Math.min(frames, Math.round((options.fadeOut || 0) / 1000 * sampleRate))
+    };
     if (options.normalize) {
       let peak = 0;
-      for (const channel of out) for (let index = 0; index < frames; index += 1) peak = Math.max(peak, Math.abs(channel[index]));
-      if (peak > 0) {
-        const gain = 10 ** (-1 / 20) / peak;
-        for (const channel of out) for (let index = 0; index < frames; index += 1) channel[index] *= gain;
+      for (let from = 0; from < frames; from += PART_FRAMES) {
+        for (const channel of renderPart(channels, plan, from, Math.min(PART_FRAMES, frames - from))) {
+          for (let index = 0; index < channel.length; index += 1) peak = Math.max(peak, Math.abs(channel[index]));
+        }
       }
+      if (peak > 0) plan.gain = 10 ** (-1 / 20) / peak;
+    }
+    return plan;
+  }
+
+  const PART_FRAMES = 262144;
+
+  // Frames from..from+count of the result, one Float32Array per channel.
+  function renderPart(channels, plan, from, count) {
+    const to = from + count;
+    let out = channels.map((channel) => {
+      const part = new Float32Array(count);
+      // Result frames first..last come from the source shifted by shift.
+      const copy = (first, last, shift) => {
+        const a = Math.max(from, first);
+        const b = Math.min(to, last);
+        if (a < b) part.set(channel.subarray(a + shift, b + shift), a - from);
+      };
+      if (!plan.remove) {
+        copy(0, plan.frames, plan.start);
+      } else {
+        const joined = plan.start - plan.fade;
+        copy(0, joined, 0);
+        for (let index = Math.max(from, joined); index < Math.min(to, plan.start); index += 1) {
+          const gain = ramp(index - joined, plan.fade);
+          part[index - from] = channel[index] * (1 - gain) + channel[plan.end + index - joined] * gain;
+        }
+        copy(plan.start, plan.frames, plan.end + plan.fade - plan.start);
+      }
+      return part;
+    });
+    if (plan.channels === 1 && out.length > 1) {
+      const mixed = new Float32Array(count);
+      for (const channel of out) for (let index = 0; index < count; index += 1) mixed[index] += channel[index] / out.length;
+      out = [mixed];
+    }
+    const { frames, fadeIn, fadeOut, gain } = plan;
+    for (const channel of out) {
+      for (let index = from; index < Math.min(to, fadeIn); index += 1) channel[index - from] *= ramp(index, fadeIn);
+      for (let index = Math.max(from, frames - fadeOut); index < to; index += 1) channel[index - from] *= ramp(frames - 1 - index, fadeOut);
+      if (gain !== 1) for (let index = 0; index < count; index += 1) channel[index] *= gain;
     }
     return out;
   }
 
-  /* WAV: 16 or 24-bit PCM, or 32-bit float. */
-  function encodeWav(channels, sampleRate, bits = 16) {
-    const count = channels.length;
-    const frames = count ? channels[0].length : 0;
+  // The whole result as one Float32Array per channel.
+  function render(channels, sampleRate, options) {
+    const plan = resultPlan(channels, sampleRate, options);
+    return renderPart(channels, plan, 0, plan.frames);
+  }
+
+  /* WAV: 16 or 24-bit PCM, or 32-bit float. A float file has the longer
+     format chunk and the fact chunk the format asks of anything but PCM. */
+  function wavHeader(frames, count, sampleRate, bits) {
+    const float = bits === 32;
     const bytes = bits / 8;
     const dataSize = frames * count * bytes;
-    const buffer = new ArrayBuffer(44 + dataSize);
-    const view = new DataView(buffer);
+    const header = new ArrayBuffer(float ? 58 : 44);
+    const view = new DataView(header);
     const write = (offset, value) => { for (let index = 0; index < value.length; index += 1) view.setUint8(offset + index, value.charCodeAt(index)); };
     write(0, 'RIFF');
-    view.setUint32(4, 36 + dataSize, true);
+    view.setUint32(4, header.byteLength - 8 + dataSize, true);
     write(8, 'WAVE');
     write(12, 'fmt ');
-    view.setUint32(16, 16, true);
-    view.setUint16(20, bits === 32 ? 3 : 1, true);
+    view.setUint32(16, float ? 18 : 16, true);
+    view.setUint16(20, float ? 3 : 1, true);
     view.setUint16(22, count, true);
     view.setUint32(24, sampleRate, true);
     view.setUint32(28, sampleRate * count * bytes, true);
     view.setUint16(32, count * bytes, true);
     view.setUint16(34, bits, true);
-    write(36, 'data');
-    view.setUint32(40, dataSize, true);
-    let offset = 44;
+    let offset = 36;
+    if (float) {
+      view.setUint16(36, 0, true);
+      write(38, 'fact');
+      view.setUint32(42, 4, true);
+      view.setUint32(46, frames, true);
+      offset = 50;
+    }
+    write(offset, 'data');
+    view.setUint32(offset + 4, dataSize, true);
+    return header;
+  }
+
+  // A WAV file's data size limit: its sizes are 32-bit numbers.
+  const wavFits = (frames, count, bits) => 58 + frames * count * (bits / 8) <= 0xffffffff;
+
+  // Interleaved samples of one part of the result.
+  function wavSamples(channels, bits) {
+    const count = channels.length;
+    const frames = count ? channels[0].length : 0;
+    const bytes = bits / 8;
+    const buffer = new ArrayBuffer(frames * count * bytes);
+    const view = new DataView(buffer);
+    let offset = 0;
     for (let frame = 0; frame < frames; frame += 1) {
       for (let channel = 0; channel < count; channel += 1) {
         const value = Math.max(-1, Math.min(1, channels[channel][frame] || 0));
@@ -191,10 +438,38 @@
     return buffer;
   }
 
+  function encodeWav(channels, sampleRate, bits = 16) {
+    const header = new Uint8Array(wavHeader(channels.length ? channels[0].length : 0, channels.length, sampleRate, bits));
+    const samples = new Uint8Array(wavSamples(channels, bits));
+    const out = new Uint8Array(header.length + samples.length);
+    out.set(header);
+    out.set(samples, header.length);
+    return out.buffer;
+  }
+
+  /* The result as a WAV Blob, made part by part. Every few parts the parts
+     so far become one Blob, which the browser can keep out of the page's
+     memory, so a long file is never held twice. onPart(done) lets the page
+     update and stay responsive between parts. */
+  async function wavBlob(channels, sampleRate, options, bits, onPart) {
+    const plan = resultPlan(channels, sampleRate, options);
+    let blob = new Blob([wavHeader(plan.frames, plan.channels, sampleRate, bits)], { type: 'audio/wav' });
+    let pending = [];
+    for (let from = 0; from < plan.frames; from += PART_FRAMES) {
+      pending.push(wavSamples(renderPart(channels, plan, from, Math.min(PART_FRAMES, plan.frames - from)), bits));
+      if (pending.length === 8 || from + PART_FRAMES >= plan.frames) {
+        blob = new Blob([blob, ...pending], { type: 'audio/wav' });
+        pending = [];
+      }
+      if (onPart) await onPart(Math.min(1, (from + PART_FRAMES) / plan.frames));
+    }
+    return blob;
+  }
+
   // "talk.final.mp3" → "talk.final-trimmed.wav".
   const outputName = (name) => `${(String(name || 'audio').replace(/\.[^./\\]+$/, '') || 'audio').replace(/[\\/:*?"<>|]+/g, '-')}-trimmed.wav`;
 
-  window.ToolkitAudioTrimmer = Object.freeze({ sniffSampleRate, parseTime, formatTime, findSound, render, encodeWav, outputName });
+  window.ToolkitAudioTrimmer = Object.freeze({ sniffSampleRate, estimateLength, decodedBytes, parseTime, formatTime, findSound, render, resultPlan, encodeWav, wavBlob, wavFits, outputName });
 
   /* Page */
 
@@ -226,7 +501,11 @@
   const resultEl = field('atResult');
   const sizeEl = field('atSize');
   const announceEl = field('atAnnounce');
-  if (!dropEl || !canvas || !editorEl) return;
+  const largeEl = field('atLarge');
+  const largeText = field('atLargeText');
+  const largeOpen = field('atLargeOpen');
+  const largeCancel = field('atLargeCancel');
+  if (!dropEl || !canvas || !editorEl || !largeEl) return;
 
   const context2d = canvas.getContext('2d');
   let audio = null;
@@ -235,6 +514,12 @@
   let player = null;
   let audioContext = null;
   let drag = null;
+  let waiting = null;
+  let saving = false;
+
+  /* Decoded audio above this size gets a warning first: an hour of stereo
+     at 44.1 kHz is 1.3 GB, and saving or playing the result needs more. */
+  const LARGE_BYTES = 512 * 1048576;
 
   const announce = (message) => { announceEl.textContent = message; };
   const formatSize = (bytes) => (typeof window.formatBytes === 'function' ? window.formatBytes(bytes, 1) : `${bytes} B`);
@@ -249,30 +534,56 @@
     return Array.from({ length: buffer.numberOfChannels }, (_, index) => buffer.getChannelData(index));
   }
 
+  // The rate a file is decoded at: its own, so it is not resampled.
+  const decodeRate = (rate) => (rate >= 3000 && rate <= 384000 ? rate : 48000);
+
   async function decode(arrayBuffer) {
-    const rate = sniffSampleRate(arrayBuffer);
+    const usable = decodeRate(sniffSampleRate(arrayBuffer));
     const OfflineContext = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    const usable = rate >= 3000 && rate <= 384000 ? rate : 48000;
     let decoder;
     try { decoder = new OfflineContext(1, 1, usable); } catch { decoder = new OfflineContext(1, 1, 48000); }
     return decoder.decodeAudioData(arrayBuffer);
   }
 
-  async function load(file) {
+  const readFile = (file) => async (start, length) => new Uint8Array(await file.slice(start, start + length).arrayBuffer());
+
+  // "1:02:03" for the warning, without the milliseconds.
+  const roughTime = (seconds) => formatTime(Math.round(seconds)).replace(/\.\d+$/, '');
+
+  function hideLarge() {
+    largeEl.hidden = true;
+    waiting = null;
+  }
+
+  async function load(file, anyway = false) {
     if (!file) return;
     errorEl.hidden = true;
+    hideLarge();
     if (!/^(audio|video)\//.test(file.type) && !/\.(mp3|wav|wave|ogg|oga|opus|m4a|aac|flac|webm|mp4|m4v|mov|aif|aiff|caf|weba)$/i.test(file.name)) {
       showError('Choose an audio file, such as MP3, WAV, M4A, OGG or FLAC, or a video with sound.');
       return;
     }
     stopPlayback();
+    if (!anyway) {
+      let estimate = null;
+      try { estimate = await estimateLength(readFile(file), file.size); } catch { /* decoded below as usual */ }
+      const memory = estimate ? decodedBytes(estimate, decodeRate(estimate.rate)) : 0;
+      if (memory > LARGE_BYTES) {
+        waiting = file;
+        largeText.textContent = t('This file is about {time} long. Opening it takes about {memory} of memory, which can make the tab crash, especially on a phone. Cut it into shorter parts first, or open it anyway.')
+          .replace('{time}', roughTime(estimate.seconds)).replace('{memory}', formatSize(memory));
+        largeEl.hidden = false;
+        largeOpen.focus();
+        return;
+      }
+    }
     sourceEl.textContent = `${file.name} · ${t('Decoding…')}`;
     try {
       const buffer = await decode(await file.arrayBuffer());
       use(buffer, file.name);
     } catch {
       sourceEl.textContent = '';
-      showError('This file could not be decoded. The browser may not support its format; try converting it to WAV or MP3.');
+      showError('This file could not be decoded. The browser may not support its format, or the file may be too long for the memory the browser can use. Try converting it to WAV or MP3, or cutting it into shorter parts.');
     }
   }
 
@@ -403,8 +714,9 @@
     const channels = monoEl.checked ? 1 : audio.channels.length;
     lengthEl.textContent = formatTime(selection.end - selection.start);
     resultEl.textContent = formatTime(frames / audio.sampleRate);
-    sizeEl.textContent = formatSize(44 + frames * channels * (Number(depthEl.value) / 8));
-    downloadBtn.disabled = frames <= 0;
+    const bits = Number(depthEl.value);
+    sizeEl.textContent = formatSize((bits === 32 ? 58 : 44) + frames * channels * (bits / 8));
+    downloadBtn.disabled = frames <= 0 || saving;
     previewBtn.disabled = frames <= 0;
   }
 
@@ -460,9 +772,14 @@
     step();
   }
 
-  function toBuffer(channels) {
-    const buffer = getAudioContext().createBuffer(channels.length, Math.max(1, channels[0].length), audio.sampleRate);
-    channels.forEach((channel, index) => buffer.copyToChannel(channel, index));
+  // The result as an AudioBuffer, filled part by part so it is the only copy.
+  function resultBuffer() {
+    const plan = resultPlan(audio.channels, audio.sampleRate, options());
+    if (plan.frames <= 0) return null;
+    const buffer = getAudioContext().createBuffer(plan.channels, plan.frames, audio.sampleRate);
+    for (let from = 0; from < plan.frames; from += PART_FRAMES) {
+      renderPart(audio.channels, plan, from, Math.min(PART_FRAMES, plan.frames - from)).forEach((channel, index) => buffer.copyToChannel(channel, index, from));
+    }
     return buffer;
   }
 
@@ -542,9 +859,10 @@
     const wasPlaying = player?.button === previewBtn;
     stopPlayback();
     if (wasPlaying) return;
-    const channels = render(audio.channels, audio.sampleRate, options());
-    if (!channels[0]?.length) return;
-    play(toBuffer(channels), 0, undefined, previewBtn, null, 0);
+    let buffer;
+    try { buffer = resultBuffer(); } catch { showError('There is not enough memory to play the result. Choose a shorter part, or save it and play the file.'); return; }
+    if (!buffer) return;
+    play(buffer, 0, undefined, previewBtn, null, 0);
   });
   silenceBtn.addEventListener('click', () => {
     if (!audio) return;
@@ -554,17 +872,43 @@
     setSelection(found.start / audio.sampleRate, found.end / audio.sampleRate);
     announce(`${t('Silence at the start and end is left out.')} ${formatTime(selection.start)} - ${formatTime(selection.end)}`);
   });
-  downloadBtn.addEventListener('click', () => {
-    if (!audio) return;
-    const channels = render(audio.channels, audio.sampleRate, options());
-    const url = URL.createObjectURL(new Blob([encodeWav(channels, audio.sampleRate, Number(depthEl.value))], { type: 'audio/wav' }));
+  downloadBtn.addEventListener('click', async () => {
+    if (!audio || saving) return;
+    const bits = Number(depthEl.value);
+    const settings = options();
+    const plan = resultPlan(audio.channels, audio.sampleRate, { ...settings, normalize: false });
+    if (!wavFits(plan.frames, plan.channels, bits)) {
+      showError('The result is too long for a WAV file, which holds at most 4 GB. Choose a shorter part, mono or a lower bit depth.');
+      return;
+    }
+    errorEl.hidden = true;
+    saving = true;
+    downloadBtn.disabled = true;
+    const label = downloadBtn.textContent;
+    const percent = new Intl.NumberFormat(document.documentElement.lang || 'en', { style: 'percent' });
+    let blob;
+    try {
+      // Between parts the button shows how far it is, and the page can draw.
+      blob = await wavBlob(audio.channels, audio.sampleRate, settings, bits, async (done) => {
+        downloadBtn.textContent = `${t('Saving')} ${percent.format(done)}`;
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+    } catch {
+      showError('There is not enough memory to save the result. Choose a shorter part, mono or 16-bit, or close other tabs and try again.');
+      return;
+    } finally {
+      saving = false;
+      downloadBtn.textContent = label;
+      update();
+    }
+    const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url;
     anchor.download = outputName(audio.name);
     document.body.append(anchor);
     anchor.click();
     anchor.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
     if (typeof window.showToast === 'function') window.showToast(t('Downloaded!'), 'success');
   });
 
@@ -572,6 +916,7 @@
   function sample() {
     stopPlayback();
     errorEl.hidden = true;
+    hideLarge();
     const rate = 44100;
     const length = rate * 6;
     const left = new Float32Array(length);
@@ -599,6 +944,8 @@
   dropEl.addEventListener('drop', (event) => { event.preventDefault(); dropEl.classList.remove('drag-over'); load(event.dataTransfer.files[0]); });
   fileEl.addEventListener('change', () => { load(fileEl.files[0]); fileEl.value = ''; });
   field('atSample').addEventListener('click', sample);
+  largeOpen.addEventListener('click', () => { const file = waiting; hideLarge(); load(file, true); });
+  largeCancel.addEventListener('click', () => { hideLarge(); dropEl.focus(); });
   new ResizeObserver(() => { if (audio) drawWave(); }).observe(waveEl);
   document.addEventListener('visibilitychange', () => { if (document.hidden) stopPlayback(); });
 })();

@@ -11,6 +11,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "image/png": "resim/png",
     "Editor": "Editör",
     "Hide": "Gizle",
+    "Pixels": "Piksel",
     "Strength": "Güç",
     "Undo": "Geri al",
     "Image loaded. Drag over it to cover an area.": "Görsel yüklendi. Bir alanı kapatmak için üzerinde sürükleyin.",
@@ -39,6 +40,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Quality": "Kalite",
     "Output:": "Çıktı:",
     "Drop": "Damla",
+    "Warning": "Uyarı",
     "Choose an image": "Görsel seç",
     "Capture": "Çekim",
     "Order": "Sıralama"
