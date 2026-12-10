@@ -2,6 +2,24 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.21.3] - 2026-12-10
+
+MP4 screen recordings get a duration every browser and player can use, and the MP4 format says which sound it records.
+
+### Fixed
+
+- **Screen Recorder:** MP4 recordings from Chrome opened in Firefox as a video a twentieth of a second long that could not be sought. Chrome writes fragmented MP4 files whose tracks state the duration of their first few samples, though the movie box holds no samples at all, and Firefox believes it. Saving now sets those durations to 0, as the format intends, and writes the whole length into a movie extends header (`mehd`). As with WebM, only the start of the file is changed. The header is added only when no part of the file points at an absolute position, so files from other muxers are never broken.
+
+### Changed
+
+- **Screen Recorder:** the MP4 format names its sound: "MP4, H.264 + AAC" where the browser records AAC (Chrome on Windows and macOS, Safari), first as before, and "MP4, H.264 + Opus" where it records only Opus (Chrome on Linux), after the WebM formats, with a note that some players, such as QuickTime, cannot play that sound.
+- The MP4 box reader moved into `assets/js/core/mp4.js`, shared by the Screen Recorder and the Audio Trimmer like the WebM reader.
+- The build no longer looks for Turkish strings in the WebM and MP4 readers. Words from their comments, such as "Screen" and "Length", had been put into the Turkish pack every page loads; they are back in the packs of the tools that use them.
+
+### Tests
+
+- A 2.5-second MP4 made by Chromium's MediaRecorder is a fixture: fixed, it must play 2.5 s and seek in Firefox and Chromium alike, with its track durations zeroed and its length in `mehd`. Files whose fragments use absolute offsets or end in a fragment index, plain MP4 files and unreadable bytes are left as they were. In Chromium, an MP4 take recorded in the page plays with its length. The format order with AAC and with Opus only, and the Opus note, are checked.
+
 ## [1.21.2] - 2026-12-10
 
 Fixes found in a second review of the Audio Trimmer's length check.
@@ -1082,6 +1100,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.21.3]: https://github.com/abel0x/toolkit/compare/v1.21.2...v1.21.3
 [1.21.2]: https://github.com/abel0x/toolkit/compare/v1.21.1...v1.21.2
 [1.21.1]: https://github.com/abel0x/toolkit/compare/v1.21.0...v1.21.1
 [1.21.0]: https://github.com/abel0x/toolkit/compare/v1.20.0...v1.21.0
