@@ -6,6 +6,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "CSS selector": "CSS seçicisi",
     "Words": "Kelimeler",
+    "frames": "kare",
     "Formatted code": "Biçimlendirilmiş kod",
     "detected": "algılandı",
     "1 line": "1 satır",

@@ -471,6 +471,11 @@ for (const scriptName of firstPartyScripts) {
     assert.equal(fetchCalls.length, 1, 'Password Generator should fetch only a word list.');
     assert(/fetch\(new URL\(`\$\{language\}\/common-1000\.json`, wordsRoot\)\)/.test(source),
       'Password Generator may only fetch words/<language>/common-1000.json from this site.');
+  } else if (scriptName === 'assets/js/core/media.js') {
+    // The video tools' sample clip, from this site, opened from a blob: address so it can be sought.
+    assert.equal(fetchCalls.length, 1, 'The media helper should fetch only the sample clip.');
+    assert(/fetch\(SAMPLE_URL\)/.test(source) && /const SAMPLE_URL = new URL\('\.\.\/\.\.\/media\/sample-clip\.mp4', /.test(source),
+      'The media helper may only fetch assets/media/sample-clip.mp4 from this site.');
   } else if (scriptName === 'assets/js/tools/curl-converter.js') {
     // The converter writes fetch calls into the code it outputs; it never calls fetch itself.
     assert(fetchCalls.length === 2 && fetchCalls.every((call) => source.endsWith('`const response = await ', call.index)),

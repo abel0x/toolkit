@@ -167,6 +167,11 @@ async function inspectDesktopPage(bidi, context, url, slug) {
     for (let attempt = 0; attempt < 50 && !window.ToolkitI18n; attempt += 1) {
       await new Promise((resolve) => setTimeout(resolve, 20));
     }
+    // Some tools draw part of the page once the browser is idle (the meeting
+    // planner of Country Time Zones): count only after that, so the totals
+    // below are the same on every run.
+    await new Promise((resolve) => (window.requestIdleCallback ? window.requestIdleCallback(() => resolve(), { timeout: 1500 }) : setTimeout(resolve, 50)));
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const text = (node) => String(node?.textContent || '').replace(/\s+/g, ' ').trim();
     const labelText = (node) => String(node.getAttribute('aria-labelledby') || '')
       .split(/\s+/)

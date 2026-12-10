@@ -14,6 +14,8 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "video": "video",
     "Round": "Yuvarlak",
     "User-Agent": "User-Agent",
+    "JPEG": "JPEG",
+    "WebP": "WebP",
     "Video format": "Video biçimi",
     "channels": "kanal",
     "Enabled": "Açık",

@@ -1232,5 +1232,21 @@
       "title": "Image Redactor | Toolkit",
       "description": "Redact a screenshot or photo in your browser before you share it: drag over names, email addresses, card numbers, faces or anything else and cover them with a solid box in any colour, pixels or a blur. Move, resize and undo areas, then download a PNG, JPEG or WebP drawn from the covered pixels, with no EXIF data or GPS location. Nothing is uploaded."
     }
+  },
+  "tools/video-to-gif.html": {
+    "title": "Video → GIF | Toolkit",
+    "description": "Videoyu tarayıcınızda hareketli GIF’e dönüştürün: bir MP4, WebM ya da MOV dosyasını veya bir ekran kaydını açın, bölümü süreleri yazarak ya da oynatıcıdan seçin, genişliği, kare hızını, hızı, renk sayısını, titreştirmeyi ve döngüyü ayarlayın ve GIF’i indirin. Yalnızca kareler arasında değişen pikseller saklanır, böylece ekran kayıtları küçük kalır. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Video to GIF | Toolkit",
+      "description": "Convert a video to an animated GIF in your browser: open an MP4, WebM or MOV file or a screen recording, choose the part by typing times or from the player, set the width, frame rate, speed, number of colours, dithering and looping, and download the GIF. Only the pixels that change between frames are stored, so screen recordings stay small. Nothing is uploaded."
+    }
+  },
+  "tools/video-frame-extractor.html": {
+    "title": "Video Kare Çıkarıcı | Toolkit",
+    "description": "Bir videodan tarayıcınızda kare çıkarın: bir MP4, WebM ya da MOV dosyası açın, ekrandaki kareyi, birkaç saniyede bir kareyi ya da bir bölüme eşit aralıklarla yayılmış belirli sayıda kareyi tam boyutta ya da daha küçük kaydedin ve her birini PNG, JPEG ya da WebP olarak, ya da hepsini bir ZIP içinde indirin. PNG dosyaları yalnızca resmi içerir. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Video Frame Extractor | Toolkit",
+      "description": "Extract frames from a video in your browser: open an MP4, WebM or MOV file, save the frame on screen, one frame every few seconds or a set number spread evenly over a part, at full size or smaller, and download each as PNG, JPEG or WebP, or all of them in a ZIP. PNG files keep only the picture. Nothing is uploaded."
+    }
   }
 }

@@ -14,6 +14,8 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     ".mov": ".mov",
     "video": "video",
     "player": "oyuncu",
+    "Frames": "Kareler",
+    "frames": "kare",
     "This file is {size}, and its length could not be read in advance. Opening it reads the whole file into memory and then decodes its sound, which can make the tab crash, especially on a phone. Cut it into shorter parts first, or open it anyway.": "Bu dosya {size} boyutunda ve uzunluğu önceden okunamadı. Açmak dosyanın tamamını belleğe okur, ardından sesini çözer ve bu, özellikle telefonda sekmenin çökmesine yol açabilir. Önce daha kısa parçalara bölün ya da yine de açın.",
     "This file is about {time} long. Opening it takes about {memory} of memory, which can make the tab crash, especially on a phone. Cut it into shorter parts first, or open it anyway.": "Bu dosya yaklaşık {time} uzunluğunda. Açmak yaklaşık {memory} bellek gerektirir ve bu, özellikle telefonda sekmenin çökmesine yol açabilir. Önce daha kısa parçalara bölün ya da yine de açın.",
     "Cancel": "İptal",

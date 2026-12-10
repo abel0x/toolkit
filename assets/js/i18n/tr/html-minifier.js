@@ -7,6 +7,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "HTML minified!": "HTML küçültüldü!",
     "Please enter HTML.": "Lütfen HTML girin.",
     "video": "video",
+    "frames": "kare",
     "White": "Beyaz"
   }))
 });

@@ -176,6 +176,7 @@
     "base64url": "base64url",
     "alpha": "alfa",
     "custom": "özel",
+    "frame": "kare",
     "Ready": "Hazır",
     "Start": "Başlangıç",
     "End": "Bitiş",

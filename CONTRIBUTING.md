@@ -89,7 +89,7 @@ Tool pages use the shared stylesheet modules and load shared scripts in this ord
 
 Do not load `tools-data.js` or `extra-tools-data.js` on a tool page: only the home page needs the catalogue up front. `command-palette.js` fetches it, and its Turkish pack on `/tr/` pages, when the tool finder is about to open.
 
-Code that several tools share lives in `assets/js/core/`: `zip.js` (ZIP archives), `yaml.js`, `md5.js`, `json-code.js`, `ebml.js` (WebM and Matroska structure) and `mp4.js` (MP4 boxes), the last two used by the Screen Recorder and the Audio Trimmer. Load such a helper just before the tool's own script, and add it to the list of core files in `sw.js` so the tool also works offline.
+Code that several tools share lives in `assets/js/core/`: `zip.js` (ZIP archives), `yaml.js`, `md5.js`, `json-code.js`, `ebml.js` (WebM and Matroska structure) and `mp4.js` (MP4 boxes), used by the Screen Recorder and the Audio Trimmer, `media.js` (typed times, and a video opened to be sought frame by frame, with the sample clip in `assets/media/`) and `png.js` (a PNG without the chunks browsers add). Load such a helper just before the tool's own script, and add it to the list of core files in `sw.js` so the tool also works offline. A helper that shows no text of its own goes in `_NOT_TRANSLATED_SCRIPTS` in `build.py`, or words from its comments end up in the Turkish pack every page loads.
 
 Start the page body with the breadcrumb and header that every tool page shares; `build.py --tool-headers` fills them in. Write just the page name in the breadcrumb, and the `<h1>` and description in a plain header, and the build turns them into the generated block between `<!-- TOOL-HEADER:START -->` and `<!-- TOOL-HEADER:END -->`:
 
@@ -192,6 +192,7 @@ The static checks verify publication structure, word data, localisation, the gen
 | `gitignore_templates.py [--from DIR]` | Rewrite `assets/js/data/gitignore-templates.js` from github/gitignore (CC0) at the commit pinned in the script; change `COMMIT` or `TEMPLATES` there to update the .gitignore Generator. |
 | `set_description.py SLUG …` | Change a tool's `desc` and `meta` in English and Turkish together. |
 | `screenshot.mjs URL out.png W H [script]` | Capture a page in Firefox, full height (`SCREENSHOT_VIEWPORT=1` for the viewport only); used for the README screenshots. |
+| `readme_images.sh` | Retake the README screenshots that show the tool count (`Main`, `Category`, `Finder`, `Theme`, `Mobile`) from the built site; needs Pillow. Look at each before committing it. |
 | `release_notes.py VERSION PREVIOUS changelog.md readme.md` | Add a dated CHANGELOG section and its compare link, and the README summary, keeping the latest three releases there. |
 | `release.sh VERSION commit.txt tag.txt` | Maintainers only: checks the repository description and the README screenshots against the tool count, then signed commits, push, wait for CI, check the commits are verified, then a signed tag and the GitHub release from the CHANGELOG section. |
 
@@ -251,7 +252,7 @@ Any task also recomputes `CACHE_VERSION` in `sw.js` and writes it into every pag
 
 `.github/social-preview.png` (1280×640, not published) is the English card centred on the page background, for the repository's social preview. GitHub has no API for it: upload it under **Settings → General → Social preview** after it changes.
 
-`assets/images/logo.png` is the navigation logo; `favicon-*.png` are the same mark on a dark tile for browser tabs, the PWA and Apple touch icons. The README screenshots (`Main`, `Category`, `Finder`, `Password`, `Turkish`, `Theme`, `Mobile` `.webp`) are 1280×720 captures of the live design; retake them when the design or the tool count changes. `Theme` joins the left half of a Graphite capture to the right half of a Midnight one, and `Mobile` sets three 390×844 phone captures side by side. `_scripts/release.sh` refuses to publish when the tool count changed since the last tag but `Main`, `Category`, `Finder`, `Theme` and `Mobile` did not, or when the GitHub repository description does not start with the tool count.
+`assets/images/logo.png` is the navigation logo; `favicon-*.png` are the same mark on a dark tile for browser tabs, the PWA and Apple touch icons. The README screenshots (`Main`, `Category`, `Finder`, `Password`, `Turkish`, `Theme`, `Mobile` `.webp`) are 1280×720 captures of the live design; retake them when the design or the tool count changes; `_scripts/readme_images.sh` retakes the five that show the count. `Theme` joins the left half of a Graphite capture to the right half of a Midnight one, and `Mobile` sets three 390×844 phone captures side by side. `_scripts/release.sh` refuses to publish when the tool count changed since the last tag but `Main`, `Category`, `Finder`, `Theme` and `Mobile` did not, or when the GitHub repository description does not start with the tool count.
 
 ## Commit messages
 

@@ -13,6 +13,8 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "image/png": "resim/png",
     "Editor": "Editör",
     ".svg": ".svg",
+    "JPEG": "JPEG",
+    "WebP": "WebP",
     "Saved": "Kaydedildi",
     "pixels": "piksel",
     "Choose an image file": "Bir görsel dosyası seçin",

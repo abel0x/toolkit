@@ -233,21 +233,8 @@
 
   /* Time */
 
-  // "1:02.5", "62.5", "1:00:02" or "2,5" → seconds; NaN when it is not a time.
-  function parseTime(value) {
-    const clean = String(value).trim().replace(',', '.');
-    if (!/^\d+(?::\d{1,2}){0,2}(?:\.\d+)?$/.test(clean)) return NaN;
-    return clean.split(':').reduce((total, part) => total * 60 + Number(part), 0);
-  }
-
-  // 62.5 → "1:02.500"; an hour or more → "1:00:02.500".
-  function formatTime(seconds) {
-    const millis = Math.round(Math.max(0, seconds) * 1000);
-    const hours = Math.floor(millis / 3600000);
-    const minutes = Math.floor((millis % 3600000) / 60000);
-    const rest = ((millis % 60000) / 1000).toFixed(3).padStart(6, '0');
-    return hours ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`;
-  }
+  // Typed times, shared with the video tools (assets/js/core/media.js).
+  const { parseTime, formatTime } = window.ToolkitMedia;
 
   /* Editing */
 

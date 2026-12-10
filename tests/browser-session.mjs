@@ -166,7 +166,9 @@ export async function withFirefox(callback) {
     browser.kill('SIGTERM');
     if (browser.exitCode === null) await new Promise((resolve) => browser.once('exit', resolve));
     await new Promise((resolve) => server.close(resolve));
-    await rm(profile, { recursive: true, force: true });
+    // A browser's helper processes can still write to the profile for a moment
+    // after it exits (ENOTEMPTY): try again rather than fail a passing run.
+    await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
 }
 
@@ -219,6 +221,8 @@ async function withChromium(callback) {
     browser.kill('SIGTERM');
     if (browser.exitCode === null) await new Promise((resolve) => browser.once('exit', resolve));
     await new Promise((resolve) => server.close(resolve));
-    await rm(profile, { recursive: true, force: true });
+    // A browser's helper processes can still write to the profile for a moment
+    // after it exits (ENOTEMPTY): try again rather than fail a passing run.
+    await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
 }

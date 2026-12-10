@@ -8,6 +8,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Digits": "Basamak sayısı",
     ".mov": ".mov",
     "Square": "Kare",
+    "Colours": "Renkler",
     "per second": "saniyede",
     "Delay": "Gecikme",
     "Gamepad": "Oyun kumandası",

@@ -1308,6 +1308,28 @@
       "added": "1.21.0"
     },
     {
+      "slug": "video-to-gif",
+      "name": "Video to GIF",
+      "cat": "media",
+      "desc": "Turn a part of a video or a screen recording into an animated GIF, with the size, frame rate and colours you choose.",
+      "meta": "Convert a video to an animated GIF in your browser: open an MP4, WebM or MOV file or a screen recording, choose the part by typing times or from the player, set the width, frame rate, speed, number of colours, dithering and looping, and download the GIF. Only the pixels that change between frames are stored, so screen recordings stay small. Nothing is uploaded.",
+      "tags": ["video to gif", "gif maker", "mp4 to gif", "webm to gif", "animated gif", "screen recording to gif", "gif converter", "make a gif", "gif from video", "gif"],
+      "related": ["screen-recorder", "video-frame-extractor", "image-compressor", "audio-trimmer"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M8.2 13.4a4 4 0 0 0 7.4 1.4M15.8 10.6a4 4 0 0 0-7.4-1.4\"/><path d=\"M15.6 17.2v-2.4h-2.4M8.4 6.8v2.4h2.4\"/></svg>",
+      "added": "1.22.0"
+    },
+    {
+      "slug": "video-frame-extractor",
+      "name": "Video Frame Extractor",
+      "cat": "media",
+      "desc": "Save frames of a video as PNG, JPEG or WebP: the one on screen, one every few seconds, or a number spread over a part.",
+      "meta": "Extract frames from a video in your browser: open an MP4, WebM or MOV file, save the frame on screen, one frame every few seconds or a set number spread evenly over a part, at full size or smaller, and download each as PNG, JPEG or WebP, or all of them in a ZIP. PNG files keep only the picture. Nothing is uploaded.",
+      "tags": ["video frame extractor", "extract frames", "video to images", "video to png", "video to jpg", "screenshot from video", "video thumbnail", "frame grabber", "video still", "video snapshot"],
+      "related": ["video-to-gif", "screen-recorder", "image-converter", "image-compressor"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><rect x=\"3\" y=\"3\" width=\"11\" height=\"18\" rx=\"1.5\"/><path d=\"M3 7.5h2.5M3 12h2.5M3 16.5h2.5\"/><rect x=\"10\" y=\"8\" width=\"11\" height=\"8\" rx=\"1.5\"/><path d=\"m12.5 14 2.2-2.4 1.8 1.8 1.2-1.2 1.3 1.8\"/></svg>",
+      "added": "1.22.0"
+    },
+    {
       "slug": "speaker-test",
       "name": "Speaker Test",
       "cat": "media",

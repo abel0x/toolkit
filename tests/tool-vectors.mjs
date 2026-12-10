@@ -1234,6 +1234,303 @@ await withFirefox(async (page) => {
       ['too long for WAV', [A.wavFits(3600 * 48000 * 6, 2, 32), A.wavFits(3600 * 48000, 2, 32)], [false, true]],
       ['file names', [A.outputName('talk.final.mp3'), A.outputName('noext'), A.outputName('a:b.wav')], ['talk.final-trimmed.wav', 'noext-trimmed.wav', 'a-b-trimmed.wav']]];`);
 
+  // A GIF reader of its own, written apart from the encoder (as giflib reads):
+  // every frame composited, with its delay, transparency and the loop count.
+  const GIF_READER = `
+    const lzwDecode = (data, min) => {
+      const clear = 1 << min; const end = clear + 1;
+      let codeSize = min + 1; let next = clear + 2; let prev = -1; let bit = 0;
+      const prefix = new Int32Array(4096); const suffix = new Uint8Array(4096);
+      for (let i = 0; i < clear; i += 1) suffix[i] = i;
+      const expand = (code) => { const s = []; let c = code; while (c > end) { s.push(suffix[c]); c = prefix[c]; } s.push(c); return s.reverse(); };
+      const out = [];
+      while (bit + codeSize <= data.length * 8) {
+        let code = 0;
+        for (let i = 0; i < codeSize; i += 1, bit += 1) code |= ((data[bit >> 3] >> (bit & 7)) & 1) << i;
+        if (code === clear) { codeSize = min + 1; next = clear + 2; prev = -1; continue; }
+        if (code === end) break;
+        if (prev < 0) { out.push(...expand(code)); prev = code; continue; }
+        let entry;
+        if (code < next) entry = expand(code);
+        else if (code === next) { const before = expand(prev); entry = [...before, before[0]]; }
+        else throw new Error('bad code ' + code);
+        if (next < 4096) { prefix[next] = prev; suffix[next] = entry[0]; next += 1; if (next === 1 << codeSize && codeSize < 12) codeSize += 1; }
+        for (const value of entry) out.push(value);
+        prev = code;
+      }
+      return out;
+    };
+    const readGif = (bytes) => {
+      const u16 = (p) => bytes[p] | (bytes[p + 1] << 8);
+      const width = u16(6); const height = u16(8); const packed = bytes[10];
+      let p = 13; let table = new Uint8Array(0);
+      if (packed & 0x80) { table = bytes.slice(13, 13 + 3 * (1 << ((packed & 7) + 1))); p += table.length; }
+      const screen = new Uint8Array(width * height * 3); const frames = []; let loop = null; let control = null;
+      while (p < bytes.length) {
+        const kind = bytes[p]; p += 1;
+        if (kind === 0x3b) break;
+        if (kind === 0x21) {
+          const label = bytes[p]; p += 1;
+          if (label === 0xf9) control = { disposal: (bytes[p + 1] >> 2) & 7, transparent: bytes[p + 1] & 1 ? bytes[p + 4] : -1, delay: u16(p + 2) };
+          if (label === 0xff && String.fromCharCode(...bytes.slice(p + 1, p + 12)) === 'NETSCAPE2.0') loop = u16(p + 14);
+          while (bytes[p] !== 0) p += bytes[p] + 1;
+          p += 1; continue;
+        }
+        if (kind !== 0x2c) throw new Error('bad block ' + kind);
+        const x = u16(p); const y = u16(p + 2); const w = u16(p + 4); const h = u16(p + 6); p += 9;
+        const min = bytes[p]; p += 1; const data = [];
+        while (bytes[p] !== 0) { for (let i = 1; i <= bytes[p]; i += 1) data.push(bytes[p + i]); p += bytes[p] + 1; }
+        p += 1;
+        const indices = lzwDecode(data, min);
+        for (let i = 0; i < w * h; i += 1) {
+          if (indices[i] === control?.transparent) continue;
+          const at = ((y + Math.floor(i / w)) * width + x + (i % w)) * 3;
+          screen.set(table.subarray(indices[i] * 3, indices[i] * 3 + 3), at);
+        }
+        frames.push({ x, y, w, h, count: indices.length, delay: control?.delay, transparent: control?.transparent, disposal: control?.disposal, rgb: screen.slice(), indices });
+        control = null;
+      }
+      return { header: String.fromCharCode(...bytes.slice(0, 6)), width, height, colors: table.length / 3, loop, frames };
+    };
+    const pixel = (gif, frame, x, y) => Array.from(gif.frames[frame].rgb.slice((y * gif.width + x) * 3, (y * gif.width + x) * 3 + 3));
+    const near = (a, b, tolerance = 40) => a.every((value, index) => Math.abs(value - b[index]) <= tolerance);
+    // The sample clip's block is red, green, blue and yellow in its four seconds.
+    const SECOND_COLOURS = [[229, 72, 77], [48, 164, 108], [0, 144, 255], [255, 197, 61]];
+  `;
+
+  await check('video-to-gif', `
+    ${GIF_READER}
+    const G = window.ToolkitVideoToGif;
+    const blobs = []; const create = URL.createObjectURL; URL.createObjectURL = (blob) => { blobs.push(blob); return create(blob); };
+    const names = []; const anchorClick = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { names.push(this.download); };
+    const lastGif = async () => new Uint8Array(await blobs.filter((blob) => blob.type === 'image/gif').pop().arrayBuffer());
+    const makeAndWait = async () => {
+      const before = blobs.length;
+      click('#vgMake');
+      for (let n = 0; n < 600 && !(blobs.length > before && !$('#vgResult').hidden && !$('#vgMake').disabled); n += 1) await wait(50);
+      return readGif(await lastGif());
+    };
+    // Pure parts: timing, delays, palette and LZW.
+    const times = G.frameTimes(0, 1, 4).map((time) => Math.round(time * 1000));
+    const fast = G.frameTimes(0, 4, 10, 2).length;
+    const spread = G.delays(3, 15);
+    const histogram = G.createHistogram();
+    G.addToHistogram(histogram, new Uint8ClampedArray([10, 20, 30, 255, 200, 100, 50, 255, 10, 20, 30, 255, 0, 0, 255, 255]));
+    const palette = G.buildPalette(histogram, 255).map((colour) => colour.join(',')).sort();
+    const reduced = G.buildPalette(histogram, 2).length;
+    let seed = 7; const random = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296);
+    const noisePalette = Array.from({ length: 255 }, (_, i) => [i, (i * 7) % 256, (i * 13) % 256]);
+    const noise = Uint8Array.from({ length: 301 * 199 }, () => Math.floor(random() * 255));
+    const second = noise.map((value, index) => (index % 301 > 100 && index % 301 < 140 && index > 301 * 50 && index < 301 * 90 ? (value + 1) % 255 : value));
+    const encoded = G.createGif(301, 199, noisePalette, { loop: false }); encoded.add(noise, 5); encoded.add(noise, 5); encoded.add(second, 7);
+    const noiseGif = readGif(new Uint8Array(await encoded.finish().arrayBuffer()));
+    const sameIndices = (frame, expected) => frame.every((value, index) => value === expected[index]);
+    const rect = noiseGif.frames[1] && [noiseGif.frames[1].x, noiseGif.frames[1].y, noiseGif.frames[1].w, noiseGif.frames[1].h];
+    const tiny = G.createGif(1, 1, [[255, 0, 0]]); tiny.add(new Uint8Array([0]), 10);
+    const tinyGif = readGif(new Uint8Array(await tiny.finish().arrayBuffer()));
+    // The page, with the sample clip.
+    click('#vgSample');
+    for (let n = 0; n < 100 && $('#vgEditor').hidden; n += 1) await wait(50);
+    const loaded = [text('#vgSource'), value('#vgStart'), value('#vgEnd'), value('#vgWidth'), text('#vgFrames'), text('#vgDimensions'), text('#vgPlays'), $('#vgMake').disabled];
+    set('#vgFps', '10', 'change'); set('#vgWidth', '160'); set('#vgColors', '64', 'change');
+    const settings = [text('#vgFrames'), text('#vgDimensions'), text('#vgPlays')];
+    const gif = await makeAndWait();
+    const colours = gif.frames.map((frame, index) => near(pixel(gif, index, 24, 24), SECOND_COLOURS[Math.floor(index / 10)]));
+    const browserFirst = await (async () => {
+      const bitmap = await createImageBitmap(blobs.filter((blob) => blob.type === 'image/gif').pop());
+      const canvas = document.createElement('canvas'); canvas.width = bitmap.width; canvas.height = bitmap.height;
+      const context = canvas.getContext('2d'); context.drawImage(bitmap, 0, 0);
+      const data = context.getImageData(0, 0, bitmap.width, bitmap.height).data;
+      for (let i = 0, j = 0; i < data.length; i += 4, j += 3) if (data[i] !== gif.frames[0].rgb[j] || data[i + 1] !== gif.frames[0].rgb[j + 1] || data[i + 2] !== gif.frames[0].rgb[j + 2]) return 'differs at ' + j / 3;
+      return 'same';
+    })();
+    const decoderCheck = await (async () => {
+      if (typeof ImageDecoder === 'undefined') return 'same';
+      const decoder = new ImageDecoder({ data: await (blobs.filter((blob) => blob.type === 'image/gif').pop()).arrayBuffer(), type: 'image/gif' });
+      await decoder.tracks.ready;
+      const count = decoder.tracks.selectedTrack.frameCount;
+      const { image } = await decoder.decode({ frameIndex: count - 1 });
+      const canvas = document.createElement('canvas'); canvas.width = gif.width; canvas.height = gif.height;
+      const context = canvas.getContext('2d'); context.drawImage(image, 0, 0); image.close();
+      const data = context.getImageData(0, 0, gif.width, gif.height).data; const last = gif.frames[gif.frames.length - 1].rgb;
+      for (let i = 0, j = 0; i < data.length; i += 4, j += 3) if (data[i] !== last[j] || data[i + 1] !== last[j + 1] || data[i + 2] !== last[j + 2]) return 'last frame differs at ' + j / 3;
+      return count === gif.frames.length ? 'same' : 'frame count ' + count;
+    })();
+    const made = [gif.header, gif.width, gif.height, gif.colors, gif.loop, gif.frames.length, gif.frames.every((frame) => frame.delay === 10), gif.frames.slice(1).every((frame) => frame.transparent === 63 && frame.disposal === 1), text('#vgResultFrames'), /^\\d/.test(text('#vgFileSize'))];
+    click('#vgDownload');
+    // Twice as fast, played once, 16 colours with dither.
+    set('#vgSpeed', '2', 'change'); set('#vgLoop', 'once', 'change'); set('#vgColors', '16', 'change'); set('#vgDither', true, 'change');
+    const faster = [text('#vgFrames'), text('#vgPlays')];
+    const dithered = await makeAndWait();
+    const used = new Set(); dithered.frames.forEach((frame) => frame.indices.forEach((index) => used.add(index)));
+    const ditherResult = [dithered.frames.length, dithered.loop, dithered.colors, [...used].every((index) => index < 16), near(pixel(dithered, 19, 24, 24), SECOND_COLOURS[3], 70)];
+    // A part from 1.5 s to 2.5 s.
+    set('#vgSpeed', '1', 'change'); set('#vgDither', false, 'change'); set('#vgStart', '1.5'); set('#vgEnd', '0:02.5');
+    const part = await makeAndWait();
+    const partColours = [near(pixel(part, 0, 24, 24), SECOND_COLOURS[1]), near(pixel(part, part.frames.length - 1, 24, 24), SECOND_COLOURS[2]), part.frames.length];
+    // Mistakes are named and make nothing.
+    const mistakes = [];
+    for (const [start, end, width] of [['2', '1', '160'], ['x', '2', '160'], ['0', '2', '8'], ['9', '10', '160']]) {
+      set('#vgStart', start); set('#vgEnd', end); set('#vgWidth', width);
+      const before = blobs.length; click('#vgMake'); await wait(100);
+      mistakes.push([text('#vgError'), blobs.length === before, text('#vgFrames')]);
+    }
+    // Stop part way: no GIF, the button comes back.
+    set('#vgStart', '0'); set('#vgEnd', '4'); set('#vgWidth', '480'); set('#vgFps', '25', 'change');
+    const beforeStop = blobs.length; click('#vgMake'); await wait(300);
+    const stopShown = !$('#vgCancel').hidden; click('#vgCancel');
+    for (let n = 0; n < 100 && $('#vgMake').disabled; n += 1) await wait(50);
+    const stopped = [stopShown, blobs.length === beforeStop, $('#vgResult').hidden, text('#vgMake'), $('#vgCancel').hidden, text('#vgAnnounce')];
+    // Other files: a WebM recorded here (Chrome's states no duration), sound only, and not a video.
+    const recordCanvas = document.createElement('canvas'); recordCanvas.width = 64; recordCanvas.height = 48;
+    const paintContext = recordCanvas.getContext('2d'); let hue = 0;
+    const painting = setInterval(() => { hue = (hue + 20) % 360; paintContext.fillStyle = 'hsl(' + hue + ' 80% 50%)'; paintContext.fillRect(0, 0, 64, 48); }, 40);
+    const recorder = new MediaRecorder(recordCanvas.captureStream(25), { mimeType: 'video/webm' }); const parts = [];
+    recorder.ondataavailable = (event) => parts.push(event.data);
+    const recorded = new Promise((resolve) => { recorder.onstop = resolve; });
+    recorder.start(); await wait(1300); recorder.stop(); await recorded; clearInterval(painting);
+    const open = async (file) => {
+      const transfer = new DataTransfer(); transfer.items.add(file); $('#vgFile').files = transfer.files;
+      $('#vgError').hidden = true; $('#vgEditor').hidden = true;
+      $('#vgFile').dispatchEvent(new Event('change'));
+      for (let n = 0; n < 200 && $('#vgEditor').hidden && $('#vgError').hidden; n += 1) await wait(50);
+    };
+    await open(new File(parts, 'canvas.webm', { type: 'video/webm' }));
+    const webmLength = window.ToolkitMedia.parseTime(text('#vgSource').split(' · ')[2]);
+    const webm = [text('#vgSource').startsWith('canvas.webm · 64 × 48 · '), webmLength > 0.9 && webmLength < 2.5, value('#vgWidth')];
+    const webmGif = await makeAndWait();
+    const webmMade = [webmGif.width, webmGif.height, webmGif.frames.length > 0];
+    // Chrome's own MP4 recording, unfixed: Firefox read 0.05 s from it until its length was written.
+    await open(new File([Uint8Array.from(atob('${CHROME_MP4}'), (c) => c.charCodeAt(0))], 'chrome.mp4', { type: 'video/mp4' }));
+    const chromeLength = window.ToolkitMedia.parseTime(text('#vgSource').split(' · ')[2]);
+    set('#vgFps', '10', 'change'); set('#vgEnd', '2.5');
+    const chromeGif = await makeAndWait();
+    const chrome = [Math.round(chromeLength * 10) / 10, text('#vgFrames'), chromeGif.frames.length > 5];
+    const rate = 8000; const wav = new DataView(new ArrayBuffer(44 + rate * 2));
+    [[0, 0x52494646], [8, 0x57415645], [12, 0x666d7420], [36, 0x64617461]].forEach(([at, word]) => wav.setUint32(at, word));
+    wav.setUint32(4, 36 + rate * 2, true); wav.setUint32(16, 16, true); wav.setUint16(20, 1, true); wav.setUint16(22, 1, true); wav.setUint32(24, rate, true); wav.setUint32(28, rate * 2, true); wav.setUint16(32, 2, true); wav.setUint16(34, 16, true); wav.setUint32(40, rate * 2, true);
+    for (let i = 0; i < rate; i += 1) wav.setInt16(44 + i * 2, Math.round(8000 * Math.sin(i / 3)), true);
+    await open(new File([wav.buffer], 'tone.wav', { type: 'audio/wav' }));
+    const soundOnly = [text('#vgError'), $('#vgEditor').hidden];
+    await open(new File(['not a video at all'], 'notes.mp4', { type: 'video/mp4' }));
+    const broken = [text('#vgError'), $('#vgEditor').hidden];
+    URL.createObjectURL = create; HTMLAnchorElement.prototype.click = anchorClick;
+    return [
+      ['frame times', times, [1, 251, 501, 751]], ['twice as fast', fast, 20], ['delays keep time', spread, [7, 6, 7]],
+      ['palette keeps few colours exactly', palette, ['0,0,255', '10,20,30', '200,100,50']], ['palette size limit', reduced, 2],
+      ['LZW through many table resets', [noiseGif.frames.length, sameIndices(noiseGif.frames[0].indices, noise), noiseGif.frames[0].delay, noiseGif.loop], [2, true, 10, null]],
+      ['only the changed rectangle', [rect, noiseGif.frames[1].delay, noiseGif.frames[1].transparent], [[101, 50, 39, 40], 7, 255]],
+      ['the changed frame decodes', noiseGif.frames[1].rgb.every((value, index) => value === noisePalette[second[Math.floor(index / 3)]][index % 3]), true],
+      ['one pixel', [tinyGif.width, tinyGif.frames.length, Array.from(tinyGif.frames[0].rgb), tinyGif.loop], [1, 1, [255, 0, 0], 0]],
+      ['sample loaded', loaded, ['sample-clip.mp4 · 480 × 270 · 0:04.000', '0:00.000', '0:04.000', '480', '48', '480 × 270', '4 sec', false]],
+      ['readouts follow settings', settings, ['40', '160 × 90', '4 sec']],
+      ['the GIF', made, ['GIF89a', 160, 90, 64, 0, 40, true, true, '40', true]],
+      ['every frame shows its second', colours.every(Boolean), true],
+      ['the browser decodes the same first frame', browserFirst, 'same'], ['ImageDecoder agrees, where there is one', decoderCheck, 'same'],
+      ['download name', names, ['sample-clip.gif']],
+      ['speed readouts', faster, ['20', '2 sec']], ['dithered, played once', ditherResult, [20, null, 16, true, true]],
+      ['a part of the video', partColours, [true, true, 10]],
+      ['mistakes', mistakes, [['The end must come after the start.', true, '-'], ['Type the start and end as seconds or minutes, such as 1:02.5.', true, '-'], ['Choose a width from 16 to 1280 pixels.', true, '-'], ['The start is after the end of the video.', true, '-']]],
+      ['stopped', stopped, [true, true, true, 'Make GIF', true, 'Stopped.']],
+      ['a recorded WebM opens with its length', webm, [true, true, '64']], ['and makes a GIF', webmMade, [64, 48, true]],
+      ['a Chrome MP4 opens with its real length', chrome, [2.5, '25', true]],
+      ['sound only', soundOnly, ['This file has no picture. Choose a video file.', true]],
+      ['not a video', broken, ['This browser cannot play this video. Try an MP4 (H.264) or WebM file.', true]]];`);
+
+  await check('video-frame-extractor', `
+    ${GIF_READER}
+    const F = window.ToolkitFrameExtractor;
+    const blobs = []; const create = URL.createObjectURL; URL.createObjectURL = (blob) => { blobs.push(blob); return create(blob); };
+    const names = []; const anchorClick = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { names.push(this.download); };
+    const units = [F.partTimes(0, 4, 'every', 1.5), F.partTimes(1, 3, 'count', 3), F.partTimes(2, 9, 'count', 1), F.partCount(0, 4, 'every', 0.04), F.uniqueNames(['a.png', 'a.png', 'b', 'a.png']), F.frameName('My: clip.mov', 62.5, 'image/jpeg'), F.frameName('clip', 3725, 'image/webp')];
+    click('#vfSample');
+    for (let n = 0; n < 100 && $('#vfEditor').hidden; n += 1) await wait(50);
+    const loaded = [text('#vfSource'), value('#vfStart'), value('#vfEnd'), value('#vfWidth'), text('#vfCount'), text('#vfTime'), $('#vfResults').hidden, text('#vfAmountLabel'), $('#vfQuality').disabled];
+    const items = () => [...document.querySelectorAll('.vf-item')];
+    const extract = async (button = '#vfExtract') => {
+      const before = items().length; click(button);
+      for (let n = 0; n < 400 && ($(button).disabled || items().length === before) && $('#vfError').hidden; n += 1) await wait(50);
+      await wait(50);
+    };
+    const colourOf = async (element) => {
+      const image = element.querySelector('img'); if (!image.complete) await new Promise((resolve) => { image.onload = resolve; });
+      const canvas = document.createElement('canvas'); canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
+      const context = canvas.getContext('2d'); context.drawImage(image, 0, 0);
+      const scale = image.naturalWidth / 480;
+      return [Array.from(context.getImageData(Math.round(72 * scale), Math.round(72 * scale), 1, 1).data.slice(0, 3)), image.naturalWidth, image.naturalHeight];
+    };
+    const which = (rgb) => SECOND_COLOURS.findIndex((colour) => near(rgb, colour));
+    // Every second from 0 to 4: five PNG frames, the last one the clip's last frame.
+    await extract();
+    const pngs = [];
+    for (const item of items()) { const [rgb, width, height] = await colourOf(item); pngs.push([which(rgb), width, height]); }
+    const firstPng = new Uint8Array(await blobs.find((blob) => blob.type === 'image/png').arrayBuffer());
+    const chunks = []; for (let p = 8; p < firstPng.length;) { const size = new DataView(firstPng.buffer).getUint32(p); chunks.push(String.fromCharCode(...firstPng.slice(p + 4, p + 8))); p += 12 + size; }
+    const keep = ['IHDR', 'PLTE', 'tRNS', 'cHRM', 'gAMA', 'iCCP', 'sBIT', 'sRGB', 'IDAT', 'IEND'];
+    const captions = items().map((item) => item.querySelector('.vf-item__caption').textContent.split(' · ').slice(0, 2).join(' · '));
+    const labels = [items()[2].querySelector('img').alt, items()[2].querySelectorAll('button')[0].getAttribute('aria-label'), items()[2].querySelectorAll('button')[1].getAttribute('aria-label'), text('#vfTotal').split(' · ')[0], text('#vfAnnounce')];
+    // Three frames, evenly from 1 s to 3 s, as half-size JPEG.
+    set('#vfMode', 'count', 'change');
+    const countMode = [text('#vfAmountLabel'), value('#vfAmount'), text('#vfCount')];
+    set('#vfAmount', '3'); set('#vfStart', '1'); set('#vfEnd', '0:03'); set('#vfFormat', 'image/jpeg', 'change'); set('#vfWidth', '240');
+    await extract();
+    const jpegs = [];
+    for (const item of items().slice(5)) { const [rgb, width, height] = await colourOf(item); jpegs.push([which(rgb), width, height]); }
+    const jpegTypes = [blobs.filter((blob) => blob.type === 'image/jpeg').length, $('#vfQuality').disabled];
+    // WebP, where the browser writes it.
+    const webpOffered = !$('#vfFormat option[value="image/webp"]').disabled;
+    set('#vfFormat', 'image/webp', 'change'); set('#vfAmount', '1'); set('#vfStart', '0.5');
+    await extract();
+    const webp = webpOffered ? blobs[blobs.length - 1].type : 'image/webp';
+    // The frame the player is on, exactly that frame.
+    set('#vfFormat', 'image/png', 'change'); set('#vfWidth', '480');
+    const player = $('#vfVideo'); const sought = new Promise((resolve) => player.addEventListener('seeked', resolve, { once: true })); player.currentTime = 2.5; await sought; await wait(50);
+    const playerTime = text('#vfTime');
+    await extract('#vfCapture');
+    const captured = items()[items().length - 1];
+    const capture = [which((await colourOf(captured))[0]), captured.querySelector('.vf-item__caption').textContent.split(' · ')[0]];
+    // One frame saved; then all of them in a ZIP whose names are unique and whose files are the frames.
+    items()[0].querySelectorAll('button')[0].click();
+    const before = blobs.length; click('#vfZip');
+    for (let n = 0; n < 100 && blobs.length === before; n += 1) await wait(50);
+    const zip = new Uint8Array(await blobs[blobs.length - 1].arrayBuffer()); const view = new DataView(zip.buffer);
+    let end = zip.length - 22; while (view.getUint32(end, true) !== 0x06054b50) end -= 1;
+    const entries = []; for (let p = view.getUint32(end + 16, true), n = 0; n < view.getUint16(end + 10, true); n += 1) { const nameLength = view.getUint16(p + 28, true); entries.push([new TextDecoder().decode(zip.slice(p + 46, p + 46 + nameLength)), view.getUint32(p + 20, true), view.getUint32(p + 16, true)]); p += 46 + nameLength + view.getUint16(p + 30, true) + view.getUint16(p + 32, true); }
+    const firstFrame = new Uint8Array(await blobs.find((blob) => blob.type === 'image/png').arrayBuffer());
+    const zipResult = [blobs[blobs.length - 1].type, entries.length, new Set(entries.map((entry) => entry[0])).size, entries[0][0], entries[0][1] === firstFrame.length, entries[0][2] === window.ToolkitZip.crc32(firstFrame), entries.map((entry) => entry[0].split('.').pop()).join(',')];
+    const downloads = names.slice();
+    // Remove one, then all.
+    const count = items().length; items()[1].querySelectorAll('button')[1].click(); await wait(50);
+    const removedOne = [items().length === count - 1, document.activeElement?.tagName];
+    click('#vfClear'); await wait(50);
+    const cleared = [items().length, $('#vfResults').hidden, document.activeElement?.id];
+    // Mistakes and limits.
+    const mistakes = [];
+    for (const [mode, amount, start, end] of [['every', '0.01', '0', '4'], ['count', '2.5', '0', '4'], ['count', '400', '0', '4'], ['every', '1', '3', '1'], ['every', '1', '7', '9'], ['every', '1', 'soon', '4']]) {
+      set('#vfMode', mode, 'change'); set('#vfAmount', amount); set('#vfStart', start); set('#vfEnd', end);
+      $('#vfError').hidden = true; click('#vfExtract'); await wait(100);
+      mistakes.push([$('#vfError').hidden ? '' : text('#vfError'), items().length]);
+    }
+    set('#vfWidth', '8'); set('#vfStart', '0'); set('#vfEnd', '1'); set('#vfMode', 'every', 'change'); $('#vfError').hidden = true; click('#vfExtract'); await wait(100);
+    const narrow = [text('#vfError'), items().length];
+    URL.createObjectURL = create; HTMLAnchorElement.prototype.click = anchorClick;
+    return [
+      ['part times', units, [[0, 1.5, 3], [1, 2, 3], [2], 101, ['a.png', 'a-2.png', 'b', 'a-3.png'], 'My- clip-1-02.500.jpg', 'clip-1:02:05.000'.replace(/:/g, '-') + '.webp']],
+      ['sample loaded', loaded, ['sample-clip.mp4 · 480 × 270 · 0:04.000', '0:00.000', '0:04.000', '480', '5 frames', 'The player is at 0:00.000', true, 'Seconds between frames', true]],
+      ['one frame a second, each its second', pngs, [[0, 480, 270], [1, 480, 270], [2, 480, 270], [3, 480, 270], [3, 480, 270]]],
+      ['PNG keeps only the picture', chunks.every((chunk) => keep.includes(chunk)) && chunks.includes('IDAT'), true],
+      ['captions', captions, ['0:00.000 · 480 × 270', '0:01.000 · 480 × 270', '0:02.000 · 480 × 270', '0:03.000 · 480 × 270', '0:04.000 · 480 × 270']],
+      ['labels and announcement', labels, ['Frame at 0:02.000', 'Download the frame at 0:02.000', 'Remove the frame at 0:02.000', '5 frames', '5 frames saved.']],
+      ['count mode', countMode, ['Number of frames', '10', '10 frames']],
+      ['three evenly, half size, JPEG', [jpegs, jpegTypes], [[[1, 240, 135], [2, 240, 135], [3, 240, 135]], [3, false]]],
+      ['WebP where offered', webp, 'image/webp'],
+      ['the player frame', [playerTime, capture], ['The player is at 0:02.500', [2, '0:02.500']]],
+      ['ZIP of every frame', zipResult, ['application/zip', 10, 10, 'sample-clip-0-00.000.png', true, true, 'png,png,png,png,png,jpg,jpg,jpg,webp,png']],
+      ['downloads', downloads, ['sample-clip-0-00.000.png', 'sample-clip-frames.zip']],
+      ['remove one', removedOne, [true, 'BUTTON']], ['remove all', cleared, [0, true, 'vfCapture']],
+      ['mistakes', mistakes, [['Choose at least 0.04 seconds between frames.', 0], ['Choose a whole number of frames, 1 or more.', 0], ['That would keep 400 frames, and this page keeps at most 300. Download and remove some, take fewer, or choose a shorter part.', 0], ['The end must come after the start.', 0], ['The start is after the end of the video.', 0], ['Type the start and end as seconds or minutes, such as 1:02.5.', 0]]],
+      ['too narrow', narrow, ['Choose a width from 16 to 7680 pixels.', 0]]];`);
+
   await check('image-redactor', `
     const R = window.ToolkitImageRedactor;
     click('#irSample');
