@@ -48,10 +48,15 @@
 
     // Tables (basic)
     html = html.replace(/^(\|.+\|)\n(\|(?:[\s:-]+\|)+)\n((?:\|.+\|\n?)+)/gm, (_, head, sep, body) => {
-      const th = head.split('|').filter(c => c.trim()).map(c => `<th>${c.trim()}</th>`).join('');
-      const rows = body.trim().split('\n').map(r =>
-        '<tr>' + r.split('|').filter(c => c.trim()).map(c => `<td>${c.trim()}</td>`).join('') + '</tr>'
-      ).join('');
+      // Every | between the outer ones ends a cell, so empty cells keep their column;
+      // rows are cut or padded to the header's width, as on GitHub.
+      const cells = (row) => row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim());
+      const headers = cells(head);
+      const th = headers.map((cell) => `<th>${cell}</th>`).join('');
+      const rows = body.trim().split('\n').map((row) => {
+        const values = cells(row);
+        return '<tr>' + headers.map((_, index) => `<td>${values[index] || ''}</td>`).join('') + '</tr>';
+      }).join('');
       return `<table><thead><tr>${th}</tr></thead><tbody>${rows}</tbody></table>`;
     });
 
@@ -84,11 +89,14 @@
     html = html.replace(/^&gt; (.+)$/gm, '<blockquote>$1</blockquote>');
 
     // Bold & italic
-    html = html.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
-    html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-    html = html.replace(/__(.+?)__/g, '<strong>$1</strong>');
-    html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
-    html = html.replace(/_([^_]+)_/g, '<em>$1</em>');
+    // As in CommonMark, a delimiter opens only before a non-space and closes only
+    // after one ("2 * 3 * 4" stays as written), and _ never works inside a word
+    // (my_var_name stays as written).
+    html = html.replace(/\*\*\*(?=\S)(.+?)(?<=\S)\*\*\*/g, '<strong><em>$1</em></strong>');
+    html = html.replace(/\*\*(?=\S)(.+?)(?<=\S)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/(?<![\p{L}\p{N}_])__(?=\S)(.+?)(?<=\S)__(?![\p{L}\p{N}_])/gu, '<strong>$1</strong>');
+    html = html.replace(/\*(?=[^\s*])(.+?)(?<=[^\s*])\*/g, '<em>$1</em>');
+    html = html.replace(/(?<![\p{L}\p{N}_])_(?=[^\s_])([^_]+?)(?<=\S)_(?![\p{L}\p{N}_])/gu, '<em>$1</em>');
 
     // Strikethrough
     html = html.replace(/~~(.+?)~~/g, '<del>$1</del>');

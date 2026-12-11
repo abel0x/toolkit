@@ -456,8 +456,99 @@ await withFirefox(async (page) => {
   });
   assert.equal(csvJson, '[{"name":"Ada","2024":"1","2023":"2"},{"name":"Lin","2024":"3","2023":"4"}]', `CSV to JSON: ${csvJson}`);
 
+  // Text tools: other scripts survive cleaning, literal replacements, start 0, slugs, counts and prefixes.
+  await page.navigate('/tools/text-cleaner.html');
+  const cleaned = await page.evaluate(() => {
+    for (const id of ['tc-trim', 'tc-blank', 'tc-crlf', 'tc-spaces']) document.getElementById(id).checked = false;
+    document.getElementById('tc-special').checked = true;
+    document.getElementById('tc-input').value = 'çay\tşeker 😀 東京​\u0007﻿ 👩‍💻';
+    document.getElementById('tc-clean-btn').click();
+    return document.getElementById('tc-output').value;
+  });
+  assert.equal(cleaned, 'çay\tşeker 😀 東京 👩‍💻', `Text Cleaner removed text: ${JSON.stringify(cleaned)}`);
+  await page.navigate('/tools/find-replace.html');
+  const literal = await page.evaluate(() => {
+    document.getElementById('fr-regex').checked = false;
+    document.getElementById('fr-global').checked = true;
+    document.getElementById('fr-input').value = 'a-a';
+    document.getElementById('fr-find').value = 'a';
+    document.getElementById('fr-replace').value = '$$ $& $1';
+    document.getElementById('fr-replace-btn').click();
+    return document.getElementById('fr-output').value;
+  });
+  assert.equal(literal, '$$ $& $1-$$ $& $1', `Find and Replace expanded $ patterns in plain-text mode: ${literal}`);
+  await page.navigate('/tools/line-numbers.html');
+  const numbered = await page.evaluate(() => {
+    document.getElementById('ln-input').value = 'a\nb';
+    document.getElementById('ln-start').value = '0';
+    document.getElementById('ln-apply-btn').click();
+    const added = document.getElementById('ln-output').value;
+    document.querySelector('input[name="ln-mode"][value="remove"]').checked = true;
+    document.getElementById('ln-input').value = '1. a\n2024-01-05\n3) c';
+    document.getElementById('ln-apply-btn').click();
+    return [added, document.getElementById('ln-output').value];
+  });
+  assert.deepEqual(numbered, ['0. a\n1. b', 'a\n2024-01-05\nc'], `Line Numbers: ${JSON.stringify(numbered)}`);
+  await page.navigate('/tools/slug.html');
+  const slugs = await page.evaluate(() => ['Straße Łódź Ørsted Æsir', 'Привет, мир', 'Καλημέρα κόσμε', '東京 タワー', 'Tiếng Việt'].map((value) => {
+    const input = document.getElementById('slug-input');
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    return document.getElementById('slug-output').value;
+  }));
+  assert.deepEqual(slugs, ['strasse-lodz-orsted-aesir', 'privet-mir', 'kalimera-kosme', '東京-タワー', 'tieng-viet'], `Slug Generator: ${slugs}`);
+  await page.navigate('/tools/ascii.html');
+  const ascii = await page.evaluate(() => {
+    document.getElementById('asciiInput').value = '😀'.repeat(502);
+    document.getElementById('asciiConvertBtn').click();
+    const note = document.querySelector('#asciiTableBody .ascii-more').textContent;
+    const lookup = (raw, base) => {
+      document.getElementById('asciiCodeInput').value = raw;
+      document.getElementById('asciiBaseSelect').value = base;
+      document.getElementById('asciiReverseBtn').click();
+      return document.getElementById('asciiReverseChar').textContent;
+    };
+    return [note, lookup('0b12', '16'), lookup('0x41', '10'), lookup('U+1F600', '10'), lookup('0b1000010', '10')];
+  });
+  assert.deepEqual(ascii, ['… 2 more characters not shown', '଒', 'A', '😀', 'B'], `ASCII Table: ${JSON.stringify(ascii)}`);
+  await page.navigate('/tools/binary-text.html');
+  const binary = await page.evaluate(() => {
+    document.getElementById('binInput').value = '01000001';
+    document.getElementById('binDecodeBtn').click();
+    document.getElementById('binInput').value = '0100';
+    document.getElementById('binDecodeBtn').click();
+    return document.getElementById('binOutput').value;
+  });
+  assert.equal(binary, '', 'Binary to Text kept the previous output after an error.');
+  await page.navigate('/tools/hash.html');
+  const emptyHash = await page.evaluate(async () => {
+    document.getElementById('hashInput').value = '';
+    document.getElementById('hashGenBtn').click();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    return document.getElementById('hashResults').textContent;
+  });
+  assert(emptyHash.includes('e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855') && emptyHash.includes('d41d8cd98f00b204e9800998ecf8427e'), 'Hash Generator refused empty text.');
+  await page.navigate('/tools/hmac.html');
+  const emptyMessage = await page.evaluate(async () => {
+    document.getElementById('hmacKey').value = 'key';
+    document.getElementById('hmacMessage').value = '';
+    document.getElementById('hmacBtn').click();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    return document.getElementById('hmacOutput').value;
+  });
+  assert.equal(emptyMessage, '5d5d139563c95b5967b9bd9a8c9b233a9dedb45072794cd232dc1b74832607d0', 'HMAC refused an empty message.');
+  await page.navigate('/tools/markdown.html');
+  const markdownView = await page.evaluate(() => {
+    const input = document.getElementById('mdInput');
+    input.value = 'my_var_name, 2 * 3 * 4 and _real_\n\n| a | b | c |\n|---|---|---|\n| 1 |  | 3 |';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    const preview = document.getElementById('mdPreview');
+    return [preview.querySelector('p').innerHTML.trim(), [...preview.querySelectorAll('td')].map((cell) => cell.textContent)];
+  });
+  assert.deepEqual(markdownView, ['my_var_name, 2 * 3 * 4 and <em>real</em>', ['1', '', '3']], `Markdown Preview: ${JSON.stringify(markdownView)}`);
+
   const errors = page.errors();
   assert.deepEqual(errors, [], `Browser errors: ${JSON.stringify(errors).slice(0, 500)}`);
 });
 
-console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools.');
+console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis).');

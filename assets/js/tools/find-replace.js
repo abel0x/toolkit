@@ -26,15 +26,32 @@
       var id = 'fr-rule-' + extra;
       var row = document.createElement('div');
       row.className = 'ix-e1bb00 fr-rule fr-rule--extra';
-      row.innerHTML =
-        '<div class="form-group ix-ff227d"><label class="form-label" for="' + id + '-find"></label>' +
-        '<input type="text" id="' + id + '-find" class="form-control font-mono fr-find" /></div>' +
-        '<div class="form-group ix-ff227d"><label class="form-label" for="' + id + '-replace"></label>' +
-        '<div class="fr-rule-row"><input type="text" id="' + id + '-replace" class="form-control font-mono fr-replace" />' +
-        '<button type="button" class="btn btn--ghost btn--sm fr-remove"></button></div></div>';
-      var labels = row.querySelectorAll('label');
-      labels[0].textContent = t('Find');
-      labels[1].textContent = t('Replace with');
+      function field(part, label, input) {
+        var group = document.createElement('div');
+        group.className = 'form-group ix-ff227d';
+        var labelEl = document.createElement('label');
+        labelEl.className = 'form-label';
+        labelEl.htmlFor = id + '-' + part;
+        labelEl.textContent = t(label);
+        input.type = 'text';
+        input.id = id + '-' + part;
+        input.className = 'form-control font-mono fr-' + part;
+        group.append(labelEl);
+        return group;
+      }
+      var findInput = document.createElement('input');
+      var replaceInput = document.createElement('input');
+      var findGroup = field('find', 'Find', findInput);
+      findGroup.append(findInput);
+      var replaceGroup = field('replace', 'Replace with', replaceInput);
+      var line = document.createElement('div');
+      line.className = 'fr-rule-row';
+      var removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'btn btn--ghost btn--sm fr-remove';
+      line.append(replaceInput, removeBtn);
+      replaceGroup.append(line);
+      row.append(findGroup, replaceGroup);
       row.querySelector('.fr-find').value = find || '';
       row.querySelector('.fr-replace').value = replace || '';
       var remove = row.querySelector('.fr-remove');
@@ -91,11 +108,10 @@
         text.replace(pattern, function () { found += 1; return ''; });
         var count = global ? found : Math.min(found, 1);
         counts.push(count);
-        if (global) {
-          text = text.replace(pattern, rule.replace);
-        } else {
-          text = text.replace(new RegExp(pattern.source, flags.replace('g', '')), rule.replace);
-        }
+        // A plain-text search inserts the replacement as written: "$&" or "$1" are
+        // regex syntax only when "regex" is on.
+        var replacement = useRegex ? rule.replace : function () { return rule.replace; };
+        text = text.replace(global ? pattern : new RegExp(pattern.source, flags.replace('g', '')), replacement);
       }
 
       outputEl.value = text;

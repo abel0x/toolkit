@@ -5,7 +5,7 @@
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "Generator": "Oluşturucu",
-    "Please enter some text to hash": "Hash oluşturmak için metin girin",
+    "The input is empty: these are the hashes of empty text.": "Girdi boş: bunlar boş metnin hash değerleri.",
     "⚠ Legacy": "⚠ Eski",
     "Copy hash": "Hash'i kopyala",
     "Copy MD5 hash": "MD5 hash'ini kopyala",

@@ -344,6 +344,7 @@
     'Line numbers added': 'Satır numaraları eklendi',
     'Line numbers removed': 'Satır numaraları kaldırıldı',
     '✓ Objects are identical.': '✓ İki JSON değeri aynı.',
+    'The input is empty: these are the hashes of empty text.': 'Girdi boş: bunlar boş metnin hash değerleri.',
     'Min must be ≤ Max': 'Minimum değer maksimum değerden büyük olamaz',
     'No QR code to copy': 'Kopyalanacak QR kodu yok',
     'No QR code to download': 'İndirilecek QR kodu yok',
@@ -903,6 +904,8 @@
     if (match) return `${match[1]} eşleşme`;
     match = key.match(/^Group (\d+)$/);
     if (match) return `Grup ${match[1]}`;
+    match = key.match(/^… (\d+) more characters not shown$/);
+    if (match) return `… ${match[1]} karakter daha gösterilmiyor`;
     match = key.match(/^(\d+) blank line\(s\) removed$/);
     if (match) return `${match[1]} boş satır kaldırıldı`;
     match = key.match(/^(\d+) duplicate\(s\) removed\. (\d+) unique line\(s\) kept\.$/);

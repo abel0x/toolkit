@@ -16,7 +16,7 @@
     const algo    = algoSelect ? algoSelect.value : 'SHA-256';
 
     if (!keyStr) { showToast('Please enter a secret key.', 'error'); return; }
-    if (!msgStr) { showToast('Please enter a message.', 'error'); return; }
+    // An empty message is valid; its HMAC depends on the key alone.
 
     try {
       const enc       = new TextEncoder();

@@ -4,6 +4,7 @@
 
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
+    "at character": "karakter",
     "No options selected": "Seçenek seçilmedi",
     "CRLF normalized": "CRLF normalleştirildi",
     "lines trimmed": "satırların başı ve sonu kırpıldı",

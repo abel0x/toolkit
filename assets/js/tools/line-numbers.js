@@ -1,52 +1,36 @@
-(function () {
+/* Toolkit: assets/js/tools/line-numbers.js
+   Adds line numbers from any start (0 included) or removes them again. */
+(function initLineNumbers() {
   'use strict';
 
-  function initLineNumbers() {
-    var applyBtn = document.getElementById('ln-apply-btn');
-    var copyBtn  = document.getElementById('ln-copy-btn');
-    var inputEl  = document.getElementById('ln-input');
-    var outputEl = document.getElementById('ln-output');
-    if (!applyBtn) return;
+  const applyBtn = document.getElementById('ln-apply-btn');
+  const inputEl = document.getElementById('ln-input');
+  const outputEl = document.getElementById('ln-output');
+  const startEl = document.getElementById('ln-start');
+  const sepEl = document.getElementById('ln-sep');
+  if (!applyBtn) return;
 
-    function getRadio(name) {
-      var el = document.querySelector('input[name="' + name + '"]:checked');
-      return el ? el.value : null;
+  const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  applyBtn.addEventListener('click', () => {
+    const lines = inputEl.value.split('\n');
+    const mode = (document.querySelector('input[name="ln-mode"]:checked') || {}).value || 'add';
+    const sep = sepEl.value;
+    if (mode === 'add') {
+      const parsed = Number.parseInt(startEl.value, 10);
+      const start = Number.isSafeInteger(parsed) ? parsed : 1;
+      outputEl.value = lines.map((line, index) => `${start + index}${sep}${line}`).join('\n');
+      showToast('Line numbers added');
+      return;
     }
+    // The number with the chosen separator, else a number followed by ". ", ") ",
+    // ": ", "| " or spaces; "2024-01-05" and "3.14" are left alone.
+    const withSep = sep ? new RegExp(`^[ \\t]*\\d+${escapeRegex(sep)}`) : null;
+    const generic = /^[ \t]*\d+(?:[.):|\]]?[ \t]+|[.):|\]]$)/;
+    outputEl.value = lines.map((line) => (withSep && withSep.test(line) ? line.replace(withSep, '') : line.replace(generic, ''))).join('\n');
+    showToast('Line numbers removed');
+  });
 
-    applyBtn.addEventListener('click', function () {
-      var text  = inputEl.value;
-      var mode  = getRadio('ln-mode') || 'add';
-      var start = parseInt(document.getElementById('ln-start').value, 10) || 1;
-      var sep   = document.getElementById('ln-sep').value;
-
-      var lines = text.split('\n');
-
-      if (mode === 'add') {
-        var result = lines.map(function (line, i) {
-          return (i + start) + sep + line;
-        });
-        outputEl.value = result.join('\n');
-        showToast('Line numbers added');
-      } else {
-        var pattern = new RegExp('^\\d+[^\\w]*\\s*');
-        var result = lines.map(function (line) {
-          return line.replace(pattern, '');
-        });
-        outputEl.value = result.join('\n');
-        showToast('Line numbers removed');
-      }
-    });
-
-    if (copyBtn) {
-      copyBtn.addEventListener('click', function () {
-        copyToClipboard(outputEl.value, 'Text');
-      });
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initLineNumbers);
-  } else {
-    initLineNumbers();
-  }
-})();
+  const copyBtn = document.getElementById('ln-copy-btn');
+  if (copyBtn) copyBtn.addEventListener('click', () => copyToClipboard(outputEl.value, 'Text'));
+}());

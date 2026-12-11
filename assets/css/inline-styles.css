@@ -61,7 +61,6 @@
 .ix-3a0c6e { width: 100%; border-collapse: collapse; font-size: .87rem; }
 .ix-3a4ab9 { font-size: .8rem; }
 .ix-3bea71 { font-size: .75rem; color: var(--text-muted); }
-.ix-3c9c33 { margin-top: .75rem; display: none; }
 .ix-3ce6f5 { display: block; font-size: 2rem; text-align: center; }
 .ix-3ced34 { display: none; margin-top: 1.25rem; padding: 1rem; border-radius: 0.5rem; background: rgb(var(--tint) / 0.04); border: 1px solid rgb(var(--tint) / 0.08); }
 .ix-3fb132 { margin-top: 1.1rem; }
@@ -73,7 +72,6 @@
 .ix-45f28c { color: var(--text-muted); font-size: .875rem; }
 .ix-470b04 { padding: .4rem .7rem; word-break: break-all; }
 .ix-47aec6 { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid rgb(var(--tint) / .1); }
-.ix-49e6db { padding: .5rem .75rem; opacity: .55; font-size: .8rem; }
 .ix-4b89d6 { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.9rem; }
 .ix-4ba9db { display: grid; gap: 0.5rem; font-size: 0.875rem; list-style: none; padding: 0; }
 .ix-4e70fc { font-size: 1.5rem; font-weight: 700; color: var(--text-secondary); min-height: 2rem; }
@@ -117,19 +115,15 @@
 .ix-78e2f5 { padding: .35rem .6rem; }
 .ix-7a19e8 { padding: .3rem .6rem; opacity: .4; }
 .ix-7bdbd5 { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
-.ix-7da27a { margin-top: 1.25rem; overflow-x: auto; display: none; }
 .ix-7f36cc { padding: .3rem .6rem; flex-shrink: 0; }
 .ix-7f382d { min-width: 140px; }
 .ix-807e51 { width: 100px; }
 .ix-8102c2 { padding: .3rem .6rem; word-break: break-all; }
 .ix-823e2f { display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: 1.25rem; margin-bottom: 2rem; }
-.ix-8561a2 { padding: .45rem .75rem; }
 .ix-86019c { border-color: rgb(var(--tint) / .08); margin: 1.5rem 0; }
 .ix-862bc8 { font-size: 1.1rem; color: rgb(var(--tint) / .7); }
 .ix-8659b3 { font-size: 1.4rem; text-align: center; }
 .ix-878810 { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; margin-bottom: 1.5rem; }
-.ix-8acbdb { color: var(--text-muted); font-size: .85rem; padding: .5rem 0; }
-.ix-8de955 { opacity: .45; font-size: .75rem; }
 .ix-8f3ba3 { display: flex; flex-direction: column; gap: .75rem; }
 .ix-905e3a { font-size: .85rem; color: rgb(var(--tint) / .55); }
 .ix-911b39 { font-size: .82rem; }
@@ -179,7 +173,6 @@
 .ix-c4ccea { text-align: left; padding: .45rem .7rem; border-bottom: 1px solid rgb(var(--tint) / .1); }
 .ix-c509a7 { display: flex; gap: .5rem; margin-bottom: 1.5rem; border-bottom: 1px solid rgb(var(--tint) / .1); padding-bottom: .75rem; }
 .ix-c56d39 { background: rgb(var(--tint) / .03); border-radius: .75rem; padding: 1.5rem; }
-.ix-c5d8c2 { border-bottom: 1px solid var(--border,rgb(var(--tint) / .06)); }
 .ix-c621e7 { font-size: 1.05rem; font-weight: 500; margin-bottom: .35rem; }
 .ix-c6849a { display: flex; gap: .75rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
 .ix-c894af { flex: 1; min-width: 100px; }

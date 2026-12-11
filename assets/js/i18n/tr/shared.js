@@ -938,6 +938,8 @@
     if (match) return `${match[1]} eşleşme`;
     match = key.match(/^Group (\d+)$/);
     if (match) return `Grup ${match[1]}`;
+    match = key.match(/^… (\d+) more characters not shown$/);
+    if (match) return `… ${match[1]} karakter daha gösterilmiyor`;
     match = key.match(/^(\d+) blank line\(s\) removed$/);
     if (match) return `${match[1]} boş satır kaldırıldı`;
     match = key.match(/^(\d+) duplicate\(s\) removed\. (\d+) unique line\(s\) kept\.$/);

@@ -71,6 +71,7 @@
       outputEl.value = binaryToText(val);
       showToast('Decoded from binary!', 'success');
     } catch (e) {
+      outputEl.value = '';
       showToast(e.message, 'error');
     }
   });

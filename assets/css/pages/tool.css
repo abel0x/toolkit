@@ -242,6 +242,17 @@
 /* JSON Minifier: bytes saved, shown after a run. */
 .jmin-savings { font-size: 0.85rem; color: var(--accent); font-family: var(--font-mono); }
 
+/* Hash Generator */
+.hash-status { color: var(--text-muted); font-size: .85rem; padding: .5rem 0; }
+
+/* ASCII Table */
+.ascii-table-wrap { margin-top: 1.25rem; overflow-x: auto; }
+.ascii-reverse { margin-top: .75rem; }
+.ascii-row { border-bottom: 1px solid var(--border,rgb(var(--tint) / .06)); }
+.ascii-cell { padding: .45rem .75rem; }
+.ascii-control { opacity: .45; font-size: .75rem; }
+.ascii-more { padding: .5rem .75rem; opacity: .55; font-size: .8rem; }
+
 /* JSON Formatter */
 .json-options { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin-bottom: 1.1rem; }
 .json-option { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 0.9rem; color: var(--text-secondary); }

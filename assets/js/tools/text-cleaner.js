@@ -1,58 +1,51 @@
-(function () {
+/* Toolkit: assets/js/tools/text-cleaner.js
+   Trims lines, drops blank lines, normalises line endings, collapses spaces
+   and removes invisible control characters. Letters of every script, emoji
+   and tabs are text and stay. */
+(function initTextCleaner() {
   'use strict';
 
-  function initTextCleaner() {
-    var cleanBtn = document.getElementById('tc-clean-btn');
-    var copyBtn  = document.getElementById('tc-copy-btn');
-    var inputEl  = document.getElementById('tc-input');
-    var outputEl = document.getElementById('tc-output');
-    if (!cleanBtn) return;
+  const cleanBtn = document.getElementById('tc-clean-btn');
+  const inputEl = document.getElementById('tc-input');
+  const outputEl = document.getElementById('tc-output');
+  if (!cleanBtn) return;
+  const t = (key) => (window.ToolkitI18n ? window.ToolkitI18n.t(key) : key);
+  const checked = (id) => document.getElementById(id).checked;
 
-    cleanBtn.addEventListener('click', function () {
-      var text = inputEl.value;
-      var stats = [];
+  // Control and format characters (NUL, ESC, zero-width space, BOM, soft hyphen,
+  // bidi marks, lone surrogates), except tab and line breaks, and the zero-width
+  // joiners that emoji sequences and Persian or Indic text need.
+  const INVISIBLE = /(?![\t\n\r‌‍])[\p{Cc}\p{Cf}\p{Cs}]/gu;
 
-      if (document.getElementById('tc-crlf').checked) {
-        text = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-        stats.push('CRLF normalized');
-      }
-
-      if (document.getElementById('tc-trim').checked) {
-        text = text.split('\n').map(function (l) { return l.trim(); }).join('\n');
-        stats.push('lines trimmed');
-      }
-
-      if (document.getElementById('tc-blank').checked) {
-        var before = text.split('\n').length;
-        text = text.split('\n').filter(function (l) { return l.trim() !== ''; }).join('\n');
-        var removed = before - text.split('\n').length;
-        stats.push(removed + ' blank line(s) removed');
-      }
-
-      if (document.getElementById('tc-spaces').checked) {
-        text = text.replace(/[ \t]+/g, ' ');
-        stats.push('extra spaces collapsed');
-      }
-
-      if (document.getElementById('tc-special').checked) {
-        text = text.replace(/[^\x20-\x7E\n]/g, '');
-        stats.push('special chars removed');
-      }
-
-      outputEl.value = text;
-      showToast(stats.length ? stats.join(', ') : 'No options selected');
-    });
-
-    if (copyBtn) {
-      copyBtn.addEventListener('click', function () {
-        copyToClipboard(outputEl.value, 'Cleaned text');
-      });
+  cleanBtn.addEventListener('click', () => {
+    let text = inputEl.value;
+    const stats = [];
+    if (checked('tc-crlf')) {
+      text = text.replace(/\r\n?/g, '\n');
+      stats.push(t('CRLF normalized'));
     }
-  }
+    if (checked('tc-special')) {
+      text = text.replace(INVISIBLE, '');
+      stats.push(t('special chars removed'));
+    }
+    if (checked('tc-trim')) {
+      text = text.split('\n').map((line) => line.trim()).join('\n');
+      stats.push(t('lines trimmed'));
+    }
+    if (checked('tc-blank')) {
+      const lines = text.split('\n');
+      const kept = lines.filter((line) => line.trim() !== '');
+      text = kept.join('\n');
+      stats.push(t(`${lines.length - kept.length} blank line(s) removed`));
+    }
+    if (checked('tc-spaces')) {
+      text = text.replace(/[ \t]+/g, ' ');
+      stats.push(t('extra spaces collapsed'));
+    }
+    outputEl.value = text;
+    showToast(stats.length ? stats.join(', ') : t('No options selected'));
+  });
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initTextCleaner);
-  } else {
-    initTextCleaner();
-  }
-})();
+  const copyBtn = document.getElementById('tc-copy-btn');
+  if (copyBtn) copyBtn.addEventListener('click', () => copyToClipboard(outputEl.value, 'Cleaned text'));
+}());
