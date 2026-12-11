@@ -2,6 +2,25 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.22.3] - 2026-12-11
+
+The first fixes from a tool-by-tool audit: a cURL command that could run more than curl, and random tools that froze the tab.
+
+### Fixed
+
+- **cURL Builder** quoted a single quote wrongly (`'\"'\"'`), so a URL, header or body containing `'` ended the quoting and the rest of the value ran as shell code when the command was pasted into a terminal. Values are now quoted the POSIX way (`'\''`). The body is sent with `--data-raw`, so a body that starts with `@` is sent as text instead of reading a local file, and a header line that is not `Name: value` is refused (curl reads `--header @file` as a file of headers). Its messages are now in Turkish on Turkish pages.
+- **Random Number** froze the tab for a range wider than 4,294,967,296: the shared random helper looped forever. It now draws 53 random bits for wide ranges. A maximum of `0` is no longer read as 100, the default "0 decimal places" is no longer read as 2, decimals are drawn as whole steps (every value in the range is equally likely), a fractional minimum never gives a number below it, and the count stays between 1 and 1000.
+- **Random String** froze the tab when a huge count was typed past the field's limit; the count now stays between 1 and 100. A custom character set keeps emoji and accented letters whole and counts each character once.
+- **Random Color** froze the tab with a huge hue (the same helper); hue, saturation and lightness now stay within 0-360 and 0-100, and a minimum above its maximum is swapped.
+
+### Changed
+
+- Random Number, Random String and Random Color use the current script style (no inline styles, translated button labels).
+
+### Tests
+
+- `tests/audit-regressions.mjs` runs the cURL Builder output through `bash` and checks every argument, and covers the wide, negative and decimal ranges, the count limits and the colour ranges.
+
 ## [1.22.2] - 2026-12-11
 
 The licence file now holds the standard Apache License 2.0 text, so GitHub recognises the licence.
@@ -1152,6 +1171,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.22.3]: https://github.com/abel0x/toolkit/compare/v1.22.2...v1.22.3
 [1.22.2]: https://github.com/abel0x/toolkit/compare/v1.22.1...v1.22.2
 [1.22.1]: https://github.com/abel0x/toolkit/compare/v1.22.0...v1.22.1
 [1.22.0]: https://github.com/abel0x/toolkit/compare/v1.21.3...v1.22.0
