@@ -2,6 +2,22 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.22.8] - 2026-12-12
+
+Docker Run to Compose keeps `$` and `$(pwd)` meaning the same in Compose, and the cURL Converter encodes queries and forms the way curl does.
+
+### Fixed
+
+- **Docker Run to Compose**: a `$` the shell keeps as text (`'p@ss$word'`, `\$x`) is written as `$$`, so Compose no longer replaces it with an environment variable (`p@ss$word` became `p@ss`). A bare `$HOME` still reads the environment, as it does in the shell.
+- **Docker Run to Compose**: `$(pwd)`, `` `pwd` ``, `$PWD` and `${PWD}` at the start of a volume or mount source become `./`; `$(pwd)/html` was read as a named volume and refused by Compose. A note says when other `$(...)` cannot run. The other way, `$$` becomes a literal `$` and `$VAR` stays expandable.
+- **cURL Converter**: `--url-query` values are encoded as curl encodes them (`a=b c` was sent with a raw space and `d=&` split the parameter); `+text` is sent as written. `--data-urlencode '=text'` no longer keeps the `=`, and spaces become `+` as in curl.
+- **cURL Converter**: `-d @file` and `--data-binary @file` send the form Content-Type curl sends, and a note explains that curl strips line breaks from `-d @file`.
+- **cURL Converter**: a JSON body becomes code only when that changes nothing, so numbers such as `12345678901234567890` or `1.0` are sent as typed. fetch code notes that GET and HEAD cannot carry a body.
+
+### Tests
+
+- `tests/audit-regressions.mjs` covers Compose dollars and paths both ways, curl query and form encoding, `-d @file` and JSON bodies. The output was also checked against real curl through a local echo server and against `docker compose config`.
+
 ## [1.22.7] - 2026-12-11
 
 Minifiers and the SQL Formatter keep code working: `#!` lines, spaces beside form controls and PostgreSQL syntax.
@@ -1246,6 +1262,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.22.8]: https://github.com/abel0x/toolkit/compare/v1.22.7...v1.22.8
 [1.22.7]: https://github.com/abel0x/toolkit/compare/v1.22.6...v1.22.7
 [1.22.6]: https://github.com/abel0x/toolkit/compare/v1.22.5...v1.22.6
 [1.22.5]: https://github.com/abel0x/toolkit/compare/v1.22.4...v1.22.5

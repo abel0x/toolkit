@@ -49,17 +49,17 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Web Utilities | 13 | Browser and device info, URL, meta tags, CSP, cURL builder and converter, HTTP headers, sitemap |
 | Media | 25 | Image conversion, redaction, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, screen recording, audio trimming, video to GIF, video frames, webcam, microphone, screen, touch screen and speaker tests |
 
-### Latest release: 1.22.7
+### Latest release: 1.22.8
+
+Docker Run to Compose writes literal `$` as `$$` and `$(pwd)` paths as `./`, so the Compose file means what the command meant. The cURL Converter encodes `--url-query` and `--data-urlencode` like curl, keeps the form Content-Type for `-d @file` and leaves big JSON numbers as typed.
+
+### 1.22.7
 
 The JS Minifier keeps scripts that start with `#!` working, the HTML Minifier keeps the space beside `select`, `textarea` and other inline controls, and the SQL Formatter understands MySQL `#` comments, PostgreSQL `$$` bodies and operators such as `#>` and `@>`.
 
 ### 1.22.6
 
 Text tools keep text in every script: Text Cleaner no longer deletes accented letters, emoji or tabs, and the Slug Generator handles ß, ø, Cyrillic, Greek and non-Latin scripts. Find and Replace inserts plain-text replacements as written, Line Numbers can start at 0, Hash and HMAC accept empty input, and Markdown Preview leaves `my_var_name` and `2 * 3 * 4` alone.
-
-### 1.22.5
-
-The YAML parser behind YAML to JSON and Docker Run to Compose handles empty list entries, empty flow values, tabs inside `|` blocks (Makefile recipes in CI files) and line folding in `>` blocks and quoted strings as the YAML spec describes.
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 
