@@ -595,7 +595,10 @@
     const object = {};
     if (node.attributes?.length) for (const attribute of node.attributes) object[`@${attribute.name}`] = attribute.value;
     const children = [...node.children];
-    const text = [...node.childNodes].filter((child) => child.nodeType === Node.TEXT_NODE).map((child) => child.nodeValue.trim()).filter(Boolean).join(' ');
+    // Text and CDATA sections (<![CDATA[x<y]]>) are both text; CDATA keeps its spaces.
+    const text = [...node.childNodes]
+      .filter((child) => child.nodeType === Node.TEXT_NODE || child.nodeType === Node.CDATA_SECTION_NODE)
+      .map((child) => (child.nodeType === Node.TEXT_NODE ? child.nodeValue.trim() : child.nodeValue)).filter(Boolean).join(' ');
     children.forEach((child) => { const value = xmlNodeToObject(child); if (object[child.nodeName] === undefined) object[child.nodeName] = value; else object[child.nodeName] = Array.isArray(object[child.nodeName]) ? [...object[child.nodeName], value] : [object[child.nodeName], value]; });
     if (text) object['#text'] = text;
     return Object.keys(object).length ? object : '';
@@ -659,7 +662,9 @@
 
   function initDateDuration() {
     render(`<div class="tool-split"><div><label class="form-label" for="durationStart">Start date</label><input id="durationStart" type="date" class="form-control" /></div><div><label class="form-label" for="durationEnd">End date</label><input id="durationEnd" type="date" class="form-control" /></div></div><button class="btn btn-primary ix-dab43f" id="durationRun">Calculate duration</button><div id="durationResult" class="expansion-results ix-dab43f"></div>`, () => {
-      const today = new Date().toISOString().slice(0, 10); $('#durationStart').value = today; $('#durationEnd').value = today;
+      // Today in the visitor's time zone; toISOString() alone gives the UTC date.
+      const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      const today = now.toISOString().slice(0, 10); $('#durationStart').value = today; $('#durationEnd').value = today;
       $('#durationRun').addEventListener('click', () => {
         const start = new Date(`${$('#durationStart').value}T00:00:00Z`), end = new Date(`${$('#durationEnd').value}T00:00:00Z`); if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return toast('Choose both dates.', 'error');
         const days = Math.abs(Math.round((end - start) / 86400000));
@@ -718,12 +723,18 @@
       const encode = (canvas, type, quality) => new Promise((resolve) => canvas.toBlob(resolve, type, quality));
       const kb = (bytes) => `${Math.round(bytes / 1024)} KB`;
 
-      function draw(bitmap, scale) {
+      // JPEG has no transparency: transparent pixels would turn black, so they
+      // are drawn on white, as the other image tools do.
+      function draw(bitmap, scale, opaque) {
         const canvas = document.createElement('canvas');
         canvas.width = Math.max(1, Math.round(bitmap.width * scale));
         canvas.height = Math.max(1, Math.round(bitmap.height * scale));
         const context = canvas.getContext('2d');
         context.imageSmoothingQuality = 'high';
+        if (opaque) {
+          context.fillStyle = '#ffffff';
+          context.fillRect(0, 0, canvas.width, canvas.height);
+        }
         context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
         return canvas;
       }
@@ -734,7 +745,8 @@
       async function compress(file, options) {
         const bitmap = await createImageBitmap(file);
         let scale = Math.min(1, options.maxWidth / bitmap.width, options.maxHeight / bitmap.height);
-        let canvas = draw(bitmap, scale);
+        const opaque = options.type === 'image/jpeg';
+        let canvas = draw(bitmap, scale, opaque);
         const lossy = options.type !== 'image/png';
         let blob = await encode(canvas, options.type, options.quality);
         if (!blob || blob.type !== options.type) throw new Error('This format is not supported by your browser.');
@@ -754,7 +766,7 @@
               break;
             }
             scale *= 0.85;
-            canvas = draw(bitmap, scale);
+            canvas = draw(bitmap, scale, opaque);
             blob = await encode(canvas, options.type, options.quality);
           }
           reached = blob.size <= options.target;
@@ -797,6 +809,7 @@
             const change = Math.round((1 - done.blob.size / file.size) * 100);
             info.textContent = `${done.width}×${done.height} → ${done.newWidth}×${done.newHeight}; ${kb(file.size)} → ${kb(done.blob.size)} (${change >= 0 ? '−' : '+'}${Math.abs(change)}%)`;
             if (done.reached === false) info.textContent += ` ${t('Target size not reached.')}`;
+            if (done.blob.size >= file.size) info.textContent += ` ${t('This is not smaller than the original; keep the original file.')}`;
             const href = URL.createObjectURL(done.blob);
             live.push(href);
             const base = file.name.replace(/\.[^.]+$/, '');
@@ -908,7 +921,8 @@
         try {
           const ratio = (Math.max(luminance($('#contrastForeground').value), luminance($('#contrastBackground').value)) + 0.05) / (Math.min(luminance($('#contrastForeground').value), luminance($('#contrastBackground').value)) + 0.05);
           $('#contrastResult').textContent = t('Contrast ratio: {{ratio}}:1\nNormal text AA: {{normalAa}} • AAA: {{normalAaa}}\nLarge text AA: {{largeAa}} • AAA: {{largeAaa}}', {
-            ratio: ratio.toFixed(2), normalAa: t(ratio >= 4.5 ? 'Pass' : 'Fail'), normalAaa: t(ratio >= 7 ? 'Pass' : 'Fail'),
+            // Rounded down, as WCAG compares the exact ratio: 4.497 shows 4.49, not a passing-looking 4.50.
+            ratio: (Math.floor(ratio * 100) / 100).toFixed(2), normalAa: t(ratio >= 4.5 ? 'Pass' : 'Fail'), normalAaa: t(ratio >= 7 ? 'Pass' : 'Fail'),
             largeAa: t(ratio >= 3 ? 'Pass' : 'Fail'), largeAaa: t(ratio >= 4.5 ? 'Pass' : 'Fail')
           });
         } catch (error) { toast(error.message, 'error'); }

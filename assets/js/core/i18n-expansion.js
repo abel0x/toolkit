@@ -2800,6 +2800,7 @@
       "Compress images": "Görselleri sıkıştır",
       "Original ← → Compressed": "Orijinal ← → Sıkıştırılmış",
       "Target size not reached.": "Hedef boyuta ulaşılamadı.",
+      "This is not smaller than the original; keep the original file.": "Bu, orijinalden küçük değil; orijinal dosyayı kullanın.",
       "{{count}} files selected": "{{count}} dosya seçildi",
       "{{count}} images: {{before}} → {{after}}": "{{count}} görsel: {{before}} → {{after}}",
       "Resize and recompress images locally: several at once, to a target size, with a before and after view.": "Görselleri cihazınızda yeniden boyutlandırıp sıkıştırın: birden çoğunu birden, bir hedef boyuta, önce ve sonra görünümüyle.",

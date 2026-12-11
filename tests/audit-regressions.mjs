@@ -678,8 +678,57 @@ await withFirefox(async (page) => {
   }));
   assert.deepEqual(areaErrors, [false, false, true], `CSS Grid area names: ${areaErrors}`);
 
+  // Data and media tools: CDATA, local "today", JPEG on white, contrast rounding, any CSS colour in the palette.
+  await page.navigate('/tools/xml-to-json.html');
+  const cdata = await page.evaluate(() => {
+    document.getElementById('xmlJsonInput').value = '<a><b><![CDATA[x<y & z]]></b></a>';
+    document.getElementById('xmlJsonRun').click();
+    return JSON.parse(document.getElementById('xmlJsonOutput').value);
+  });
+  assert.deepEqual(cdata, { a: { b: { '#text': 'x<y & z' } } }, `XML to JSON CDATA: ${JSON.stringify(cdata)}`);
+  await page.navigate('/tools/date-duration.html');
+  const today = await page.evaluate(() => {
+    const now = new Date();
+    const local = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    return [document.getElementById('durationStart').value, local];
+  });
+  assert.equal(today[0], today[1], 'Date Duration does not start from the local date.');
+  await page.navigate('/tools/color-contrast.html');
+  const contrast = await page.evaluate(() => {
+    document.getElementById('contrastForeground').value = '#777777';
+    document.getElementById('contrastBackground').value = '#ffffff';
+    document.getElementById('contrastRun').click();
+    return document.getElementById('contrastResult').textContent;
+  });
+  assert(contrast.includes('4.47:1') && /AA: Fail/.test(contrast), `Colour Contrast: ${contrast}`);
+  await page.navigate('/tools/color-blindness.html');
+  const palette = await page.evaluate(() => window.ToolkitColorBlindness.parseColors('teal, hsl(0 100% 50%), #00ff0080 oklch(0.6 0 0) nope'));
+  assert.equal(palette.length, 4, `Colour Blindness palette: ${JSON.stringify(palette)}`);
+  assert.deepEqual(palette.slice(0, 3), [[0, 128, 128], [255, 0, 0], [0, 255, 0]], `Colour Blindness palette: ${JSON.stringify(palette)}`);
+  await page.navigate('/tools/image-compressor.html');
+  const corner = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 8;
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    const files = new DataTransfer();
+    files.items.add(new File([blob], 'clear.png', { type: 'image/png' }));
+    const input = document.getElementById('imageCompressInput');
+    input.files = files.files;
+    input.dispatchEvent(new Event('change'));
+    document.getElementById('imageFormat').value = 'image/jpeg';
+    document.getElementById('imageCompressRun').click();
+    for (let tries = 0; tries < 50 && !document.querySelector('#imageCompressResult a[download]'); tries += 1) await new Promise((resolve) => setTimeout(resolve, 100));
+    const link = document.querySelector('#imageCompressResult a[download]');
+    const image = new Image();
+    await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; image.src = link.href; });
+    const check = document.createElement('canvas').getContext('2d');
+    check.drawImage(image, 0, 0);
+    return [...check.getImageData(0, 0, 1, 1).data.slice(0, 3), document.getElementById('imageCompressResult').textContent.includes('not smaller')];
+  });
+  assert(corner[0] > 240 && corner[1] > 240 && corner[2] > 240 && corner[3] === true, `Image Compressor JPEG of a transparent PNG: ${corner}`);
+
   const errors = page.errors();
   assert.deepEqual(errors, [], `Browser errors: ${JSON.stringify(errors).slice(0, 500)}`);
 });
 
-console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt) and the CSS generators.');
+console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt), the CSS generators and the data and media tools.');

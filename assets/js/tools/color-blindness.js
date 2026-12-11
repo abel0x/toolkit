@@ -106,15 +106,35 @@
     return Number(severity) >= 100 ? TYPES[type].full : TYPES[type].partial;
   }
 
-  // Colours from text: #rgb, #rrggbb, rgb(r, g, b), one per line or separated by commas or spaces.
+  // Colours from text, one per line or separated by commas or spaces: any CSS
+  // colour the browser knows (#rgb, #rrggbbaa, rgb(), hsl(), oklch(), names such
+  // as teal). The browser paints each one on a 1×1 canvas and reads the pixel,
+  // so every format ends as sRGB; transparency is ignored.
+  const TOKEN = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^)]*\)|\b[a-z]{3,20}\b/gi;
+  let probe = null;
+  function toRgb(token) {
+    probe = probe || document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    // An invalid colour leaves fillStyle unchanged, so two different starting values tell.
+    probe.fillStyle = '#010203';
+    probe.fillStyle = token;
+    const first = probe.fillStyle;
+    probe.fillStyle = '#040506';
+    probe.fillStyle = token;
+    if (first !== probe.fillStyle) return null;
+    // sRGB colours come back exactly as #rrggbb or rgba(r, g, b, a).
+    if (/^#[0-9a-f]{6}$/i.test(first)) return [1, 3, 5].map((offset) => parseInt(first.slice(offset, offset + 2), 16));
+    const exact = first.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    if (exact) return exact.slice(1, 4).map(Number);
+    probe.clearRect(0, 0, 1, 1);
+    probe.fillRect(0, 0, 1, 1);
+    const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
+    return [r, g, b];
+  }
   function parseColors(text) {
     const found = [];
-    const pattern = /#([0-9a-f]{6}|[0-9a-f]{3})\b|rgba?\(\s*(\d{1,3})\s*[, ]\s*(\d{1,3})\s*[, ]\s*(\d{1,3})/gi;
-    for (const match of text.matchAll(pattern)) {
-      if (match[1]) {
-        const hex = match[1].length === 3 ? [...match[1]].map((char) => char + char).join('') : match[1];
-        found.push([0, 2, 4].map((offset) => parseInt(hex.slice(offset, offset + 2), 16)));
-      } else found.push([match[2], match[3], match[4]].map((value) => Math.min(255, Number(value))));
+    for (const [token] of text.matchAll(TOKEN)) {
+      const rgb = toRgb(token);
+      if (rgb) found.push(rgb);
     }
     return found;
   }
