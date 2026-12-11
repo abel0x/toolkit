@@ -26,7 +26,12 @@
   let items = [];
   let selected = -1;
 
-  function setCount(count) {
+  // A whole number within the field's range; text or an empty field keeps the last count.
+  function setCount(value) {
+    const countField = field('fxCount');
+    const min = Number(countField.min) || 1;
+    const max = Number(countField.max) || 12;
+    const count = Number.isFinite(value) ? Math.min(max, Math.max(min, Math.round(value))) : items.length;
     while (items.length < count) items.push({ ...ITEM_DEFAULTS });
     items.length = count;
     if (selected >= count) selected = -1;
@@ -102,7 +107,7 @@
       button.style.flex = `${item.grow} ${item.shrink} ${item.basis}`;
       button.style.alignSelf = item.alignSelf;
       button.style.order = String(item.order);
-      button.addEventListener('click', () => { selected = selected === index ? -1 : index; fillItem(); render(); });
+      button.addEventListener('click', () => { if (index >= items.length) return; selected = selected === index ? -1 : index; fillItem(); render(); });
       return button;
     }));
     const parts = [containerCss()];
@@ -130,7 +135,13 @@
   for (const [, id] of CONTAINER) field(id).addEventListener('change', render);
   field('fxGap').addEventListener('input', render);
   field('fxVaried').addEventListener('change', render);
-  field('fxCount').addEventListener('input', () => { setCount(Number(field('fxCount').value)); fillItem(); render(); });
+  field('fxCount').addEventListener('input', () => {
+    const raw = field('fxCount').value.trim();
+    setCount(raw === '' ? NaN : Number(raw));
+    fillItem();
+    render();
+  });
+  field('fxCount').addEventListener('change', () => { field('fxCount').value = String(items.length); });
 
   const itemFields = [['fxGrow', 'grow', Number], ['fxShrink', 'shrink', Number], ['fxBasis', 'basis', (value) => value.trim() || 'auto'], ['fxSelf', 'alignSelf', String], ['fxOrder', 'order', Number]];
   for (const [id, key, cast] of itemFields) {

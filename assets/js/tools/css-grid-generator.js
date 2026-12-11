@@ -26,7 +26,11 @@
     if (rows.some((row) => row.length !== width)) throw new AreaError('Every row of areas needs the same number of cells.');
     for (const row of rows) {
       for (const cell of row) {
-        if (!/^(?:\.+|[A-Za-z_-][A-Za-z0-9_-]*)$/.test(cell)) throw new AreaError(`“${cell}” is not a valid area name.`);
+        // A name is also written as grid-area: name and .name, so it must be a CSS
+        // identifier that is not a number (-1) or a keyword grid-area already uses.
+        if (!/^(?:\.+|-?[A-Za-z_][A-Za-z0-9_-]*|--[A-Za-z0-9_-]+)$/.test(cell) || RESERVED_AREAS.has(cell.toLowerCase())) {
+          throw new AreaError(`“${cell}” is not a valid area name.`);
+        }
       }
     }
     // Each named area must fill exactly its bounding rectangle.
@@ -42,6 +46,8 @@
     }
     return { rows, names };
   }
+
+  const RESERVED_AREAS = new Set(['auto', 'span', 'inherit', 'initial', 'unset', 'revert', 'revert-layer', 'default']);
 
   function containerLines(state) {
     const lines = ['  display: grid;', `  grid-template-columns: ${state.columns};`];

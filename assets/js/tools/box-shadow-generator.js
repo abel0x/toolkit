@@ -52,14 +52,21 @@
       button.className = `btn btn--ghost btn--sm bs-layer${index === active ? ' bs-layer--active' : ''}`;
       button.setAttribute('aria-pressed', String(index === active));
       button.textContent = `${t('Layer')} ${index + 1}`;
-      button.addEventListener('click', () => { active = index; fillControls(); render(); });
+      // A button from before a layer was removed may point past the end.
+      button.addEventListener('click', () => { if (index >= layers.length) return; active = index; fillControls(); render(); });
       return button;
     }));
     field('bsRemove').disabled = layers.length < 2;
   }
 
+  // The selected layer, kept inside the list whatever removed layers before it.
+  function current() {
+    active = Math.min(Math.max(0, active), layers.length - 1);
+    return layers[active];
+  }
+
   function fillControls() {
-    const item = layers[active];
+    const item = current();
     for (const [key, id] of SLIDERS) field(id).value = String(item[key]);
     field('bsColor').value = item.color;
     field('bsInset').checked = item.inset;
@@ -75,7 +82,7 @@
   }
 
   function render() {
-    const item = layers[active];
+    const item = current();
     for (const [key, id, unit] of SLIDERS) field(`${id}Val`).textContent = `${item[key]}${unit}`;
     const text = textMode();
     field('bsSpreadRow').hidden = text;
@@ -101,13 +108,14 @@
   }
 
   for (const [key, id] of SLIDERS) {
-    field(id).addEventListener('input', () => { layers[active][key] = Number(field(id).value); render(); });
+    field(id).addEventListener('input', () => { current()[key] = Number(field(id).value); render(); });
   }
-  field('bsColor').addEventListener('input', () => { layers[active].color = field('bsColor').value; render(); });
-  field('bsInset').addEventListener('change', () => { layers[active].inset = field('bsInset').checked; render(); });
+  field('bsColor').addEventListener('input', () => { current().color = field('bsColor').value; render(); });
+  field('bsInset').addEventListener('change', () => { current().inset = field('bsInset').checked; render(); });
   ['bsRadius', 'bsBox', 'bsBg'].forEach((id) => field(id).addEventListener('input', render));
   field('bsAdd').addEventListener('click', () => {
-    layers.push({ ...layers[active], y: layers[active].y * 2 || 4, blur: layers[active].blur * 2 || 8 });
+    const item = current();
+    layers.push({ ...item, y: item.y * 2 || 4, blur: item.blur * 2 || 8 });
     active = layers.length - 1;
     fillControls();
     render();

@@ -649,8 +649,37 @@ await withFirefox(async (page) => {
   });
   assert.deepEqual(robots, ['User-agent: *\nDisallow:', false], `Robots.txt Generator: ${JSON.stringify(robots)}`);
 
+  // CSS generators: a button from before a removal does nothing instead of throwing; area names that break grid-area are refused.
+  await page.navigate('/tools/box-shadow-generator.html');
+  await page.evaluate(() => {
+    document.querySelector('[data-bs-preset="layered"]').click();
+    const stale = [...document.querySelectorAll('#bsLayers button')].pop();
+    document.getElementById('bsRemove').click();
+    stale.click();
+    document.getElementById('bsX').value = '5';
+    document.getElementById('bsX').dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.navigate('/tools/flexbox-playground.html');
+  await page.evaluate(() => {
+    const stale = [...document.querySelectorAll('#fxBox button')].pop();
+    const count = document.getElementById('fxCount');
+    count.value = '2';
+    count.dispatchEvent(new Event('input', { bubbles: true }));
+    stale.click();
+    document.getElementById('fxGrow').value = '2';
+    document.getElementById('fxGrow').dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.navigate('/tools/css-grid-generator.html');
+  const areaErrors = await page.evaluate(() => ['"-1 a"', '"auto a"', '"NaN a"'].map((value) => {
+    const areas = document.getElementById('grAreas');
+    areas.value = value;
+    areas.dispatchEvent(new Event('input', { bubbles: true }));
+    return document.getElementById('grError').hidden;
+  }));
+  assert.deepEqual(areaErrors, [false, false, true], `CSS Grid area names: ${areaErrors}`);
+
   const errors = page.errors();
   assert.deepEqual(errors, [], `Browser errors: ${JSON.stringify(errors).slice(0, 500)}`);
 });
 
-console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt).');
+console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt) and the CSS generators.');
