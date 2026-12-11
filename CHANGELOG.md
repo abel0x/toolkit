@@ -2,6 +2,22 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.22.5] - 2026-12-11
+
+The YAML parser behind YAML to JSON and Docker Run to Compose reads more real-world files correctly.
+
+### Fixed
+
+- **YAML to JSON, Docker Run to Compose**: an empty list entry (`-` or `- # note`) followed by another item was dropped and the next item was nested inside it; it is now `null`.
+- An empty value in a flow mapping such as `{b: , c: 1}` is `null` instead of an empty string.
+- A tab after the indentation inside a `|` or `>` block, as in a Makefile recipe in a CI file, is kept as text instead of being refused.
+- Folded `>` blocks keep the line breaks around more-indented lines, and literal `|` blocks keep the spaces on whitespace-only lines.
+- Quoted strings over several lines fold as the YAML spec describes: a string holding only a line break is a space, empty lines become line breaks, and a one-line string keeps its own trailing spaces.
+
+### Tests
+
+- `tests/conversion-regressions.mjs` covers empty list entries, empty flow values, tabs and blank lines in block scalars and quoted-string folding. Against the YAML test suite, 275 of 373 cases now give the expected result, up from 254.
+
 ## [1.22.4] - 2026-12-11
 
 JSON tools keep JSON as it was written: big numbers, number spelling and key order no longer change.
@@ -1193,6 +1209,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.22.5]: https://github.com/abel0x/toolkit/compare/v1.22.4...v1.22.5
 [1.22.4]: https://github.com/abel0x/toolkit/compare/v1.22.3...v1.22.4
 [1.22.3]: https://github.com/abel0x/toolkit/compare/v1.22.2...v1.22.3
 [1.22.2]: https://github.com/abel0x/toolkit/compare/v1.22.1...v1.22.2
