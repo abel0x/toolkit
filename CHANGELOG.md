@@ -2,6 +2,22 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.22.11] - 2026-12-12
+
+Data and image tools handle CDATA, local dates, transparent images and every CSS colour format.
+
+### Fixed
+
+- **XML to JSON** keeps CDATA sections: `<a><![CDATA[x<y]]></a>` gave an empty string.
+- **Date Duration** starts from today's local date; it used the UTC date, which is still yesterday just after midnight east of Greenwich.
+- **Image Compressor** draws on white before saving a JPEG, so transparent areas no longer turn black, and it says when a result is not smaller than the original file.
+- **Colour Contrast** rounds the ratio down, as WCAG compares the exact value: 4.497 showed "4.50:1" beside "AA: Fail".
+- **Colour Blindness Simulator** reads any CSS colour in the palette field (`hsl()`, `oklch()`, `#rrggbbaa`, names such as `teal`); these were skipped without a word.
+
+### Tests
+
+- `tests/audit-regressions.mjs` covers CDATA, the local start date, a transparent PNG saved as JPEG, contrast rounding and the colour formats.
+
 ## [1.22.10] - 2026-12-12
 
 The CSS generators keep working after layers or items are removed, and the grid generator refuses area names that break the CSS.
@@ -1299,6 +1315,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.22.11]: https://github.com/abel0x/toolkit/compare/v1.22.10...v1.22.11
 [1.22.10]: https://github.com/abel0x/toolkit/compare/v1.22.9...v1.22.10
 [1.22.9]: https://github.com/abel0x/toolkit/compare/v1.22.8...v1.22.9
 [1.22.8]: https://github.com/abel0x/toolkit/compare/v1.22.7...v1.22.8
