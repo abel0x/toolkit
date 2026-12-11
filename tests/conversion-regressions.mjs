@@ -81,6 +81,13 @@ for (let repetition = 0; repetition < 3; repetition += 1) {
   assert.deepEqual(JSON.parse(yaml('a: |\n  prose\n  two').output), { a: 'prose\ntwo\n' });
   assert.deepEqual(JSON.parse(yaml('a: 1\n---\nb: 2').output), [{ a: 1 }, { b: 2 }]);
   assert.deepEqual(JSON.parse(yaml('a: [one, two]').output), { a: ['one', 'two'] });
+  // December 2026 audit: empty "-" entries, empty flow values, tabs and blank lines in block scalars, quoted folding.
+  assert.deepEqual(JSON.parse(yaml('a:\n  -\n  - x\n  - # note\n  -').output), { a: [null, 'x', null, null] });
+  assert.deepEqual(JSON.parse(yaml('m: {b: , c: 1}').output), { m: { b: null, c: 1 } });
+  assert.deepEqual(JSON.parse(yaml('build: |\n  all:\n  \tgcc x.c\n').output), { build: 'all:\n\tgcc x.c\n' });
+  assert.deepEqual(JSON.parse(yaml('f: >\n  a\n  b\n\n    code\n  c\n').output), { f: 'a b\n\n  code\nc\n' });
+  assert.deepEqual(JSON.parse(yaml('l: |\n  a\n     \n  b\n').output), { l: 'a\n   \nb\n' });
+  assert.deepEqual(JSON.parse(yaml("a: '\n  '\nb: \"\n\n  \"\nc: \"one\\\n   two\"\nd: \"tab \t\"").output), { a: ' ', b: '\n', c: 'onetwo', d: 'tab \t' });
   for (const input of ['a: 1\na: 2', 'a: 9007199254740993', 'a: 1\n  b: 2', 'a: *missing', 'a: [1, 2', '? complex\n: key', 'a:\n\tb: 1']) {
     const result = yaml(input);
     assert.equal(result.output, '', input);

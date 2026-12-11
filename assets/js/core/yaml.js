@@ -116,6 +116,38 @@
       return out;
     }
 
+    // A quoted string over several lines (YAML 1.2, 7.3): spaces around each break go,
+    // one break becomes a space and each empty line a break. The first and last lines
+    // are content even when empty, so '<break>' is " ". In double quotes "\" before
+    // the break joins the lines, and an escaped space or tab at a line end stays.
+    function quotedFold(lineTexts, double, no) {
+      if (lineTexts.length === 1) return double ? doubleQuoted(lineTexts[0], no) : lineTexts[0].replace(/''/g, "'");
+      const trimEnd = (text) => {
+        let out = text;
+        while (/[ \t]$/.test(out)) {
+          const escapes = double ? out.slice(0, -1).match(/\\*$/)[0].length : 0;
+          if (escapes % 2) break;
+          out = out.slice(0, -1);
+        }
+        return out;
+      };
+      const last = lineTexts.length - 1;
+      let out = trimEnd(lineTexts[0]);
+      let empty = 0;
+      for (let index = 1; index <= last; index += 1) {
+        const text = index === last ? lineTexts[index].replace(/^[ \t]+/, '') : trimEnd(lineTexts[index].replace(/^[ \t]+/, ''));
+        if (index < last && !text) { empty += 1; continue; }
+        const escapedBreak = double && /\\+$/.test(out) && out.match(/\\+$/)[0].length % 2 === 1;
+        if (escapedBreak) out = out.slice(0, -1) + '\n'.repeat(empty);
+        else out += empty ? '\n'.repeat(empty) : ' ';
+        out += text;
+        empty = 0;
+      }
+      if (!double) return out.replace(/''/g, "'");
+      // Breaks made here are real; keep them out of escape decoding.
+      return out.split('\n').map((part) => doubleQuoted(part, no)).join('\n');
+    }
+
     /* Flow collections and scalars within them. */
     function parseFlow(source, no, anchors) {
       let index = 0;
@@ -170,7 +202,10 @@
         } else {
           const start = index;
           result = plain(inMap);
-          if (tag === '!!str' && typeof result !== 'string') result = source.slice(start, index).trim();
+          const written = source.slice(start, index).trim();
+          // "{b: , c: 1}": an empty value is null, as in block mappings.
+          if (!written) result = tag === '!!str' ? '' : null;
+          else if (tag === '!!str' && typeof result !== 'string') result = written;
         }
         if (anchor) anchors.set(anchor, result);
         return result;
@@ -281,18 +316,7 @@
           }
           const end = closed(joined);
           if (stripComment(joined.slice(end + 1)).trim()) fail('Unexpected text after a quoted string.', no);
-          const lineParts = joined.slice(1, end).split('\n').map((part, index, all) => (
-            index === 0 ? part.trimEnd() : index === all.length - 1 ? part.trimStart() : part.trim()));
-          if (quote === '"') {
-            // Keep escaped line breaks for doubleQuoted; fold the rest.
-            const folded = lineParts.reduce((out, part, index) => {
-              if (!index) return part;
-              if (out.endsWith('\\') && !out.endsWith('\\\\')) return out.slice(0, -1) + part;
-              return out + (part ? (out.endsWith('\n') ? '' : ' ') + part : '\n');
-            }, '');
-            return doubleQuoted(folded, no);
-          }
-          return fold(lineParts).replace(/''/g, "'");
+          return quotedFold(joined.slice(1, end).split('\n'), quote === '"', no);
         }
         const parts = [text];
         for (;;) {
@@ -313,33 +337,50 @@
         const literal = match[1] === '|';
         const chomp = match[2] || match[4];
         let contentIndent = match[3] ? parentIndent + Number(match[3]) : null;
-        const body = [];
+        // Only spaces indent a block scalar; a tab after them is part of the text.
+        const spaces = (text) => text.match(/^ */)[0].length;
+        const lineTexts = [];
         while (pos < lines.length) {
           const text = lines[pos].text;
-          if (!text.trim()) { body.push(''); pos += 1; continue; }
-          const indent = indentOf(text, lines[pos].no);
+          if (!text.trim()) { lineTexts.push(text); pos += 1; continue; }
+          const indent = spaces(text);
           if (contentIndent === null) {
             if (indent <= parentIndent) break;
             contentIndent = indent;
           }
           if (indent < contentIndent) break;
-          body.push(text.slice(contentIndent));
+          lineTexts.push(text);
           pos += 1;
         }
+        // A whitespace-only line keeps the spaces past the content indentation.
+        const body = lineTexts.map((text) => (contentIndent !== null && text.length > contentIndent ? text.slice(contentIndent) : text.trim() ? text : ''));
         let trailing = 0;
         while (body.length && body[body.length - 1] === '') { body.pop(); trailing += 1; }
         let content;
         if (literal) content = body.join('\n');
         else {
+          // Folding (YAML 1.2, 8.1.3): a break between two ordinary lines becomes a
+          // space; empty lines become breaks; lines that start with a space or tab
+          // ("more indented") keep the breaks around them.
           content = '';
-          body.forEach((line, index) => {
-            const previous = body[index - 1];
-            const indented = /^\s/.test(line);
-            if (index === 0) content = line;
-            else if (line === '') content += '\n';
-            else if (previous === '' || indented || /^\s/.test(previous)) content += (content.endsWith('\n') && previous === '' ? '' : '\n') + line;
-            else content += ' ' + line;
-          });
+          let empty = 0;
+          let started = false;
+          let moreIndented = false;
+          for (const line of body) {
+            if (line === '') { empty += 1; continue; }
+            if (/^[ \t]/.test(line)) {
+              moreIndented = true;
+              content += '\n'.repeat(started ? 1 + empty : empty);
+            } else if (moreIndented) {
+              moreIndented = false;
+              content += '\n'.repeat(empty + 1);
+            } else if (empty === 0) {
+              if (started) content += ' ';
+            } else content += '\n'.repeat(empty);
+            content += line;
+            started = true;
+            empty = 0;
+          }
         }
         if (!body.length) return chomp === '+' ? '\n'.repeat(trailing) : '';
         if (chomp === '-') return content;
@@ -424,7 +465,10 @@
           const value = stripComment(rest).trim();
           if (!value) {
             pos += 1;
-            out.push(valueAfter('', indent, line.no, depth));
+            // "-" alone (or "- # note") before the next "- " item is an empty entry.
+            const next = peek();
+            const sibling = next && indentOf(next.text, next.no) === indent && /^-(\s|$)/.test(next.text.slice(indent));
+            out.push(sibling ? null : valueAfter('', indent, line.no, depth));
             continue;
           }
           // "- key: value" and "- - item" open a block at the column after "- ".
