@@ -49,17 +49,17 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Web Utilities | 13 | Browser and device info, URL, meta tags, CSP, cURL builder and converter, HTTP headers, sitemap |
 | Media | 25 | Image conversion, redaction, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, screen recording, audio trimming, video to GIF, video frames, webcam, microphone, screen, touch screen and speaker tests |
 
-### Latest release: 1.22.9
+### Latest release: 1.22.10
+
+The Box Shadow Generator and Flexbox Playground no longer stop updating after a layer or item is removed, and the CSS Grid Generator refuses area names such as `-1` and `auto` that `grid-area` would read as something else.
+
+### 1.22.9
 
 CSS Specificity follows the Selectors Level 4 rules (`:is`, `:not`, `:where`, `:has`, attribute values, one line per selector), Unix Permissions accepts setuid, setgid and sticky modes, Cron Assistant follows Vixie cron for `*/2` day fields, and the Query String Parser, URL Builder and Robots.txt Generator handle full URLs, fragments and empty groups correctly.
 
 ### 1.22.8
 
 Docker Run to Compose writes literal `$` as `$$` and `$(pwd)` paths as `./`, so the Compose file means what the command meant. The cURL Converter encodes `--url-query` and `--data-urlencode` like curl, keeps the form Content-Type for `-d @file` and leaves big JSON numbers as typed.
-
-### 1.22.7
-
-The JS Minifier keeps scripts that start with `#!` working, the HTML Minifier keeps the space beside `select`, `textarea` and other inline controls, and the SQL Formatter understands MySQL `#` comments, PostgreSQL `$$` bodies and operators such as `#>` and `@>`.
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 

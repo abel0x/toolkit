@@ -2,6 +2,20 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.22.10] - 2026-12-12
+
+The CSS generators keep working after layers or items are removed, and the grid generator refuses area names that break the CSS.
+
+### Fixed
+
+- **Box Shadow Generator**: after a layer was removed, a layer button could point past the end of the list, and the next change threw an error and stopped the preview. The selected layer now always stays inside the list.
+- **Flexbox Playground**: the same after the number of items dropped; the count is also kept to a whole number within its range.
+- **CSS Grid Generator**: area names that break the generated CSS are refused: `-1` (which `grid-area` reads as a line number), `auto`, `span` and the CSS-wide keywords.
+
+### Tests
+
+- `tests/audit-regressions.mjs` removes layers and items under a selected button and checks that the page logs no error, and checks the area names the grid generator accepts.
+
 ## [1.22.9] - 2026-12-12
 
 Developer tools give exact answers: CSS specificity per selector, four-digit permission modes, Vixie cron day rules and URL tools that keep queries and fragments.
@@ -1285,6 +1299,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.22.10]: https://github.com/abel0x/toolkit/compare/v1.22.9...v1.22.10
 [1.22.9]: https://github.com/abel0x/toolkit/compare/v1.22.8...v1.22.9
 [1.22.8]: https://github.com/abel0x/toolkit/compare/v1.22.7...v1.22.8
 [1.22.7]: https://github.com/abel0x/toolkit/compare/v1.22.6...v1.22.7
