@@ -28,10 +28,12 @@
      strings (with '' and "" escapes), quoted names and comments survive. */
   function tokenize(sql) {
     const tokens = [];
-    const re = /(--[^\n]*|\/\*[\s\S]*?\*\/)|('(?:[^']|'')*'?|"(?:[^"]|"")*"?|`(?:[^`]|``)*`?|\[[^\]]*\]?)|(\d+(?:\.\d+)?(?:e[+-]?\d+)?|\.\d+)|([\p{L}_@$][\p{L}\p{N}_$]*)|(::|<=|>=|<>|!=|\|\||->>|->|[(),;.*=<>!+\-/%^&|~?:])|(\S)/giu;
+    // "# note" is a MySQL comment (PostgreSQL's #> and #- operators are not), and
+    // $$ ... $$ or $body$ ... $body$ is a PostgreSQL string, often a function body.
+    const re = /(--[^\n]*|\/\*[\s\S]*?\*\/|(?<!\S)#(?![>-])[^\n]*)|(\$([A-Za-z_][\w]*)?\$[\s\S]*?\$\3\$|'(?:[^']|'')*'?|"(?:[^"]|"")*"?|`(?:[^`]|``)*`?|\[[^\]]*\]?)|(\d+(?:\.\d+)?(?:e[+-]?\d+)?|\.\d+)|((?!@[>@])[\p{L}_@$][\p{L}\p{N}_$]*)|(#>>|#>|#-|@>|<@|@@|\?\||\?&|::|<=|>=|<>|!=|\|\||->>|->|[(),;.*=<>!+\-/%^&|~?:])|(\S)/giu;
     let match;
     while ((match = re.exec(sql)) !== null) {
-      const [text, comment, string, number, word, symbol] = match;
+      const [text, comment, string, , number, word, symbol] = match;
       if (comment) tokens.push({ type: 'comment', text });
       else if (string) tokens.push({ type: 'string', text });
       else if (number) tokens.push({ type: 'number', text });

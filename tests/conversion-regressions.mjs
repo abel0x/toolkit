@@ -70,6 +70,13 @@ for (let repetition = 0; repetition < 3; repetition += 1) {
     '<!DOCTYPE html><html><body><p>a <b>b</b> c</p><pre> x  y </pre></body></html>');
   assert.equal(htmlText(pre).output, pre);
   assert.equal(htmlText(raw).output, raw);
+  // December 2026 audit: a #! line ends its line; inline boxes keep the space beside them; SQL comments and operators.
+  assert.equal(js('#!/usr/bin/env node\nconsole.log(1);').output, '#!/usr/bin/env node\nconsole.log(1);');
+  assert.equal(htmlText('<label>Name <select><option>a</option> <option>b</option></select> <textarea>x</textarea></label>').output,
+    '<label>Name <select><option>a</option><option>b</option></select> <textarea>x</textarea></label>');
+  const sql = tool('sql-formatter', 'sql');
+  const pg = sql("select data #> '{a}', tags @> x from t where y = 1 # note\n; create function f() returns int as $$ select  1 from   t $$ language sql").output;
+  assert(pg.includes("data #> '{a}'") && pg.includes('tags @> x') && pg.includes('# note\n') && pg.includes('$$ select  1 from   t $$'), pg);
   const yaml = tool('yaml-to-json', 'y2j');
   assert.deepEqual(JSON.parse(yaml('name: it\'s simple # comment').output), { name: "it's simple" });
   assert.deepEqual(JSON.parse(yaml('{"a": 1}').output), { a: 1 });

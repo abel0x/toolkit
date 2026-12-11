@@ -133,11 +133,14 @@
         if (token.keep || token.text.startsWith('/*!')) {
           out += (out ? '\n' : '') + token.text;
           gap = '\n';
-          previous = { type: 'punct', text: ';' };
+          // A "#!" line runs to the end of its line, so the code after it starts a new one.
+          previous = { type: 'punct', text: ';', lineEnds: !token.text.startsWith('/*') };
         } else gap += token.text.startsWith('//') || LINE_BREAK.test(token.text) ? '\n' : ' ';
         continue;
       }
-      if (previous && gap) {
+      if (previous && previous.lineEnds) {
+        out += '\n';
+      } else if (previous && gap) {
         const a = previous.text[previous.text.length - 1];
         const b = token.text[0];
         const endsStatement = wordy(a) || /[)\]}"'`]/.test(a) || previous.type === 'regex' || previous.text === '++' || previous.text === '--';

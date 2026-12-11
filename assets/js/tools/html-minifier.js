@@ -10,11 +10,13 @@
   const savingsEl = document.getElementById('hmin-savings');
   if (!inputEl) return;
 
-  // Whitespace next to these tags never shows on the page, so it can go.
+  // Whitespace next to these tags never shows on the page, so it can go. Inline
+  // boxes (select, textarea, iframe, video, audio, canvas, picture, map, img,
+  // input, button) sit in a line of text, so the space beside them shows.
   const BLOCK = new Set(('html head body title meta link base style script noscript template div p ul ol li dl dt dd ' +
     'table thead tbody tfoot tr td th caption colgroup col section article aside nav header footer main h1 h2 h3 h4 h5 h6 ' +
-    'blockquote form fieldset legend figure figcaption hr option optgroup select details summary dialog address ' +
-    'pre textarea iframe video audio source track picture canvas map area menu').split(' '));
+    'blockquote form fieldset legend figure figcaption hr option optgroup details summary dialog address ' +
+    'pre source track area menu').split(' '));
   const RAW = /^(pre|textarea|script|style|xmp|iframe|noembed|noframes|plaintext)$/i;
 
   function compactHtml(source, removeComments, collapse, collapseText) {

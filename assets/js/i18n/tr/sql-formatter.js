@@ -8,6 +8,8 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Please enter SQL.": "Lütfen SQL girin.",
     "SQL formatted!": "SQL biçimlendirildi!",
     "Token": "Belirteç",
-    "Condition": "Koşul"
+    "Condition": "Koşul",
+    "SQL string": "SQL dizesi",
+    "PostgreSQL": "PostgreSQL"
   }))
 });
