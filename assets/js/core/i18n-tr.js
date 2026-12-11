@@ -343,6 +343,7 @@
     'Keys sorted!': 'Anahtarlar sıralandı!',
     'Line numbers added': 'Satır numaraları eklendi',
     'Line numbers removed': 'Satır numaraları kaldırıldı',
+    '✓ Objects are identical.': '✓ İki JSON değeri aynı.',
     'Min must be ≤ Max': 'Minimum değer maksimum değerden büyük olamaz',
     'No QR code to copy': 'Kopyalanacak QR kodu yok',
     'No QR code to download': 'İndirilecek QR kodu yok',

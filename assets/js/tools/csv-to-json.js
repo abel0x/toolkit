@@ -1,4 +1,9 @@
+/* Toolkit: assets/js/tools/csv-to-json.js
+   CSV rows as a JSON array of objects keyed by the header row. Blank lines
+   are skipped, and columns keep their order even when a header is a number
+   such as 2024 (core/json-exact.js writes the objects). */
 (function initCsvToJson() {
+  'use strict';
   const inputEl = document.getElementById('csv2j-input');
   const outputEl = document.getElementById('csv2j-output');
   const convertBtn = document.getElementById('csv2j-btn');
@@ -33,8 +38,12 @@
       } else {
         if (c === '"') { inQuotes = true; }
         else if (c === delimiter) { row.push(field); field = ''; }
-        else if (c === '\r' && next === '\n') { row.push(field); rows.push(row); row = []; field = ''; i++; }
-        else if (c === '\n' || c === '\r') { row.push(field); rows.push(row); row = []; field = ''; }
+        else if (c === '\n' || c === '\r') {
+          if (c === '\r' && next === '\n') i++;
+          row.push(field);
+          if (row.some((f) => f !== '')) rows.push(row);
+          row = []; field = '';
+        }
         else { field += c; }
       }
     }
@@ -52,13 +61,15 @@
       const rows = parseCsv(raw, delimiter);
       if (rows.length < 2) { showToast('CSV needs at least a header and one data row.', 'error'); return; }
       const headers = rows[0];
-      const result = rows.slice(1).map(row => {
-        const obj = Object.create(null);
-        headers.forEach((h, i) => { obj[h] = row[i] !== undefined ? row[i] : ''; });
-        return obj;
-      });
+      const result = {
+        type: 'array',
+        items: rows.slice(1).map((row) => ({
+          type: 'object',
+          entries: window.ToolkitJsonExact.lastWins(headers.map((h, i) => [h, { type: 'string', value: row[i] !== undefined ? row[i] : '' }]))
+        }))
+      };
       const indent = parseInt(indentSel ? indentSel.value : '2', 10);
-      outputEl.value = JSON.stringify(result, null, indent);
+      outputEl.value = window.ToolkitJsonExact.stringify(result, Number.isNaN(indent) ? 2 : indent);
       showToast('Converted to JSON!', 'success');
     } catch (e) {
       showToast('Error: ' + e.message, 'error');

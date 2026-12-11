@@ -14,7 +14,7 @@ function tool(slug, prefix, unchecked = []) {
   const context = { document, TextEncoder, showToast: (...args) => notices.push(args), copyToClipboard() {}, formatBytes: String };
   context.window = context;
   // A tool page loads its shared engines first, as the page's script tags do.
-  const scripts = { 'yaml-to-json': ['core/yaml.js'] }[slug] || [];
+  const scripts = { 'yaml-to-json': ['core/yaml.js'], 'json-to-yaml': ['core/json-exact.js'], 'json-to-csv': ['core/json-exact.js'] }[slug] || [];
   for (const script of [...scripts, `tools/${slug}.js`]) {
     runInNewContext(readFileSync(new URL('../assets/js/' + script, import.meta.url), 'utf8'), context);
   }

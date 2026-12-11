@@ -1,19 +1,23 @@
+/* Toolkit: assets/js/tools/json-to-csv.js
+   An array of JSON objects as CSV: one column per key, in the order the keys
+   first appear. Numbers keep their digits; nested values are written as JSON. */
 (function initJsonToCsv() {
   'use strict';
+
   const inputEl = document.getElementById('j2csv-input');
   const outputEl = document.getElementById('j2csv-output');
-  const convertBtn = document.getElementById('j2csv-btn');
-  const copyBtn = document.getElementById('j2csv-copy');
-  const downloadBtn = document.getElementById('j2csv-download');
   if (!inputEl) return;
 
-  function escCsv(val) {
-    const s = (val === null || val === undefined) ? '' :
-      (typeof val === 'object' ? JSON.stringify(val) : String(val));
-    if (s.includes(',') || s.includes('"') || s.includes('\n') || s.includes('\r')) {
-      return '"' + s.replace(/"/g, '""') + '"';
-    }
-    return s;
+  function cellText(node) {
+    if (!node || node.type === 'null') return '';
+    if (node.type === 'string') return node.value;
+    if (node.type === 'number') return node.raw;
+    if (node.type === 'boolean') return String(node.value);
+    return window.ToolkitJsonExact.stringify(node);
+  }
+
+  function escCsv(text) {
+    return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
   }
 
   function convert() {
@@ -21,37 +25,31 @@
     const raw = inputEl.value.trim();
     if (!raw) { showToast('Please enter JSON.', 'error'); return; }
     let parsed;
-    try { parsed = JSON.parse(raw); } catch (e) { showToast('Invalid JSON: ' + e.message, 'error'); return; }
-    if (!Array.isArray(parsed) || parsed.some((row) => !row || typeof row !== 'object' || Array.isArray(row))) {
+    try { parsed = window.ToolkitJsonExact.parse(raw); } catch (e) { showToast('Invalid JSON: ' + e.message, 'error'); return; }
+    if (parsed.type !== 'array' || parsed.items.some((row) => row.type !== 'object')) {
       showToast('JSON must be an array of objects.', 'error');
       return;
     }
-    if (parsed.length === 0) { showToast('Array is empty.', 'error'); return; }
+    if (parsed.items.length === 0) { showToast('Array is empty.', 'error'); return; }
 
-    const headersSet = new Set();
-    parsed.forEach(row => { if (typeof row === 'object' && row !== null) Object.keys(row).forEach(k => headersSet.add(k)); });
-    const headers = Array.from(headersSet);
-
-    const rows = [headers.map(escCsv).join(',')];
-    parsed.forEach(row => {
-      rows.push(headers.map(h => escCsv(row[h])).join(','));
-    });
-
-    outputEl.value = rows.join('\n');
+    const rows = parsed.items.map((row) => new Map(window.ToolkitJsonExact.lastWins(row.entries)));
+    const headers = [...new Set(rows.flatMap((row) => [...row.keys()]))];
+    outputEl.value = [headers.map(escCsv).join(','), ...rows.map((row) => headers.map((key) => escCsv(cellText(row.get(key)))).join(','))].join('\n');
     showToast('Converted to CSV!', 'success');
   }
 
-  convertBtn.addEventListener('click', convert);
-  copyBtn.addEventListener('click', () => {
+  document.getElementById('j2csv-btn').addEventListener('click', convert);
+  document.getElementById('j2csv-copy').addEventListener('click', () => {
     if (outputEl.value) copyToClipboard(outputEl.value, 'CSV');
     else showToast('Nothing to copy.', 'error');
   });
-  downloadBtn.addEventListener('click', () => {
+  document.getElementById('j2csv-download').addEventListener('click', () => {
     if (!outputEl.value) { showToast('Nothing to download.', 'error'); return; }
-    const blob = new Blob([outputEl.value], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = 'data.csv'; a.click();
-    URL.revokeObjectURL(url);
+    const url = URL.createObjectURL(new Blob([outputEl.value], { type: 'text/csv' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'data.csv';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
   });
-})();
+}());

@@ -1,23 +1,28 @@
+/* Toolkit: assets/js/tools/json-to-yaml.js
+   JSON written as block YAML. Keys and strings are double-quoted (JSON
+   strings are valid YAML), numbers keep their digits, and a repeated key
+   keeps its last value, as JSON.parse would. */
 (function initJsonToYaml() {
   'use strict';
 
   const inputEl = document.getElementById('j2y-input');
   const outputEl = document.getElementById('j2y-output');
-  const convertBtn = document.getElementById('j2y-btn');
-  const copyBtn = document.getElementById('j2y-copy');
   if (!inputEl) return;
+  const exact = () => window.ToolkitJsonExact;
 
-  function isBlock(value) {
-    return value !== null && typeof value === 'object' && Object.keys(value).length > 0;
-  }
+  const parts = (node) => (node.type === 'array'
+    ? node.items.map((item) => ['-', item])
+    : exact().lastWins(node.entries).map(([key, item]) => [`${JSON.stringify(key)}:`, item]));
+  const isBlock = (node) => (node.type === 'array' || node.type === 'object') && parts(node).length > 0;
+  // Empty objects and arrays and every scalar are written inline, as JSON.
+  const inline = (node) => exact().stringify(node.type === 'object' ? { type: 'object', entries: exact().lastWins(node.entries) } : node);
 
-  function toYaml(value, indent) {
-    if (!isBlock(value)) return JSON.stringify(value);
+  function toYaml(node, indent) {
+    if (!isBlock(node)) return inline(node);
     const pad = ' '.repeat(indent);
-    const entries = Array.isArray(value) ? value.map((item) => ['-', item]) : Object.entries(value).map(([key, item]) => [JSON.stringify(key) + ':', item]);
-    return entries.map(([key, item]) => isBlock(item)
-      ? pad + key + '\n' + toYaml(item, indent + 2)
-      : pad + key + ' ' + JSON.stringify(item)).join('\n');
+    return parts(node).map(([key, item]) => (isBlock(item)
+      ? `${pad}${key}\n${toYaml(item, indent + 2)}`
+      : `${pad}${key} ${inline(item)}`)).join('\n');
   }
 
   function convert() {
@@ -25,15 +30,15 @@
     const raw = inputEl.value.trim();
     if (!raw) { showToast('Please enter JSON.', 'error'); return; }
     try {
-      outputEl.value = toYaml(JSON.parse(raw), 0);
+      outputEl.value = toYaml(exact().parse(raw), 0);
       showToast('Converted to YAML!', 'success');
     } catch (error) {
       showToast('Invalid JSON: ' + error.message, 'error');
     }
   }
 
-  convertBtn.addEventListener('click', convert);
-  copyBtn.addEventListener('click', () => {
+  document.getElementById('j2y-btn').addEventListener('click', convert);
+  document.getElementById('j2y-copy').addEventListener('click', () => {
     if (outputEl.value) copyToClipboard(outputEl.value, 'YAML');
     else showToast('Nothing to copy.', 'error');
   });

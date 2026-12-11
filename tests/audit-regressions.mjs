@@ -395,8 +395,69 @@ await withFirefox(async (page) => {
   }), `Random Color codes out of range: ${colors.codes}`);
   assert.deepEqual(colors.fields, ['0', '360', '100', '0'], `Random Color fields were not brought into range: ${colors.fields}`);
 
+  // JSON tools keep numbers as written and keys in their order.
+  const bigJson = '{"b":1,"2":2.0,"1":12345678901234567890,"a":[1E5,-0,0.10]}';
+  async function jsonRun(path, setup) {
+    await page.navigate(path);
+    return page.evaluate(setup, bigJson);
+  }
+  const formatted = await jsonRun('/tools/json-formatter.html', (json) => {
+    document.getElementById('jsonInput').value = json;
+    document.getElementById('jsonMinifyBtn').click();
+    const minified = document.getElementById('jsonOutput').value;
+    document.getElementById('jsonInput').value = '{"x":1}';
+    document.getElementById('jsonValidateBtn').click();
+    return { minified, validated: document.getElementById('jsonOutput').value };
+  });
+  assert.equal(formatted.minified, bigJson, 'JSON Formatter changed numbers or key order.');
+  assert.equal(formatted.validated, '{"x":1}', `Validate kept the old output: ${formatted.validated}`);
+  const minifiedJsonc = await jsonRun('/tools/json-minifier.html', () => {
+    document.getElementById('jmin-comments').checked = true;
+    document.getElementById('jmin-input').value = '{"s": "x,]", "t": "a,}", /* c */ "n": [1, 12345678901234567890, ], }';
+    document.getElementById('jmin-btn').click();
+    return { output: document.getElementById('jmin-output').value, savings: !document.getElementById('jmin-savings').hidden };
+  });
+  assert.deepEqual(minifiedJsonc, { output: '{"s":"x,]","t":"a,}","n":[1,12345678901234567890]}', savings: true }, `JSON Minifier: ${JSON.stringify(minifiedJsonc)}`);
+  const sortedDesc = await jsonRun('/tools/json-sorter.html', (json) => {
+    document.querySelector('input[name="jsort-dir"][value="desc"]').checked = true;
+    document.getElementById('jsort-input').value = json.replace('{', '{"__proto__":0,');
+    document.getElementById('jsort-btn').click();
+    return document.getElementById('jsort-output').value.replace(/\s+/g, '');
+  });
+  assert.equal(sortedDesc, '{"b":1,"a":[1E5,-0,0.10],"2":2.0,"1":12345678901234567890,"__proto__":0}', `JSON Sorter (Z to A): ${sortedDesc}`);
+  const jsonDiff = await jsonRun('/tools/json-diff.html', () => {
+    const run = (a, b) => {
+      document.getElementById('jdiff-a').value = a;
+      document.getElementById('jdiff-b').value = b;
+      document.getElementById('jdiff-btn').click();
+      return document.getElementById('jdiff-results').textContent;
+    };
+    return { big: run('{"id":12345678901234567890}', '{"id":12345678901234567891}'), spelling: run('{"n":1.0,"m":[1e2]}', '{"m":[100],"n":1}'), dotted: run('{"a.b":1}', '{"a.b":2}') };
+  });
+  assert(jsonDiff.big.includes('1 difference') && jsonDiff.big.includes('12345678901234567891'), `JSON Diff missed a big-number change: ${jsonDiff.big}`);
+  assert(jsonDiff.spelling.includes('identical'), `JSON Diff called 1.0 and 1 different: ${jsonDiff.spelling}`);
+  assert(jsonDiff.dotted.includes('["a.b"]'), `JSON Diff path for a dotted key: ${jsonDiff.dotted}`);
+  const yaml = await jsonRun('/tools/json-to-yaml.html', (json) => {
+    document.getElementById('j2y-input').value = json;
+    document.getElementById('j2y-btn').click();
+    return document.getElementById('j2y-output').value;
+  });
+  assert.equal(yaml, '"b": 1\n"2": 2.0\n"1": 12345678901234567890\n"a":\n  - 1E5\n  - -0\n  - 0.10', `JSON to YAML: ${yaml}`);
+  const csvOut = await jsonRun('/tools/json-to-csv.html', () => {
+    document.getElementById('j2csv-input').value = '[{"id":12345678901234567890,"2024":1.50,"x":{"y":1}}]';
+    document.getElementById('j2csv-btn').click();
+    return document.getElementById('j2csv-output').value;
+  });
+  assert.equal(csvOut, 'id,2024,x\n12345678901234567890,1.50,"{""y"":1}"', `JSON to CSV: ${csvOut}`);
+  const csvJson = await jsonRun('/tools/csv-to-json.html', () => {
+    document.getElementById('csv2j-input').value = 'name,2024,2023\nAda,1,2\n\n\nLin,3,4';
+    document.getElementById('csv2j-btn').click();
+    return document.getElementById('csv2j-output').value.replace(/\s+/g, '');
+  });
+  assert.equal(csvJson, '[{"name":"Ada","2024":"1","2023":"2"},{"name":"Lin","2024":"3","2023":"4"}]', `CSV to JSON: ${csvJson}`);
+
   const errors = page.errors();
   assert.deepEqual(errors, [], `Browser errors: ${JSON.stringify(errors).slice(0, 500)}`);
 });
 
-console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts and Random Color ranges.');
+console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools.');

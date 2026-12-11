@@ -93,7 +93,6 @@
 .ix-5d4bac { padding-right: 3rem; }
 .ix-5e09f2 { font-size: 1.25rem; font-weight: 700; color: var(--accent-cyan,var(--accent)); min-height: 2rem; line-height: 2rem; }
 .ix-5e76e1 { display: block; margin-bottom: .75rem; }
-.ix-5f7440 { display: none; font-size: 0.85rem; color: var(--accent); font-family: var(--font-mono); }
 .ix-5fbb09 { display: block; text-align: center; font-size: 1.5rem; }
 .ix-5ff90c { display: grid; grid-template-columns: repeat(auto-fill,minmax(200px,1fr)); gap: .75rem; margin-top: 1rem; }
 .ix-648149 { margin-bottom: 0; }
@@ -210,7 +209,6 @@
 .ix-e4ccd9 { font-weight: 600; margin-bottom: 1rem; font-size: 1rem; }
 .ix-e57fdc { margin-bottom: 0.75rem; font-size: 0.85rem; color: var(--text-muted); }
 .ix-e60a90 { width: 90px; }
-.ix-e700d2 { display: none; margin-top: 1.25rem; }
 .ix-e72519 { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
 .ix-e74a35 { image-rendering: pixelated; transform: scale(2); transform-origin: top left; margin-bottom: 1.5rem; }
 .ix-e8c1a6 { margin-top: 1.5rem; display: none; }

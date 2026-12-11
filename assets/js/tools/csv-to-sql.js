@@ -83,7 +83,11 @@
     const kind = format === 'auto' ? (/^[[{]/.test(trimmed) ? 'json' : 'csv') : format;
     if (kind === 'json') {
       let data;
-      try { data = JSON.parse(trimmed); } catch (error) { throw new InputError(`${t('The JSON is not valid:')} ${error.message}`); }
+      // A whole number past 2^53 would lose digits as a JavaScript number; where the
+      // browser passes the source text to the reviver, it stays text, as in CSV input.
+      const keepBig = (key, value, context) => (typeof value === 'number' && context && typeof context.source === 'string'
+        && /^-?\d+$/.test(context.source) && !Number.isSafeInteger(value) ? context.source : value);
+      try { data = JSON.parse(trimmed, keepBig); } catch (error) { throw new InputError(`${t('The JSON is not valid:')} ${error.message}`); }
       const list = Array.isArray(data) ? data : [data];
       if (!list.length) throw new InputError('The JSON array is empty.');
       if (!list.every((item) => item !== null && typeof item === 'object' && !Array.isArray(item))) {

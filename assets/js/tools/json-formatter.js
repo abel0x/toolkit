@@ -1,4 +1,6 @@
-/* TOOLKIT: assets/js/tools/json-formatter.js */
+/* TOOLKIT: assets/js/tools/json-formatter.js
+   Beautify, minify and check JSON. core/json-exact.js reads it, so numbers
+   keep their digits (12345678901234567890, 1.0) and keys keep their order. */
 (function initJSONFormatter() {
   'use strict';
 
@@ -26,6 +28,7 @@
   const EXPAND_LIMIT = 2000;
 
   const t = (key) => (window.ToolkitI18n ? window.ToolkitI18n.t(key) : key);
+  const exact = window.ToolkitJsonExact;
   let parsed;
   let hasParsed = false;
   let lastMode = null;
@@ -41,7 +44,7 @@
     const raw = input.value.trim();
     if (!raw) { showToast(t('Please enter JSON to process'), 'error'); return null; }
     try {
-      return { value: JSON.parse(raw) };
+      return { value: exact.parse(raw) };
     } catch (e) {
       clearState();
       const msg = e.message.replace(/^JSON\.parse: /, '').replace(/^Unexpected token /, 'Unexpected token: ');
@@ -93,9 +96,9 @@
   }
 
   function primitive(value) {
-    if (typeof value === 'string') return span('json-string', JSON.stringify(value));
-    if (typeof value === 'number') return span('json-number', String(value));
-    return span('json-literal', String(value));
+    if (value.type === 'string') return span('json-string', JSON.stringify(value.value));
+    if (value.type === 'number') return span('json-number', value.raw);
+    return span('json-literal', value.type === 'null' ? 'null' : String(value.value));
   }
 
   function count(isArray, size) {
@@ -103,7 +106,7 @@
   }
 
   function entriesOf(value) {
-    return Array.isArray(value) ? value.map((item, index) => [index, item]) : Object.entries(value);
+    return value.type === 'array' ? value.items.map((item, index) => [index, item]) : value.entries;
   }
 
   function leaf(key, value, last) {
@@ -140,9 +143,9 @@
   }
 
   function node(key, value, depth, last) {
-    if (value === null || typeof value !== 'object') return leaf(key, value, last);
-    const isArray = Array.isArray(value);
-    const size = isArray ? value.length : Object.keys(value).length;
+    if (value.type !== 'object' && value.type !== 'array') return leaf(key, value, last);
+    const isArray = value.type === 'array';
+    const size = isArray ? value.items.length : value.entries.length;
     const [open, close] = isArray ? ['[', ']'] : ['{', '}'];
     if (!size) {
       const row = document.createElement('div');
@@ -210,24 +213,25 @@
   beatifyBtn.addEventListener('click', () => {
     const result = parseJSON(); if (!result) return;
     lastMode = 'beautify';
-    showValid(JSON.stringify(result.value, null, indent()), result.value);
+    showValid(exact.stringify(result.value, indent()), result.value);
   });
 
   minifyBtn.addEventListener('click', () => {
     const result = parseJSON(); if (!result) return;
     lastMode = 'minify';
-    showValid(JSON.stringify(result.value), result.value);
+    showValid(exact.stringify(result.value), result.value);
   });
 
   validateBtn.addEventListener('click', () => {
     const result = parseJSON(); if (!result) return;
-    showValid(output.value || JSON.stringify(result.value, null, indent()), result.value);
+    // The output shows this input, in the last layout chosen (beautified unless Minify was used).
+    showValid(lastMode === 'minify' ? exact.stringify(result.value) : exact.stringify(result.value, indent()), result.value);
     showToast(t('JSON is valid ✓'), 'success');
   });
 
   // A new indent re-formats beautified output at once.
   indentEl.addEventListener('change', () => {
-    if (lastMode === 'beautify' && hasParsed) output.value = JSON.stringify(parsed, null, indent());
+    if (lastMode === 'beautify' && hasParsed) output.value = exact.stringify(parsed, indent());
   });
 
   document.querySelectorAll('input[name="jsonView"]').forEach((radio) => radio.addEventListener('change', applyView));
