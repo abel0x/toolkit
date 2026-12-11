@@ -2,6 +2,20 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.22.7] - 2026-12-11
+
+Minifiers and the SQL Formatter keep code working: `#!` lines, spaces beside form controls and PostgreSQL syntax.
+
+### Fixed
+
+- **JS Minifier**: the code after a `#!` line was joined onto it, which broke every script that starts with one; it now starts on its own line.
+- **HTML Minifier**: `select`, `textarea`, `iframe`, `video`, `audio`, `canvas`, `picture` and `map` were treated as block elements, so `Name <select>` lost its visible space. They sit in the line of text and keep the space beside them.
+- **SQL Formatter**: `# note` is read as a MySQL comment; PostgreSQL `$$ ... $$` and `$tag$ ... $tag$` bodies are kept as written; the operators `#>`, `#>>`, `#-`, `@>`, `<@`, `@@`, `?|` and `?&` are no longer split in two, which changed the query.
+
+### Tests
+
+- `tests/conversion-regressions.mjs` covers `#!` lines, spaces beside inline form controls, MySQL comments, dollar-quoted bodies and PostgreSQL operators.
+
 ## [1.22.6] - 2026-12-11
 
 Text tools keep text in every script, treat plain-text replacements literally and accept empty input where it is valid.
@@ -1232,6 +1246,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.22.7]: https://github.com/abel0x/toolkit/compare/v1.22.6...v1.22.7
 [1.22.6]: https://github.com/abel0x/toolkit/compare/v1.22.5...v1.22.6
 [1.22.5]: https://github.com/abel0x/toolkit/compare/v1.22.4...v1.22.5
 [1.22.4]: https://github.com/abel0x/toolkit/compare/v1.22.3...v1.22.4
