@@ -49,17 +49,17 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Web Utilities | 13 | Browser and device info, URL, meta tags, CSP, cURL builder and converter, HTTP headers, sitemap |
 | Media | 25 | Image conversion, redaction, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, screen recording, audio trimming, video to GIF, video frames, webcam, microphone, screen, touch screen and speaker tests |
 
-### Latest release: 1.22.5
+### Latest release: 1.22.6
+
+Text tools keep text in every script: Text Cleaner no longer deletes accented letters, emoji or tabs, and the Slug Generator handles ß, ø, Cyrillic, Greek and non-Latin scripts. Find and Replace inserts plain-text replacements as written, Line Numbers can start at 0, Hash and HMAC accept empty input, and Markdown Preview leaves `my_var_name` and `2 * 3 * 4` alone.
+
+### 1.22.5
 
 The YAML parser behind YAML to JSON and Docker Run to Compose handles empty list entries, empty flow values, tabs inside `|` blocks (Makefile recipes in CI files) and line folding in `>` blocks and quoted strings as the YAML spec describes.
 
 ### 1.22.4
 
 The JSON tools keep JSON as it was written. Formatter, Minifier, Sorter, Diff and the YAML and CSV converters no longer round big numbers (`12345678901234567890`), rewrite `1.0` as `1` or move number-like keys to the front. The minifier's comment option no longer changes strings, Validate shows the current input, and CSV to JSON skips blank lines.
-
-### 1.22.3
-
-Fixes from a tool-by-tool audit. cURL Builder quoted a single quote wrongly, so a value containing `'` could run more than curl when the command was pasted into a terminal; it now quotes the POSIX way, sends the body as typed and refuses header lines curl would read as files. Random Number, Random String and Random Color no longer freeze the tab on huge ranges or counts, and Random Number reads a maximum of 0 and "0 decimal places" as typed.
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 

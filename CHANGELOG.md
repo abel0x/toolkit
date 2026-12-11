@@ -2,6 +2,29 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.22.6] - 2026-12-11
+
+Text tools keep text in every script, treat plain-text replacements literally and accept empty input where it is valid.
+
+### Fixed
+
+- **Text Cleaner**: "Remove non-printable characters" deleted every character outside ASCII, including accented letters, non-Latin scripts, emoji and tabs. It now removes only control and format characters (NUL, ESC, BOM, zero-width space, soft hyphen) and keeps the joiners that emoji and some scripts need.
+- **Find and Replace**: with "regex" off, the replacement is inserted as written; `$$`, `$&` and `$1` were still expanded.
+- **Line Numbers**: a start of 0 became 1. Removing numbers no longer strips `2024-` from a line that starts with a date.
+- **Slug Generator**: ß, ł, ø, æ, œ, đ and þ are spelled out instead of dropped; Cyrillic and Greek are transliterated; Arabic, Chinese, Japanese and other scripts keep their letters instead of giving an empty slug.
+- **ASCII Table**: the "more characters" note counted UTF-16 units while the rows count characters. Code point lookup reads `0x`, `U+`, `0o` and `0b` prefixes as their base (with Hex chosen, `0b12` is a hex number) and refuses trailing text such as `12zz`.
+- **Binary to Text**: a decoding error clears the previous output.
+- **Hash Generator, HMAC Generator**: empty text and an empty message are valid input and get their hashes.
+- **Markdown Preview**: underscores inside words (`my_var_name`) and `2 * 3 * 4` are no longer italics, and empty table cells keep their column.
+
+### Changed
+
+- Text Cleaner, Line Numbers, Slug Generator, ASCII Table and Hash Generator use the current script style.
+
+### Tests
+
+- `tests/audit-regressions.mjs` covers each fix above in the browser.
+
 ## [1.22.5] - 2026-12-11
 
 The YAML parser behind YAML to JSON and Docker Run to Compose reads more real-world files correctly.
@@ -1209,6 +1232,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.22.6]: https://github.com/abel0x/toolkit/compare/v1.22.5...v1.22.6
 [1.22.5]: https://github.com/abel0x/toolkit/compare/v1.22.4...v1.22.5
 [1.22.4]: https://github.com/abel0x/toolkit/compare/v1.22.3...v1.22.4
 [1.22.3]: https://github.com/abel0x/toolkit/compare/v1.22.2...v1.22.3
