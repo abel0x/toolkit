@@ -1125,7 +1125,7 @@ const tests = {
     document.querySelector('#curlBody').value = '{"name":"Ada"}';
     document.querySelector('#curlBuild').click();
     const slash = String.fromCharCode(92);
-    const expected = ['curl --request POST ' + slash, "  'https://api.example.test/items' " + slash, "  --header 'Content-Type: application/json' " + slash, '  --data ' + String.fromCharCode(39) + '{"name":"Ada"}' + String.fromCharCode(39)].join('\\n');
+    const expected = ['curl --request POST ' + slash, "  'https://api.example.test/items' " + slash, "  --header 'Content-Type: application/json' " + slash, '  --data-raw ' + String.fromCharCode(39) + '{"name":"Ada"}' + String.fromCharCode(39)].join('\\n');
     return { ok: document.querySelector('#curlOutput').value === expected, message: 'cURL command does not preserve valid shell continuations.' };`,
   'http-header-analyzer': `
     document.querySelector('#headerInput').value = "HTTP/2 200 OK\\nContent-Security-Policy: default-src 'self'\\nStrict-Transport-Security: max-age=31536000";

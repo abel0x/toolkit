@@ -76,12 +76,24 @@ async function copyToClipboard(text, label = 'Text') {
  * @returns {number}
  */
 function secureRandInt(max) {
-  const min = (2 ** 32) % max;
+  if (!Number.isSafeInteger(max) || max < 1) throw new RangeError('secureRandInt needs a whole number from 1 to 2^53 - 1.');
+  const arr = new Uint32Array(2);
+  if (max <= 2 ** 32) {
+    // Values below 2^32 % max would make the low results more likely.
+    const min = (2 ** 32) % max;
+    let rand;
+    do {
+      crypto.getRandomValues(arr);
+      rand = arr[0];
+    } while (rand < min);
+    return rand % max;
+  }
+  // Wider ranges: 53 random bits (21 + 32), with the same rejection.
+  const min = (2 ** 53) % max;
   let rand;
   do {
-    const arr = new Uint32Array(1);
     crypto.getRandomValues(arr);
-    rand = arr[0];
+    rand = (arr[0] & 0x1fffff) * 2 ** 32 + arr[1];
   } while (rand < min);
   return rand % max;
 }

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* Real-browser coverage for defects found in the October 2026 audit. */
+/* Real-browser coverage for defects found in the October and December 2026 audits. */
+import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { withFirefox } from './browser-session.mjs';
 
@@ -307,8 +308,95 @@ await withFirefox(async (page) => {
   });
   assert.deepEqual(dropZone, { opened: 3, role: 'button', tabIndex: 0, nestedFocusable: 0 }, `QR drop zone keyboard access: ${JSON.stringify(dropZone)}`);
 
+  // December 2026 audit.
+
+  // cURL Builder: a value with a single quote stays one argument; the shell
+  // runs nothing else. A body starting with @ is sent as text (--data-raw),
+  // and a header line curl would read as a file (@file) is refused.
+  await page.navigate('/tools/curl-builder.html');
+  const curl = await page.evaluate(async () => {
+    const set = (id, value) => { const element = document.getElementById(id); element.value = value; element.dispatchEvent(new Event('input', { bubbles: true })); };
+    set('curlMethod', 'POST');
+    set('curlUrl', "https://example.com/a?b=c&d='e'");
+    set('curlHeaders', "X-Note: it's; touch PWNED #\nAccept: */*");
+    set('curlBody', "@/etc/passwd' $(id) `id`");
+    document.getElementById('curlBuild').click();
+    const built = document.getElementById('curlOutput').value;
+    set('curlHeaders', '@/etc/passwd');
+    document.getElementById('curlBuild').click();
+    return { built, after: document.getElementById('curlOutput').value };
+  });
+  assert.equal(curl.after, curl.built, 'An @file header line should be refused, leaving the last command.');
+  const shell = spawnSync('bash', ['-c', curl.built.replace(/^curl /, "printf '%s\\0' ")], { encoding: 'utf8' });
+  assert.equal(shell.status, 0, `The cURL command does not parse: ${shell.stderr}`);
+  assert.deepEqual(shell.stdout.split('\0').slice(0, -1), ['--request', 'POST', "https://example.com/a?b=c&d='e'", '--header', "X-Note: it's; touch PWNED #", '--header', 'Accept: */*', '--data-raw', "@/etc/passwd' $(id) `id`"],
+    `The cURL command splits into the wrong arguments:\n${curl.built}`);
+
+  // Random Number: ranges wider than 2^32 finish, max 0 and 0 decimal places
+  // are read as typed, and a negative count gives one number.
+  await page.navigate('/tools/random-number.html');
+  const numbers = await page.evaluate(() => {
+    const run = (values) => {
+      for (const [id, value] of Object.entries(values)) {
+        const element = document.getElementById(id);
+        if (element.type === 'radio') element.checked = value; else element.value = value;
+      }
+      document.getElementById('rn-generate-btn').click();
+      return document.getElementById('rn-output').value.split('\n').filter(Boolean);
+    };
+    const integer = { 'rn-unique': false };
+    return {
+      wide: run({ 'rn-min': '0', 'rn-max': '10000000000', 'rn-count': '50', ...integer }),
+      negative: run({ 'rn-min': '-10', 'rn-max': '0', 'rn-count': '200' }),
+      decimalsZero: (() => { document.querySelector('input[name="rn-type"][value="decimal"]').checked = true; return run({ 'rn-min': '1', 'rn-max': '3', 'rn-count': '30', 'rn-decimals': '0' }); })(),
+      twoPlaces: run({ 'rn-min': '0.1', 'rn-max': '0.2', 'rn-count': '30', 'rn-decimals': '2' }),
+      countNegative: (() => { document.querySelector('input[name="rn-type"][value="integer"]').checked = true; return run({ 'rn-min': '1', 'rn-max': '5', 'rn-count': '-5' }); })()
+    };
+  });
+  assert.equal(numbers.wide.length, 50, `Wide range: ${numbers.wide.length} numbers`);
+  assert(numbers.wide.every((value) => /^\d+$/.test(value) && Number(value) <= 1e10), `Wide range out of bounds: ${numbers.wide}`);
+  assert(numbers.wide.some((value) => Number(value) > 2 ** 32), `Wide range never went above 2^32: ${numbers.wide}`);
+  assert(numbers.negative.every((value) => Number(value) >= -10 && Number(value) <= 0), `Max 0 was not kept: ${numbers.negative}`);
+  assert(numbers.negative.includes('0') && numbers.negative.includes('-10'), `Ends of -10..0 never drawn in 200 tries: ${[...new Set(numbers.negative)]}`);
+  assert(numbers.decimalsZero.every((value) => /^[123]$/.test(value)), `Zero decimal places: ${numbers.decimalsZero}`);
+  assert(numbers.twoPlaces.every((value) => /^0\.(1\d|20)$/.test(value)), `Two places in 0.1-0.2: ${numbers.twoPlaces}`);
+  assert.equal(numbers.countNegative.length, 1, `Negative count: ${numbers.countNegative}`);
+
+  // Random String: the count is held to 1-100, and a custom set keeps emoji
+  // and combining accents whole.
+  await page.navigate('/tools/random-string.html');
+  const strings = await page.evaluate(() => {
+    document.getElementById('rs-count').value = '99999999999';
+    document.getElementById('rs-custom').value = '👍🏽é';
+    document.getElementById('rs-generate-btn').click();
+    return { lines: document.getElementById('rs-output').value.split('\n'), count: document.getElementById('rs-count').value };
+  });
+  assert.equal(strings.lines.length, 100, `Huge count gave ${strings.lines.length} lines`);
+  assert.equal(strings.count, '100', 'The count field was not brought back to 100.');
+  const pieces = strings.lines.flatMap((line) => Array.from(new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(line), (part) => part.segment));
+  assert(pieces.every((piece) => piece === '👍🏽' || piece === 'é'), `Custom characters were split: ${JSON.stringify([...new Set(pieces)])}`);
+
+  // Random Color: ranges are held to 0-360 / 0-100 (a huge hue used to freeze the tab).
+  await page.navigate('/tools/random-color.html');
+  const colors = await page.evaluate(() => {
+    const set = (id, value) => { document.getElementById(id).value = value; };
+    set('rc-hmin', '-50'); set('rc-hmax', '4294967297'); set('rc-smin', '100'); set('rc-smax', '0'); set('rc-lmin', '50'); set('rc-lmax', '50');
+    document.getElementById('rc-fmt-hsl').click();
+    document.getElementById('rc-generate-btn').click();
+    return {
+      codes: [...document.querySelectorAll('#rc-grid .rc-swatch__code')].map((element) => element.textContent),
+      fields: ['rc-hmin', 'rc-hmax', 'rc-smin', 'rc-smax'].map((id) => document.getElementById(id).value)
+    };
+  });
+  assert(colors.codes.length > 0, 'Random Color produced no swatches.');
+  assert(colors.codes.every((code) => {
+    const match = code.match(/^hsl\((\d+), (\d+)%, 50%\)$/);
+    return match && Number(match[1]) <= 359 && Number(match[2]) <= 100;
+  }), `Random Color codes out of range: ${colors.codes}`);
+  assert.deepEqual(colors.fields, ['0', '360', '100', '0'], `Random Color fields were not brought into range: ${colors.fields}`);
+
   const errors = page.errors();
   assert.deepEqual(errors, [], `Browser errors: ${JSON.stringify(errors).slice(0, 500)}`);
 });
 
-console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, and keyboard access to the QR Reader drop zone.');
+console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts and Random Color ranges.');

@@ -1,117 +1,110 @@
-(function () {
+/* Toolkit: assets/js/tools/random-color.js
+   Random colours inside chosen hue, saturation and lightness ranges, shown
+   as swatches in HEX, RGB or HSL. Ranges are held to 0-360 and 0-100, and
+   a minimum above its maximum is swapped. */
+(function initRandomColor() {
   'use strict';
 
-  function initRandomColor() {
-    var generateBtn = document.getElementById('rc-generate-btn');
-    var copyAllBtn  = document.getElementById('rc-copy-all-btn');
-    var gridEl      = document.getElementById('rc-grid');
-    if (!generateBtn) return;
+  const field = (id) => document.getElementById(id);
+  const generateBtn = field('rc-generate-btn');
+  const gridEl = field('rc-grid');
+  if (!generateBtn || !gridEl) return;
 
-    var currentFormat = 'hex';
-    var lastColors    = [];
+  const t = (key) => (window.ToolkitI18n ? window.ToolkitI18n.t(key) : key);
+  const FORMATS = ['rc-fmt-hex', 'rc-fmt-rgb', 'rc-fmt-hsl'];
+  let currentFormat = 'hex';
+  let lastColors = [];
 
-    function hslToRgb(h, s, l) {
-      s /= 100; l /= 100;
-      var k = function (n) { return (n + h / 30) % 12; };
-      var a = s * Math.min(l, 1 - l);
-      var f = function (n) { return l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); };
-      return [Math.round(f(0) * 255), Math.round(f(8) * 255), Math.round(f(4) * 255)];
-    }
+  function hslToRgb(h, s, l) {
+    const sat = s / 100;
+    const light = l / 100;
+    const k = (n) => (n + h / 30) % 12;
+    const a = sat * Math.min(light, 1 - light);
+    const f = (n) => light - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    return [f(0), f(8), f(4)].map((value) => Math.round(value * 255));
+  }
 
-    function rgbToHex(r, g, b) {
-      return '#' + [r, g, b].map(function (x) { return x.toString(16).padStart(2, '0'); }).join('');
-    }
+  const rgbToHex = (rgb) => `#${rgb.map((value) => value.toString(16).padStart(2, '0')).join('')}`;
 
-    function formatColor(h, s, l) {
-      if (currentFormat === 'hsl') return 'hsl(' + h + ', ' + s + '%, ' + l + '%)';
-      var rgb = hslToRgb(h, s, l);
-      if (currentFormat === 'rgb') return 'rgb(' + rgb[0] + ', ' + rgb[1] + ', ' + rgb[2] + ')';
-      return rgbToHex(rgb[0], rgb[1], rgb[2]).toUpperCase();
-    }
+  function formatColor({ h, s, l }) {
+    if (currentFormat === 'hsl') return `hsl(${h}, ${s}%, ${l}%)`;
+    const rgb = hslToRgb(h, s, l);
+    if (currentFormat === 'rgb') return `rgb(${rgb.join(', ')})`;
+    return rgbToHex(rgb).toUpperCase();
+  }
 
-    function getInt(id) { return parseInt(document.getElementById(id).value, 10) || 0; }
+  // [low, high] from two fields, each a whole number within [floor, ceiling].
+  function range(minId, maxId, floor, ceiling, fallback) {
+    const read = (id, value) => {
+      const number = Number.parseInt(field(id).value, 10);
+      const clamped = Number.isNaN(number) ? value : Math.min(ceiling, Math.max(floor, number));
+      field(id).value = String(clamped);
+      return clamped;
+    };
+    const low = read(minId, fallback[0]);
+    const high = read(maxId, fallback[1]);
+    return low <= high ? [low, high] : [high, low];
+  }
 
-    function generate() {
-      var count = parseInt(document.getElementById('rc-count').value, 10) || 5;
-      var hMin = getInt('rc-hmin'), hMax = getInt('rc-hmax');
-      var sMin = getInt('rc-smin'), sMax = getInt('rc-smax');
-      var lMin = getInt('rc-lmin'), lMax = getInt('rc-lmax');
+  const pickIn = ([low, high]) => low + secureRandInt(high - low + 1);
 
-      lastColors = [];
-      for (var i = 0; i < count; i++) {
-        var h = hMin + secureRandInt(Math.max(1, hMax - hMin + 1));
-        var s = sMin + secureRandInt(Math.max(1, sMax - sMin + 1));
-        var l = lMin + secureRandInt(Math.max(1, lMax - lMin + 1));
-        lastColors.push({ h: h, s: s, l: l });
-      }
-      renderGrid();
-    }
+  function generate() {
+    const typed = Number.parseInt(field('rc-count').value, 10);
+    const count = Number.isNaN(typed) ? 5 : Math.min(100, Math.max(1, typed));
+    // Hue 360 is the same colour as 0, so the top of the hue range stops at 359.
+    const hue = range('rc-hmin', 'rc-hmax', 0, 360, [0, 360]).map((value) => Math.min(value, 359));
+    const saturation = range('rc-smin', 'rc-smax', 0, 100, [50, 100]);
+    const lightness = range('rc-lmin', 'rc-lmax', 0, 100, [30, 70]);
+    lastColors = Array.from({ length: count }, () => ({ h: pickIn(hue), s: pickIn(saturation), l: pickIn(lightness) }));
+    renderGrid();
+  }
 
-    // Black or white, whichever reads better on the swatch (WCAG contrast).
-    function readableOn(hex) {
-      var n = parseInt(hex.slice(1, 7), 16);
-      var lin = [n >> 16, (n >> 8) & 255, n & 255].map(function (v) {
-        v /= 255;
-        return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-      });
-      var lum = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
-      return (lum + 0.05) / 0.05 >= 1.05 / (lum + 0.05) ? '#000' : '#fff';
-    }
-
-    function renderGrid() {
-      if (!gridEl) return;
-      gridEl.innerHTML = '';
-      gridEl.style.cssText = 'display:flex;flex-wrap:wrap;gap:.75rem;';
-      lastColors.forEach(function (c) {
-        var code = formatColor(c.h, c.s, c.l);
-        var rgb  = hslToRgb(c.h, c.s, c.l);
-        var hex  = rgbToHex(rgb[0], rgb[1], rgb[2]);
-        var swatch = document.createElement('div');
-        swatch.style.cssText = 'background:' + hex + ';border-radius:8px;padding:.75rem;min-width:100px;display:flex;flex-direction:column;align-items:center;gap:.4rem;flex:1;';
-        var label = document.createElement('span');
-        label.style.cssText = 'font-family:monospace;font-size:.7rem;color:' + readableOn(hex) + ';word-break:break-all;text-align:center;';
-        label.textContent = code;
-        swatch.appendChild(label);
-        var btn = document.createElement('button');
-        btn.textContent = 'Copy';
-        btn.className = 'btn btn-secondary';
-        btn.style.cssText = 'padding:.2rem .5rem;font-size:.65rem;';
-        btn.addEventListener('click', function () { copyToClipboard(code, 'Color'); });
-        swatch.appendChild(btn);
-        gridEl.appendChild(swatch);
-      });
-    }
-
-    ['rc-fmt-hex','rc-fmt-rgb','rc-fmt-hsl'].forEach(function (id) {
-      var btn = document.getElementById(id);
-      if (!btn) return;
-      btn.addEventListener('click', function () {
-        currentFormat = btn.dataset.fmt;
-        ['rc-fmt-hex','rc-fmt-rgb','rc-fmt-hsl'].forEach(function (bid) {
-          var b = document.getElementById(bid);
-          if (b) { b.classList.remove('btn-primary'); b.classList.add('btn-secondary'); }
-        });
-        btn.classList.remove('btn-secondary');
-        btn.classList.add('btn-primary');
-        renderGrid();
-      });
+  // Black or white, whichever reads better on the swatch (WCAG contrast).
+  function darkText(rgb) {
+    const [r, g, b] = rgb.map((value) => {
+      const channel = value / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
     });
+    const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    return (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05);
+  }
 
-    generateBtn.addEventListener('click', generate);
+  function renderGrid() {
+    gridEl.replaceChildren(...lastColors.map((color) => {
+      const code = formatColor(color);
+      const rgb = hslToRgb(color.h, color.s, color.l);
+      const swatch = document.createElement('div');
+      swatch.className = 'rc-swatch';
+      swatch.style.backgroundColor = rgbToHex(rgb);
+      const label = document.createElement('span');
+      label.className = `rc-swatch__code ${darkText(rgb) ? 'rc-swatch__code--dark' : 'rc-swatch__code--light'}`;
+      label.dataset.i18nSkip = '';
+      label.textContent = code;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn btn-secondary';
+      button.textContent = t('Copy');
+      button.addEventListener('click', () => copyToClipboard(code, 'Color'));
+      swatch.append(label, button);
+      return swatch;
+    }));
+  }
 
-    if (copyAllBtn) {
-      copyAllBtn.addEventListener('click', function () {
-        var codes = lastColors.map(function (c) { return formatColor(c.h, c.s, c.l); });
-        copyToClipboard(codes.join('\n'), 'Colors');
+  FORMATS.forEach((id) => {
+    const button = field(id);
+    button?.addEventListener('click', () => {
+      currentFormat = button.dataset.fmt;
+      FORMATS.forEach((other) => {
+        field(other)?.classList.toggle('btn-primary', other === id);
+        field(other)?.classList.toggle('btn-secondary', other !== id);
       });
-    }
+      renderGrid();
+    });
+  });
 
-    generate();
-  }
+  generateBtn.addEventListener('click', generate);
+  field('rc-copy-all-btn')?.addEventListener('click', () => copyToClipboard(lastColors.map(formatColor).join('\n'), 'Colors'));
+  window.addEventListener('toolkit:languagechange', renderGrid);
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initRandomColor);
-  } else {
-    initRandomColor();
-  }
-})();
+  generate();
+}());

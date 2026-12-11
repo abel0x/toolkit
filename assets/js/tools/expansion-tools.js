@@ -272,7 +272,8 @@
     });
   }
 
-  function shellQuote(value) { return `'${String(value).replace(/'/g, "'\\\"'\\\"'")}'`; }
+  // POSIX single quotes: nothing inside is special, and a ' is written as '\'' (close, escaped quote, reopen).
+  function shellQuote(value) { return `'${String(value).replace(/'/g, "'\\''")}'`; }
 
   function initCurlBuilder() {
     render(`<div class="tool-split"><div class="tool-col"><label class="form-label" for="curlMethod">Method</label><select id="curlMethod" class="form-control form-select"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select><label class="form-label ix-dab43f" for="curlUrl">URL</label><input id="curlUrl" type="url" class="form-control font-mono" placeholder="https://api.example.com/v1/items" /><label class="form-label ix-dab43f" for="curlHeaders">Headers (one per line)</label><textarea id="curlHeaders" class="form-control font-mono" rows="5" placeholder="Authorization: Bearer token\nContent-Type: application/json"></textarea><label class="form-label ix-dab43f" for="curlBody">Request body</label><textarea id="curlBody" class="form-control font-mono" rows="5" placeholder='{"name":"Toolkit"}'></textarea><button class="btn btn-primary ix-dab43f" id="curlBuild">Build cURL command</button></div><div class="tool-col">${outputArea('curlOutput', 18)}<button class="btn btn-secondary" id="curlCopy">Copy command</button></div></div>`, () => {
@@ -282,13 +283,16 @@
         try { new URL(url); } catch { return toast('Enter a valid URL.', 'error'); }
         const method = $('#curlMethod').value;
         const headers = $('#curlHeaders').value.split('\n').map((line) => line.trim()).filter(Boolean);
+        // curl reads "--header @file" as a file of headers, so every line must be "Name: value".
+        const badHeader = headers.find((header) => !/^[!#$%&'*+.^_`|~0-9A-Za-z-]+:/.test(header));
+        if (badHeader) return toast('Each header must look like Name: value.', 'error');
         const body = $('#curlBody').value;
         const parts = [
           `curl --request ${method}`,
           shellQuote(url),
           ...headers.map((header) => `--header ${shellQuote(header)}`)
         ];
-        if (body && !['GET', 'DELETE'].includes(method)) parts.push(`--data ${shellQuote(body)}`);
+        if (body && !['GET', 'DELETE'].includes(method)) parts.push(`--data-raw ${shellQuote(body)}`);
         $('#curlOutput').value = parts.map((part, index) => `${index ? '  ' : ''}${part}${index < parts.length - 1 ? ' \\' : ''}`).join('\n');
       });
       $('#curlCopy').addEventListener('click', () => $('#curlOutput').value ? copyToClipboard($('#curlOutput').value, 'cURL command') : toast('Build a command first.', 'error'));

@@ -1,69 +1,68 @@
-(function () {
+/* Toolkit: assets/js/tools/random-string.js
+   Random strings from chosen character groups or a custom set, drawn with
+   the browser's cryptographic generator. A custom set is split into whole
+   characters (emoji and accented letters stay in one piece), each counted once. */
+(function initRandomString() {
   'use strict';
 
-  function initRandomString() {
-    var generateBtn = document.getElementById('rs-generate-btn');
-    var copyBtn     = document.getElementById('rs-copy-btn');
-    var lengthEl    = document.getElementById('rs-length');
-    var lengthDisp  = document.getElementById('rs-length-display');
-    var countEl     = document.getElementById('rs-count');
-    var outputEl    = document.getElementById('rs-output');
-    if (!generateBtn) return;
+  const field = (id) => document.getElementById(id);
+  const generateBtn = field('rs-generate-btn');
+  const lengthEl = field('rs-length');
+  const lengthDisp = field('rs-length-display');
+  const countEl = field('rs-count');
+  const outputEl = field('rs-output');
+  if (!generateBtn) return;
 
-    var UPPER   = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    var LOWER   = 'abcdefghijklmnopqrstuvwxyz';
-    var NUMBERS = '0123456789';
-    var SYMBOLS = '!@#$%^&*()-_=+[]{}|;:,.<>?/~`';
+  const GROUPS = {
+    'rs-upper': 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    'rs-lower': 'abcdefghijklmnopqrstuvwxyz',
+    'rs-numbers': '0123456789',
+    'rs-symbols': '!@#$%^&*()-_=+[]{}|;:,.<>?/~`'
+  };
+  const MAX_COUNT = 100;
 
-    if (lengthEl && lengthDisp) {
-      lengthEl.addEventListener('input', function () {
-        lengthDisp.textContent = lengthEl.value;
-      });
-      lengthDisp.textContent = lengthEl.value;
-    }
-
-    generateBtn.addEventListener('click', function () {
-      var length  = parseInt(lengthEl ? lengthEl.value : 16, 10);
-      var count   = parseInt(countEl  ? countEl.value  : 1,  10);
-      var custom  = document.getElementById('rs-custom');
-      var charset = '';
-
-      if (custom && custom.value.trim()) {
-        charset = custom.value;
-      } else {
-        if (document.getElementById('rs-upper').checked)   charset += UPPER;
-        if (document.getElementById('rs-lower').checked)   charset += LOWER;
-        if (document.getElementById('rs-numbers').checked) charset += NUMBERS;
-        if (document.getElementById('rs-symbols').checked) charset += SYMBOLS;
-      }
-
-      if (!charset) {
-        showToast('Select at least one charset', 'error');
-        return;
-      }
-
-      var lines = [];
-      for (var i = 0; i < count; i++) {
-        var str = '';
-        for (var j = 0; j < length; j++) {
-          str += charset[secureRandInt(charset.length)];
-        }
-        lines.push(str);
-      }
-      outputEl.value = lines.join('\n');
-      showToast('Generated ' + count + ' string(s)');
-    });
-
-    if (copyBtn) {
-      copyBtn.addEventListener('click', function () {
-        copyToClipboard(outputEl.value, 'Strings');
-      });
-    }
+  // Whole user-perceived characters, without repeats.
+  function characters(text) {
+    const pieces = typeof Intl !== 'undefined' && Intl.Segmenter
+      ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text), (part) => part.segment)
+      : Array.from(text);
+    return [...new Set(pieces)];
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initRandomString);
-  } else {
-    initRandomString();
+  function showLength() {
+    lengthDisp.textContent = lengthEl.value;
   }
-})();
+  if (lengthEl && lengthDisp) {
+    lengthEl.addEventListener('input', showLength);
+    showLength();
+  }
+
+  generateBtn.addEventListener('click', () => {
+    const length = Number.parseInt(lengthEl ? lengthEl.value : '16', 10) || 16;
+    // The field allows 1-100; typed values outside it are brought back in.
+    const typed = Number.parseInt(countEl ? countEl.value : '1', 10);
+    const count = Math.min(MAX_COUNT, Math.max(1, Number.isNaN(typed) ? 1 : typed));
+    if (countEl && String(count) !== countEl.value.trim()) countEl.value = String(count);
+
+    const custom = field('rs-custom');
+    const pool = custom && custom.value.trim()
+      ? characters(custom.value)
+      : characters(Object.keys(GROUPS).filter((id) => field(id).checked).map((id) => GROUPS[id]).join(''));
+
+    if (!pool.length) {
+      showToast('Select at least one charset', 'error');
+      return;
+    }
+
+    const lines = [];
+    for (let line = 0; line < count; line += 1) {
+      let text = '';
+      for (let index = 0; index < length; index += 1) text += pool[secureRandInt(pool.length)];
+      lines.push(text);
+    }
+    outputEl.value = lines.join('\n');
+    showToast(`Generated ${count} string(s)`);
+  });
+
+  field('rs-copy-btn')?.addEventListener('click', () => copyToClipboard(outputEl.value, 'Strings'));
+}());

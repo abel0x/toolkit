@@ -5,6 +5,12 @@
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "Min must be ≤ Max": "Minimum değer maksimum değerden büyük olamaz",
-    "Range too small for unique integers": "Aralık benzersiz tam sayılar için çok dar"
+    "The range holds fewer values than the count, so they cannot all be different.": "Aralıkta adetten az değer var; hepsi birbirinden farklı olamaz.",
+    "Enter numbers for the minimum and maximum.": "Minimum ve maksimum için sayı girin.",
+    "No whole number lies between the minimum and maximum.": "Minimum ile maksimum arasında tam sayı yok.",
+    "No number with these decimal places lies between the minimum and maximum.": "Minimum ile maksimum arasında bu ondalık basamakta sayı yok.",
+    "The range is too large: keep it under 9,007,199,254,740,991 steps.": "Aralık çok büyük: 9.007.199.254.740.991 adımın altında tutun.",
+    "Round": "Yuvarlak",
+    "Places": "Yerler"
   }))
 });
