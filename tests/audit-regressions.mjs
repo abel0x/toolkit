@@ -547,8 +547,37 @@ await withFirefox(async (page) => {
   });
   assert.deepEqual(markdownView, ['my_var_name, 2 * 3 * 4 and <em>real</em>', ['1', '', '3']], `Markdown Preview: ${JSON.stringify(markdownView)}`);
 
+  // Docker Run to Compose: literal $ as $$, $(pwd) as ./, and back.
+  await page.navigate('/tools/docker-run-to-compose.html');
+  const docker = await page.evaluate(() => {
+    const D = window.ToolkitDockerCompose;
+    const compose = D.toCompose("docker run -e 'PASSWORD=p@ss$word' -e HOME_DIR=$HOME -v $(pwd)/html:/srv:ro img sh -c 'echo $HOME'");
+    const run = D.toRun('services:\n  app:\n    image: img\n    environment:\n      PASSWORD: p@ss$$word\n      HOME_DIR: $HOME\n');
+    return { compose: compose.text, notes: compose.notes, run: run.text };
+  });
+  for (const line of ['PASSWORD: p@ss$$word', 'HOME_DIR: $HOME', '- ./html:/srv:ro', '- echo $$HOME']) assert(docker.compose.includes(line), `Docker Run to Compose lacks ${line}:\n${docker.compose}`);
+  assert(docker.notes.some((note) => note.includes('$(pwd)')), 'Docker Run to Compose: no note about $(pwd).');
+  assert(docker.run.includes("-e 'PASSWORD=p@ss$word'") && docker.run.includes('-e HOME_DIR="$HOME"'), `Compose to docker run: ${docker.run}`);
+  // cURL Converter: --url-query and --data-urlencode encode as curl does; -d @file is a form; big JSON numbers stay.
+  await page.navigate('/tools/curl-converter.html');
+  const converted = await page.evaluate(() => {
+    const C = window.ToolkitCurlConverter;
+    return {
+      query: C.convert("curl https://x.test/q --url-query 'a=b c' --url-query 'd=&' --url-query '+e=%20'", 'fetch').text,
+      encoded: C.convert("curl https://x.test --data-urlencode '=a b' --data-urlencode 'q=1+1'", 'fetch').text,
+      file: C.convert('curl -d @f.txt https://x.test', 'python'),
+      big: C.convert("curl -H 'Content-Type: application/json' -d '{\"id\":12345678901234567890}' https://x.test", 'python').text,
+      get: C.convert('curl -X GET -d a=1 https://x.test', 'fetch').notes
+    };
+  });
+  assert(converted.query.includes("'https://x.test/q?a=b+c&d=%26&e=%20'"), `--url-query: ${converted.query}`);
+  assert(converted.encoded.includes("body: 'a+b&q=1%2B1'"), `--data-urlencode: ${converted.encoded}`);
+  assert(converted.file.text.includes("'Content-Type': 'application/x-www-form-urlencoded'") && converted.file.notes.some((note) => note.includes('--data-binary')), `-d @file: ${JSON.stringify(converted.file)}`);
+  assert(converted.big.includes(`data = '{"id":12345678901234567890}'`), `JSON body rewritten: ${converted.big}`);
+  assert(converted.get.some((note) => note.includes('GET or HEAD')), 'fetch GET body note missing.');
+
   const errors = page.errors();
   assert.deepEqual(errors, [], `Browser errors: ${JSON.stringify(errors).slice(0, 500)}`);
 });
 
-console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis).');
+console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, and cURL Converter encoding.');

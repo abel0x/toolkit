@@ -12,6 +12,11 @@
 
   class InputError extends Error {}
 
+  // A "$" the shell keeps as text ('$x', \$x, "\$x") is held as this private
+  // character, so it can be written as Compose's literal "$$". A bare "$x" is
+  // expanded from the environment by both the shell and Compose, so it stays.
+  const LITERAL_DOLLAR = '\uE000';
+
   /* Shell words */
 
   // Returns commands: arrays of words. Newlines, ; && and || end a command
@@ -31,7 +36,7 @@
         const newline = /^[ \t]*\r?\n/.exec(rest);
         if (newline) { at += 1 + newline[0].length; continue; }
         if (char === '\\') {
-          if (at + 1 < text.length) { word += text[at + 1]; inWord = true; }
+          if (at + 1 < text.length) { word += text[at + 1] === '$' ? LITERAL_DOLLAR : text[at + 1]; inWord = true; }
           at += 2;
           continue;
         }
@@ -39,7 +44,7 @@
       if (char === "'") {
         const close = text.indexOf("'", at + 1);
         if (close < 0) throw new InputError('A single quote is not closed.');
-        word += text.slice(at + 1, close);
+        word += text.slice(at + 1, close).replace(/\$/g, LITERAL_DOLLAR);
         inWord = true;
         at = close + 1;
         continue;
@@ -52,7 +57,7 @@
           const inner = text[at];
           if (inner === '"') { at += 1; break; }
           if (inner === '\\' && '"\\$`\n'.includes(text[at + 1])) {
-            if (text[at + 1] !== '\n') word += text[at + 1];
+            if (text[at + 1] !== '\n') word += text[at + 1] === '$' ? LITERAL_DOLLAR : text[at + 1];
             at += 2;
             continue;
           }
@@ -161,6 +166,14 @@
     const at = text.indexOf(sep);
     return at < 0 ? [text, null] : [text.slice(0, at), text.slice(at + 1)];
   };
+  // $(pwd)/data, "$PWD"/data and ${PWD}/data mean the folder the command runs in;
+  // Compose reads ./data from the folder of compose.yaml.
+  function hereRelative(source, notes) {
+    const match = source.match(/^(?:\$\(pwd\)|`pwd`|\$\{PWD\}|\$PWD(?![A-Za-z0-9_]))(?=\/|$)/);
+    if (!match) return source;
+    notes.push('$(pwd) and $PWD paths are written as ./, which Compose reads from the folder of compose.yaml.');
+    return `.${source.slice(match[0].length)}` || '.';
+  }
   const isNamedVolume = (source) => source && !/^[/.~$]|^[A-Za-z]:[\\/]|^\\\\/.test(source);
 
   function serviceName(image, name, used) {
@@ -235,20 +248,23 @@
     let ipv4 = null;
     let ipv6 = null;
     let name = null;
-    for (const { name: option, value } of run.options) {
+    for (let { name: option, value } of run.options) {
       switch (option) {
         case 'name': name = value; service.container_name = value; break;
         case 'publish': push('ports', value); break;
         case 'publish-all': notes.push('--publish-all (-P) has no Compose key; list the ports under ports.'); break;
         case 'volume': {
+          const source = hereRelative(value.split(':')[0], notes);
+          if (value.includes(':')) value = source + value.slice(value.indexOf(':'));
+          else value = source;
           push('volumes', value);
-          const source = value.split(':')[0];
           if (value.includes(':') && isNamedVolume(source)) extra.volumes.push(source);
           if (!value.includes(':')) notes.push(`-v ${value} makes an anonymous volume; Compose keeps it as is.`);
           break;
         }
         case 'mount': {
           const mount = parseMount(value);
+          if (mount.source) mount.source = hereRelative(mount.source, notes);
           push('volumes', mount);
           if (mount.type === 'volume' && isNamedVolume(mount.source)) extra.volumes.push(mount.source);
           break;
@@ -397,7 +413,13 @@
       notes.push('docker run joins networks that already exist, so they are marked external: true. Remove that line to let Compose create them.');
     }
     if (volumes.size) compose.volumes = Object.fromEntries([...volumes].map((name) => [name, null]));
-    return { text: toYaml(compose), notes: [...new Set(notes)], services: Object.keys(services).length };
+    const yaml = toYaml(compose);
+    if (yaml.includes('$(')) notes.push('$(...) runs a command in the shell; Compose cannot, so put its value in its place.');
+    return {
+      text: yaml.replace(/\uE000/g, '$$$$'),
+      notes: [...new Set(notes)].map((note) => note.replace(/\uE000/g, '$')),
+      services: Object.keys(services).length
+    };
   }
 
   /* YAML writing */
@@ -450,6 +472,27 @@
     return `'${value.replace(/'/g, `'\\''`)}'`;
   }
 
+  // A value from compose.yaml as one shell word: "$$" is a literal "$", and
+  // "$VAR" or "${VAR:-x}" is read from the environment, as Compose would.
+  function composeWord(text) {
+    const value = String(text);
+    const parts = [];
+    let literal = '';
+    const pattern = /\$\$|\$\{[^}]*\}|\$[A-Za-z_][A-Za-z0-9_]*/g;
+    let last = 0;
+    for (const match of value.matchAll(pattern)) {
+      literal += value.slice(last, match.index);
+      last = match.index + match[0].length;
+      if (match[0] === '$$') { literal += '$'; continue; }
+      if (literal) parts.push(shellQuote(literal));
+      literal = '';
+      parts.push(`"${match[0]}"`);
+    }
+    literal += value.slice(last);
+    if (literal || !parts.length) parts.push(shellQuote(literal));
+    return parts.join('');
+  }
+
   const listOf = (value) => (Array.isArray(value) ? value : value === undefined || value === null ? [] : [value]);
   const mapEntries = (value) => {
     if (Array.isArray(value)) return value.map((item) => splitPair(String(item)));
@@ -492,7 +535,7 @@
       const raw = services[name];
       const service = raw || {};
       const args = ['docker run -d'];
-      const add = (flag, value) => args.push(value === undefined ? flag : `${flag} ${shellQuote(value)}`);
+      const add = (flag, value) => args.push(value === undefined ? flag : `${flag} ${composeWord(value)}`);
       add('--name', service.container_name || `${project}-${name}-1`);
       if (service.hostname) add('--hostname', service.hostname);
       if (service.restart) add('--restart', service.restart === 'no' ? 'no' : service.restart);
@@ -571,7 +614,7 @@
         if (health.disable) add('--no-healthcheck');
         const test = listOf(health.test);
         if (test.length) {
-          const command = test[0] === 'CMD-SHELL' ? test.slice(1).join(' ') : test[0] === 'CMD' ? test.slice(1).map(shellQuote).join(' ') : test.join(' ');
+          const command = test[0] === 'CMD-SHELL' ? test.slice(1).join(' ') : test[0] === 'CMD' ? test.slice(1).map(composeWord).join(' ') : test.join(' ');
           if (test[0] !== 'NONE') add('--health-cmd', command);
         }
         if (health.interval) add('--health-interval', health.interval);
@@ -604,7 +647,7 @@
       const image = service.image || name;
       const entryArgs = listOf(service.entrypoint).slice(1);
       const command = service.command === undefined ? [] : Array.isArray(service.command) ? service.command.map(String) : (splitCommands(String(service.command))[0] || []);
-      const tail = [image, ...entryArgs, ...command].map(shellQuote).join(' ');
+      const tail = [image, ...entryArgs, ...command].map(composeWord).join(' ');
       // depends_on sets the order above; a health or completion condition needs waiting by hand.
       const needs = service.depends_on && !Array.isArray(service.depends_on) ? Object.entries(service.depends_on) : [];
       for (const [dep, rule] of needs) {

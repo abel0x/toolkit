@@ -118,7 +118,7 @@
     if (!words.length) throw new InputError('Paste a curl command.');
     if (!/(^|\/)curl(\.exe)?$/.test(words[0])) throw new InputError('The command does not start with curl.');
     const request = { urls: [], method: null, headers: [], data: [], form: [], get: false, head: false, follow: false, insecure: false,
-      timeout: null, connectTimeout: null, compressed: false, proxy: null, auth: null, upload: null, notes: [] };
+      timeout: null, connectTimeout: null, compressed: false, proxy: null, auth: null, upload: null, query: [], notes: [] };
     if (rest) request.notes.push('Only the curl command was converted; what followed it on the line was left out.');
     const note = (message) => { if (!request.notes.includes(message)) request.notes.push(message); };
 
@@ -208,7 +208,7 @@
         case 'get': request.get = true; break;
         case 'head': request.head = true; break;
         case 'url': request.urls.push(value); break;
-        case 'url-query': request.query = (request.query ? `${request.query}&` : '') + value; break;
+        case 'url-query': request.query.push(value); break;
         case 'location': request.follow = true; break;
         case 'insecure': request.insecure = true; break;
         case 'max-time': request.timeout = Number(value); break;
@@ -233,6 +233,25 @@
     if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(url)) url = `http://${url}`;
     if (request.form.length && request.data.length) throw new InputError('-F and -d cannot be used together.');
 
+    // --data-urlencode and --url-query read "name=text", "=text" or "text" and
+    // encode the text as curl does: a space as +, everything else but A-Z a-z 0-9
+    // - . _ ~ as %XX ("+text" in --url-query is sent as written).
+    const curlEscape = (text) => encodeURIComponent(text)
+      .replace(/[!'()*]/g, (char) => `%${hex(char.charCodeAt(0), 2).toUpperCase()}`).replace(/%20/g, '+');
+    const encodePair = (value) => {
+      const equals = value.indexOf('=');
+      if (equals === -1) return curlEscape(value);
+      return `${equals ? value.slice(0, equals + 1) : ''}${curlEscape(value.slice(equals + 1))}`;
+    };
+    const queries = [];
+    for (const value of request.query) {
+      const equals = value.indexOf('=');
+      const at = value.indexOf('@');
+      if (value.startsWith('+')) queries.push(value.slice(1));
+      else if (at !== -1 && (equals === -1 || at < equals)) note('--url-query with a file (@file) was left out.');
+      else queries.push(encodePair(value));
+    }
+
     // The body: -d values are joined with &, as curl does; --data-urlencode encodes its value.
     let body = null;
     const texts = [];
@@ -242,9 +261,10 @@
         const equals = value.indexOf('=');
         const at = value.indexOf('@');
         if (at !== -1 && (equals === -1 || at < equals)) { note('--data-urlencode with a file (@file) was left out.'); continue; }
-        texts.push(equals === -1 ? encodeURIComponent(value) : `${value.slice(0, equals + 1)}${encodeURIComponent(value.slice(equals + 1))}`);
+        texts.push(encodePair(value));
       } else if (kind !== 'data-raw' && value.startsWith('@')) {
         if (file || texts.length) note('Several -d values with a file (@file) are sent as text.');
+        else if (kind === 'data' || kind === 'data-ascii') note('curl removes line breaks from a file sent with -d @file; the code sends the file as it is. --data-binary @file matches it.');
         if (!file && !texts.length) file = value.slice(1);
         else texts.push(value);
       } else texts.push(value);
@@ -265,11 +285,12 @@
       url += (url.includes('?') ? '&' : '?') + body.text;
       body = null;
     }
-    if (request.query) url += (url.includes('?') ? '&' : '?') + request.query;
+    if (queries.length) url += (url.includes('?') ? '&' : '?') + queries.join('&');
 
     let method = request.method || (request.head ? 'HEAD' : (body || request.form.length) ? (request.upload && body?.type === 'file' && !request.data.length ? 'PUT' : 'POST') : 'GET');
     if (request.get && !request.method) method = request.head ? 'HEAD' : 'GET';
-    if (body?.type === 'text' && request.data.length && !findHeader(request.headers, 'Content-Type')) {
+    // curl sends -d data, from text or a file, as a form unless told otherwise.
+    if (body && request.data.length && !request.data.every(({ kind }) => kind === 'json') && !findHeader(request.headers, 'Content-Type')) {
       request.headers.push(['Content-Type', 'application/x-www-form-urlencoded']);
     }
     if (request.form.length) request.headers = request.headers.filter(([key]) => key.toLowerCase() !== 'content-type');
@@ -277,9 +298,12 @@
     let json;
     const type = findHeader(request.headers, 'Content-Type');
     if (body?.type === 'text' && type && /json/i.test(type[1])) {
+      // Written back as code only when nothing changes: 12345678901234567890 or
+      // 1.0 would be rewritten by JSON.parse, so such a body is sent as typed.
       try {
         const parsed = JSON.parse(body.text);
-        if (parsed && typeof parsed === 'object') json = parsed;
+        const compact = body.text.replace(/("(?:[^"\\]|\\.)*")|\s+/g, (match, string) => string || '');
+        if (parsed && typeof parsed === 'object' && JSON.stringify(parsed) === compact) json = parsed;
       } catch { /* sent as written */ }
     }
 
@@ -355,6 +379,9 @@
     else if (request.body?.type === 'text') init.push(`body: ${jsString(request.body.text)}`);
     else if (request.body?.type === 'file') init.push(`body: await readFile(${jsString(request.body.path)})`);
     if (seconds(request.timeout)) init.push(`signal: AbortSignal.timeout(${Math.round(request.timeout * 1000)})`);
+    if ((request.method === 'GET' || request.method === 'HEAD') && (request.body || request.form.length)) {
+      notes.push('fetch refuses a body with GET or HEAD and throws; use another method or move the data into the URL (-G).');
+    }
     if (request.insecure) notes.push('fetch cannot turn off certificate checks (-k).');
     if (request.proxy) notes.push('fetch has no proxy option (-x).');
     if (seconds(request.connectTimeout)) notes.push('fetch has no separate connection timeout (--connect-timeout).');
