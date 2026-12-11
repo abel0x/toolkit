@@ -49,17 +49,17 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Web Utilities | 13 | Browser and device info, URL, meta tags, CSP, cURL builder and converter, HTTP headers, sitemap |
 | Media | 25 | Image conversion, redaction, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, screen recording, audio trimming, video to GIF, video frames, webcam, microphone, screen, touch screen and speaker tests |
 
-### Latest release: 1.22.3
+### Latest release: 1.22.4
+
+The JSON tools keep JSON as it was written. Formatter, Minifier, Sorter, Diff and the YAML and CSV converters no longer round big numbers (`12345678901234567890`), rewrite `1.0` as `1` or move number-like keys to the front. The minifier's comment option no longer changes strings, Validate shows the current input, and CSV to JSON skips blank lines.
+
+### 1.22.3
 
 Fixes from a tool-by-tool audit. cURL Builder quoted a single quote wrongly, so a value containing `'` could run more than curl when the command was pasted into a terminal; it now quotes the POSIX way, sends the body as typed and refuses header lines curl would read as files. Random Number, Random String and Random Color no longer freeze the tab on huge ranges or counts, and Random Number reads a maximum of 0 and "0 decimal places" as typed.
 
 ### 1.22.2
 
 The licence file is the official Apache License 2.0 text again. Some of its wording had drifted from the original, so GitHub showed the licence as "Other"; it now shows Apache-2.0. The licence page shows the same corrected text.
-
-### 1.22.1
-
-Turkish pages read Turkish all the way through. Picture descriptions are translated, file sizes and percents are written the Turkish way (`1,5 KB`, `690 bayt`, `%19,0`), and labels and messages that were still English in about twenty tools are Turkish. A file that grows when minified no longer shows `NaN undefined` as its saving.
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 

@@ -2,6 +2,28 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.22.4] - 2026-12-11
+
+JSON tools keep JSON as it was written: big numbers, number spelling and key order no longer change.
+
+### Fixed
+
+- **JSON Formatter, JSON Minifier, JSON Sorter, JSON Diff, JSON to YAML and JSON to CSV** read JSON through the browser's `JSON.parse`, which rounds `12345678901234567890` to `12345678901234567000`, writes `1.0` as `1` and moves keys such as `"2"` in front of the others. They now keep every number's digits and every object's key order; the text is still checked by `JSON.parse`, so error messages are the same.
+- **JSON Formatter**: Validate showed the previous output after the input changed; it now shows the current input in the last layout used.
+- **JSON Minifier**: with "allow comments", removing trailing commas also changed strings (`"x,]"` became `"x]"`); only commas outside strings are removed now.
+- **JSON Sorter**: Z to A left number-like keys first and ascending, and a `"__proto__"` key was dropped; both now sort and stay like any other key.
+- **JSON Diff** reports a change in the last digit of a big number, treats `1.0` and `1` as the same number, and writes paths for keys with dots as `a["x.y"]`. A message in Turkish for identical values.
+- **CSV to JSON**: a blank line between rows gave an object of empty strings; blank lines are skipped. Columns keep their order when a header is a number such as `2024`.
+- **CSV to SQL**: a whole number past 2^53 in JSON input is kept as text instead of being rounded and overflowing `BIGINT`.
+
+### Changed
+
+- The new `assets/js/core/json-exact.js` reads and writes JSON without changing numbers or key order. JSON Diff and JSON Minifier use the current script style.
+
+### Tests
+
+- `tests/audit-regressions.mjs` checks big numbers, number spelling and key order through every JSON tool, the minifier's string-safe comma removal, the Z to A sort, Validate on new input, JSON Diff paths and CSV blank lines; `tests/conversion-regressions.mjs` loads the new helper.
+
 ## [1.22.3] - 2026-12-11
 
 The first fixes from a tool-by-tool audit: a cURL command that could run more than curl, and random tools that froze the tab.
@@ -1171,6 +1193,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.22.4]: https://github.com/abel0x/toolkit/compare/v1.22.3...v1.22.4
 [1.22.3]: https://github.com/abel0x/toolkit/compare/v1.22.2...v1.22.3
 [1.22.2]: https://github.com/abel0x/toolkit/compare/v1.22.1...v1.22.2
 [1.22.1]: https://github.com/abel0x/toolkit/compare/v1.22.0...v1.22.1
