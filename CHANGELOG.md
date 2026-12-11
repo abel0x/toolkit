@@ -2,6 +2,29 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.22.9] - 2026-12-12
+
+Developer tools give exact answers: CSS specificity per selector, four-digit permission modes, Vixie cron day rules and URL tools that keep queries and fragments.
+
+### Fixed
+
+- **CSS Specificity** reads the selector instead of matching patterns: `:not()`, `:is()` and `:has()` count their most specific argument, `:where()` counts nothing, `:nth-child(… of S)` adds `S`, legacy `:before` and `:after` count as pseudo-elements, and `#top` inside `[href="#top"]` is not an ID. A selector list shows one line per selector instead of a sum.
+- **Unix Permissions** accepts four-digit modes such as `4755` and `1777`, with setuid, setgid and sticky boxes shown as `s`, `S`, `t` and `T`.
+- **Cron Assistant**: a day field that starts with `*` (such as `*/2`) counts as unrestricted when deciding how day of month and day of week combine, as in Vixie cron.
+- **JSON to Markdown** escapes `|` in header names and reports invalid JSON in the page language. **Sitemap Generator** says which input it needs instead of the browser's English "Invalid URL".
+- **Query String Parser** reads the query of a pasted full URL and copies repeated keys as a list in the JSON.
+- **URL Builder** keeps a base URL's `?query` after the new path and its `#fragment`, and encodes the fragment.
+- **Robots.txt Generator** writes `Disallow:` for a group with no paths, and choosing Custom now shows the agent name field.
+- **Image Dimensions** shows its Clear All button once there are images.
+
+### Changed
+
+- Query String Parser, URL Builder and Robots.txt Generator use the current script style.
+
+### Tests
+
+- `tests/audit-regressions.mjs` covers each fix above in the browser.
+
 ## [1.22.8] - 2026-12-12
 
 Docker Run to Compose keeps `$` and `$(pwd)` meaning the same in Compose, and the cURL Converter encodes queries and forms the way curl does.
@@ -1262,6 +1285,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.22.9]: https://github.com/abel0x/toolkit/compare/v1.22.8...v1.22.9
 [1.22.8]: https://github.com/abel0x/toolkit/compare/v1.22.7...v1.22.8
 [1.22.7]: https://github.com/abel0x/toolkit/compare/v1.22.6...v1.22.7
 [1.22.6]: https://github.com/abel0x/toolkit/compare/v1.22.5...v1.22.6
