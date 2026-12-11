@@ -248,8 +248,8 @@
     "sha256": "b3aa5d61e7b176433e2a5fed815bc3ec759421d735d7f51b622ab7f96e77659d"
   },
   "tools/image-dimensions.html": {
-    "date": "2026-12-10",
-    "sha256": "6e83a8a743319f66e4a61178570a658c0a209e47243e03252fcb998d2e16af07"
+    "date": "2026-12-12",
+    "sha256": "b919b795303c38bbd4885fbb4ce8cb0d2f4966329e685facfcc3e3e5dbae23d5"
   },
   "tools/image-metadata.html": {
     "date": "2026-12-10",
@@ -468,8 +468,8 @@
     "sha256": "e3e706195bb8cde763f1b9ff410279eaa7b91f6d95444e2c527f79459062155e"
   },
   "tools/robots-generator.html": {
-    "date": "2026-12-10",
-    "sha256": "3507b39f2fd4210e2b45bbd666a10d53a3f3b474f5aafc5c10a1b9759b146043"
+    "date": "2026-12-12",
+    "sha256": "9e798dd0583b00a243db4c52836793c38ece344394f34611dcd390a9ee6af02b"
   },
   "tools/rot13.html": {
     "date": "2026-12-10",
@@ -872,8 +872,8 @@
     "sha256": "9ad2554ae6708c1f7a3a943098a381bd7cdf57bdaa7054be5a98c847c1386d96"
   },
   "tr/tools/image-dimensions.html": {
-    "date": "2026-12-10",
-    "sha256": "8d86743694d10d0e89bda601fc7259bdd7bc4f52e9056bdecce79b6128bff8ea"
+    "date": "2026-12-12",
+    "sha256": "d9cafb3f2c80373d20ff06ae624acdb61c3e90d7adb9e671703e261c9ac37773"
   },
   "tr/tools/image-metadata.html": {
     "date": "2026-12-10",
@@ -1092,8 +1092,8 @@
     "sha256": "a287500eb5e3a39e37dffb150762c574217e83b04db7562fabe501f72c48c655"
   },
   "tr/tools/robots-generator.html": {
-    "date": "2026-12-10",
-    "sha256": "1c312c3040807879a7bef1571118d6ca7a48e74977f07d5c125ff5e877847e02"
+    "date": "2026-12-12",
+    "sha256": "7e4dfb29837f364b3f4fe23276d651fc92f055a44400b73c3fbf1bf0e5fd2d88"
   },
   "tr/tools/rot13.html": {
     "date": "2026-12-10",

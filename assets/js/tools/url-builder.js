@@ -1,71 +1,84 @@
+/* Toolkit: assets/js/tools/url-builder.js
+   A URL from a base, path segments, query parameters and a fragment. A base
+   that already has ?query or #fragment keeps them in their place: the path
+   goes before the query, new parameters after the old ones. */
 (function initUrlBuilder() {
   'use strict';
 
-  const baseUrlEl    = document.getElementById('ubBase');
-  const pathRows     = document.getElementById('ubPathRows');
-  const addPathBtn   = document.getElementById('ubAddPath');
-  const paramRows    = document.getElementById('ubParamRows');
-  const addParamBtn  = document.getElementById('ubAddParam');
-  const hashEl       = document.getElementById('ubHash');
-  const outputEl     = document.getElementById('ubOutput');
-
+  const baseUrlEl = document.getElementById('ubBase');
+  const pathRows = document.getElementById('ubPathRows');
+  const paramRows = document.getElementById('ubParamRows');
+  const hashEl = document.getElementById('ubHash');
+  const outputEl = document.getElementById('ubOutput');
   if (!baseUrlEl) return;
+  const t = (key) => (window.ToolkitI18n ? window.ToolkitI18n.t(key) : key);
 
-  function addPathRow(val = '') {
-    const row = document.createElement('div');
-    row.style.cssText = 'display:flex;gap:.5rem;align-items:center;margin-bottom:.5rem;';
-    row.innerHTML = `<input type="text" class="form-control font-mono ix-ee3d55" placeholder="segment" value="${escapeHTML(val)}" aria-label="Path segment" /><button class="btn btn-secondary ix-7f36cc" title="Remove" aria-label="Remove">✕</button>`;
-    row.querySelector('button').addEventListener('click', () => { row.remove(); assemble(); });
-    row.querySelector('input').addEventListener('input', assemble);
-    pathRows.appendChild(row);
-    assemble();
+  function input(className, placeholder, label, value) {
+    const node = document.createElement('input');
+    node.type = 'text';
+    node.className = `form-control font-mono ${className}`;
+    node.placeholder = placeholder;
+    node.value = value;
+    node.setAttribute('aria-label', t(label));
+    node.addEventListener('input', assemble);
+    return node;
   }
 
-  function addParamRow(k = '', v = '') {
+  function addRow(container, fields) {
     const row = document.createElement('div');
-    row.style.cssText = 'display:flex;gap:.5rem;align-items:center;margin-bottom:.5rem;';
-    row.innerHTML = `<input type="text" class="form-control font-mono ix-ee3d55" placeholder="key" value="${escapeHTML(k)}" aria-label="URL parameter name" /><input type="text" class="form-control font-mono ix-c2d2e2" placeholder="value" value="${escapeHTML(v)}" aria-label="URL parameter value" /><button class="btn btn-secondary ix-7f36cc" title="Remove" aria-label="Remove">✕</button>`;
-    row.querySelector('button').addEventListener('click', () => { row.remove(); assemble(); });
-    row.querySelectorAll('input').forEach(el => el.addEventListener('input', assemble));
-    paramRows.appendChild(row);
+    row.className = 'qs-row';
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'btn btn-secondary ix-7f36cc';
+    remove.textContent = '✕';
+    remove.title = t('Remove');
+    remove.setAttribute('aria-label', t('Remove'));
+    remove.addEventListener('click', () => { row.remove(); assemble(); });
+    row.append(...fields, remove);
+    container.append(row);
     assemble();
   }
+  const addPathRow = (value = '') => addRow(pathRows, [input('ix-ee3d55', 'segment', 'Path segment', value)]);
+  const addParamRow = (key = '', value = '') => addRow(paramRows, [input('ix-ee3d55', 'key', 'URL parameter name', key), input('ix-c2d2e2', 'value', 'URL parameter value', value)]);
 
   // Percent-encode each path part (spaces, ?, # …) without double-encoding existing %XX escapes.
   function encodeSegment(segment) {
     return segment.split('/').map((part) => {
       let decoded = part;
-      try { decoded = decodeURIComponent(part); } catch {}
+      try { decoded = decodeURIComponent(part); } catch { /* a lone % is encoded as is */ }
       return encodeURIComponent(decoded);
     }).join('/');
   }
 
+  // The fragment keeps what URLs allow there (/ ? : @ and %XX) and encodes the rest.
+  const encodeFragment = (text) => text.replace(/[^\x21-\x7e]|["<>`#]/gu, (char) => encodeURIComponent(char));
+
   function assemble() {
-    let base = baseUrlEl.value.trim().replace(/\/+$/, '');
+    const [, rawPath, rawQuery = '', rawHash = ''] = baseUrlEl.value.trim().match(/^([^?#]*)(\?[^#]*)?(#.*)?$/);
+    let url = rawPath.replace(/\/+$/, '');
     const segments = [...pathRows.querySelectorAll('input')]
-      .map(i => i.value.trim().replace(/^\/+|\/+$/g, ''))
+      .map((field) => field.value.trim().replace(/^\/+|\/+$/g, ''))
       .filter(Boolean)
       .map(encodeSegment);
+    if (segments.length) url += `/${segments.join('/')}`;
+    else if (rawPath.endsWith('/')) url = rawPath;
     const params = new URLSearchParams();
-    paramRows.querySelectorAll('div').forEach(row => {
-      const inputs = row.querySelectorAll('input');
-      const k = inputs[0]?.value.trim(), v = inputs[1]?.value || '';
-      if (k) params.append(k, v);
+    paramRows.querySelectorAll('.qs-row').forEach((row) => {
+      const [keyInput, valueInput] = row.querySelectorAll('input');
+      if (keyInput.value.trim()) params.append(keyInput.value.trim(), valueInput.value);
     });
-    const hash = hashEl.value.trim();
-    let url = base;
-    if (segments.length) url += '/' + segments.join('/');
-    if (params.toString()) url += '?' + params.toString();
-    if (hash) url += '#' + hash;
+    const query = [rawQuery.slice(1), params.toString()].filter(Boolean).join('&');
+    if (query) url += `?${query}`;
+    const hash = hashEl.value.trim().replace(/^#/, '');
+    if (hash) url += `#${encodeFragment(hash)}`;
+    else if (rawHash) url += rawHash;
     outputEl.value = url;
   }
 
-  addPathBtn.addEventListener('click', () => addPathRow());
-  addParamBtn.addEventListener('click', () => addParamRow());
+  document.getElementById('ubAddPath').addEventListener('click', () => addPathRow());
+  document.getElementById('ubAddParam').addEventListener('click', () => addParamRow());
   baseUrlEl.addEventListener('input', assemble);
   hashEl.addEventListener('input', assemble);
   document.getElementById('copyUbBtn').addEventListener('click', () => copyToClipboard(outputEl.value, 'URL'));
-
   addParamRow('utm_source', 'google');
-  assemble();
-})();
+}());

@@ -184,6 +184,7 @@
     'Input Text': 'Girdi Metni',
     'Output': 'Çıktı',
     'Result': 'Sonuç',
+    'Key': 'Anahtar',
     'Value': 'Değer',
     'Unit': 'Birim',
     'Format': 'Biçimlendir',

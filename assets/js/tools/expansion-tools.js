@@ -329,7 +329,7 @@
   }
 
   function parseCronField(expression, min, max) {
-    return expression.split(',').map((part) => {
+    const ranges = expression.split(',').map((part) => {
       const segments = part.split('/');
       if (segments.length > 2 || !segments[0]) throw new Error('Use valid cron field values.');
       const [rangePart, stepPart] = segments;
@@ -345,6 +345,10 @@
       if (from < min || to > max || from > to) throw new Error('Cron field value is outside its allowed range.');
       return { from, to, step };
     });
+    // Vixie cron treats a day field that starts with * (*, */2) as unrestricted
+    // when it decides whether day of month and day of week combine with OR.
+    ranges.star = expression.startsWith('*');
+    return ranges;
   }
 
   function cronFieldMatches(value, ranges) {
@@ -361,8 +365,8 @@
     // In five-field cron, both 0 and 7 conventionally mean Sunday.
     const dayOfWeekMatch = cronFieldMatches(values[4], dayOfWeek)
       || (values[4] === 0 && cronFieldMatches(7, dayOfWeek));
-    const dayOfMonthRestricted = !(dayOfMonth.length === 1 && dayOfMonth[0].from === 1 && dayOfMonth[0].to === 31 && dayOfMonth[0].step === 1);
-    const dayOfWeekRestricted = !(dayOfWeek.length === 1 && dayOfWeek[0].from === 0 && dayOfWeek[0].to === 7 && dayOfWeek[0].step === 1);
+    const dayOfMonthRestricted = !dayOfMonth.star;
+    const dayOfWeekRestricted = !dayOfWeek.star;
     const dayMatches = dayOfMonthRestricted && dayOfWeekRestricted
       ? dayOfMonthMatch || dayOfWeekMatch
       : dayOfMonthMatch && dayOfWeekMatch;
@@ -396,35 +400,165 @@
   }
 
   function initUnixPermissions() {
-    render(`<div class="tool-split"><div class="tool-col"><label class="form-label" for="permOctal">Octal permissions</label><input id="permOctal" class="form-control font-mono" inputmode="numeric" maxlength="3" value="644" /><div id="permChecks" class="expansion-permissions ix-dab43f"></div></div><div class="tool-col"><p class="form-label">Symbolic mode</p><output id="permSymbolic" class="pwd-output ix-5fbb09">rw-r--r--</output><p class="form-hint">Toggle a permission or enter a three-digit octal mode.</p></div></div>`, () => {
-      const labels = ['Owner read', 'Owner write', 'Owner execute', 'Group read', 'Group write', 'Group execute', 'Other read', 'Other write', 'Other execute'];
-      const checks = labels.map((label, index) => `<label class="checkbox-card"><input type="checkbox" data-bit="${8 - index}" /><span>${label}</span></label>`).join('');
-      $('#permChecks').innerHTML = checks;
-      const boxes = $$('#permChecks input');
+    render(`<div class="tool-split"><div class="tool-col"><label class="form-label" for="permOctal">Octal permissions</label><input id="permOctal" class="form-control font-mono" inputmode="numeric" maxlength="4" value="644" /><div id="permChecks" class="expansion-permissions ix-dab43f"></div></div><div class="tool-col"><p class="form-label">Symbolic mode</p><output id="permSymbolic" class="pwd-output ix-5fbb09">rw-r--r--</output><p class="form-hint">Toggle a permission or enter a three- or four-digit octal mode (4755, 1777).</p></div></div>`, () => {
+      const labels = ['Owner read', 'Owner write', 'Owner execute', 'Group read', 'Group write', 'Group execute', 'Other read', 'Other write', 'Other execute',
+        'Set user ID (setuid)', 'Set group ID (setgid)', 'Sticky bit'];
+      // Boxes 0-8 are rwx for owner, group and other (bits 8 to 0); 9-11 are the special bits (11 to 9).
+      const boxes = labels.map((label, index) => {
+        const card = document.createElement('label');
+        card.className = 'checkbox-card';
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.dataset.bit = String(index < 9 ? 8 - index : 20 - index);
+        const text = document.createElement('span');
+        text.textContent = t(label);
+        card.append(box, text);
+        $('#permChecks').append(card);
+        return box;
+      });
       function sync(source) {
-        let octal;
+        let mode = 0;
         if (source === 'octal') {
-          const value = $('#permOctal').value.replace(/[^0-7]/g, '').slice(-3).padStart(3, '0'); $('#permOctal').value = value; octal = value;
-          boxes.forEach((box) => { const group = Math.floor((8 - Number(box.dataset.bit)) / 3); const bit = 2 - ((8 - Number(box.dataset.bit)) % 3); box.checked = Boolean((Number(octal[group]) >> bit) & 1); });
+          const digits = $('#permOctal').value.replace(/[^0-7]/g, '').slice(-4);
+          $('#permOctal').value = digits;
+          mode = Number.parseInt(digits || '0', 8);
+          boxes.forEach((box) => { box.checked = Boolean((mode >> Number(box.dataset.bit)) & 1); });
         } else {
-          octal = [0, 1, 2].map((group) => boxes.slice(group * 3, group * 3 + 3).reduce((sum, box, index) => sum + (box.checked ? 2 ** (2 - index) : 0), 0)).join(''); $('#permOctal').value = octal;
+          mode = boxes.reduce((sum, box) => sum + (box.checked ? 2 ** Number(box.dataset.bit) : 0), 0);
+          $('#permOctal').value = mode.toString(8).padStart(mode > 0o777 ? 4 : 3, '0');
         }
-        $('#permSymbolic').textContent = octal.split('').map((digit) => ['r', 'w', 'x'].map((letter, index) => (Number(digit) & (2 ** (2 - index))) ? letter : '-').join('')).join('');
+        // ls -l letters: s or t when execute is also set, S or T when it is not.
+        const letters = [];
+        for (let group = 2; group >= 0; group -= 1) {
+          const bits = (mode >> (group * 3)) & 7;
+          const special = (mode >> (9 + group)) & 1;
+          const exec = bits & 1;
+          const mark = group === 0 ? 't' : 's';
+          letters.push(bits & 4 ? 'r' : '-', bits & 2 ? 'w' : '-', special ? (exec ? mark : mark.toUpperCase()) : (exec ? 'x' : '-'));
+        }
+        $('#permSymbolic').textContent = letters.join('');
       }
       $('#permOctal').addEventListener('input', () => sync('octal')); boxes.forEach((box) => box.addEventListener('change', () => sync('boxes'))); sync('octal');
     });
+  }
+
+  // Selectors Level 4 specificity: [ids, classes, elements] for each selector of a list.
+  const LEGACY_PSEUDO_ELEMENTS = new Set(['before', 'after', 'first-line', 'first-letter']);
+  function splitTopLevel(text, separator) {
+    const parts = [];
+    let depth = 0;
+    let quote = '';
+    let start = 0;
+    for (let index = 0; index < text.length; index += 1) {
+      const char = text[index];
+      if (char === '\\') { index += 1; continue; }
+      if (quote) { if (char === quote) quote = ''; continue; }
+      if (char === '"' || char === "'") quote = char;
+      else if (char === '(' || char === '[') depth += 1;
+      else if (char === ')' || char === ']') depth -= 1;
+      else if (char === separator && depth === 0) { parts.push(text.slice(start, index)); start = index + 1; }
+    }
+    parts.push(text.slice(start));
+    return parts.map((part) => part.trim());
+  }
+  const maxSpecificity = (list) => list.reduce((best, item) => (item[0] - best[0] || item[1] - best[1] || item[2] - best[2]) > 0 ? item : best, [0, 0, 0]);
+  function selectorSpecificity(selector) {
+    const total = [0, 0, 0];
+    const add = (value) => { total[0] += value[0]; total[1] += value[1]; total[2] += value[2]; };
+    const ident = /^(?:\\.|[\w -￿-])+/;
+    let index = 0;
+    // The text inside a ( ... ) that starts at index, quotes and nesting included.
+    const argument = () => {
+      let depth = 0;
+      let quote = '';
+      const start = index;
+      for (; index < selector.length; index += 1) {
+        const char = selector[index];
+        if (char === '\\') { index += 1; continue; }
+        if (quote) { if (char === quote) quote = ''; continue; }
+        if (char === '"' || char === "'") quote = char;
+        else if (char === '(') depth += 1;
+        else if (char === ')') { depth -= 1; if (depth === 0) { index += 1; return selector.slice(start + 1, index - 1); } }
+      }
+      throw new Error('A ( is not closed.');
+    };
+    while (index < selector.length) {
+      const char = selector[index];
+      const rest = selector.slice(index);
+      if (/[\s>+~,]/.test(char) || rest.startsWith('||')) { index += rest.startsWith('||') ? 2 : 1; continue; }
+      if (char === '*' || char === '&') { index += 1; continue; }
+      if (char === '#') { index += 1 + (rest.slice(1).match(ident) || [''])[0].length; total[0] += 1; continue; }
+      if (char === '.') { index += 1 + (rest.slice(1).match(ident) || [''])[0].length; total[1] += 1; continue; }
+      if (char === '[') {
+        let quote = '';
+        for (index += 1; index < selector.length; index += 1) {
+          const inner = selector[index];
+          if (inner === '\\') { index += 1; continue; }
+          if (quote) { if (inner === quote) quote = ''; } else if (inner === '"' || inner === "'") quote = inner; else if (inner === ']') break;
+        }
+        if (index >= selector.length) throw new Error('A [ is not closed.');
+        index += 1;
+        total[1] += 1;
+        continue;
+      }
+      if (char === ':') {
+        const element = rest.startsWith('::');
+        index += element ? 2 : 1;
+        const name = (selector.slice(index).match(ident) || [''])[0];
+        index += name.length;
+        const lower = name.toLowerCase();
+        const args = selector[index] === '(' ? argument() : null;
+        if (element || LEGACY_PSEUDO_ELEMENTS.has(lower)) {
+          total[2] += 1;
+          if (lower === 'slotted' && args !== null) add(maxSpecificity(splitTopLevel(args, ',').map(selectorSpecificity)));
+        } else if (lower === 'where') {
+          // :where() counts for nothing.
+        } else if (['is', 'not', 'has', 'matches', '-webkit-any', '-moz-any'].includes(lower) && args !== null) {
+          add(maxSpecificity(splitTopLevel(args, ',').map((part) => selectorSpecificity(part.replace(/^[>+~]\s*/, '')))));
+        } else {
+          total[1] += 1;
+          const of = args !== null && /^nth-(last-)?child$/.test(lower) ? args.match(/\sof\s+([\s\S]+)$/i) : null;
+          if (of) add(maxSpecificity(splitTopLevel(of[1], ',').map(selectorSpecificity)));
+          if (args !== null && /^host(-context)?$/.test(lower)) add(maxSpecificity(splitTopLevel(args, ',').map(selectorSpecificity)));
+        }
+        continue;
+      }
+      const type = rest.match(/^(?:(?:\\.|[\w -￿-])+|\*)?\|?(?:\\.|[\w -￿-])+/);
+      if (type) {
+        index += type[0].length;
+        if (!type[0].endsWith('*')) total[2] += 1;
+        continue;
+      }
+      throw new Error(`Unexpected "${char}" in the selector.`);
+    }
+    return total;
   }
 
   function initCssSpecificity() {
     render(`<label class="form-label" for="specificityInput">CSS selector</label><textarea id="specificityInput" class="form-control font-mono" rows="5" placeholder="#app .card:hover > h2::before"></textarea><button class="btn btn-primary ix-dab43f" id="specificityRun">Calculate specificity</button><div id="specificityResult" class="expansion-results ix-dab43f"></div>`, () => {
       $('#specificityRun').addEventListener('click', () => {
         const selector = $('#specificityInput').value.trim(); if (!selector) return toast('Enter a selector.', 'error');
-        const stripped = selector.replace(/:where\([^)]*\)/g, '');
-        const ids = (stripped.match(/#[\w-]+/g) || []).length;
-        const classes = (stripped.match(/\.[\w-]+|\[[^\]]+\]|(?<!:):(?!:)[\w-]+(?:\([^)]*\))?/g) || []).length;
-        const cleaned = stripped.replace(/#[\w-]+|\.[\w-]+|\[[^\]]+\]|::?[\w-]+(?:\([^)]*\))?/g, ' ');
-        const elements = (cleaned.match(/\b[a-z][\w-]*\b/gi) || []).filter((part) => part !== '*').length + (stripped.match(/::[\w-]+/g) || []).length;
-        $('#specificityResult').textContent = `${t('Specificity')}: ${ids}-${classes}-${elements} (${t('IDs - classes/attributes/pseudo-classes - elements/pseudo-elements')})`;
+        const legend = t('IDs - classes/attributes/pseudo-classes - elements/pseudo-elements');
+        let results;
+        try {
+          results = splitTopLevel(selector, ',').filter(Boolean).map((part) => [part, selectorSpecificity(part)]);
+        } catch (error) {
+          $('#specificityResult').replaceChildren();
+          return toast(t('The selector is not valid.'), 'error');
+        }
+        const line = (text) => { const p = document.createElement('p'); p.textContent = text; return p; };
+        if (results.length === 1) {
+          $('#specificityResult').replaceChildren(line(`${t('Specificity')}: ${results[0][1].join('-')} (${legend})`));
+          return;
+        }
+        // Each selector of a list matches on its own, so each has its own specificity.
+        const rows = results.map(([part, value]) => {
+          const row = line(`${part}: ${value.join('-')}`);
+          row.className = 'font-mono';
+          row.dataset.i18nSkip = '';
+          return row;
+        });
+        $('#specificityResult').replaceChildren(line(`${t('Specificity of each selector in the list')} (${legend})`), ...rows);
       });
     });
   }
@@ -445,10 +579,13 @@
     render(`<label class="form-label" for="markdownJsonInput">JSON array of objects</label><textarea id="markdownJsonInput" class="form-control font-mono" rows="12" placeholder='[{"name":"Ada","role":"Engineer"}]'></textarea><button class="btn btn-primary ix-dab43f" id="markdownJsonRun">Convert to Markdown table</button>${outputArea('markdownJsonOutput', 14)}`, () => {
       $('#markdownJsonRun').addEventListener('click', () => {
         try {
-          const rows = JSON.parse($('#markdownJsonInput').value); if (!Array.isArray(rows) || !rows.every((row) => row && typeof row === 'object' && !Array.isArray(row))) throw new Error('Use an array of objects.');
+          let rows;
+          try { rows = JSON.parse($('#markdownJsonInput').value); } catch { throw new Error('The JSON is not valid.'); }
+          if (!Array.isArray(rows) || !rows.every((row) => row && typeof row === 'object' && !Array.isArray(row))) throw new Error('Use an array of objects.');
           const keys = [...new Set(rows.flatMap((row) => Object.keys(row)))];
           const cell = (value) => String(value ?? '').replace(/\|/g, '\\|').replace(/\n/g, '<br>');
-          $('#markdownJsonOutput').value = [`| ${keys.join(' | ')} |`, `| ${keys.map(() => '---').join(' | ')} |`, ...rows.map((row) => `| ${keys.map((key) => cell(typeof row[key] === 'object' ? JSON.stringify(row[key]) : row[key])).join(' | ')} |`)].join('\n');
+          // Header names are cells too: a | in a key would start a new column.
+          $('#markdownJsonOutput').value = [`| ${keys.map(cell).join(' | ')} |`, `| ${keys.map(() => '---').join(' | ')} |`, ...rows.map((row) => `| ${keys.map((key) => cell(typeof row[key] === 'object' ? JSON.stringify(row[key]) : row[key])).join(' | ')} |`)].join('\n');
         } catch (error) { toast(error.message || 'Conversion failed.', 'error'); }
       });
     });
@@ -741,7 +878,12 @@
     render(`<label class="form-label" for="sitemapUrls">URLs (one per line)</label><textarea id="sitemapUrls" class="form-control font-mono" rows="11" placeholder="https://example.com/\nhttps://example.com/about"></textarea><div class="tool-split ix-dab43f"><div><label class="form-label" for="sitemapFreq">Change frequency</label><select id="sitemapFreq" class="form-control form-select"><option value="weekly">weekly</option><option value="monthly">monthly</option><option value="daily">daily</option></select></div><div><label class="form-label" for="sitemapPriority">Priority</label><select id="sitemapPriority" class="form-control form-select"><option>0.8</option><option>1.0</option><option>0.5</option></select></div></div><div class="btn-row ix-dab43f"><button class="btn btn-primary" id="sitemapRun">Generate sitemap.xml</button><button class="btn btn-secondary" id="sitemapDownload">Download</button></div>${outputArea('sitemapOutput', 14)}`, () => {
       $('#sitemapRun').addEventListener('click', () => {
         try {
-          const urls = [...new Set($('#sitemapUrls').value.split('\n').map((line) => line.trim()).filter(Boolean).map((value) => new URL(value).href))];
+          const urls = [...new Set($('#sitemapUrls').value.split('\n').map((line) => line.trim()).filter(Boolean).map((value) => {
+            let url;
+            try { url = new URL(value); } catch { throw new Error('Each line must be a full URL such as https://example.com/page.'); }
+            if (!/^https?:$/.test(url.protocol)) throw new Error('Each line must be a full URL such as https://example.com/page.');
+            return url.href;
+          }))];
           if (!urls.length) throw new Error('Enter at least one absolute URL.');
           const escapeXml = (value) => value.replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&apos;', '"': '&quot;' }[character]));
           $('#sitemapOutput').value = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url>\n    <loc>${escapeXml(url)}</loc>\n    <changefreq>${$('#sitemapFreq').value}</changefreq>\n    <priority>${$('#sitemapPriority').value}</priority>\n  </url>`).join('\n')}\n</urlset>`;

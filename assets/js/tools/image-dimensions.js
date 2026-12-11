@@ -50,6 +50,8 @@
       </tr>`;
     });
     tableBody.innerHTML = html;
+    // Clear All is there only when there is something to clear.
+    clearBtn.hidden = !results.length;
   }
 
   dropZone.addEventListener('click', () => fileInput.click());

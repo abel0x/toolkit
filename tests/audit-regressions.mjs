@@ -576,8 +576,81 @@ await withFirefox(async (page) => {
   assert(converted.big.includes(`data = '{"id":12345678901234567890}'`), `JSON body rewritten: ${converted.big}`);
   assert(converted.get.some((note) => note.includes('GET or HEAD')), 'fetch GET body note missing.');
 
+  // Developer tools: specificity per selector, special permission bits, the cron * rule, escaped Markdown headers, URLs.
+  await page.navigate('/tools/css-specificity.html');
+  const specificity = await page.evaluate(() => {
+    const run = (value) => {
+      document.getElementById('specificityInput').value = value;
+      document.getElementById('specificityRun').click();
+      return [...document.querySelectorAll('#specificityResult p')].map((line) => line.textContent);
+    };
+    return [run('a:not(#b)')[0], run('a[href="#top"]')[0], run('a:before')[0], run(':is(#a, .b) p, :has(> img), :where(#x) li').slice(1)];
+  });
+  assert(specificity[0].includes('1-0-1') && specificity[1].includes('0-1-1') && specificity[2].includes('0-0-2'), `CSS Specificity: ${specificity}`);
+  assert.deepEqual(specificity[3], [':is(#a, .b) p: 1-0-1', ':has(> img): 0-0-1', ':where(#x) li: 0-0-1'], `CSS Specificity list: ${specificity[3]}`);
+  await page.navigate('/tools/unix-permissions.html');
+  const modes = await page.evaluate(() => ['4755', '1777', '2750', '644'].map((mode) => {
+    const field = document.getElementById('permOctal');
+    field.value = mode;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    return `${field.value} ${document.getElementById('permSymbolic').textContent}`;
+  }));
+  assert.deepEqual(modes, ['4755 rwsr-xr-x', '1777 rwxrwxrwt', '2750 rwxr-s---', '644 rw-r--r--'], `Unix Permissions: ${modes}`);
+  await page.navigate('/tools/cron-assistant.html');
+  const cronDays = await page.evaluate(() => {
+    Date.prototype.toLocaleString = function day() { return `${this.getDay()}|${this.getDate()}`; };
+    document.getElementById('cronInput').value = '0 12 */2 * 1';
+    document.getElementById('cronRun').click();
+    return [...document.querySelectorAll('#cronResult li')].map((item) => item.textContent);
+  });
+  assert(cronDays.length && cronDays.every((value) => value.startsWith('1|') && Number(value.split('|')[1]) % 2 === 1), `Cron */2 day of month with a weekday: ${cronDays}`);
+  await page.navigate('/tools/json-to-markdown.html');
+  const markdownTable = await page.evaluate(() => {
+    document.getElementById('markdownJsonInput').value = '[{"a|b":1}]';
+    document.getElementById('markdownJsonRun').click();
+    return document.getElementById('markdownJsonOutput').value.split('\n')[0];
+  });
+  assert.equal(markdownTable, '| a\\|b |', 'JSON to Markdown did not escape | in a header.');
+  await page.navigate('/tools/query-string.html');
+  const queryJson = await page.evaluate(async () => {
+    let copied = '';
+    window.copyToClipboard = (text) => { copied = text; };
+    const field = document.getElementById('qsParseInput');
+    field.value = 'https://x.test/p?tag=a&tag=b&q=1#top';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    document.getElementById('qsParseJson').click();
+    return [[...document.querySelectorAll('#qsParseTable tbody td[data-i18n-skip]')].map((cell) => cell.textContent).join('|'), copied];
+  });
+  assert.equal(queryJson[0], 'tag|a|tag|b|q|1', `Query String Parser read a full URL as: ${queryJson[0]}`);
+  assert.deepEqual(JSON.parse(queryJson[1]), { tag: ['a', 'b'], q: '1' }, `Query String Parser JSON: ${queryJson[1]}`);
+  await page.navigate('/tools/url-builder.html');
+  const builtUrl = await page.evaluate(() => {
+    const base = document.getElementById('ubBase');
+    base.value = 'https://x.test/api?v=2#old';
+    base.dispatchEvent(new Event('input', { bubbles: true }));
+    document.getElementById('ubAddPath').click();
+    const path = document.querySelector('#ubPathRows input');
+    path.value = 'items';
+    path.dispatchEvent(new Event('input', { bubbles: true }));
+    const hash = document.getElementById('ubHash');
+    hash.value = 'a b';
+    hash.dispatchEvent(new Event('input', { bubbles: true }));
+    return document.getElementById('ubOutput').value;
+  });
+  assert.equal(builtUrl, 'https://x.test/api/items?v=2&utm_source=google#a%20b', `URL Builder: ${builtUrl}`);
+  await page.navigate('/tools/robots-generator.html');
+  const robots = await page.evaluate(() => {
+    document.getElementById('rgAllowAll').click();
+    const allowAll = document.getElementById('rgOutput').value;
+    const agent = document.getElementById('rgAgent');
+    agent.value = 'custom';
+    agent.dispatchEvent(new Event('change'));
+    return [allowAll, document.getElementById('rgCustomAgentWrap').hidden];
+  });
+  assert.deepEqual(robots, ['User-agent: *\nDisallow:', false], `Robots.txt Generator: ${JSON.stringify(robots)}`);
+
   const errors = page.errors();
   assert.deepEqual(errors, [], `Browser errors: ${JSON.stringify(errors).slice(0, 500)}`);
 });
 
-console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, and cURL Converter encoding.');
+console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt).');

@@ -1,87 +1,88 @@
+/* Toolkit: assets/js/tools/robots-generator.js
+   robots.txt for one user agent: Disallow and Allow paths, crawl delay and
+   sitemap. A group with no path gets an empty "Disallow:", which allows
+   everything and keeps the group valid (RFC 9309). */
 (function initRobotsGenerator() {
   'use strict';
 
-  const agentEl     = document.getElementById('rgAgent');
+  const agentEl = document.getElementById('rgAgent');
+  const customWrap = document.getElementById('rgCustomAgentWrap');
   const customAgent = document.getElementById('rgCustomAgent');
-  const allowRows   = document.getElementById('rgAllowRows');
-  const disallowRows= document.getElementById('rgDisallowRows');
-  const addAllow    = document.getElementById('rgAddAllow');
-  const addDisallow = document.getElementById('rgAddDisallow');
-  const crawlDelay  = document.getElementById('rgCrawlDelay');
-  const sitemapEl   = document.getElementById('rgSitemap');
-  const outputEl    = document.getElementById('rgOutput');
-  const allowAllBtn = document.getElementById('rgAllowAll');
-  const blockAllBtn = document.getElementById('rgBlockAll');
-
+  const allowRows = document.getElementById('rgAllowRows');
+  const disallowRows = document.getElementById('rgDisallowRows');
+  const crawlDelay = document.getElementById('rgCrawlDelay');
+  const sitemapEl = document.getElementById('rgSitemap');
+  const outputEl = document.getElementById('rgOutput');
   if (!agentEl) return;
+  const t = (key) => (window.ToolkitI18n ? window.ToolkitI18n.t(key) : key);
 
-  function addRow(container, val = '') {
+  function addRow(container, value = '') {
     const row = document.createElement('div');
-    const ruleName = container === allowRows ? 'Allow rule' : 'Disallow rule';
-    row.style.cssText = 'display:flex;gap:.5rem;align-items:center;margin-bottom:.5rem;';
-    row.innerHTML = `<input type="text" class="form-control font-mono ix-ee3d55" placeholder="/path/" value="${escapeHTML(val)}" aria-label="${ruleName}" /><button class="btn btn-secondary ix-7f36cc" aria-label="Remove rule">✕</button>`;
-    row.querySelector('button').addEventListener('click', () => { row.remove(); build(); });
-    row.querySelector('input').addEventListener('input', build);
-    container.appendChild(row);
+    row.className = 'qs-row';
+    const field = document.createElement('input');
+    field.type = 'text';
+    field.className = 'form-control font-mono ix-ee3d55';
+    field.placeholder = '/path/';
+    field.value = value;
+    field.setAttribute('aria-label', t(container === allowRows ? 'Allow rule' : 'Disallow rule'));
+    field.addEventListener('input', build);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'btn btn-secondary ix-7f36cc';
+    remove.textContent = '✕';
+    remove.setAttribute('aria-label', t('Remove rule'));
+    remove.addEventListener('click', () => { row.remove(); build(); });
+    row.append(field, remove);
+    container.append(row);
     build();
   }
+
+  const paths = (container) => [...container.querySelectorAll('input')].map((field) => field.value.trim()).filter(Boolean);
 
   function build() {
     const agent = agentEl.value === 'custom' ? (customAgent.value.trim() || '*') : agentEl.value;
-    let txt = `User-agent: ${agent}\n`;
-
-    disallowRows.querySelectorAll('input').forEach(i => {
-      const v = i.value.trim();
-      if (v) txt += `Disallow: ${v}\n`;
-    });
-    allowRows.querySelectorAll('input').forEach(i => {
-      const v = i.value.trim();
-      if (v) txt += `Allow: ${v}\n`;
-    });
+    const lines = [`User-agent: ${agent}`];
+    const disallow = paths(disallowRows);
+    const allow = paths(allowRows);
+    disallow.forEach((path) => lines.push(`Disallow: ${path}`));
+    allow.forEach((path) => lines.push(`Allow: ${path}`));
+    if (!disallow.length && !allow.length) lines.push('Disallow:');
     const delay = crawlDelay.value.trim();
-    if (delay) txt += `Crawl-delay: ${delay}\n`;
-
+    if (delay) lines.push(`Crawl-delay: ${delay}`);
     const sitemap = sitemapEl.value.trim();
-    if (sitemap) txt += `\nSitemap: ${sitemap}\n`;
-
-    outputEl.value = txt.trim();
+    if (sitemap) lines.push('', `Sitemap: ${sitemap}`);
+    outputEl.value = lines.join('\n');
   }
 
   agentEl.addEventListener('change', () => {
-    customAgent.style.display = agentEl.value === 'custom' ? 'block' : 'none';
+    customWrap.hidden = agentEl.value !== 'custom';
     build();
   });
-  customAgent.addEventListener('input', build);
-  crawlDelay.addEventListener('input', build);
-  sitemapEl.addEventListener('input', build);
-  addAllow.addEventListener('click', () => addRow(allowRows));
-  addDisallow.addEventListener('click', () => addRow(disallowRows));
-
-  allowAllBtn.addEventListener('click', () => {
-    disallowRows.querySelectorAll('input').forEach(i => i.value = '');
-    const rows = disallowRows.querySelectorAll('div');
-    if (!rows.length) addRow(disallowRows, '');
-    else disallowRows.querySelectorAll('input')[0].value = '';
+  [customAgent, crawlDelay, sitemapEl].forEach((field) => field.addEventListener('input', build));
+  document.getElementById('rgAddAllow').addEventListener('click', () => addRow(allowRows));
+  document.getElementById('rgAddDisallow').addEventListener('click', () => addRow(disallowRows));
+  document.getElementById('rgAllowAll').addEventListener('click', () => {
+    disallowRows.replaceChildren();
+    allowRows.replaceChildren();
     build();
   });
-
-  blockAllBtn.addEventListener('click', () => {
-    disallowRows.innerHTML = '';
+  document.getElementById('rgBlockAll').addEventListener('click', () => {
+    disallowRows.replaceChildren();
+    allowRows.replaceChildren();
     addRow(disallowRows, '/');
   });
 
   document.getElementById('copyRgBtn').addEventListener('click', () => copyToClipboard(outputEl.value, 'robots.txt'));
   document.getElementById('downloadRgBtn').addEventListener('click', () => {
-    const blob = new Blob([outputEl.value], { type: 'text/plain' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'robots.txt';
-    a.click();
-    URL.revokeObjectURL(a.href);
+    const url = URL.createObjectURL(new Blob([outputEl.value], { type: 'text/plain' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'robots.txt';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
   });
 
-  // Init
   addRow(disallowRows, '/admin/');
   agentEl.value = '*';
   build();
-})();
+}());

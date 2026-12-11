@@ -242,6 +242,9 @@
 /* JSON Minifier: bytes saved, shown after a run. */
 .jmin-savings { font-size: 0.85rem; color: var(--accent); font-family: var(--font-mono); }
 
+/* Query String Parser */
+.qs-row { display: flex; gap: .5rem; align-items: center; margin-bottom: .5rem; }
+
 /* Hash Generator */
 .hash-status { color: var(--text-muted); font-size: .85rem; padding: .5rem 0; }
 
