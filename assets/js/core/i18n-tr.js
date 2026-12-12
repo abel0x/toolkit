@@ -287,6 +287,7 @@
     '✕ Invalid JSON': '✕ Geçersiz JSON',
     'Reading file…': 'Dosya okunuyor…',
     'Computing hashes…': 'Hash değerleri hesaplanıyor…',
+    'Hashing a large file in parts…': 'Büyük dosya parça parça hesaplanıyor…',
     'Invalid': 'Geçersiz',
     'Generate SHA family digests from any text input using the Web Crypto API.': 'Web Crypto API ile herhangi bir metin girdisinden SHA ailesi özetleri oluşturun.',
     'Type or paste text to hash…': 'Hash oluşturmak için metin yazın veya yapıştırın…',

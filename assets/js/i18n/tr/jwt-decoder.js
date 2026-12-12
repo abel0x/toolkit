@@ -5,7 +5,6 @@
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "Verify": "Doğrula",
-    "Length": "Uzunluk",
     "Converter": "Dönüştürücü",
     "Please enter a JWT token": "Lütfen bir JWT belirteci girin",
     "PEM / JWK Converter": "PEM / JWK Dönüştürücü",

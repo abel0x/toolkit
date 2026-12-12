@@ -3,7 +3,9 @@
    Web Crypto has no MD5, yet MD5 sums still label many downloads.
    MD5 is broken for security: the tools that use it say so and offer
    it only to compare checksums. window.ToolkitMD5.hex(bytes) returns
-   the digest of a Uint8Array as 32 lowercase hex digits.
+   the digest of a Uint8Array as 32 lowercase hex digits;
+   window.ToolkitMD5.create() returns a hasher fed in parts with
+   update(bytes), for files too large to hold in memory at once.
  */
 
 (function initMD5() {
@@ -12,27 +14,22 @@
   const SHIFTS = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];
   const CONSTANTS = new Uint32Array(64).map((_, index) => Math.floor(Math.abs(Math.sin(index + 1)) * 2 ** 32) >>> 0);
 
-  function hex(bytes) {
-    const length = bytes.length;
-    // Message + 0x80 + zero padding + 64-bit little-endian bit length.
-    const padded = new Uint8Array((((length + 8) >> 6) + 1) * 64);
-    padded.set(bytes);
-    padded[length] = 0x80;
-    const view = new DataView(padded.buffer);
-    view.setUint32(padded.length - 8, (length * 8) >>> 0, true);
-    view.setUint32(padded.length - 4, Math.floor(length / 0x20000000), true);
-
-    let a0 = 0x67452301;
-    let b0 = 0xefcdab89;
-    let c0 = 0x98badcfe;
-    let d0 = 0x10325476;
+  function create() {
+    const state = Uint32Array.of(0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476);
     const words = new Uint32Array(16);
-    for (let offset = 0; offset < padded.length; offset += 64) {
-      for (let index = 0; index < 16; index += 1) words[index] = view.getUint32(offset + index * 4, true);
-      let a = a0;
-      let b = b0;
-      let c = c0;
-      let d = d0;
+    const pending = new Uint8Array(64);
+    let pendingLength = 0;
+    let total = 0;
+
+    function compress(bytes, offset) {
+      for (let index = 0; index < 16; index += 1) {
+        const at = offset + index * 4;
+        words[index] = (bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16) | (bytes[at + 3] << 24)) >>> 0;
+      }
+      let a = state[0];
+      let b = state[1];
+      let c = state[2];
+      let d = state[3];
       for (let step = 0; step < 64; step += 1) {
         let mix;
         let word;
@@ -47,15 +44,49 @@
         c = b;
         b = (b + ((sum << shift) | (sum >>> (32 - shift)))) >>> 0;
       }
-      a0 = (a0 + a) >>> 0;
-      b0 = (b0 + b) >>> 0;
-      c0 = (c0 + c) >>> 0;
-      d0 = (d0 + d) >>> 0;
+      state[0] += a;
+      state[1] += b;
+      state[2] += c;
+      state[3] += d;
     }
-    const digest = new DataView(new ArrayBuffer(16));
-    [a0, b0, c0, d0].forEach((value, index) => digest.setUint32(index * 4, value, true));
-    return [...new Uint8Array(digest.buffer)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+
+    const hasher = {
+      update(bytes) {
+        total += bytes.length;
+        let offset = 0;
+        if (pendingLength) {
+          offset = Math.min(64 - pendingLength, bytes.length);
+          pending.set(bytes.subarray(0, offset), pendingLength);
+          pendingLength += offset;
+          if (pendingLength < 64) return hasher;
+          compress(pending, 0);
+          pendingLength = 0;
+        }
+        for (; offset + 64 <= bytes.length; offset += 64) compress(bytes, offset);
+        pending.set(bytes.subarray(offset));
+        pendingLength = bytes.length - offset;
+        return hasher;
+      },
+      hex() {
+        // Message + 0x80 + zero padding + 64-bit little-endian bit length.
+        const tail = new Uint8Array(pendingLength < 56 ? 64 : 128);
+        tail.set(pending.subarray(0, pendingLength));
+        tail[pendingLength] = 0x80;
+        const view = new DataView(tail.buffer);
+        view.setUint32(tail.length - 8, (total % 0x20000000) * 8, true);
+        view.setUint32(tail.length - 4, Math.floor(total / 0x20000000), true);
+        for (let offset = 0; offset < tail.length; offset += 64) compress(tail, offset);
+        const digest = new DataView(new ArrayBuffer(16));
+        state.forEach((value, index) => digest.setUint32(index * 4, value, true));
+        return [...new Uint8Array(digest.buffer)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+      }
+    };
+    return hasher;
   }
 
-  window.ToolkitMD5 = Object.freeze({ hex });
+  function hex(bytes) {
+    return create().update(bytes).hex();
+  }
+
+  window.ToolkitMD5 = Object.freeze({ hex, create });
 }());

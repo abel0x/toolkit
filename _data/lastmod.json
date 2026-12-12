@@ -1,7 +1,7 @@
 {
   "index.html": {
-    "date": "2026-12-10",
-    "sha256": "1a38e35aae6d43e532cee378c7f19f2801d057fcce6814f28baae0ac1fe21616"
+    "date": "2026-12-12",
+    "sha256": "dc556c995904413c6d989f0f1c74d2999054630db7ecb734b7b7f5cd88fd4197"
   },
   "license/index.html": {
     "date": "2026-12-10",
@@ -416,8 +416,8 @@
     "sha256": "18617e9ed6e6c382cb5f99dc0d329248fe5f90b895f6a5319568a86e4cb35d93"
   },
   "tools/pem-jwk.html": {
-    "date": "2026-12-10",
-    "sha256": "3a844b9672d38ed029bc6ce7697f8f92fb9537610f0a7689e63f3296e029dba6"
+    "date": "2026-12-12",
+    "sha256": "d7c4a71c757fdc60f40c485e7189b5f275d6cdba4bdf608a1d96f9f1a31e138d"
   },
   "tools/percentage.html": {
     "date": "2026-12-10",
@@ -624,8 +624,8 @@
     "sha256": "79d9eb2403dc98ab87aa4276958581184af8a0998508c7e4e62eaab23a12ef4c"
   },
   "tr/index.html": {
-    "date": "2026-12-10",
-    "sha256": "7eb9d2d22d2d54384615b28043273841729dbe4b5795f39cb89347237c7dceec"
+    "date": "2026-12-12",
+    "sha256": "b3f15396e0b5980c3893399ab3650ab0a0c3223e0eb1a81a67391e6da9f73282"
   },
   "tr/license/index.html": {
     "date": "2026-12-10",
@@ -1040,8 +1040,8 @@
     "sha256": "509bb231afc5c0f602064d5d3f9c7da3cc7a0d666456aa03057bf131797bf1ee"
   },
   "tr/tools/pem-jwk.html": {
-    "date": "2026-12-10",
-    "sha256": "bad07c3e68130a9b977f4d5b054e08f8e23db7574f864ee3a48ea992623516a2"
+    "date": "2026-12-12",
+    "sha256": "9a95cc7d8d18d06424c88af085c984709ea1900cc60a2f994b7873f28c1f6b0a"
   },
   "tr/tools/percentage.html": {
     "date": "2026-12-10",

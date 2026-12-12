@@ -132,28 +132,176 @@
     });
   }
 
+  // PEM / JWK: the key type comes from the algorithm OID inside the DER, never from a guess.
+  // PKCS #1 (BEGIN RSA ...) and SEC 1 (BEGIN EC PRIVATE KEY) are wrapped into SPKI or PKCS #8,
+  // the only PEM forms Web Crypto reads.
+  const KEY_CURVES = { '1.2.840.10045.3.1.7': 'P-256', '1.3.132.0.34': 'P-384', '1.3.132.0.35': 'P-521' };
+  const RSA_ALGORITHM_ID = Uint8Array.of(0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00);
+  const EC_PUBLIC_KEY_OID = Uint8Array.of(0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01);
+  const JWK_ORDER = ['kty', 'crv', 'x', 'y', 'n', 'e', 'd', 'p', 'q', 'dp', 'dq', 'qi'];
+
+  function derAt(bytes, offset, limit = bytes.length) {
+    if (offset + 2 > limit) throw new Error('The PEM data is damaged: it is not valid Base64 DER.');
+    const [length, start] = readDerLength(bytes, offset + 1);
+    const end = start + length;
+    if (length < 0 || end > limit) throw new Error('The PEM data is damaged: it is not valid Base64 DER.');
+    return { tag: bytes[offset], start, end, bytes: bytes.subarray(offset, end), value: bytes.subarray(start, end) };
+  }
+
+  function derChildren(bytes, node) {
+    const children = [];
+    for (let offset = node.start; offset < node.end;) {
+      const child = derAt(bytes, offset, node.end);
+      children.push(child);
+      offset = child.end;
+    }
+    return children;
+  }
+
+  function derEncode(tag, ...parts) {
+    const size = parts.reduce((sum, part) => sum + part.length, 0);
+    const length = [];
+    if (size < 128) length.push(size);
+    else { for (let rest = size; rest; rest = Math.floor(rest / 256)) length.unshift(rest % 256); length.unshift(0x80 | length.length); }
+    const out = new Uint8Array(1 + length.length + size);
+    out[0] = tag;
+    out.set(length, 1);
+    let offset = 1 + length.length;
+    parts.forEach((part) => { out.set(part, offset); offset += part.length; });
+    return out;
+  }
+
+  function keyAlgorithm(oidText, curve) {
+    if (oidText === '1.2.840.113549.1.1.1') return { name: 'RSA-OAEP', hash: 'SHA-256' };
+    if (oidText === '1.2.840.10045.2.1') {
+      if (!curve) throw new Error('Only the P-256, P-384 and P-521 curves are supported.');
+      return { name: 'ECDSA', namedCurve: curve };
+    }
+    if (oidText === '1.3.101.112') return { name: 'Ed25519' };
+    if (oidText === '1.3.101.110') return { name: 'X25519' };
+    throw new Error('This key type is not supported. Use RSA, EC (P-256, P-384, P-521), Ed25519 or X25519.');
+  }
+
+  function keyUsages(algorithm, isPrivate) {
+    if (algorithm.name === 'RSA-OAEP') return isPrivate ? ['decrypt'] : ['encrypt'];
+    if (algorithm.name === 'X25519') return isPrivate ? ['deriveBits'] : [];
+    return isPrivate ? ['sign'] : ['verify'];
+  }
+
+  function pemBlock(input) {
+    const blocks = [...input.matchAll(/-----BEGIN ([A-Z0-9 ]+)-----([\s\S]*?)-----END \1-----/g)];
+    const block = blocks.find((match) => match[1] !== 'EC PARAMETERS');
+    if (!block) {
+      if (/^(?:ssh-(?:rsa|ed25519|dss)|ecdsa-sha2-)/.test(input) || /BEGIN OPENSSH PRIVATE KEY/.test(input)) {
+        throw new Error('OpenSSH keys are not PEM. Export the key first, for example with ssh-keygen -e -m PKCS8 (public) or ssh-keygen -p -m PKCS8 (private).');
+      }
+      throw new Error('Paste a whole PEM block, from the BEGIN line to the END line, or a JWK.');
+    }
+    let bytes;
+    try { bytes = fromBase64(block[2]); } catch { throw new Error('The PEM data is damaged: it is not valid Base64 DER.'); }
+    return { label: block[1], bytes };
+  }
+
+  // Returns { format: 'spki' | 'pkcs8', bytes, algorithm } for any PEM this tool reads.
+  function readPemKey(input) {
+    if (/BEGIN ENCRYPTED PRIVATE KEY|Proc-Type:\s*4,ENCRYPTED/.test(input)) throw new Error('This private key is encrypted with a passphrase. Decrypt it first, for example with openssl pkey -in key.pem -out plain.pem.');
+    const { label, bytes } = pemBlock(input);
+    if (label === 'CERTIFICATE') throw new Error('This is a certificate, not a key. Read it with the Certificate Inspector.');
+    const top = derAt(bytes, 0);
+    if (top.tag !== 0x30 || top.end !== bytes.length) throw new Error('The PEM data is damaged: it is not valid Base64 DER.');
+    if (label === 'RSA PUBLIC KEY') {
+      const spki = derEncode(0x30, RSA_ALGORITHM_ID, derEncode(0x03, Uint8Array.of(0), bytes));
+      return { format: 'spki', bytes: spki, algorithm: keyAlgorithm('1.2.840.113549.1.1.1') };
+    }
+    if (label === 'RSA PRIVATE KEY') {
+      const pkcs8 = derEncode(0x30, Uint8Array.of(0x02, 0x01, 0x00), RSA_ALGORITHM_ID, derEncode(0x04, bytes));
+      return { format: 'pkcs8', bytes: pkcs8, algorithm: keyAlgorithm('1.2.840.113549.1.1.1') };
+    }
+    if (label === 'EC PRIVATE KEY') {
+      // SEC 1: SEQUENCE { version, privateKey, [0] curve OID, [1] public key }
+      const params = derChildren(bytes, top).find((node) => node.tag === 0xa0);
+      const curveOid = params && derChildren(bytes, params)[0];
+      if (!curveOid || curveOid.tag !== 0x06) throw new Error('This EC key does not name its curve. Export it again with openssl ec -param_enc named_curve.');
+      const algorithm = keyAlgorithm('1.2.840.10045.2.1', KEY_CURVES[oid(curveOid.value)]);
+      const pkcs8 = derEncode(0x30, Uint8Array.of(0x02, 0x01, 0x00), derEncode(0x30, EC_PUBLIC_KEY_OID, curveOid.bytes), derEncode(0x04, bytes));
+      return { format: 'pkcs8', bytes: pkcs8, algorithm };
+    }
+    if (label !== 'PUBLIC KEY' && label !== 'PRIVATE KEY') throw new Error('Unknown PEM type. Use BEGIN PUBLIC KEY, PRIVATE KEY, RSA PUBLIC KEY, RSA PRIVATE KEY or EC PRIVATE KEY.');
+    // SPKI: SEQUENCE { AlgorithmIdentifier, BIT STRING }. PKCS #8: SEQUENCE { INTEGER, AlgorithmIdentifier, OCTET STRING }.
+    const children = derChildren(bytes, top);
+    const isPrivate = children[0]?.tag === 0x02;
+    if (isPrivate !== (label === 'PRIVATE KEY')) throw new Error('The PEM data is damaged: it is not valid Base64 DER.');
+    const algorithmId = children[isPrivate ? 1 : 0];
+    if (!algorithmId || algorithmId.tag !== 0x30) throw new Error('The PEM data is damaged: it is not valid Base64 DER.');
+    const [algorithmOid, params] = derChildren(bytes, algorithmId);
+    if (!algorithmOid || algorithmOid.tag !== 0x06) throw new Error('The PEM data is damaged: it is not valid Base64 DER.');
+    const curve = params?.tag === 0x06 ? KEY_CURVES[oid(params.value)] : undefined;
+    return { format: isPrivate ? 'pkcs8' : 'spki', bytes, algorithm: keyAlgorithm(oid(algorithmOid.value), curve) };
+  }
+
+  function jwkAlgorithm(jwk) {
+    if (!jwk || typeof jwk !== 'object' || Array.isArray(jwk)) throw new Error('The JWK must be a JSON object.');
+    if (jwk.kty === 'RSA') return keyAlgorithm('1.2.840.113549.1.1.1');
+    if (jwk.kty === 'EC') {
+      if (!Object.values(KEY_CURVES).includes(jwk.crv)) throw new Error('Only the P-256, P-384 and P-521 curves are supported.');
+      return keyAlgorithm('1.2.840.10045.2.1', jwk.crv);
+    }
+    if (jwk.kty === 'OKP' && jwk.crv === 'Ed25519') return keyAlgorithm('1.3.101.112');
+    if (jwk.kty === 'OKP' && jwk.crv === 'X25519') return keyAlgorithm('1.3.101.110');
+    if (jwk.kty === 'oct') throw new Error('A symmetric (oct) key has no PEM form.');
+    throw new Error('This key type is not supported. Use RSA, EC (P-256, P-384, P-521), Ed25519 or X25519.');
+  }
+
+  async function importKeyFriendly(format, data, algorithm, isPrivate) {
+    try {
+      return await crypto.subtle.importKey(format, data, algorithm, true, keyUsages(algorithm, isPrivate));
+    } catch (error) {
+      if (error?.name === 'NotSupportedError') throw new Error('This browser cannot read this key type. Ed25519 and X25519 need a recent browser.');
+      throw new Error('The browser rejected this key. Check that it is complete and that all of its values belong to the same key.');
+    }
+  }
+
+  async function jwkToPem(jwk) {
+    const algorithm = jwkAlgorithm(jwk);
+    const isPrivate = 'd' in jwk;
+    // alg, use, key_ops and ext describe how the key is used; Web Crypto rejects them when they differ from the
+    // algorithm picked here, and a PEM file has no place for them anyway.
+    const material = { ...jwk };
+    ['alg', 'use', 'key_ops', 'ext'].forEach((name) => delete material[name]);
+    const key = await importKeyFriendly('jwk', material, algorithm, isPrivate);
+    return toPem(await crypto.subtle.exportKey(isPrivate ? 'pkcs8' : 'spki', key), isPrivate ? 'PRIVATE KEY' : 'PUBLIC KEY');
+  }
+
+  async function pemToJwk(input) {
+    const { format, bytes, algorithm } = readPemKey(input);
+    const key = await importKeyFriendly(format, bytes, algorithm, format === 'pkcs8');
+    const exported = await crypto.subtle.exportKey('jwk', key);
+    const jwk = {};
+    JWK_ORDER.forEach((name) => { if (exported[name] !== undefined) jwk[name] = exported[name]; });
+    return JSON.stringify(jwk, null, 2);
+  }
+
+  async function convertKey(input) {
+    if (!input.startsWith('{')) return pemToJwk(input);
+    let parsed;
+    try { parsed = JSON.parse(input); } catch { throw new Error('The JWK is not valid JSON.'); }
+    if (!Array.isArray(parsed?.keys)) return jwkToPem(parsed);
+    if (!parsed.keys.length) throw new Error('The JWKS has no keys.');
+    const blocks = [];
+    for (const jwk of parsed.keys) blocks.push(`${jwk?.kid ? `kid: ${jwk.kid}\n` : ''}${await jwkToPem(jwk)}`);
+    return blocks.join('\n\n');
+  }
+
   function initPemJwk() {
     render(`
-      <label class="form-label" for="pemInput">PEM or JWK</label><textarea id="pemInput" class="form-control font-mono" rows="13" placeholder="Paste an RSA SPKI/PKCS#8 PEM key or a JWK object."></textarea>
+      <label class="form-label" for="pemInput">PEM or JWK</label><textarea id="pemInput" class="form-control font-mono" rows="13" placeholder="Paste a PEM key (BEGIN PUBLIC KEY, PRIVATE KEY, RSA PRIVATE KEY or EC PRIVATE KEY), a JWK or a JWKS."></textarea>
       <div class="btn-row ix-dab43f"><button class="btn btn-primary" id="pemConvert">Convert</button><button class="btn btn-secondary" id="pemCopy">Copy output</button></div>
-      ${outputArea('pemOutput', 13)}<p class="form-hint">Supports RSA-OAEP public SPKI and private PKCS#8 key material. Legacy PKCS#1 PEM is intentionally not guessed.</p>`, () => {
+      ${outputArea('pemOutput', 13)}<p class="form-hint">Reads RSA, EC (P-256, P-384, P-521), Ed25519 and X25519 keys. PEM input can be SPKI, PKCS #8, PKCS #1 (BEGIN RSA PUBLIC KEY, RSA PRIVATE KEY) or SEC 1 (BEGIN EC PRIVATE KEY); PEM output is always SPKI or PKCS #8. A JWKS gives one PEM per key. The JWK output holds only the key itself, without alg, use or key_ops.</p>`, () => {
       $('#pemConvert').addEventListener('click', async () => {
         const input = $('#pemInput').value.trim();
         if (!input) return toast('Paste a PEM or JWK key first.', 'error');
         try {
-          let output;
-          if (input.startsWith('{')) {
-            const jwk = JSON.parse(input);
-            const isPrivate = Boolean(jwk.d);
-            const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSA-OAEP', hash: 'SHA-256' }, true, isPrivate ? ['decrypt'] : ['encrypt']);
-            output = toPem(await crypto.subtle.exportKey(isPrivate ? 'pkcs8' : 'spki', key), isPrivate ? 'PRIVATE KEY' : 'PUBLIC KEY');
-          } else {
-            const isPrivate = /BEGIN (?:RSA )?PRIVATE KEY/.test(input);
-            const format = isPrivate ? 'pkcs8' : 'spki';
-            const key = await crypto.subtle.importKey(format, pemBytes(input), { name: 'RSA-OAEP', hash: 'SHA-256' }, true, isPrivate ? ['decrypt'] : ['encrypt']);
-            output = JSON.stringify(await crypto.subtle.exportKey('jwk', key), null, 2);
-          }
-          $('#pemOutput').value = output;
+          $('#pemOutput').value = await convertKey(input);
         } catch (error) { toast(error.message || 'Key conversion failed.', 'error'); }
       });
       $('#pemCopy').addEventListener('click', () => $('#pemOutput').value ? copyToClipboard($('#pemOutput').value, 'Converted key') : toast('Nothing to copy.', 'error'));

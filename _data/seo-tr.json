@@ -523,10 +523,10 @@
   },
   "tools/pem-jwk.html": {
     "title": "PEM / JWK Dönüştürücü | Toolkit",
-    "description": "Desteklenen RSA açık ve özel anahtarlarını PEM ile JWK arasında dönüştürün.",
+    "description": "RSA, EC, Ed25519 ve X25519 anahtarlarını PEM ile JWK arasında dönüştürün.",
     "source": {
       "title": "PEM / JWK Converter | Toolkit",
-      "description": "Convert supported RSA public and private keys between PEM and JWK."
+      "description": "Convert RSA, EC, Ed25519 and X25519 keys between PEM and JWK."
     }
   },
   "tools/percentage.html": {

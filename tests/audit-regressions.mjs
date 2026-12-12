@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Real-browser coverage for defects found in the October and December 2026 audits. */
 import { spawnSync } from 'node:child_process';
+import { createHash, generateKeyPairSync } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { withFirefox } from './browser-session.mjs';
 
@@ -727,8 +728,72 @@ await withFirefox(async (page) => {
   });
   assert(corner[0] > 240 && corner[1] > 240 && corner[2] > 240 && corner[3] === true, `Image Compressor JPEG of a transparent PNG: ${corner}`);
 
+  // PEM / JWK Converter: the key type comes from the DER, PKCS #1 and SEC 1 are read, JWKS signing keys import.
+  // Reference values come from Node's OpenSSL.
+  const rsa = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const ec = generateKeyPairSync('ec', { namedCurve: 'P-384' });
+  const ed = generateKeyPairSync('ed25519');
+  const x25519 = generateKeyPairSync('x25519');
+  const jwkOf = (key) => key.export({ format: 'jwk' });
+  const ordered = (jwk) => Object.fromEntries(['kty', 'crv', 'x', 'y', 'n', 'e', 'd', 'p', 'q', 'dp', 'dq', 'qi'].filter((name) => name in jwk).map((name) => [name, jwk[name]]));
+  const pemCases = [
+    ['PKCS #1 RSA private', rsa.privateKey.export({ type: 'pkcs1', format: 'pem' }), ordered(jwkOf(rsa.privateKey))],
+    ['PKCS #1 RSA public', rsa.publicKey.export({ type: 'pkcs1', format: 'pem' }), ordered(jwkOf(rsa.publicKey))],
+    ['SEC 1 EC private after EC PARAMETERS', `-----BEGIN EC PARAMETERS-----\nBgUrgQQAIg==\n-----END EC PARAMETERS-----\n${ec.privateKey.export({ type: 'sec1', format: 'pem' })}`, ordered(jwkOf(ec.privateKey))],
+    ['SPKI EC public', ec.publicKey.export({ type: 'spki', format: 'pem' }), ordered(jwkOf(ec.publicKey))],
+    ['PKCS #8 Ed25519 private', ed.privateKey.export({ type: 'pkcs8', format: 'pem' }), ordered(jwkOf(ed.privateKey))],
+    ['SPKI Ed25519 public', ed.publicKey.export({ type: 'spki', format: 'pem' }), ordered(jwkOf(ed.publicKey))],
+    ['SPKI X25519 public', x25519.publicKey.export({ type: 'spki', format: 'pem' }), ordered(jwkOf(x25519.publicKey))]
+  ];
+  const jwks = JSON.stringify({ keys: [
+    { ...jwkOf(rsa.publicKey), alg: 'RS256', use: 'sig', kid: 'rsa-1' },
+    { ...jwkOf(ec.publicKey), alg: 'ES384', use: 'sig', key_ops: ['verify'], kid: 'ec-1' }
+  ] });
+  const jwksPem = `kid: rsa-1\n${rsa.publicKey.export({ type: 'spki', format: 'pem' }).trim()}\n\nkid: ec-1\n${ec.publicKey.export({ type: 'spki', format: 'pem' }).trim()}`;
+  await page.navigate('/tools/pem-jwk.html');
+  const pemResults = await page.evaluate(async (inputs) => {
+    const results = [];
+    const toasts = () => [...document.querySelectorAll('.toast')].map((node) => node.textContent).join(' | ');
+    for (const input of inputs) {
+      document.querySelectorAll('.toast').forEach((node) => node.remove());
+      document.getElementById('pemOutput').value = '';
+      document.getElementById('pemInput').value = input;
+      document.getElementById('pemConvert').click();
+      for (let tries = 0; tries < 100 && !document.getElementById('pemOutput').value && !toasts(); tries += 1) await new Promise((resolve) => setTimeout(resolve, 25));
+      results.push(document.getElementById('pemOutput').value || `ERROR ${toasts()}`);
+    }
+    return results;
+  }, [...pemCases.map(([, input]) => input), jwks, '-----BEGIN PUBLIC KEY-----\nAAAA\n-----END PUBLIC KEY-----', ec.privateKey.export({ type: 'pkcs8', format: 'pem' }).replaceAll('PRIVATE KEY', 'ENCRYPTED PRIVATE KEY')]);
+  pemCases.forEach(([name, , expected], index) => {
+    assert(!pemResults[index].startsWith('ERROR'), `PEM / JWK ${name}: ${pemResults[index]}`);
+    const actual = JSON.parse(pemResults[index]);
+    assert.deepEqual(Object.keys(actual), Object.keys(expected), `PEM / JWK ${name} member order: ${Object.keys(actual)}`);
+    assert.deepEqual(actual, expected, `PEM / JWK ${name}`);
+  });
+  assert.equal(pemResults[pemCases.length], jwksPem, `PEM / JWK JWKS: ${pemResults[pemCases.length]}`);
+  assert.match(pemResults[pemCases.length + 1], /^ERROR .*damaged/, `PEM / JWK damaged PEM: ${pemResults[pemCases.length + 1]}`);
+  assert.match(pemResults[pemCases.length + 2], /^ERROR .*encrypted/, `PEM / JWK encrypted key: ${pemResults[pemCases.length + 2]}`);
+
+  // File Checksum: files above the size limit are read in parts; the streaming hashes match the one-shot ones.
+  const pattern = Uint8Array.from({ length: 5003 }, (_, index) => (index * 31 + 7) & 255);
+  const expectedSums = Object.fromEntries([['MD5', 'md5'], ['SHA-1', 'sha1'], ['SHA-256', 'sha256'], ['SHA-512', 'sha512']]
+    .map(([algo, name]) => [algo, createHash(name).update(pattern).digest('hex')]));
+  await page.navigate('/tools/file-checksum.html');
+  const streamed = await page.evaluate(async () => {
+    const file = new File([Uint8Array.from({ length: 5003 }, (_, index) => (index * 31 + 7) & 255)], 'pattern.bin');
+    const algos = ['MD5', 'SHA-1', 'SHA-256', 'SHA-512'];
+    const steps = [];
+    const parts = await window.ToolkitFileChecksum.hashFile(file, algos, { streamAbove: 0, chunkSize: 1000, onProgress: (fraction) => steps.push(fraction) });
+    const whole = await window.ToolkitFileChecksum.hashFile(file, algos);
+    return { parts, whole, steps: steps.length, last: steps.pop() };
+  });
+  assert.deepEqual(streamed.parts, expectedSums, `File Checksum in parts: ${JSON.stringify(streamed.parts)}`);
+  assert.deepEqual(streamed.whole, expectedSums, `File Checksum at once: ${JSON.stringify(streamed.whole)}`);
+  assert.equal(streamed.steps, 6, `File Checksum progress steps: ${streamed.steps}`);
+  assert.equal(streamed.last, 1, 'File Checksum progress did not reach the end.');
+
   const errors = page.errors();
   assert.deepEqual(errors, [], `Browser errors: ${JSON.stringify(errors).slice(0, 500)}`);
 });
 
-console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt), the CSS generators and the data and media tools.');
+console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt), the CSS generators, the data and media tools, the PEM / JWK Converter and File Checksum in parts.');

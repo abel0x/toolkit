@@ -130,7 +130,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "RSA Key Pair Generator": "RSA Anahtar Çifti Oluşturucu",
     "Generate browser-only RSA-OAEP key pairs and export PEM or JWK.": "Tarayıcıda RSA-OAEP anahtar çiftleri oluşturun ve PEM veya JWK olarak dışa aktarın.",
     "PEM / JWK Converter": "PEM / JWK Dönüştürücü",
-    "Convert supported RSA public and private keys between PEM and JWK.": "Desteklenen RSA açık ve özel anahtarlarını PEM ile JWK arasında dönüştürün.",
+    "Convert RSA, EC, Ed25519 and X25519 keys between PEM and JWK.": "RSA, EC, Ed25519 ve X25519 anahtarlarını PEM ile JWK arasında dönüştürün.",
     "Certificate Inspector": "Sertifika İnceleyici",
     "Inspect an X.509 PEM certificate locally as a readable ASN.1 tree.": "Bir X.509 PEM sertifikasını yerel olarak okunabilir ASN.1 ağacı biçiminde inceleyin.",
     "TOTP Generator": "TOTP Oluşturucu",

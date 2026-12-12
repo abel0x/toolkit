@@ -5,7 +5,6 @@
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "Media": "Medya",
-    "Length": "Uzunluk",
     "From": "Başlangıç",
     "Next": "İleri",
     "Finished: {{wpm}} WPM, {{accuracy}}% accuracy in {{elapsed}}.": "Tamamlandı: {{elapsed}} sürede {{wpm}} WPM ve %{{accuracy}} doğruluk.",

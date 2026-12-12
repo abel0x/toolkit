@@ -4,7 +4,6 @@
 
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
-    "Length": "Uzunluk",
     "Converter": "Dönüştürücü",
     "PEM / JWK Converter": "PEM / JWK Dönüştürücü",
     "PEM or JWK": "PEM veya JWK",

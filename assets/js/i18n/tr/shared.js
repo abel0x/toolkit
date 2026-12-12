@@ -83,6 +83,7 @@
     "Encode": "Kodla",
     "Decode": "Kodu Çöz",
     "Error": "Hata",
+    "Length": "Uzunluk",
     "Width": "Genişlik",
     "Height": "Yükseklik",
     "Color": "Renk",

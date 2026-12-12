@@ -4,16 +4,15 @@
 
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
-    "Reader": "Okuyucu",
-    "Reading file…": "Dosya okunuyor…",
     "Computing hashes…": "Hash değerleri hesaplanıyor…",
+    "Hashing a large file in parts…": "Büyük dosya parça parça hesaplanıyor…",
     "Checksums computed!": "Sağlama toplamları hesaplandı!",
     "Failed to read file.": "Dosya okunamadı.",
     "Select at least one algorithm.": "En az bir algoritma seçin.",
     "Checksum": "Sağlama toplamı",
     "at least": "en az",
     "Drop": "Damla",
-    "Progress": "İlerleme",
-    "Core": "Temel"
+    "ISO": "ISO",
+    "Progress": "İlerleme"
   }))
 });

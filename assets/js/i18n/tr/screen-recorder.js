@@ -7,7 +7,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Privacy": "Gizlilik",
     "Media": "Medya",
     "Preview": "Önizle",
-    "Length": "Uzunluk",
     "Downloaded!": "İndirildi!",
     "Records": "Kayıtlar",
     "Found": "Bulundu",
