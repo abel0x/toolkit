@@ -2,6 +2,22 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.22.12] - 2026-12-12
+
+PEM / JWK Converter reads every common key type, and File Checksum handles files of several gigabytes.
+
+### Fixed
+
+- **PEM / JWK Converter** reads the key type from the algorithm inside the key instead of treating every key as RSA-OAEP. RSA, EC (P-256, P-384, P-521), Ed25519 and X25519 keys convert both ways.
+- **PEM / JWK Converter** reads PKCS #1 (`BEGIN RSA PUBLIC KEY`, `BEGIN RSA PRIVATE KEY`) and SEC 1 (`BEGIN EC PRIVATE KEY`, also after an `EC PARAMETERS` block) keys, which failed with the browser's raw "Data provided to an operation does not meet requirements".
+- **PEM / JWK Converter** imports JWKS signing keys (`alg: RS256`, `use: sig`, `key_ops`), and a JWKS gives one PEM per key under its `kid`. JWK output holds only the key itself, without the `alg: RSA-OAEP-256` and `key_ops: [encrypt]` that were wrong for signing keys.
+- **PEM / JWK Converter** explains damaged Base64, encrypted keys, OpenSSH keys, certificates, unknown PEM types, `oct` keys and unsupported curves in plain words, in English and Turkish.
+- **File Checksum** reads files above 128 MiB in parts and hashes them with streaming MD5, SHA-1, SHA-256 and SHA-512, so multi-gigabyte images no longer fail with "Failed to read file". Picking another file stops the older read.
+
+### Tests
+
+- `tests/audit-regressions.mjs` converts PKCS #1, SEC 1, SPKI and PKCS #8 keys (RSA, P-384, Ed25519, X25519) and a JWKS, compared with Node's OpenSSL, checks the damaged and encrypted key messages, and hashes a file in parts with all four algorithms.
+
 ## [1.22.11] - 2026-12-12
 
 Data and image tools handle CDATA, local dates, transparent images and every CSS colour format.
@@ -1315,6 +1331,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.22.12]: https://github.com/abel0x/toolkit/compare/v1.22.11...v1.22.12
 [1.22.11]: https://github.com/abel0x/toolkit/compare/v1.22.10...v1.22.11
 [1.22.10]: https://github.com/abel0x/toolkit/compare/v1.22.9...v1.22.10
 [1.22.9]: https://github.com/abel0x/toolkit/compare/v1.22.8...v1.22.9
