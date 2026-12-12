@@ -502,7 +502,9 @@
       return box('moov', mvhd, ...traks, ...extras);
     };
     // A fragmented recording's brands (iso5, dash) promise fragments; the new file is a plain MP4.
-    const ftyp = movie.ftyp && !movie.fragmented ? movie.ftyp : box('ftyp', ascii('isom'), be32(512), ascii('isomiso2avc1mp41'));
+    const ftyp = movie.soundOnly
+      ? box('ftyp', ascii('M4A '), be32(0), ascii('M4A isommp42'))
+      : movie.ftyp && !movie.fragmented ? movie.ftyp : box('ftyp', ascii('isom'), be32(512), ascii('isomiso2avc1mp41'));
     const bigData = dataSize + 16 > 0xffffffff;
     const mdatHeader = bigData ? concat([be32(1), ascii('mdat'), be64(dataSize + 16)]) : concat([be32(dataSize + 8), ascii('mdat')]);
     let moovBytes = build(0, false);
@@ -510,7 +512,7 @@
     moovBytes = build(0, wide);
     moovBytes = build(ftyp.length + moovBytes.length + mdatHeader.length, wide);
     const parts = [ftyp, moovBytes, mdatHeader, ...ranges.map(([from, to]) => movie.file.slice(from, to))];
-    return pack(parts, movie.file.type === 'video/quicktime' ? 'video/quicktime' : 'video/mp4');
+    return pack(parts, movie.soundOnly ? 'audio/mp4' : movie.file.type === 'video/quicktime' ? 'video/quicktime' : 'video/mp4');
   }
 
   /* ---------- WebM and Matroska ---------- */
@@ -813,7 +815,7 @@
     view.setUint32(segmentHead.length - 4, body % 2 ** 32);
     segmentHead[segmentHead.length - 8] = 1;
     const docType = new TextDecoder('latin1').decode(movie.headerBytes);
-    return pack([movie.headerBytes, segmentHead, seek, info, tracks, ...clusterParts, cues], docType.includes('webm') ? 'video/webm' : 'video/x-matroska');
+    return pack([movie.headerBytes, segmentHead, seek, info, tracks, ...clusterParts, cues], `${movie.soundOnly ? 'audio' : 'video'}/${docType.includes('webm') ? 'webm' : 'x-matroska'}`);
   }
 
   /* ---------- Both ---------- */
@@ -831,10 +833,24 @@
     throw new VideoFileError('This file is not an MP4, MOV, WebM or Matroska video.');
   }
 
-  /* Cuts [start, end) seconds out of an opened file. Resolves to
-     { blob, from, to }: from is the keyframe the part starts at. */
-  async function trim(opened, start, end) {
-    const { movie } = opened;
+  // Whether a file has a sound track.
+  const hasSound = (opened) => opened.movie.tracks.some((track) => track.handler === 'soun' || track.type === 2);
+
+  /* The file with only its sound tracks, to cut sound alone: an MP4 becomes
+     an M4A, a WebM or Matroska file one without pictures. */
+  function soundOnly(movie) {
+    const tracks = movie.tracks.filter((track) => track.handler === 'soun' || track.type === 2);
+    if (!tracks.length) throw new VideoFileError('This file has no sound to keep.');
+    if (movie.kind !== 'webm') return { ...movie, tracks, soundOnly: true };
+    const numbers = new Set(tracks.map((track) => track.number));
+    return { ...movie, tracks, blocks: movie.blocks.filter((block) => numbers.has(block.track)), soundOnly: true };
+  }
+
+  /* Cuts [start, end) seconds out of an opened file; with soundOnly, only
+     its sound, starting where asked. Resolves to { blob, from, to }: from is
+     where the part starts (with pictures, a keyframe). */
+  async function trim(opened, start, end, options = {}) {
+    const movie = options.soundOnly ? soundOnly(opened.movie) : opened.movie;
     if (movie.kind === 'webm') {
       const choice = chooseWebm(movie, start, end);
       return { blob: await writeWebm(movie, choice), from: choice.from, to: choice.to };
@@ -860,5 +876,5 @@
     return times.sort((a, b) => a - b);
   }
 
-  window.ToolkitVideoFile = Object.freeze({ open, trim, keyframes, VideoFileError });
+  window.ToolkitVideoFile = Object.freeze({ open, trim, keyframes, hasSound, VideoFileError });
 })();

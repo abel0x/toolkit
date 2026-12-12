@@ -9,7 +9,7 @@
   <link rel="alternate" hreflang="en" href="https://abel0x.github.io/toolkit/tools/video-trimmer.html" />
   <link rel="alternate" hreflang="tr" href="https://abel0x.github.io/toolkit/tr/tools/video-trimmer.html" />
   <link rel="alternate" hreflang="x-default" href="https://abel0x.github.io/toolkit/tools/video-trimmer.html" />
-  <script src="../assets/js/core/language-redirect.js?v=320250acab6e"></script>
+  <script src="../assets/js/core/language-redirect.js?v=cc2364bb27d5"></script>
   <meta property="og:title" content="Video Trimmer | Toolkit" />
   <meta property="og:description" content="Trim a video in your browser without re-encoding: open an MP4, MOV, WebM or MKV file or a screen recording, choose the part by typing times or from the player, and save it in the same format with the frames and the sound copied as they are, so nothing loses quality and even long videos are cut in moments. The part starts on a keyframe. Nothing is uploaded." />
   <meta property="og:url" content="https://abel0x.github.io/toolkit/tools/video-trimmer.html" />
@@ -27,12 +27,12 @@
   <meta name="twitter:image" content="https://abel0x.github.io/toolkit/assets/images/og-en.png" />
   <meta name="twitter:image:alt" content="Toolkit: everyday developer utilities, without the backend." />
   <title>Video Trimmer | Toolkit</title>
-  <script src="../assets/js/core/theme.js?v=320250acab6e"></script>
-  <link rel="stylesheet" href="../assets/css/core.css?v=320250acab6e" />
-  <link rel="stylesheet" href="../assets/css/components.css?v=320250acab6e" />
-  <link rel="stylesheet" href="../assets/css/compatibility.css?v=320250acab6e" />
-  <link rel="stylesheet" href="../assets/css/pages/tool.css?v=320250acab6e" />
-  <link rel="stylesheet" href="../assets/css/inline-styles.css?v=320250acab6e" />
+  <script src="../assets/js/core/theme.js?v=cc2364bb27d5"></script>
+  <link rel="stylesheet" href="../assets/css/core.css?v=cc2364bb27d5" />
+  <link rel="stylesheet" href="../assets/css/components.css?v=cc2364bb27d5" />
+  <link rel="stylesheet" href="../assets/css/compatibility.css?v=cc2364bb27d5" />
+  <link rel="stylesheet" href="../assets/css/pages/tool.css?v=cc2364bb27d5" />
+  <link rel="stylesheet" href="../assets/css/inline-styles.css?v=cc2364bb27d5" />
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png" />
   <link rel="apple-touch-icon" href="../assets/images/favicon-256.png" />
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Video Trimmer", "url": "https://abel0x.github.io/toolkit/tools/video-trimmer.html", "description": "Trim a video in your browser without re-encoding: open an MP4, MOV, WebM or MKV file or a screen recording, choose the part by typing times or from the player, and save it in the same format with the frames and the sound copied as they are, so nothing loses quality and even long videos are cut in moments. The part starts on a keyframe. Nothing is uploaded.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "browserRequirements": "Requires a modern browser with JavaScript enabled.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Toolkit", "url": "https://abel0x.github.io/toolkit/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Toolkit", "item": "https://abel0x.github.io/toolkit/"}, {"@type": "ListItem", "position": 2, "name": "Video Trimmer", "item": "https://abel0x.github.io/toolkit/tools/video-trimmer.html"}]}]}</script>
@@ -119,6 +119,13 @@
                   <option value="after">The keyframe after</option>
                 </select>
               </div>
+              <div class="form-group">
+                <label class="form-label" for="vtKeep">What to keep</label>
+                <select id="vtKeep" class="form-control form-select">
+                  <option value="all" selected>Picture and sound</option>
+                  <option value="sound">Sound only (M4A, WebM)</option>
+                </select>
+              </div>
             </div>
             <div class="mt-toolbar">
               <button type="button" class="btn btn--ghost btn--sm" id="vtSetStart">Start at the player's time</button>
@@ -144,7 +151,7 @@
             </div>
             <p class="sr-only" id="vtAnnounce" aria-live="polite"></p>
           </div>
-          <p class="ctz-source">Cuts MP4, MOV, WebM and Matroska (MKV) files, as well as recordings from the Screen Recorder, without re-encoding them: the frames and the sound are copied as they are, so the cut keeps the full quality and takes moments even for a long video. A video can only start playing on a keyframe, a frame that does not depend on the frames before it, so the part starts on the keyframe before the chosen start, or after it if you prefer; the end is exact. The Previous and Next keyframe buttons show where the keyframes are. Video and sound tracks are kept; subtitles, chapters and other tracks are left out. The video never leaves your device.</p>
+          <p class="ctz-source">Cuts MP4, MOV, WebM and Matroska (MKV) files, as well as recordings from the Screen Recorder, without re-encoding them: the frames and the sound are copied as they are, so the cut keeps the full quality and takes moments even for a long video. A video can only start playing on a keyframe, a frame that does not depend on the frames before it, so the part starts on the keyframe before the chosen start, or after it if you prefer; the end is exact. The Previous and Next keyframe buttons show where the keyframes are. Video and sound tracks are kept; subtitles, chapters and other tracks are left out. Choose Sound only to save just the sound, without re-encoding it either: an MP4 or MOV gives an M4A file, a WebM a WebM file of sound and an MKV an MKA file, and the part starts where you choose, give or take a few hundredths of a second. The video never leaves your device.</p>
         </div>
         <!-- RELATED:START -->
         <nav class="related-tools" aria-label="Related tools">
@@ -186,13 +193,13 @@
     </div>
   </footer>
 
-  <script src="../assets/js/core/utils.js?v=320250acab6e" defer></script>
-  <script src="../assets/js/core/nav.js?v=320250acab6e" defer></script>
-  <script src="../assets/js/core/i18n.js?v=320250acab6e" defer></script>
-  <script src="../assets/js/core/command-palette.js?v=320250acab6e" defer></script>
-  <script src="../assets/js/core/mp4.js?v=320250acab6e" defer></script>
-  <script src="../assets/js/core/media.js?v=320250acab6e" defer></script>
-  <script src="../assets/js/core/video-file.js?v=320250acab6e" defer></script>
-  <script src="../assets/js/tools/video-trimmer.js?v=320250acab6e" defer></script>
+  <script src="../assets/js/core/utils.js?v=cc2364bb27d5" defer></script>
+  <script src="../assets/js/core/nav.js?v=cc2364bb27d5" defer></script>
+  <script src="../assets/js/core/i18n.js?v=cc2364bb27d5" defer></script>
+  <script src="../assets/js/core/command-palette.js?v=cc2364bb27d5" defer></script>
+  <script src="../assets/js/core/mp4.js?v=cc2364bb27d5" defer></script>
+  <script src="../assets/js/core/media.js?v=cc2364bb27d5" defer></script>
+  <script src="../assets/js/core/video-file.js?v=cc2364bb27d5" defer></script>
+  <script src="../assets/js/tools/video-trimmer.js?v=cc2364bb27d5" defer></script>
 </body>
 </html>

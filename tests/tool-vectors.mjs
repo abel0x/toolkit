@@ -1561,9 +1561,9 @@ await withFirefox(async (page) => {
     set('#vtSnap', 'before', 'change');
     const cut = async () => {
       const count = blobs.length; click('#vtCut');
-      for (let n = 0; n < 200 && (blobs.filter((blob) => /^video\\//.test(blob.type)).length === 0 || $('#vtCut').disabled || blobs.length === count); n += 1) await wait(50);
+      for (let n = 0; n < 200 && (blobs.filter((blob) => /^(video|audio)\\//.test(blob.type)).length === 0 || $('#vtCut').disabled || blobs.length === count); n += 1) await wait(50);
       await wait(50);
-      return blobs.filter((blob) => /^video\\//.test(blob.type)).pop();
+      return blobs.filter((blob) => /^(video|audio)\\//.test(blob.type)).pop();
     };
     const first = await cut();
     const firstPlay = await play(first, [0.2, 1.2, 2.1]);
@@ -1589,6 +1589,11 @@ await withFirefox(async (page) => {
       const canvas = document.createElement('canvas'); canvas.width = 160; canvas.height = 90;
       const context = canvas.getContext('2d');
       const stream = canvas.captureStream(30);
+      // A tone as the sound track, for cutting the sound alone.
+      const audio = new AudioContext(); await audio.resume();
+      const tone = audio.createOscillator(); const sink = audio.createMediaStreamDestination();
+      tone.connect(sink); tone.start();
+      stream.addTrack(sink.stream.getAudioTracks()[0]);
       const recorder = new MediaRecorder(stream, { mimeType });
       const pieces = []; recorder.ondataavailable = (event) => pieces.push(event.data);
       const started = performance.now();
@@ -1598,8 +1603,9 @@ await withFirefox(async (page) => {
       recorder.start(1000);
       await wait(3200);
       const stopped = new Promise((resolve) => { recorder.onstop = resolve; });
-      recorder.stop(); await stopped; clearInterval(timer); stream.getTracks().forEach((track) => track.stop());
-      const opened = await V.open(new File(pieces, name, { type: mimeType }));
+      recorder.stop(); await stopped; clearInterval(timer); stream.getTracks().forEach((track) => track.stop()); tone.stop(); await audio.close();
+      const recordedFile = new File(pieces, name, { type: mimeType });
+      const opened = await V.open(recordedFile);
       const keys = V.keyframes(opened);
       const made = await V.trim(opened, keys[keys.length - 1] > 1 ? 1.2 : 0, 2.6);
       const url = URL.createObjectURL(made.blob);
@@ -1607,12 +1613,32 @@ await withFirefox(async (page) => {
       // The cut can be sought (its cues), to the middle and back to the start.
       let sought = true;
       try { await window.ToolkitMedia.seek(video.video, (made.to - made.from) / 2); await window.ToolkitMedia.seek(video.video, 0.05); } catch { sought = false; }
-      const result = [opened.kind, keys.length >= 1, keys[0], Math.abs(opened.duration - 3.2) < 0.5, made.blob.type, Math.abs(video.duration - (made.to - made.from)) < 0.15, made.to, sought];
       window.ToolkitMedia.closeVideo(video.video);
-      return result;
+      // The sound alone, cut exactly: an M4A or a WebM of sound that plays for as long as the part.
+      const sound = await V.trim(opened, 0.5, 2, { soundOnly: true });
+      const player = document.createElement('audio'); player.preload = 'auto';
+      const loaded = new Promise((resolve) => { player.onloadedmetadata = () => resolve(player.duration); player.onerror = () => resolve(-1); });
+      player.src = URL.createObjectURL(sound.blob);
+      const soundLength = await loaded;
+      const soundResult = [V.hasSound(opened), sound.blob.type, Math.abs(soundLength - (sound.to - sound.from)) < 0.15, Math.abs(sound.from - 0.5) < 0.1, sound.to];
+      return [[opened.kind, keys.length >= 1, keys[0], Math.abs(opened.duration - 3.2) < 0.5, made.blob.type, Math.abs(video.duration - (made.to - made.from)) < 0.15, made.to, sought], soundResult, recordedFile];
     };
-    const recorded = await record('video/webm', 'recording.webm');
-    const recordedMp4 = MediaRecorder.isTypeSupported('video/mp4') ? await record('video/mp4', 'recording.mp4') : ['mp4', true, 0, true, 'video/mp4', true, 2.6, true];
+    const [recorded, recordedSound, recordingFile] = await record('video/webm', 'recording.webm');
+    const [recordedMp4, recordedMp4Sound] = MediaRecorder.isTypeSupported('video/mp4') ? await record('video/mp4', 'recording.mp4') : [['mp4', true, 0, true, 'video/mp4', true, 2.6, true], [true, 'audio/mp4', true, true, 2]];
+    // Sound only on the page: the sample clip (still open) has no sound, the recording has.
+    const noSound = [$('#vtKeep option[value="sound"]').disabled, value('#vtKeep')];
+    const files = new DataTransfer(); files.items.add(recordingFile);
+    $('#vtFile').files = files.files; $('#vtFile').dispatchEvent(new Event('change'));
+    for (let n = 0; n < 100 && !text('#vtSource').startsWith('recording.webm'); n += 1) await wait(50);
+    set('#vtKeep', 'sound', 'change'); set('#vtStart', '0.5'); set('#vtEnd', '2');
+    const soundPlan = [$('#vtKeep option[value="sound"]').disabled, $('#vtSnap').disabled, text('#vtFrom'), text('#vtNote')];
+    const soundCut = await cut();
+    click('#vtDownload');
+    // WebM sound starts on the block that holds the start, a few hundredths of a second before it.
+    const soundPage = [soundCut.type, /^recording-0-00\\.(4[5-9]\\d|500)\\.webm$/.test(names[names.length - 1])];
+    set('#vtKeep', 'all', 'change');
+    click('#vtSample');
+    for (let n = 0; n < 100 && !text('#vtSource').startsWith('sample-clip'); n += 1) await wait(50);
     // Mistakes.
     const mistakes = [];
     for (const [start, end, snap] of [['3', '1', 'before'], ['9', '12', 'before'], ['soon', '2', 'before'], ['3.5', '4', 'after']]) {
@@ -1629,12 +1655,16 @@ await withFirefox(async (page) => {
       ['snapped forward', after, ['0:02.000', '0:01.200']],
       ['the cut plays from the keyframe', firstPlay, [2.2, [1, 2, 3]]],
       ['result', shown, [false, 'video/mp4', '0:02.200', true]],
-      ['download name', names, ['sample-clip-0-01.000.mp4']],
+      ['download name', names.slice(0, 1), ['sample-clip-0-01.000.mp4']],
       ['on a keyframe', [onKey, secondPlay], ['The start is on a keyframe, so the part starts exactly there.', [2, [2, 3]]]],
       ['snapped forward and cut', thirdPlay, [0.5, [1]]],
       ['keyframe buttons', [next, previous], [3, 2]],
       ['a browser recording', recorded, ['webm', true, 0, true, 'video/webm', true, 2.6, true]],
       ['an MP4 browser recording', recordedMp4, ['mp4', true, 0, true, 'video/mp4', true, 2.6, true]],
+      ['the sound of a WebM recording', recordedSound, [true, 'audio/webm', true, true, 2]],
+      ['the sound of an MP4 recording', recordedMp4Sound, [true, 'audio/mp4', true, true, 2]],
+      ['no sound in the sample', noSound, [true, 'all']],
+      ['sound only on the page', [soundPlan, soundPage], [[false, true, '0:00.500', 'Only the sound is kept, so the part starts where you chose or a few hundredths of a second before.'], ['audio/webm', true]]],
       ['mistakes', mistakes, [['The end must come after the start.', '-'], ['The start is after the end of the video.', '-'], ['Type the start and end as seconds or minutes, such as 1:02.5.', '-'], ['No keyframe lies between the start and the end. Move the end later or snap the start back.', '-']]],
       ['not a video', refused, 'true This file is not an MP4, MOV, WebM or Matroska video.']];`);
 

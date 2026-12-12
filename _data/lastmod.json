@@ -609,7 +609,7 @@
   },
   "tools/video-trimmer.html": {
     "date": "2026-12-12",
-    "sha256": "2df71f8309cf68fbc5835b3d36c5e7a8c2e3c8191c3f20ee1caee95a6e62a6e4"
+    "sha256": "6cb13daf2064309b47dd53357f941e5725d168bddab0c5b7f0418c55fd440e37"
   },
   "tools/word-counter.html": {
     "date": "2026-12-12",
@@ -1237,7 +1237,7 @@
   },
   "tr/tools/video-trimmer.html": {
     "date": "2026-12-12",
-    "sha256": "a33eae8a61ca5852c327b9ea1885d9af6a138b17c8e789b51aa6de7e6960ea6b"
+    "sha256": "d483d1fbf7579560c91f88c729511c69327d23bba3942e0ddb544b38852e4dd8"
   },
   "tr/tools/word-counter.html": {
     "date": "2026-12-12",

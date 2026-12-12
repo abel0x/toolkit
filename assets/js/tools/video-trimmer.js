@@ -9,10 +9,11 @@
 
   const t = (key) => (window.ToolkitI18n ? window.ToolkitI18n.t(key) : key);
   if (!window.ToolkitVideoFile) return;
-  const { open, trim, keyframes, VideoFileError } = window.ToolkitVideoFile;
+  const { open, trim, keyframes, hasSound, VideoFileError } = window.ToolkitVideoFile;
   /* The messages of core/video-file.js, written here so that the page's
      Turkish pack has them (that file's words are not scanned). */
   const FILE_MESSAGES = [
+    'This file has no sound to keep.',
     'No frame of the video falls in that part.',
     'The video has no keyframe to start from.',
     'This MP4 file has no movie header (moov), so it cannot be read. It may be incomplete.',
@@ -37,6 +38,7 @@
   const startEl = field('vtStart');
   const endEl = field('vtEnd');
   const snapEl = field('vtSnap');
+  const keepEl = field('vtKeep');
   const fromEl = field('vtFrom');
   const toEl = field('vtTo');
   const lengthEl = field('vtLength');
@@ -97,6 +99,8 @@
     if (!Number.isFinite(start) || !Number.isFinite(end)) return { error: 'Type the start and end as seconds or minutes, such as 1:02.5.' };
     if (start >= source.duration) return { error: 'The start is after the end of the video.' };
     if (end <= start) return { error: 'The end must come after the start.' };
+    // Sound alone needs no keyframe.
+    if (keepEl.value === 'sound') return { start, end, from: start, sound: true };
     const keys = source.keys;
     if (!keys) return { start, end, from: start };
     let from = keys[0];
@@ -120,11 +124,13 @@
       fromEl.textContent = formatTime(current.from);
       toEl.textContent = formatTime(current.end);
       lengthEl.textContent = formatTime(current.end - current.from);
-      if (!source.keys) noteEl.textContent = t('This file has no picture, so the part starts where you chose or a few hundredths of a second before.');
+      if (current.sound) noteEl.textContent = t('Only the sound is kept, so the part starts where you chose or a few hundredths of a second before.');
+      else if (!source.keys) noteEl.textContent = t('This file has no picture, so the part starts where you chose or a few hundredths of a second before.');
       else if (Math.abs(current.from - current.start) < 0.0005) noteEl.textContent = t('The start is on a keyframe, so the part starts exactly there.');
       else noteEl.textContent = tv('There is no keyframe at {{start}}, so the part starts at the keyframe at {{from}}.', { start: formatTime(current.start), from: formatTime(current.from) });
     }
     cutBtn.disabled = busy || !source;
+    snapEl.disabled = !source || !source.keys || keepEl.value === 'sound';
   }
 
   // The file's name, size, length and keyframes, again when the language changes.
@@ -158,6 +164,10 @@
     const keys = keyframes(opened);
     source = { file, opened, keys, url, duration: opened.duration, name: file.name, ext: extensionFor(file.name, opened.kind) };
     noPlayEl.hidden = true;
+    // Sound only is offered when there is sound to keep.
+    const soundOption = keepEl.querySelector('option[value="sound"]');
+    soundOption.disabled = !hasSound(opened);
+    if (soundOption.disabled) keepEl.value = 'all';
     videoEl.src = url;
     showSource();
     startEl.value = formatTime(0);
@@ -179,10 +189,12 @@
     cutBtn.textContent = t('Cutting…');
     const mine = source;
     try {
-      const made = await trim(mine.opened, current.from, current.end);
+      const made = await trim(mine.opened, current.from, current.end, { soundOnly: Boolean(current.sound) });
       // Another video was opened while this one was being cut.
       if (source !== mine) return;
-      const name = `${window.ToolkitMedia.baseName(mine.name)}-${formatTime(made.from).replace(/:/g, '-')}.${mine.ext}`;
+      // Sound alone keeps its kind of file: M4A from an MP4 or MOV, WebM from a WebM, MKA from an MKV.
+      const extension = !current.sound ? mine.ext : mine.opened.kind === 'webm' ? (mine.ext === 'webm' ? 'webm' : 'mka') : 'm4a';
+      const name = `${window.ToolkitMedia.baseName(mine.name)}-${formatTime(made.from).replace(/:/g, '-')}.${extension}`;
       result = { blob: made.blob, url: URL.createObjectURL(made.blob), name };
       outputEl.src = result.url;
       sizeEl.textContent = `${formatSize(made.blob.size)} · ${formatTime(made.to - made.from)}`;
@@ -241,6 +253,7 @@
   videoEl.addEventListener('error', () => { if (source) noPlayEl.hidden = false; });
   for (const element of [startEl, endEl]) element.addEventListener('input', update);
   snapEl.addEventListener('change', update);
+  keepEl.addEventListener('change', update);
   cutBtn.addEventListener('click', cut);
   downloadBtn.addEventListener('click', download);
   window.addEventListener('toolkit:languagechange', () => { update(); showSource(); showPlayerTime(); });
