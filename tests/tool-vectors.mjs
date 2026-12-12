@@ -1531,6 +1531,113 @@ await withFirefox(async (page) => {
       ['mistakes', mistakes, [['Choose at least 0.04 seconds between frames.', 0], ['Choose a whole number of frames, 1 or more.', 0], ['That would keep 400 frames, and this page keeps at most 300. Download and remove some, take fewer, or choose a shorter part.', 0], ['The end must come after the start.', 0], ['The start is after the end of the video.', 0], ['Type the start and end as seconds or minutes, such as 1:02.5.', 0]]],
       ['too narrow', narrow, ['Choose a width from 16 to 7680 pixels.', 0]]];`);
 
+  await check('video-trimmer', `
+    ${GIF_READER}
+    const V = window.ToolkitVideoTrim;
+    const blobs = []; const create = URL.createObjectURL; URL.createObjectURL = (blob) => { blobs.push(blob); return create(blob); };
+    const names = []; const anchorClick = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { names.push(this.download); };
+    // Plays a cut file: its length, and which second of the sample the frames at some times come from.
+    const play = async (blob, times) => {
+      const url = URL.createObjectURL(blob);
+      const opened = await window.ToolkitMedia.openVideo(url);
+      const canvas = document.createElement('canvas'); canvas.width = 480; canvas.height = 270;
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      const seconds = [];
+      for (const time of times) {
+        await window.ToolkitMedia.seek(opened.video, time);
+        context.drawImage(opened.video, 0, 0, 480, 270);
+        seconds.push(SECOND_COLOURS.findIndex((colour) => near(Array.from(context.getImageData(72, 72, 1, 1).data.slice(0, 3)), colour)));
+      }
+      window.ToolkitMedia.closeVideo(opened.video);
+      return [Math.round(opened.duration * 10) / 10, seconds];
+    };
+    click('#vtSample');
+    for (let n = 0; n < 100 && $('#vtEditor').hidden; n += 1) await wait(50);
+    const loaded = [text('#vtSource').replace(/ · [^·]+ · /, ' · '), value('#vtStart'), value('#vtEnd'), text('#vtFrom'), text('#vtLength'), text('#vtNote')];
+    set('#vtStart', '1.5'); set('#vtEnd', '3.2');
+    const before = [text('#vtFrom'), text('#vtTo'), text('#vtLength'), text('#vtNote')];
+    set('#vtSnap', 'after', 'change');
+    const after = [text('#vtFrom'), text('#vtLength')];
+    set('#vtSnap', 'before', 'change');
+    const cut = async () => {
+      const count = blobs.length; click('#vtCut');
+      for (let n = 0; n < 200 && (blobs.filter((blob) => /^video\\//.test(blob.type)).length === 0 || $('#vtCut').disabled || blobs.length === count); n += 1) await wait(50);
+      await wait(50);
+      return blobs.filter((blob) => /^video\\//.test(blob.type)).pop();
+    };
+    const first = await cut();
+    const firstPlay = await play(first, [0.2, 1.2, 2.1]);
+    const shown = [$('#vtResult').hidden, first.type, text('#vtSize').split(' · ')[1], text('#vtAnnounce').startsWith('Cut ready.')];
+    click('#vtDownload');
+    // Starting on a keyframe, and snapping forward.
+    set('#vtStart', '2'); set('#vtEnd', '4');
+    const onKey = text('#vtNote');
+    const second = await cut();
+    const secondPlay = await play(second, [0.2, 1.5]);
+    set('#vtStart', '0:00.4'); set('#vtEnd', '1.5'); set('#vtSnap', 'after', 'change');
+    const third = await cut();
+    const thirdPlay = await play(third, [0.2]);
+    set('#vtSnap', 'before', 'change');
+    // The keyframe buttons move the player.
+    const player = $('#vtVideo');
+    const sought = () => new Promise((resolve) => player.addEventListener('seeked', resolve, { once: true }));
+    let moved = sought(); player.currentTime = 2.5; await moved;
+    moved = sought(); click('#vtNextKey'); await moved; const next = player.currentTime;
+    moved = sought(); click('#vtPrevKey'); await moved; const previous = player.currentTime;
+    // Recordings made here with the browser's own MediaRecorder: a WebM of live clusters and, where the browser writes it, a fragmented MP4.
+    const record = async (mimeType, name) => {
+      const canvas = document.createElement('canvas'); canvas.width = 160; canvas.height = 90;
+      const context = canvas.getContext('2d');
+      const stream = canvas.captureStream(30);
+      const recorder = new MediaRecorder(stream, { mimeType });
+      const pieces = []; recorder.ondataavailable = (event) => pieces.push(event.data);
+      const started = performance.now();
+      let frame = 0;
+      const draw = () => { context.fillStyle = ['#e5484d', '#30a46c', '#0090ff'][Math.floor((performance.now() - started) / 1000) % 3]; context.fillRect(0, 0, 160, 90); context.fillStyle = '#fff'; context.fillRect(frame++ % 160, 40, 10, 10); };
+      const timer = setInterval(draw, 33); draw();
+      recorder.start(1000);
+      await wait(3200);
+      const stopped = new Promise((resolve) => { recorder.onstop = resolve; });
+      recorder.stop(); await stopped; clearInterval(timer); stream.getTracks().forEach((track) => track.stop());
+      const opened = await V.open(new File(pieces, name, { type: mimeType }));
+      const keys = V.keyframes(opened);
+      const made = await V.trim(opened, keys[keys.length - 1] > 1 ? 1.2 : 0, 2.6);
+      const url = URL.createObjectURL(made.blob);
+      const video = await window.ToolkitMedia.openVideo(url);
+      // The cut can be sought (its cues), to the middle and back to the start.
+      let sought = true;
+      try { await window.ToolkitMedia.seek(video.video, (made.to - made.from) / 2); await window.ToolkitMedia.seek(video.video, 0.05); } catch { sought = false; }
+      const result = [opened.kind, keys.length >= 1, keys[0], Math.abs(opened.duration - 3.2) < 0.5, made.blob.type, Math.abs(video.duration - (made.to - made.from)) < 0.15, made.to, sought];
+      window.ToolkitMedia.closeVideo(video.video);
+      return result;
+    };
+    const recorded = await record('video/webm', 'recording.webm');
+    const recordedMp4 = MediaRecorder.isTypeSupported('video/mp4') ? await record('video/mp4', 'recording.mp4') : ['mp4', true, 0, true, 'video/mp4', true, 2.6, true];
+    // Mistakes.
+    const mistakes = [];
+    for (const [start, end, snap] of [['3', '1', 'before'], ['9', '12', 'before'], ['soon', '2', 'before'], ['3.5', '4', 'after']]) {
+      set('#vtSnap', snap, 'change'); set('#vtStart', start); set('#vtEnd', end);
+      $('#vtError').hidden = true; click('#vtCut'); await wait(50);
+      mistakes.push([text('#vtError'), text('#vtFrom')]);
+    }
+    let refused = '';
+    try { await V.open(new File([new Uint8Array(64)], 'noise.mp4')); } catch (error) { refused = [error instanceof V.TrimError, error.message].join(' '); }
+    URL.createObjectURL = create; HTMLAnchorElement.prototype.click = anchorClick;
+    return [
+      ['sample loaded', loaded, ['sample-clip.mp4 · 0:04.000 · 4 keyframes', '0:00.000', '0:04.000', '0:00.000', '0:04.000', 'The start is on a keyframe, so the part starts exactly there.']],
+      ['snapped back', before, ['0:01.000', '0:03.200', '0:02.200', 'There is no keyframe at 0:01.500, so the part starts at the keyframe at 0:01.000.']],
+      ['snapped forward', after, ['0:02.000', '0:01.200']],
+      ['the cut plays from the keyframe', firstPlay, [2.2, [1, 2, 3]]],
+      ['result', shown, [false, 'video/mp4', '0:02.200', true]],
+      ['download name', names, ['sample-clip-0-01.000.mp4']],
+      ['on a keyframe', [onKey, secondPlay], ['The start is on a keyframe, so the part starts exactly there.', [2, [2, 3]]]],
+      ['snapped forward and cut', thirdPlay, [0.5, [1]]],
+      ['keyframe buttons', [next, previous], [3, 2]],
+      ['a browser recording', recorded, ['webm', true, 0, true, 'video/webm', true, 2.6, true]],
+      ['an MP4 browser recording', recordedMp4, ['mp4', true, 0, true, 'video/mp4', true, 2.6, true]],
+      ['mistakes', mistakes, [['The end must come after the start.', '-'], ['The start is after the end of the video.', '-'], ['Type the start and end as seconds or minutes, such as 1:02.5.', '-'], ['No keyframe lies between the start and the end. Move the end later or snap the start back.', '-']]],
+      ['not a video', refused, 'true This file is not an MP4, MOV, WebM or Matroska video.']];`);
+
   await check('image-redactor', `
     const R = window.ToolkitImageRedactor;
     click('#irSample');

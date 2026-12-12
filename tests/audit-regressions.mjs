@@ -908,10 +908,34 @@ await withFirefox(async (page) => {
     return { text: document.getElementById('jwtResults').textContent, issued: new Date(1700000000000).toLocaleString('tr') };
   });
   assert(turkishJwt.text.includes(turkishJwt.issued), `Turkish JWT dates: ${turkishJwt.text.slice(0, 300)}`);
+  // Video Trimmer's texts made at run time, on its Turkish page.
+  await page.navigate('/tr/tools/video-trimmer.html');
+  await wait(300);
+  const turkishTrimmer = await page.evaluate(async () => {
+    const $ = (selector) => document.querySelector(selector);
+    const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const set = (selector, value, type = 'input') => { $(selector).value = value; $(selector).dispatchEvent(new Event(type)); };
+    $('#vtSample').click();
+    for (let n = 0; n < 100 && $('#vtEditor').hidden; n += 1) await pause(50);
+    set('#vtStart', '1.5');
+    const snapped = $('#vtNote').textContent;
+    set('#vtStart', '3.5'); set('#vtSnap', 'after', 'change');
+    const none = $('#vtNote').textContent;
+    set('#vtSnap', 'before', 'change'); set('#vtStart', '1.5');
+    $('#vtCut').click();
+    for (let n = 0; n < 100 && $('#vtResult').hidden; n += 1) await pause(50);
+    return { source: $('#vtSource').textContent.split(' · ').pop(), snapped, none, announce: $('#vtAnnounce').textContent.split(' ').slice(0, 2).join(' ') };
+  });
+  assert.deepEqual(turkishTrimmer, {
+    source: '4 anahtar kare',
+    snapped: '0:01.500 anında anahtar kare yok, bu yüzden bölüm 0:01.000 anındaki anahtar karede başlar.',
+    none: 'Başlangıç ile bitiş arasında anahtar kare yok. Bitişi ileri alın ya da başlangıcı önceki anahtar kareye alın.',
+    announce: 'Kesim hazır.'
+  });
   await open('/tools/hash.html');
 
   const errors = page.errors();
   assert.deepEqual(errors, [], `Browser errors: ${JSON.stringify(errors).slice(0, 500)}`);
 });
 
-console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt), the CSS generators, the data and media tools, the PEM / JWK Converter, File Checksum in parts, the User Agent Parser, Fake Data contacts, the Turkish leftovers and dates in the page language.');
+console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt), the CSS generators, the data and media tools, the PEM / JWK Converter, File Checksum in parts, the User Agent Parser, Fake Data contacts, the Turkish leftovers, dates in the page language and the Video Trimmer in Turkish.');

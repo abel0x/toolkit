@@ -2,7 +2,7 @@
    window.ToolkitMedia: what the media tools share. Times typed as seconds or
    minutes (Audio Trimmer, Video to GIF, Video Frame Extractor), and a video
    opened in an element of its own, to be sought frame by frame and drawn on
-   a canvas, and their sample clip (the two video tools). */
+   a canvas, and their sample clip (the video tools). */
 (function initMedia() {
   'use strict';
 

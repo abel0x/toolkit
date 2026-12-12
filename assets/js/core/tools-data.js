@@ -1097,6 +1097,15 @@ const TOOLS_DATA = [
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="11" height="18" rx="1.5"/><path d="M3 7.5h2.5M3 12h2.5M3 16.5h2.5"/><rect x="10" y="8" width="11" height="8" rx="1.5"/><path d="m12.5 14 2.2-2.4 1.8 1.8 1.2-1.2 1.3 1.8"/></svg>',
   },
   {
+    name: 'Video Trimmer',
+    slug: 'video-trimmer',
+    cat: 'media',
+    catLabel: 'Media',
+    desc: 'Cut a part out of an MP4, MOV, WebM or MKV video without re-encoding it: full quality, in moments.',
+    tags: ['video trimmer', 'video cutter', 'trim video', 'cut video', 'trim mp4', 'cut webm', 'lossless video cut', 'no re-encode', 'keyframe', 'clip video'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="5" width="12" height="14" rx="1.5"/><path d="M2.5 9h12M2.5 15h12"/><circle cx="19" cy="7.5" r="2"/><circle cx="19" cy="16.5" r="2"/><path d="M17.6 9 21.5 15M17.6 15 21.5 9"/></svg>',
+  },
+  {
     name: 'Speaker Test',
     slug: 'speaker-test',
     cat: 'media',

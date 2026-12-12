@@ -1248,5 +1248,13 @@
       "title": "Video Frame Extractor | Toolkit",
       "description": "Extract frames from a video in your browser: open an MP4, WebM or MOV file, save the frame on screen, one frame every few seconds or a set number spread evenly over a part, at full size or smaller, and download each as PNG, JPEG or WebP, or all of them in a ZIP. PNG files keep only the picture. Nothing is uploaded."
     }
+  },
+  "tools/video-trimmer.html": {
+    "title": "Video Kırpıcı | Toolkit",
+    "description": "Bir videoyu tarayıcınızda yeniden kodlamadan kırpın: bir MP4, MOV, WebM ya da MKV dosyası veya bir ekran kaydı açın, bölümü süreleri yazarak ya da oynatıcıdan seçin ve kareler ile ses olduğu gibi kopyalanarak aynı biçimde kaydedin; böylece kalite kaybolmaz ve uzun videolar bile birkaç saniyede kesilir. Bölüm bir anahtar karede başlar. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Video Trimmer | Toolkit",
+      "description": "Trim a video in your browser without re-encoding: open an MP4, MOV, WebM or MKV file or a screen recording, choose the part by typing times or from the player, and save it in the same format with the frames and the sound copied as they are, so nothing loses quality and even long videos are cut in moments. The part starts on a keyframe. Nothing is uploaded."
+    }
   }
 }

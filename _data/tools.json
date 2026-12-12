@@ -1330,6 +1330,17 @@
       "added": "1.22.0"
     },
     {
+      "slug": "video-trimmer",
+      "name": "Video Trimmer",
+      "cat": "media",
+      "desc": "Cut a part out of an MP4, MOV, WebM or MKV video without re-encoding it: full quality, in moments.",
+      "meta": "Trim a video in your browser without re-encoding: open an MP4, MOV, WebM or MKV file or a screen recording, choose the part by typing times or from the player, and save it in the same format with the frames and the sound copied as they are, so nothing loses quality and even long videos are cut in moments. The part starts on a keyframe. Nothing is uploaded.",
+      "tags": ["video trimmer", "video cutter", "trim video", "cut video", "trim mp4", "cut webm", "lossless video cut", "no re-encode", "keyframe", "clip video"],
+      "related": ["video-to-gif", "video-frame-extractor", "screen-recorder", "audio-trimmer"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><rect x=\"2.5\" y=\"5\" width=\"12\" height=\"14\" rx=\"1.5\"/><path d=\"M2.5 9h12M2.5 15h12\"/><circle cx=\"19\" cy=\"7.5\" r=\"2\"/><circle cx=\"19\" cy=\"16.5\" r=\"2\"/><path d=\"M17.6 9 21.5 15M17.6 15 21.5 9\"/></svg>",
+      "added": "1.23.0"
+    },
+    {
       "slug": "speaker-test",
       "name": "Speaker Test",
       "cat": "media",

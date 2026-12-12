@@ -216,6 +216,8 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Optimize": "İyileştir",
     "Convert between Celsius, Fahrenheit, Kelvin, Rankine and Réaumur.": "Celsius, Fahrenheit, Kelvin, Rankine ve Réaumur arasında dönüştürme yapın.",
     "Reference": "Referans",
+    "Video Trimmer": "Video Kırpıcı",
+    "Cut a part out of an MP4, MOV, WebM or MKV video without re-encoding it: full quality, in moments.": "Bir MP4, MOV, WebM ya da MKV videodan bir bölümü yeniden kodlamadan kesin: tam kalite, birkaç saniyede.",
     "Specificity": "Özgüllük",
     "JPEG": "JPEG",
     "WebP": "WebP",
