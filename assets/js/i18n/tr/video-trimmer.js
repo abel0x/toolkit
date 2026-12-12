@@ -7,13 +7,10 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Media": "Medya",
     "From": "Başlangıç",
     "Next": "İleri",
-    "Reader": "Okuyucu",
     "Downloaded!": "İndirildi!",
     "Editor": "Editör",
-    ".mov": ".mov",
     "video": "video",
     "player": "oyuncu",
-    "Starts": "Başlangıç",
     "No keyframe lies between the start and the end. Move the end later or snap the start back.": "Başlangıç ile bitiş arasında anahtar kare yok. Bitişi ileri alın ya da başlangıcı önceki anahtar kareye alın.",
     "This file has no picture, so the part starts where you chose or a few hundredths of a second before.": "Bu dosyada görüntü yok, bu yüzden bölüm seçtiğiniz yerde ya da saniyenin birkaç yüzde biri önce başlar.",
     "The start is on a keyframe, so the part starts exactly there.": "Başlangıç bir anahtar karede, bu yüzden bölüm tam orada başlar.",
@@ -33,7 +30,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "This WebM file has no track list, so it cannot be read. It may be incomplete.": "Bu WebM dosyasında iz listesi yok, bu yüzden okunamıyor. Dosya eksik olabilir.",
     "The sample video could not be loaded. Choose a video of your own.": "Örnek video yüklenemedi. Kendi videonuzdan birini seçin.",
     "Choose a video first.": "Önce bir video seçin.",
-    "Frames": "Kareler",
     "The end must come after the start.": "Bitiş, başlangıçtan sonra olmalı.",
     "The start is after the end of the video.": "Başlangıç, videonun sonundan sonra.",
     "The video": "Video",
@@ -41,10 +37,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "frames": "kare",
     "Loaded.": "Yüklendi.",
     "Play": "Oynat",
-    "Off": "Kapalı",
-    "Scale": "Ölçek",
-    "Drop": "Damla",
-    "Both": "İkisi de",
-    "errors": "hata"
+    "Drop": "Damla"
   }))
 });

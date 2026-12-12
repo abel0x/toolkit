@@ -1533,7 +1533,7 @@ await withFirefox(async (page) => {
 
   await check('video-trimmer', `
     ${GIF_READER}
-    const V = window.ToolkitVideoTrim;
+    const V = window.ToolkitVideoFile;
     const blobs = []; const create = URL.createObjectURL; URL.createObjectURL = (blob) => { blobs.push(blob); return create(blob); };
     const names = []; const anchorClick = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { names.push(this.download); };
     // Plays a cut file: its length, and which second of the sample the frames at some times come from.
@@ -1621,7 +1621,7 @@ await withFirefox(async (page) => {
       mistakes.push([text('#vtError'), text('#vtFrom')]);
     }
     let refused = '';
-    try { await V.open(new File([new Uint8Array(64)], 'noise.mp4')); } catch (error) { refused = [error instanceof V.TrimError, error.message].join(' '); }
+    try { await V.open(new File([new Uint8Array(64)], 'noise.mp4')); } catch (error) { refused = [error instanceof V.VideoFileError, error.message].join(' '); }
     URL.createObjectURL = create; HTMLAnchorElement.prototype.click = anchorClick;
     return [
       ['sample loaded', loaded, ['sample-clip.mp4 · 0:04.000 · 4 keyframes', '0:00.000', '0:04.000', '0:00.000', '0:04.000', 'The start is on a keyframe, so the part starts exactly there.']],
