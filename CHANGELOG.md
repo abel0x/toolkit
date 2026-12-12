@@ -2,6 +2,21 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.22.13] - 2026-12-12
+
+The User Agent Parser names more browsers and devices correctly, JSON to code keeps very large whole numbers, and the Fake Data Generator only writes contacts that reach nobody.
+
+### Fixed
+
+- **User Agent Parser** names Opera, Samsung Internet, Yandex Browser and Vivaldi instead of Chrome, reads Chrome and Firefox on iOS and ChromeOS, and shows Android devices without "Mobile" as tablets. "Windows NT 10.0" now reads "Windows 10 or 11": the string cannot tell them apart, and every 64-bit Windows 10 showed as Windows 11. Crawlers and clients such as curl are named and typed "Bot or script" instead of "Desktop". An empty field parses this browser's own string.
+- **JSON to Go, Rust, Java, C# and Kotlin** give whole numbers outside the signed 64-bit range a type that holds them (for example `uint64` or `json.Number` in Go, `u64`, `i128` or `u128` in Rust, `BigInteger` in Java) and say so in a note; they became `int64` or `long`, which fails to read them.
+- **JSON to TypeScript** warns only about numbers past 2^53; it also warned about safe numbers such as 3000000000.
+- **Fake Data Generator** writes emails on reserved example domains and phone numbers in the 555-0100 to 555-0199 range set aside for fiction, instead of gmail.com addresses and dialable numbers. CSV values with line breaks are quoted.
+
+### Tests
+
+- `tests/audit-regressions.mjs` parses eight real User-Agent strings (also in Turkish) and checks 100 fake contacts; `tests/conversion-regressions.mjs` checks the integer types in every language.
+
 ## [1.22.12] - 2026-12-12
 
 PEM / JWK Converter reads every common key type, and File Checksum handles files of several gigabytes.
@@ -1331,6 +1346,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.22.13]: https://github.com/abel0x/toolkit/compare/v1.22.12...v1.22.13
 [1.22.12]: https://github.com/abel0x/toolkit/compare/v1.22.11...v1.22.12
 [1.22.11]: https://github.com/abel0x/toolkit/compare/v1.22.10...v1.22.11
 [1.22.10]: https://github.com/abel0x/toolkit/compare/v1.22.9...v1.22.10

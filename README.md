@@ -49,17 +49,17 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Web Utilities | 13 | Browser and device info, URL, meta tags, CSP, cURL builder and converter, HTTP headers, sitemap |
 | Media | 25 | Image conversion, redaction, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, screen recording, audio trimming, video to GIF, video frames, webcam, microphone, screen, touch screen and speaker tests |
 
-### Latest release: 1.22.12
+### Latest release: 1.22.13
+
+The User Agent Parser recognises Opera, Samsung Internet, iOS browsers, ChromeOS, Android tablets and bots, and no longer calls every Windows 10 PC Windows 11; JSON to Go, Rust, Java, C# and Kotlin keep whole numbers past the 64-bit range; the Fake Data Generator uses reserved example domains and fictional 555-01xx numbers.
+
+### 1.22.12
 
 The PEM / JWK Converter reads RSA, EC, Ed25519 and X25519 keys, including PKCS #1, SEC 1 and JWKS signing keys, and explains keys it cannot read; File Checksum hashes multi-gigabyte files in parts instead of failing.
 
 ### 1.22.11
 
 XML to JSON keeps CDATA, Date Duration starts from the local date, Image Compressor saves transparent images as JPEG on white and flags results that are not smaller, Colour Contrast no longer rounds a failing ratio up, and the Colour Blindness Simulator accepts any CSS colour.
-
-### 1.22.10
-
-The Box Shadow Generator and Flexbox Playground no longer stop updating after a layer or item is removed, and the CSS Grid Generator refuses area names such as `-1` and `auto` that `grid-area` would read as something else.
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 
