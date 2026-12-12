@@ -1455,6 +1455,7 @@
         const first = own[0];
         const head = mp3Frame(await read(movie.file, first.timeAt + 3, Math.min(first.dataEnd, first.timeAt + 3 + 600)));
         if (head) { timescale = head.rate; frame = head.samples; } else frame = 1152;
+        preSkip = Math.round((codecDelay * timescale) / 1e9);
         config = esdsBox(codecId === 'A_MPEG/L3' ? 0x6b : 0x69, null);
       } else if (codecId === 'A_OPUS' && codecPrivate) {
         const opus = opusBox(codecPrivate);
