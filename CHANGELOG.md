@@ -2,6 +2,19 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.22.14] - 2026-12-12
+
+Turkish pages show no more English leftovers in messages and results.
+
+### Fixed
+
+- **Turkish pages** show the browser's own JSON errors as "Geçersiz JSON, satır X, sütun Y", keeping the browser's detail, in the JSON Validator, JWT Signer, AES-GCM and the other JSON tools.
+- **Turkish pages** translate "Result copied!" (String Escape, JSONPath Tester, TOML / JSON, Find and Replace), Base64 decode errors, Unicode Inspector output, the TOTP countdown, the Cron Assistant "no matching time" line and the Certificate Inspector size line and toast.
+
+### Tests
+
+- `tests/audit-regressions.mjs` checks these texts on the Turkish JSON Validator, Base64, Unicode Inspector, TOTP and String Escape pages; a sweep of all 153 Turkish tool pages finds no other English text outside examples.
+
 ## [1.22.13] - 2026-12-12
 
 The User Agent Parser names more browsers and devices correctly, JSON to code keeps very large whole numbers, and the Fake Data Generator only writes contacts that reach nobody.
@@ -1346,6 +1359,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.22.14]: https://github.com/abel0x/toolkit/compare/v1.22.13...v1.22.14
 [1.22.13]: https://github.com/abel0x/toolkit/compare/v1.22.12...v1.22.13
 [1.22.12]: https://github.com/abel0x/toolkit/compare/v1.22.11...v1.22.12
 [1.22.11]: https://github.com/abel0x/toolkit/compare/v1.22.10...v1.22.11
