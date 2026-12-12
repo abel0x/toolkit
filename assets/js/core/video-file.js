@@ -6,14 +6,22 @@
    Video Inspector, which describes a file's tracks. MP4 files get new
    sample tables and an edit list; WebM and Matroska files get new
    clusters and cues. Files are read in parts and frames are taken from
-   them with File.slice, so a large video needs little memory. Errors meant
-   for the person using the page are VideoFileError, with an English
-   message that is a translation key. */
+   them with File.slice, so a large video needs little memory (byte-stream
+   H.264 from Chrome's recordings is the exception: its frames are
+   rewritten in memory). Errors meant for the person using the page are
+   VideoFileError, with an English message that is a translation key and
+   the values of its {{placeholders}}. */
 (function initVideoFile() {
   'use strict';
 
   // A message for the person using the page; other errors mean a broken file.
-  class VideoFileError extends Error {}
+  // A message for the page to show (a translation key), with the values its {{placeholders}} take.
+  class VideoFileError extends Error {
+    constructor(message, values = {}) {
+      super(message);
+      this.values = values;
+    }
+  }
 
   const read = async (file, start, end) => new Uint8Array(await file.slice(start, end).arrayBuffer());
   const u16 = (bytes, at) => (bytes[at] << 8) | bytes[at + 1];
@@ -279,6 +287,8 @@
       // The edit list says where presentation starts: empty edits delay it, the first real one names the media time shown at 0.
       let mediaTime = 0;
       let delay = 0;
+      // How long the first real edit shows, when it says (a file may leave out the padding at the end of its sound).
+      let editLength = 0;
       const elst = child(moov, child(moov, trak, 'edts'), 'elst');
       if (elst) {
         const version = moov[elst.start];
@@ -286,12 +296,12 @@
           const duration = version === 1 ? u64(moov, at) : u32(moov, at);
           const time = version === 1 ? i64(moov, at + 8) : i32(moov, at + 4);
           if (time === -1) delay += duration / movieScale;
-          else { mediaTime = time; break; }
+          else { mediaTime = time; editLength = duration / movieScale; break; }
         }
       }
       const samples = newSamples();
       tableSamples(moov, stbl, samples);
-      tracks.set(id, { id, handler, timescale, mediaTime, delay, trak, tkhd, mdia, mdhd, hdlr, minf, stbl, samples });
+      tracks.set(id, { id, handler, timescale, mediaTime, delay, editLength, trak, tkhd, mdia, mdhd, hdlr, minf, stbl, samples });
     }
     if (!tracks.size) throw new VideoFileError('This file has no video or audio track to cut.');
     const fragmented = top.some((box) => box.kind === 'moof');
@@ -309,6 +319,8 @@
 
   // Seconds at which a sample is shown, after the track's edit list.
   const showTime = (track, index) => (track.samples.dts[index] + track.samples.cto[index] - track.mediaTime) / track.timescale + track.delay;
+  // When a track stops showing, up to its sample at index: where that sample ends, or the end of the edit list.
+  const trackEnd = (track, index) => Math.min(showTime(track, index) + track.samples.duration[index] / track.timescale, track.editLength ? track.delay + track.editLength : Infinity);
 
   function mp4Duration(movie) {
     let longest = 0;
@@ -349,6 +361,8 @@
       to = Math.min(end, shownEnd);
       picks.set(video, { first: key, last, skip: 0 });
     }
+    // The whole file (an end of Infinity) keeps every track to its own end, not just to the picture's.
+    const whole = !Number.isFinite(end);
     for (const track of movie.tracks) {
       if (track === video) continue;
       const { samples } = track;
@@ -358,15 +372,24 @@
         const shown = showTime(track, index);
         const ends = shown + samples.duration[index] / track.timescale;
         if (first === -1 && ends > from + 1e-6) first = index;
-        if (shown < to - 1e-6) last = index;
+        if (whole || shown < to - 1e-6) last = index;
       }
       if (first === -1 || last < first) continue;
-      picks.set(track, { first, last, skip: Math.max(0, from - showTime(track, first)) });
+      let skip = Math.max(0, from - showTime(track, first));
+      /* One sound frame before the part as well, skipped by the edit list:
+         AAC frames overlap, so a decoder needs the frame before to make
+         the first one right. */
+      if (track.handler === 'soun' && first > 0) {
+        skip += showTime(track, first) - showTime(track, first - 1);
+        first -= 1;
+      }
+      picks.set(track, { first, last, skip });
     }
-    if (!video) {
-      if (!picks.size) throw new VideoFileError('No frame of the video falls in that part.');
-      to = Math.min(end, Math.max(...[...picks].map(([track, pick]) => showTime(track, pick.last) + track.samples.duration[pick.last] / track.timescale)));
-    }
+    if (!video && !picks.size) throw new VideoFileError('No frame of the video falls in that part.');
+    // Sound alone ends with its last sample; the whole file also waits for sound that outlasts the picture (whose end is already known).
+    const soundEnds = [...picks].filter(([track]) => track !== video).map(([track, pick]) => trackEnd(track, pick.last));
+    if (!video) to = Math.min(end, Math.max(...soundEnds));
+    else if (whole && soundEnds.length) to = Math.max(to, ...soundEnds);
     return { picks, from, to };
   }
 
@@ -626,6 +649,7 @@
             let block = part;
             let key = part.id === EBML.SIMPLE;
             let duration = null;
+            let discard = 0;
             if (part.id === EBML.GROUP) {
               block = null;
               key = true;
@@ -637,6 +661,12 @@
                 else if (entry.id === EBML.BLOCK_DURATION) {
                   const { bytes, base } = await get(entry.start, entry.end - entry.start);
                   duration = uint(bytes, { start: entry.start - base, end: entry.end - base });
+                } else if (entry.id === 0x75a2) {
+                  // DiscardPadding: nanoseconds of sound at the end of this block not to play (a signed number).
+                  const { bytes, base } = await get(entry.start, entry.end - entry.start);
+                  const size = entry.end - entry.start;
+                  const value = uint(bytes, { start: entry.start - base, end: entry.end - base });
+                  discard = size && bytes[entry.start - base] & 0x80 ? value - 2 ** (8 * size) : value;
                 }
                 position = entry.end;
               }
@@ -649,7 +679,8 @@
                 const local = timeAt - base;
                 const relative = (bytes[local] << 24 >> 16) | bytes[local + 1];
                 if (part.id === EBML.SIMPLE) key = Boolean(bytes[local + 2] & 0x80);
-                blocks.push({ track: track.value, time: clusterTime + relative, key, duration, at: part.at, end: part.end, timeAt });
+                // dataEnd and lacing are for turning blocks into MP4 samples: a group's block may end before the group.
+                blocks.push({ track: track.value, time: clusterTime + relative, key, duration, at: part.at, end: part.end, timeAt, dataEnd: block.end, lacing: (bytes[local + 2] >> 1) & 3, discard });
               }
             }
           }
@@ -1168,5 +1199,507 @@
     return out;
   }
 
-  window.ToolkitVideoFile = Object.freeze({ open, trim, keyframes, hasSound, describe, VideoFileError });
+  /* ---------- Converting to MP4 (the Video to MP4 tool) ---------- */
+
+  const AAC_RATES = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350];
+  // VP9 levels by the most pixels a second and in a picture (VP9 bitstream spec, annex A).
+  const VP9_LEVELS = [[10, 829440, 36864], [11, 2764800, 73728], [20, 4608000, 122880], [21, 9216000, 245760], [30, 20736000, 552960], [31, 36864000, 983040], [40, 83558400, 2228224], [41, 160432128, 2228224], [50, 311951360, 8912896], [51, 588251136, 8912896], [52, 1176502272, 8912896], [60, 1176502272, 35651584], [61, 2353004544, 35651584], [62, 4706009088, 35651584]];
+
+  const be16 = (value) => Uint8Array.of((value >>> 8) & 255, value & 255);
+  // An MPEG-4 descriptor: tag, size (one byte, or four with the high bit set), body.
+  function descriptorBytes(tag, body) {
+    const size = body.length < 128 ? Uint8Array.of(body.length) : Uint8Array.of(0x80 | (body.length >>> 21), 0x80 | ((body.length >>> 14) & 127), 0x80 | ((body.length >>> 7) & 127), body.length & 127);
+    return concat([Uint8Array.of(tag), size, body]);
+  }
+  // An esds box for an audio stream: MPEG-4 audio (0x40) with its AudioSpecificConfig, or MP3 (0x6B).
+  function esdsBox(objectType, config) {
+    const decoder = descriptorBytes(4, concat([Uint8Array.of(objectType, 0x15, 0, 0, 0), be32(0), be32(0), ...(config ? [descriptorBytes(5, config)] : [])]));
+    return fullBox('esds', 0, 0, descriptorBytes(3, concat([be16(0), Uint8Array.of(0), decoder, descriptorBytes(6, Uint8Array.of(2))])));
+  }
+
+  // An AudioSpecificConfig for AAC stored without one (old Matroska codec IDs).
+  function aacConfig(codecId, rate, channels) {
+    const type = /MAIN/.test(codecId) ? 1 : /SSR/.test(codecId) ? 3 : /LTP/.test(codecId) ? 4 : 2;
+    const index = AAC_RATES.indexOf(rate);
+    if (index === -1) return Uint8Array.of((type << 3) | 7, 0x80 | (rate >>> 17), (rate >>> 9) & 255, (rate >>> 1) & 255, ((rate & 1) << 7) | (channels << 3));
+    return Uint8Array.of((type << 3) | (index >> 1), ((index & 1) << 7) | (channels << 3));
+  }
+
+  // The sampling rate an AudioSpecificConfig gives: AAC frames are 1024 samples at that rate.
+  function aacRate(config) {
+    const index = ((config[0] & 7) << 1) | (config[1] >> 7);
+    if (index === 15 && config.length >= 5) return ((config[1] & 127) << 17) | (config[2] << 9) | (config[3] << 1) | (config[4] >> 7);
+    return AAC_RATES[index] || 0;
+  }
+
+  // dOps (Opus in MP4) from Matroska's OpusHead: the same fields, little-endian turned big-endian.
+  function opusBox(head) {
+    if (head.length < 19 || String.fromCharCode(...head.subarray(0, 8)) !== 'OpusHead') return null;
+    const view = new DataView(head.buffer, head.byteOffset, head.byteLength);
+    const family = head[18];
+    const out = [Uint8Array.of(0, head[9]), be16(view.getUint16(10, true)), be32(view.getUint32(12, true)), be16(view.getUint16(16, true) & 0xffff), Uint8Array.of(family)];
+    if (family !== 0) out.push(head.subarray(19, 21 + head[9]));
+    return { box: box('dOps', ...out), channels: head[9], preSkip: view.getUint16(10, true) };
+  }
+
+  // VP9's profile, bit depth and chroma from the uncompressed header of a keyframe.
+  function vp9Header(bytes) {
+    let bit = 0;
+    const read = (count) => { let value = 0; for (let index = 0; index < count; index += 1, bit += 1) value = (value << 1) | ((bytes[bit >> 3] >> (7 - (bit & 7))) & 1); return value; };
+    if (read(2) !== 2) return null;
+    const low = read(1);
+    const profile = (read(1) << 1) | low;
+    if (profile === 3) read(1);
+    if (read(1)) return null;
+    if (read(1) !== 0) return null;
+    read(2);
+    if (read(24) !== 0x498342) return null;
+    const depth = profile >= 2 ? (read(1) ? 12 : 10) : 8;
+    const space = read(3);
+    let range = 0;
+    let chroma = 1;
+    if (space !== 7) {
+      range = read(1);
+      if (profile === 1 || profile === 3) { const x = read(1); const y = read(1); chroma = x && y ? 1 : x ? 2 : 3; }
+    } else {
+      range = 1;
+      chroma = 3;
+    }
+    return { profile, depth, range, chroma };
+  }
+
+  // Samples of audio in an MP3 frame, and its rate, from the frame header.
+  function mp3Frame(bytes) {
+    for (let at = 0; at + 4 <= bytes.length; at += 1) {
+      if (bytes[at] !== 0xff || (bytes[at + 1] & 0xe0) !== 0xe0) continue;
+      const version = (bytes[at + 1] >> 3) & 3;
+      const layer = (bytes[at + 1] >> 1) & 3;
+      const rates = { 3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000] }[version];
+      const rate = rates && rates[(bytes[at + 2] >> 2) & 3];
+      if (!rate || !layer) continue;
+      return { rate, samples: layer === 3 ? 384 : layer === 2 || version === 3 ? 1152 : 576 };
+    }
+    return null;
+  }
+
+  /* Samples at 48 kHz in an Opus packet, from its first bytes (RFC 6716,
+     section 3.1): the frame length its configuration gives, times the
+     number of frames. */
+  function opusSamples(bytes) {
+    if (!bytes.length) return 0;
+    const config = bytes[0] >> 3;
+    const frame = config < 12 ? [480, 960, 1920, 2880][config & 3] : config < 16 ? [480, 960][config & 1] : [120, 240, 480, 960][config & 3];
+    const code = bytes[0] & 3;
+    const frames = code === 0 ? 1 : code < 3 ? 2 : bytes.length > 1 ? bytes[1] & 63 : 0;
+    return frame * frames;
+  }
+
+  // The sizes of the frames in a laced block (Xiph, fixed or EBML lacing), and where they start.
+  function laceSizes(bytes, lacing, total) {
+    const count = bytes[0] + 1;
+    let at = 1;
+    const sizes = [];
+    if (lacing === 2) {
+      const each = Math.floor((total - 1) / count);
+      for (let index = 0; index < count; index += 1) sizes.push(each);
+      return { sizes, header: 1 };
+    }
+    if (lacing === 1) {
+      for (let index = 0; index < count - 1; index += 1) {
+        let size = 0;
+        let byte;
+        do { byte = bytes[at++]; size += byte; } while (byte === 255);
+        sizes.push(size);
+      }
+    } else {
+      const first = vint(bytes, at, false);
+      sizes.push(first.value);
+      at += first.length;
+      for (let index = 1; index < count - 1; index += 1) {
+        const difference = vint(bytes, at, false);
+        const bias = 2 ** (7 * difference.length - 1) - 1;
+        sizes.push(sizes[index - 1] + difference.value - bias);
+        at += difference.length;
+      }
+    }
+    sizes.push(total - at - sizes.reduce((sum, size) => sum + size, 0));
+    return { sizes, header: at };
+  }
+
+  /* H.264 written as a byte stream (Annex B: NAL units after 00 00 01 or
+     00 00 00 01 start codes), as Chrome records it into WebM and Matroska,
+     with no decoder configuration. MP4 wants each NAL unit after its
+     length instead, and an avcC box made from the SPS and PPS units. */
+  const isAnnexB = (bytes) => bytes.length > 4 && bytes[0] === 0 && bytes[1] === 0 && (bytes[2] === 1 || (bytes[2] === 0 && bytes[3] === 1));
+
+  function nalUnits(bytes) {
+    const units = [];
+    let start = -1;
+    for (let at = 0; at + 2 < bytes.length; at += 1) {
+      if (bytes[at] === 0 && bytes[at + 1] === 0 && bytes[at + 2] === 1) {
+        if (start !== -1) units.push(bytes.subarray(start, at > 0 && bytes[at - 1] === 0 ? at - 1 : at));
+        start = at + 3;
+        at += 2;
+      }
+    }
+    if (start !== -1) units.push(bytes.subarray(start));
+    // A unit's trailing zero bytes belong to the next start code.
+    return units.map((unit) => { let end = unit.length; while (end > 0 && unit[end - 1] === 0) end -= 1; return unit.subarray(0, end); }).filter((unit) => unit.length);
+  }
+
+  function lengthPrefixed(bytes) {
+    const units = nalUnits(bytes);
+    const out = new Uint8Array(units.reduce((sum, unit) => sum + 4 + unit.length, 0));
+    const view = new DataView(out.buffer);
+    let at = 0;
+    for (const unit of units) { view.setUint32(at, unit.length); out.set(unit, at + 4); at += 4 + unit.length; }
+    return out;
+  }
+
+  function avcConfig(bytes) {
+    const units = nalUnits(bytes);
+    const sps = units.filter((unit) => (unit[0] & 31) === 7);
+    const pps = units.filter((unit) => (unit[0] & 31) === 8);
+    if (!sps.length || !pps.length || sps[0].length < 4) return null;
+    return concat([Uint8Array.of(1, sps[0][1], sps[0][2], sps[0][3], 0xff, 0xe0 | sps.length), ...sps.flatMap((unit) => [be16(unit.length), unit]), Uint8Array.of(pps.length), ...pps.flatMap((unit) => [be16(unit.length), unit])]);
+  }
+
+  // The language of a Matroska track as MP4's packed ISO 639-2 code ('und' when unknown).
+  function packLanguage(code) {
+    const text = /^[a-z]{3}$/.test(code || '') ? code : 'und';
+    return be16(((text.charCodeAt(0) - 0x60) << 10) | ((text.charCodeAt(1) - 0x60) << 5) | (text.charCodeAt(2) - 0x60));
+  }
+
+  const VIDEO_INTO_MP4 = { 'V_MPEG4/ISO/AVC': 'avc1', 'V_MPEGH/ISO/HEVC': 'hvc1', V_AV1: 'av01', V_VP9: 'vp09' };
+
+  /* Plans each track of a WebM or Matroska file as an MP4 track: its
+     sample entry, timescale and samples (where each lies in the file, how
+     long it lasts, whether it is a keyframe). Tracks an MP4 cannot hold
+     are left out and named in leftOut. */
+  async function planWebm(movie) {
+    const { bytes } = movie.tracksElement;
+    const text = (item) => new TextDecoder().decode(bytes.subarray(item.start, item.end)).replace(/\0+$/, '');
+    const float = (item) => (item.end - item.start === 4 ? new DataView(bytes.buffer, bytes.byteOffset + item.start, 4).getFloat32(0) : new DataView(bytes.buffer, bytes.byteOffset + item.start, 8).getFloat64(0));
+    const plans = [];
+    const leftOut = [];
+    const entries = elements(bytes, movie.tracksElement.start, movie.tracksElement.end).filter((entry) => entry.id === EBML.ENTRY);
+    for (const entry of entries) {
+      const fields = elements(bytes, entry.start, entry.end);
+      const field = (id, list = fields) => list.find((item) => item.id === id);
+      const type = field(EBML.TYPE) ? uint(bytes, field(EBML.TYPE)) : 0;
+      if (type !== 1 && type !== 2) continue;
+      const number = uint(bytes, field(EBML.NUMBER));
+      const codecId = field(MKV.CODEC) ? text(field(MKV.CODEC)) : '';
+      const codecName = MATROSKA_CODECS[codecId] || codecId || '?';
+      const privateField = field(MKV.PRIVATE);
+      const codecPrivate = privateField ? bytes.slice(privateField.start, privateField.end) : null;
+      const language = field(MKV.LANGUAGE) ? text(field(MKV.LANGUAGE)) : 'eng';
+      const own = movie.blocks.filter((block) => block.track === number);
+      if (!own.length) continue;
+      // CodecDelay: nanoseconds of sound a decoder makes before the real start (AAC priming, Opus pre-skip).
+      const codecDelay = field(0x56aa) ? uint(bytes, field(0x56aa)) : 0;
+      if (field(MKV.ENCODINGS)) {
+        if (type === 1) throw new VideoFileError('This file stores its frames compressed inside the container, which this tool cannot undo.');
+        leftOut.push(codecName);
+        continue;
+      }
+      if (type === 1) {
+        const kind = VIDEO_INTO_MP4[codecId];
+        let annexB = false;
+        let avc = codecPrivate;
+        if (kind === 'avc1' && !codecPrivate) {
+          const key = own.find((block) => block.key) || own[0];
+          const first = await read(movie.file, key.timeAt + 3, key.dataEnd);
+          if (isAnnexB(first)) { avc = avcConfig(first); annexB = Boolean(avc); }
+        }
+        if (!kind || ((kind === 'hvc1' || kind === 'av01') && !codecPrivate) || (kind === 'avc1' && !avc)) {
+          throw new VideoFileError('The picture of this video is {{codec}}, which an MP4 file cannot hold. Keep it as it is, or re-encode it with a video editor.', { codec: codecName });
+        }
+        const video = field(MKV.VIDEO);
+        const inside = video ? elements(bytes, video.start, video.end) : [];
+        const width = field(MKV.WIDTH, inside) ? uint(bytes, field(MKV.WIDTH, inside)) : 0;
+        const height = field(MKV.HEIGHT, inside) ? uint(bytes, field(MKV.HEIGHT, inside)) : 0;
+        const displayWidth = field(0x54b0, inside) ? uint(bytes, field(0x54b0, inside)) : width;
+        const displayHeight = field(0x54ba, inside) ? uint(bytes, field(0x54ba, inside)) : height;
+        let config;
+        if (kind === 'avc1') config = box('avcC', avc);
+        else if (kind === 'hvc1') config = box('hvcC', codecPrivate);
+        else if (kind === 'av01') config = box('av1C', codecPrivate);
+        else {
+          const key = own.find((block) => block.key) || own[0];
+          const header = vp9Header(await read(movie.file, key.timeAt + 3, Math.min(key.dataEnd, key.timeAt + 3 + 32))) || { profile: 0, depth: 8, range: 0, chroma: 1 };
+          const fps = own.length > 1 ? own.length / Math.max(1e-3, seconds(movie, own[own.length - 1].time - own[0].time)) : 30;
+          const level = (VP9_LEVELS.find(([, rate, size]) => width * height <= size && width * height * fps <= rate) || [62])[0];
+          config = fullBox('vpcC', 1, 0, Uint8Array.of(header.profile, level, (header.depth << 4) | (header.chroma << 1) | header.range, 2, 2, 2, 0, 0));
+        }
+        const sampleEntry = box(kind, new Uint8Array(6), be16(1), new Uint8Array(16), be16(width), be16(height), be32(0x480000), be32(0x480000), be32(0), be16(1), new Uint8Array(32), be16(0x18), be16(0xffff), config);
+        plans.push({ handler: 'vide', codec: codecName, entry: sampleEntry, timescale: Math.round(1e9 / movie.scale), blocks: own, width: displayWidth, height: displayHeight, language, annexB });
+        continue;
+      }
+      const audio = field(MKV.AUDIO);
+      const inside = audio ? elements(bytes, audio.start, audio.end) : [];
+      let rate = field(MKV.RATE, inside) ? Math.round(float(field(MKV.RATE, inside))) : 8000;
+      let channels = field(MKV.CHANNELS, inside) ? uint(bytes, field(MKV.CHANNELS, inside)) : 1;
+      let config;
+      let kind = 'mp4a';
+      let frame;
+      let timescale = rate;
+      let preSkip = 0;
+      if (codecId.startsWith('A_AAC')) {
+        const asc = codecPrivate && codecPrivate.length >= 2 ? codecPrivate : aacConfig(codecId, rate, channels);
+        timescale = aacRate(asc) || rate;
+        frame = 1024;
+        preSkip = Math.round((codecDelay * timescale) / 1e9);
+        config = esdsBox(0x40, asc);
+      } else if (codecId === 'A_MPEG/L3' || codecId === 'A_MPEG/L2') {
+        const first = own[0];
+        const head = mp3Frame(await read(movie.file, first.timeAt + 3, Math.min(first.dataEnd, first.timeAt + 3 + 600)));
+        if (head) { timescale = head.rate; frame = head.samples; } else frame = 1152;
+        config = esdsBox(codecId === 'A_MPEG/L3' ? 0x6b : 0x69, null);
+      } else if (codecId === 'A_OPUS' && codecPrivate) {
+        const opus = opusBox(codecPrivate);
+        if (!opus) { leftOut.push(codecName); continue; }
+        kind = 'Opus';
+        timescale = 48000;
+        rate = 48000;
+        channels = opus.channels;
+        preSkip = codecDelay ? Math.round((codecDelay * 48000) / 1e9) : opus.preSkip;
+        config = opus.box;
+      } else {
+        leftOut.push(codecName);
+        continue;
+      }
+      const sampleEntry = box(kind, new Uint8Array(6), be16(1), new Uint8Array(8), be16(channels), be16(16), be32(0), be32((Math.min(rate, 65535) * 65536) >>> 0), config);
+      plans.push({ handler: 'soun', codec: codecName, entry: sampleEntry, timescale, blocks: own, frame, preSkip, language, opus: kind === 'Opus' });
+    }
+    return { plans, leftOut };
+  }
+
+  // Splits laced blocks into their frames, each a range of the file.
+  async function framesOf(movie, plan) {
+    const frames = [];
+    for (const [blockIndex, block] of plan.blocks.entries()) {
+      const start = block.timeAt + 3;
+      if (!block.lacing) { frames.push({ block, blockIndex, offset: start, size: block.dataEnd - start, index: 0, count: 1 }); continue; }
+      const head = await read(movie.file, start, Math.min(block.dataEnd, start + 4096));
+      const { sizes, header } = laceSizes(head, block.lacing, block.dataEnd - start);
+      let at = start + header;
+      sizes.forEach((size, index) => { frames.push({ block, blockIndex, offset: at, size, index, count: sizes.length }); at += size; });
+    }
+    return frames;
+  }
+
+  /* The MP4 samples of a planned track: decode times rebuilt from the
+     shown times (Matroska stores only those), so that frames shown out of
+     order keep a composition offset, and sound timed by its frame length
+     so that rounding to milliseconds adds no drift. */
+  async function samplesOf(movie, plan) {
+    const frames = await framesOf(movie, plan);
+    const ticks = (time) => Math.round(seconds(movie, time) * plan.timescale);
+    const count = frames.length;
+    const size = new Uint32Array(count);
+    const offset = new Float64Array(count);
+    const duration = new Uint32Array(count);
+    const cto = new Int32Array(count);
+    const sync = new Uint8Array(count);
+    frames.forEach((frame, index) => { size[index] = frame.size; offset[index] = frame.offset; sync[index] = frame.block.key ? 1 : 0; });
+    // Byte-stream H.264 is rewritten with lengths, so its frames are read and kept in memory, 16 MB of the file at a time.
+    let data = null;
+    if (plan.annexB) {
+      data = new Array(count);
+      let windowStart = 0;
+      let windowBytes = new Uint8Array(0);
+      for (let index = 0; index < count; index += 1) {
+        const from = frames[index].offset;
+        const to = from + frames[index].size;
+        if (from < windowStart || to > windowStart + windowBytes.length) {
+          windowStart = from;
+          windowBytes = await read(movie.file, from, Math.max(to, Math.min(movie.file.size, from + 16 * 1024 * 1024)));
+        }
+        const frame = windowBytes.subarray(from - windowStart, to - windowStart);
+        data[index] = isAnnexB(frame) ? lengthPrefixed(frame) : frame.slice();
+        size[index] = data[index].length;
+      }
+    }
+    let first;
+    if (plan.handler === 'vide') {
+      const shown = frames.map((frame) => ticks(frame.block.time));
+      const sorted = [...shown].sort((a, b) => a - b);
+      let shift = 0;
+      for (let index = 0; index < count; index += 1) shift = Math.max(shift, sorted[index] - shown[index]);
+      const decode = sorted.map((value) => value - shift);
+      for (let index = 0; index < count; index += 1) {
+        cto[index] = shown[index] - decode[index];
+        const next = index + 1 < count ? decode[index + 1] - decode[index] : 0;
+        duration[index] = Math.max(0, next);
+      }
+      // The last frame lasts as long as the block says, or as the frame before it.
+      const last = frames[count - 1].block;
+      duration[count - 1] = last.duration ? ticks(last.duration) : count > 1 ? duration[count - 2] : plan.timescale / 30;
+      // Showing ends when the frame shown last has been shown.
+      first = { decode: decode[0], shown: sorted[0], end: sorted[count - 1] + duration[count - 1] };
+    } else {
+      sync.fill(1);
+      // How many samples each packet makes: AAC and MP3 frames have a fixed length; an Opus packet says in its first byte.
+      if (plan.opus) {
+        let windowStart = 0;
+        let windowBytes = new Uint8Array(0);
+        for (let index = 0; index < count; index += 1) {
+          const from = frames[index].offset;
+          const to = from + Math.min(2, frames[index].size);
+          if (from < windowStart || to > windowStart + windowBytes.length) {
+            windowStart = from;
+            windowBytes = await read(movie.file, from, Math.max(to, Math.min(movie.file.size, from + 4 * 1024 * 1024)));
+          }
+          duration[index] = opusSamples(windowBytes.subarray(from - windowStart, to - windowStart)) || 960;
+        }
+      } else duration.fill(plan.frame);
+      /* A recorder may drop sound: where the next block starts clearly
+         later than this one's packets end, the last packet lasts until then,
+         so the sound after the gap stays in step with the picture. */
+      for (let index = 0; index < count; index += 1) {
+        const { blockIndex } = frames[index];
+        const last = index + 1 === count || frames[index + 1].blockIndex !== blockIndex;
+        const next = plan.blocks[blockIndex + 1];
+        if (!last || !next) continue;
+        let made = 0;
+        for (let back = index; back >= 0 && frames[back].blockIndex === blockIndex; back -= 1) made += duration[back];
+        const gap = ticks(next.time) - ticks(plan.blocks[blockIndex].time);
+        if (gap - made > Math.max(made, plan.timescale / 20)) duration[index] += gap - made;
+      }
+      const start = ticks(plan.blocks[0].time);
+      let total = 0;
+      for (let index = 0; index < count; index += 1) total += duration[index];
+      // Padding the last block says not to play is left out of the end.
+      const padding = Math.max(0, Math.round((plan.blocks[plan.blocks.length - 1].discard * plan.timescale) / 1e9));
+      first = { decode: start, shown: start, end: start + total - padding };
+    }
+    return { count, size, offset, duration, cto, sync, first, data };
+  }
+
+  /* Writes planned tracks as an MP4 with the index first: ftyp, moov, then
+     the samples in the order they lie in the source file. */
+  function writePlannedMp4(file, tracks, origin) {
+    // Sound alone makes an M4A file.
+    const soundOnly = tracks.every((track) => track.handler === 'soun');
+    const order = [];
+    tracks.forEach((track, trackIndex) => {
+      for (let index = 0; index < track.samples.count; index += 1) order.push([track.samples.offset[index], trackIndex, index]);
+    });
+    order.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+    const chunks = tracks.map(() => []);
+    // The data: ranges of the file ([from, to]), or frames rewritten in memory.
+    const ranges = [];
+    let position = 0;
+    let current = null;
+    for (const [offset, trackIndex, index] of order) {
+      const { samples } = tracks[trackIndex];
+      const length = samples.size[index];
+      if (current && current.track === trackIndex && current.count < 1024) current.count += 1;
+      else { current = { track: trackIndex, out: position, count: 1 }; chunks[trackIndex].push(current); }
+      const range = ranges[ranges.length - 1];
+      if (samples.data) ranges.push(samples.data[index]);
+      else if (Array.isArray(range) && range[1] === offset) range[1] += length;
+      else ranges.push([offset, offset + length]);
+      position += length;
+    }
+    const dataSize = position;
+    const movieScale = 1000;
+    // Where each track starts showing, in the movie's time, and for how long.
+    const timing = tracks.map((track) => {
+      const { samples, timescale } = track;
+      let total = 0;
+      for (let index = 0; index < samples.count; index += 1) total += samples.duration[index];
+      // Media time 0 is the first sample's decode time; showing starts later by the reorder delay, or Opus's pre-skip.
+      const mediaTime = Math.max(0, samples.first.shown - samples.first.decode + (track.preSkip || 0));
+      const shownLength = Math.max(0, samples.first.end - samples.first.shown - (track.preSkip || 0));
+      const delay = Math.max(0, samples.first.shown / timescale - origin);
+      return { total, mediaTime, shownLength, delay };
+    });
+    const movieLength = Math.max(...timing.map((time, index) => time.delay + time.shownLength / tracks[index].timescale));
+    // Version 1 boxes, with 64-bit times, only where a length does not fit in 32 bits.
+    const version = (value) => (value > 0xffffffff ? 1 : 0);
+    const time = (wide64, value) => (wide64 ? be64(value) : be32(value));
+    const matrix = [0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000].map(be32);
+    const build = (mdatStart, wide) => {
+      const traks = tracks.map((track, trackIndex) => {
+        const { samples, timescale } = track;
+        const { total, mediaTime, shownLength, delay } = timing[trackIndex];
+        const list = (column) => Array.from(column);
+        const stts = runsOf(list(samples.duration));
+        const parts = [
+          fullBox('stsd', 0, 0, be32(1), track.entry),
+          table('stts', 0, 8, stts.length, new Uint8Array(0), (view, at, index) => { view.setUint32(at, stts[index][0]); view.setUint32(at + 4, stts[index][1]); })
+        ];
+        if (samples.cto.some(Boolean)) {
+          const ctts = runsOf(list(samples.cto));
+          parts.push(table('ctts', 0, 8, ctts.length, new Uint8Array(0), (view, at, index) => { view.setUint32(at, ctts[index][0]); view.setInt32(at + 4, ctts[index][1]); }));
+        }
+        if (track.handler === 'vide' && samples.sync.some((value) => !value)) {
+          const keys = [];
+          samples.sync.forEach((value, index) => { if (value) keys.push(index + 1); });
+          parts.push(table('stss', 0, 4, keys.length, new Uint8Array(0), (view, at, index) => view.setUint32(at, keys[index])));
+        }
+        const trackChunks = chunks[trackIndex];
+        const stsc = [];
+        trackChunks.forEach((chunk, index) => {
+          const last = stsc[stsc.length - 1];
+          if (!last || last.perChunk !== chunk.count) stsc.push({ first: index + 1, perChunk: chunk.count });
+        });
+        parts.push(table('stsc', 0, 12, stsc.length, new Uint8Array(0), (view, at, index) => { view.setUint32(at, stsc[index].first); view.setUint32(at + 4, stsc[index].perChunk); view.setUint32(at + 8, 1); }));
+        parts.push(table('stsz', 0, 4, samples.count, new Uint8Array(4), (view, at, index) => view.setUint32(at, samples.size[index])));
+        if (wide) parts.push(table('co64', 0, 8, trackChunks.length, new Uint8Array(0), (view, at, index) => { const value = mdatStart + trackChunks[index].out; view.setUint32(at, Math.floor(value / 2 ** 32)); view.setUint32(at + 4, value % 2 ** 32); }));
+        else parts.push(table('stco', 0, 4, trackChunks.length, new Uint8Array(0), (view, at, index) => view.setUint32(at, mdatStart + trackChunks[index].out)));
+        const shownMovie = Math.round((shownLength / timescale) * movieScale);
+        const delayMovie = Math.round(delay * movieScale);
+        const edits = [];
+        if (delayMovie > 0) edits.push(concat([be32(delayMovie), be32(0xffffffff), Uint8Array.of(0, 1, 0, 0)]));
+        edits.push(concat([be32(shownMovie), be32(mediaTime), Uint8Array.of(0, 1, 0, 0)]));
+        const trackLength = delayMovie + shownMovie;
+        const sound = track.handler === 'soun';
+        const header = sound ? fullBox('smhd', 0, 0, new Uint8Array(4)) : fullBox('vmhd', 0, 1, new Uint8Array(8));
+        const dinf = box('dinf', fullBox('dref', 0, 0, be32(1), fullBox('url ', 0, 1)));
+        return box('trak',
+          fullBox('tkhd', version(trackLength), 3, time(version(trackLength), 0), time(version(trackLength), 0), be32(trackIndex + 1), be32(0), time(version(trackLength), trackLength), new Uint8Array(8), be16(0), be16(sound ? 1 : 0), be16(sound ? 0x100 : 0), be16(0), ...matrix, be32((track.width || 0) * 65536), be32((track.height || 0) * 65536)),
+          box('edts', fullBox('elst', 0, 0, be32(edits.length), ...edits)),
+          box('mdia',
+            fullBox('mdhd', version(total), 0, time(version(total), 0), time(version(total), 0), be32(timescale), time(version(total), total), packLanguage(track.language), be16(0)),
+            fullBox('hdlr', 0, 0, be32(0), ascii(track.handler), new Uint8Array(12), ascii(sound ? 'SoundHandler\0' : 'VideoHandler\0')),
+            box('minf', header, dinf, box('stbl', ...parts))));
+      });
+      const length = Math.round(movieLength * movieScale);
+      const mvhd = fullBox('mvhd', version(length), 0, time(version(length), 0), time(version(length), 0), be32(movieScale), time(version(length), length), be32(0x10000), be16(0x100), new Uint8Array(10), ...matrix, new Uint8Array(24), be32(tracks.length + 1));
+      return box('moov', mvhd, ...traks);
+    };
+    const ftyp = soundOnly ? box('ftyp', ascii('M4A '), be32(0), ascii('M4A isommp42')) : box('ftyp', ascii('isom'), be32(512), ascii('isomiso2mp41'));
+    const bigData = dataSize + 16 > 0xffffffff;
+    const mdatHeader = bigData ? concat([be32(1), ascii('mdat'), be64(dataSize + 16)]) : concat([be32(dataSize + 8), ascii('mdat')]);
+    let moovBytes = build(0, false);
+    const wide = ftyp.length + moovBytes.length + mdatHeader.length + dataSize > 0xffffffff;
+    moovBytes = build(0, wide);
+    moovBytes = build(ftyp.length + moovBytes.length + mdatHeader.length, wide);
+    return pack([ftyp, moovBytes, mdatHeader, ...ranges.map((range) => (Array.isArray(range) ? file.slice(range[0], range[1]) : range))], soundOnly ? 'audio/mp4' : 'video/mp4');
+  }
+
+  /* Turns an opened file into a plain MP4 with the index first, copying
+     the frames and the sound as they are. Resolves to { blob, leftOut }:
+     the codecs of sound tracks an MP4 cannot hold, left out. */
+  async function toMp4(opened) {
+    const { movie } = opened;
+    if (movie.kind !== 'webm') {
+      const choice = chooseMp4(movie, 0, Infinity);
+      // Without the source's ftyp the new file gets an isom one: a MOV or a fragmented MP4 becomes a plain MP4.
+      const soundOnly = !movie.tracks.some((track) => track.handler === 'vide');
+      return { blob: await writeMp4({ ...movie, ftyp: null, soundOnly, file: movie.file.slice(0, movie.file.size, 'video/mp4') }, choice), leftOut: [] };
+    }
+    const { plans, leftOut } = await planWebm(movie);
+    if (!plans.length) throw new VideoFileError('This file has no picture or sound that an MP4 file can hold ({{codecs}}).', { codecs: leftOut.join(', ') });
+    const tracks = [];
+    for (const plan of plans) tracks.push({ ...plan, samples: await samplesOf(movie, plan) });
+    // The movie starts when the first track does (Matroska times can start above 0, or below it).
+    const origin = Math.min(...tracks.map((track) => track.samples.first.shown / track.timescale));
+    return { blob: await writePlannedMp4(movie.file, tracks, Math.min(0, origin)), leftOut };
+  }
+
+  window.ToolkitVideoFile = Object.freeze({ open, trim, keyframes, hasSound, describe, toMp4, VideoFileError });
 })();

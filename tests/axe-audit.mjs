@@ -132,6 +132,12 @@ await withFirefox(async (page) => {
       document.querySelector('#viSample').click();
       return true;
     }, '#viResult:not([hidden]) .di-section', 'a video described'],
+    ['tools/video-to-mp4.html', 1280, 900, () => {
+      // The converted video, its readouts and the download button stay hidden until a video is converted.
+      document.querySelector('#vmSample').click();
+      const convert = setInterval(() => { if (!document.querySelector('#vmEditor').hidden) { clearInterval(convert); document.querySelector('#vmConvert').click(); } }, 50);
+      return true;
+    }, '#vmResult:not([hidden])', 'a video converted'],
     ...['success', 'error'].map((type) => ['tools/random-token.html', 390, 844, new Function(`
       // On a long page a toast can float over a light button; put it there.
       const button = document.querySelector('main .btn--primary, main .btn-primary');
@@ -162,5 +168,5 @@ await withFirefox(async (page) => {
       + (process.env.AXE_DETAIL ? `\n    ${violation.detail.join('\n    ')}` : ''));
     throw new Error(`axe-core found ${violations.length} violations:\n${lines.join('\n')}`);
   }
-  console.log(`axe audit passed: ${audits} page states (${englishPages.length} English and ${turkishPages.length} Turkish pages on desktop, the English pages on a phone and in the Midnight theme, the tool finder, the recently used tabs in both languages, the shortcut help, both kinds of toast and five tool results, in both themes) with no WCAG 2.2 A/AA or best-practice violations.`);
+  console.log(`axe audit passed: ${audits} page states (${englishPages.length} English and ${turkishPages.length} Turkish pages on desktop, the English pages on a phone and in the Midnight theme, the tool finder, the recently used tabs in both languages, the shortcut help, both kinds of toast and six tool results, in both themes) with no WCAG 2.2 A/AA or best-practice violations.`);
 });

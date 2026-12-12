@@ -1778,6 +1778,100 @@ await withFirefox(async (page) => {
         ['Sound track 2', 'Codec string=mp4a.40.5', 'Channels=2 (stereo)', 'Language=English (eng)']]],
       ['not a video', refused, [true, 'This file is not an MP4, MOV, WebM or Matroska video.']]];`);
 
+  await check('video-to-mp4', `
+    const V = window.ToolkitVideoFile;
+    const blobs = []; const create = URL.createObjectURL; URL.createObjectURL = (blob) => { blobs.push(blob); return create(blob); };
+    const names = []; const anchorClick = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { names.push(this.download); };
+    // Records a moment of canvas pictures and a tone in a format this browser records, or null if it does not.
+    const record = async (mimeType, name, withPicture = true) => {
+      if (!MediaRecorder.isTypeSupported(mimeType)) return null;
+      const canvas = document.createElement('canvas'); canvas.width = 160; canvas.height = 90;
+      const context = canvas.getContext('2d');
+      const stream = withPicture ? canvas.captureStream(30) : new MediaStream();
+      const audio = new AudioContext(); await audio.resume();
+      const tone = audio.createOscillator(); const sink = audio.createMediaStreamDestination();
+      tone.connect(sink); tone.start();
+      stream.addTrack(sink.stream.getAudioTracks()[0]);
+      const recorder = new MediaRecorder(stream, { mimeType });
+      const pieces = []; recorder.ondataavailable = (event) => pieces.push(event.data);
+      let frame = 0;
+      const timer = setInterval(() => { context.fillStyle = ['#e5484d', '#30a46c', '#0090ff'][frame++ % 3]; context.fillRect(0, 0, 160, 90); }, 33);
+      recorder.start(1000);
+      await wait(2200);
+      const stopped = new Promise((resolve) => { recorder.onstop = resolve; });
+      recorder.stop(); await stopped; clearInterval(timer); stream.getTracks().forEach((track) => track.stop()); tone.stop(); await audio.close();
+      return new File(pieces, name, { type: mimeType.split(';')[0] });
+    };
+    // Converts a file, then plays the MP4: its kind, what it holds, and whether it plays for as long and can be sought.
+    const convert = async (file) => {
+      const source = V.describe(await V.open(file));
+      let made;
+      try { made = await V.toMp4(await V.open(file)); } catch (error) { return ['refused', error instanceof V.VideoFileError, error.message, error.values]; }
+      const info = V.describe(await V.open(new File([made.blob], 'out.mp4', { type: made.blob.type })));
+      const element = document.createElement(made.blob.type.startsWith('audio/') ? 'audio' : 'video'); element.preload = 'auto'; element.muted = true;
+      const loaded = new Promise((resolve) => { element.onloadedmetadata = () => resolve(element.duration); element.onerror = () => resolve(-1); });
+      element.src = URL.createObjectURL(made.blob);
+      const length = await loaded;
+      let sought = length > 0;
+      if (sought) {
+        const seek = (time) => new Promise((resolve) => { const done = () => resolve(true); element.addEventListener('seeked', done, { once: true }); element.currentTime = time; setTimeout(() => resolve(false), 5000); });
+        sought = (await seek(length / 2)) && (await seek(0.05));
+      }
+      return [made.blob.type, info.fastStart, Boolean(info.fragmented), info.tracks.map((track) => track.codec).join('+'), source.tracks.filter((track) => track.kind === 'video' || track.kind === 'audio').map((track) => track.codec).join('+'), made.leftOut, Math.abs(length - source.duration) < 0.15, sought];
+    };
+    const results = [];
+    const recordings = [
+      ['video/webm;codecs=vp9,opus', 'vp9.webm'], ['video/x-matroska;codecs=avc1,opus', 'h264.mkv'], ['video/mp4', 'fragments.mp4']
+    ];
+    for (const [type, name] of recordings) {
+      const file = await record(type, name);
+      // Firefox records none of these: VP8 WebM only.
+      if (!file) continue;
+      const done = await convert(file);
+      results.push(['a ' + name + ' recording', [done[0], done[1], done[2], done[3] === done[4], done[5], done[6], done[7]], ['video/mp4', true, false, true, [], true, true]]);
+    }
+    // VP8 (every browser's plain WebM recording) cannot go into an MP4.
+    const vp8 = await convert(await record('video/webm', 'vp8.webm'));
+    // Sound alone becomes an M4A.
+    const soundFile = await record('audio/webm', 'sound.webm', false);
+    const sound = await convert(soundFile);
+    // The page: the sample clip (an MP4) rewritten, then a sound recording, then mistakes.
+    const blobsBefore = blobs.length;
+    click('#vmSample');
+    for (let n = 0; n < 100 && $('#vmEditor').hidden; n += 1) await wait(50);
+    const sourceLine = text('#vmSource');
+    click('#vmConvert');
+    for (let n = 0; n < 100 && $('#vmResult').hidden; n += 1) await wait(50);
+    click('#vmDownload');
+    const sample = [sourceLine.replace(/^sample-clip\\.mp4 · [^·]+ · /, ''), text('#vmTracks'), $('#vmNote').hidden, names[0], blobs.slice(blobsBefore).filter((blob) => blob.type === 'video/mp4').length];
+    const files = new DataTransfer(); files.items.add(soundFile);
+    $('#vmFile').files = files.files; $('#vmFile').dispatchEvent(new Event('change'));
+    for (let n = 0; n < 100 && !text('#vmSource').startsWith('sound.webm'); n += 1) await wait(50);
+    const resultHidden = $('#vmResult').hidden;
+    click('#vmConvert');
+    for (let n = 0; n < 100 && $('#vmResult').hidden; n += 1) await wait(50);
+    click('#vmDownload');
+    const soundPage = [resultHidden, text('#vmTracks'), names[names.length - 1]];
+    const vp8Files = new DataTransfer(); vp8Files.items.add(await record('video/webm', 'vp8.webm'));
+    $('#vmFile').files = vp8Files.files; $('#vmFile').dispatchEvent(new Event('change'));
+    for (let n = 0; n < 100 && !text('#vmSource').startsWith('vp8.webm'); n += 1) await wait(50);
+    click('#vmConvert');
+    for (let n = 0; n < 100 && $('#vmError').hidden; n += 1) await wait(50);
+    const refusedPage = [$('#vmResult').hidden, text('#vmError')];
+    const junk = new DataTransfer(); junk.items.add(new File(['not a video at all'], 'notes.txt'));
+    $('#vmFile').files = junk.files; $('#vmFile').dispatchEvent(new Event('change'));
+    for (let n = 0; n < 100 && $('#vmEditor').hidden === false; n += 1) await wait(50);
+    const junkPage = [$('#vmEditor').hidden, text('#vmError')];
+    URL.createObjectURL = create; HTMLAnchorElement.prototype.click = anchorClick;
+    return [
+      ...results,
+      ['a VP8 recording', vp8, ['refused', true, 'The picture of this video is {{codec}}, which an MP4 file cannot hold. Keep it as it is, or re-encode it with a video editor.', { codec: 'VP8' }]],
+      ['a sound recording', [sound[0], sound[1], sound[3], sound[5], sound[6], sound[7]], ['audio/mp4', true, 'Opus', [], true, true]],
+      ['the sample on the page', sample, ['0:04.000 · MP4 · H.264 (AVC)', 'H.264 (AVC)', true, 'sample-clip.mp4', 1]],
+      ['a sound recording on the page', soundPage, [true, 'Opus', 'sound.m4a']],
+      ['a VP8 recording on the page', refusedPage, [true, 'The picture of this video is VP8, which an MP4 file cannot hold. Keep it as it is, or re-encode it with a video editor.']],
+      ['not a video', junkPage, [true, 'This file is not an MP4, MOV, WebM or Matroska video.']]];`);
+
   await check('image-redactor', `
     const R = window.ToolkitImageRedactor;
     click('#irSample');

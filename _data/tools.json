@@ -1352,6 +1352,17 @@
       "added": "1.24.0"
     },
     {
+      "slug": "video-to-mp4",
+      "name": "Video to MP4",
+      "cat": "media",
+      "desc": "Turn a WebM, MKV or MOV video into an MP4 without re-encoding it: full quality, in moments.",
+      "meta": "Convert a video to MP4 in your browser without re-encoding: open a WebM or MKV file, a screen recording, a MOV or a fragmented MP4 and save a plain MP4 with its index first, with the H.264, HEVC, AV1 or VP9 frames and the AAC, Opus or MP3 sound copied as they are, so nothing loses quality and even long videos take moments. Nothing is uploaded.",
+      "tags": ["video to mp4", "webm to mp4", "mkv to mp4", "mov to mp4", "convert video", "remux", "no re-encode", "lossless video convert", "screen recording to mp4", "fast start mp4"],
+      "related": ["video-trimmer", "video-inspector", "screen-recorder", "video-to-gif"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2.5\" y=\"4\" width=\"8\" height=\"7\" rx=\"1.2\"/><rect x=\"13.5\" y=\"13\" width=\"8\" height=\"7\" rx=\"1.2\"/><path d=\"M6.5 14v2.5a1.5 1.5 0 0 0 1.5 1.5h3M9.5 16l2 2-2 2\"/><path d=\"m16.5 15 2.5 1.5-2.5 1.5z\"/></svg>",
+      "added": "1.24.0"
+    },
+    {
       "slug": "speaker-test",
       "name": "Speaker Test",
       "cat": "media",

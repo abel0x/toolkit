@@ -1264,5 +1264,13 @@
       "title": "Video Inspector | Toolkit",
       "description": "Inspect a video in your browser: open an MP4, MOV, M4A, WebM or MKV file and see its container, length, bit rate and whether it starts fast, and for each track the codec with profile and level, the codec string for the HTML video element, the picture size, rotation, frame rate, keyframes, sample rate, channels and language, and whether this browser can play it. Copy it all as JSON. Only the headers are read, and nothing is uploaded."
     }
+  },
+  "tools/video-to-mp4.html": {
+    "title": "Video → MP4 | Toolkit",
+    "description": "Bir videoyu tarayıcınızda yeniden kodlamadan MP4'e dönüştürün: bir WebM ya da MKV dosyası, bir ekran kaydı, bir MOV ya da parçalı bir MP4 açın ve dizini başta olan sade bir MP4 olarak kaydedin; H.264, HEVC, AV1 ya da VP9 kareleri ile AAC, Opus ya da MP3 ses olduğu gibi kopyalanır, böylece kalite kaybolmaz ve uzun videolar bile birkaç saniye sürer. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Video to MP4 | Toolkit",
+      "description": "Convert a video to MP4 in your browser without re-encoding: open a WebM or MKV file, a screen recording, a MOV or a fragmented MP4 and save a plain MP4 with its index first, with the H.264, HEVC, AV1 or VP9 frames and the AAC, Opus or MP3 sound copied as they are, so nothing loses quality and even long videos take moments. Nothing is uploaded."
+    }
   }
 }

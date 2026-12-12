@@ -946,10 +946,32 @@ await withFirefox(async (page) => {
     ['Dosya', 'Kapsayıcı=MP4 (isom)', 'Boyut=19,8 KB', 'Uzunluk=0:04.000', 'Toplam bit hızı=41 kbit/s', 'Hızlı başlangıç=Evet', 'Bu tarayıcıda oynar=Evet', 'Kodekleriyle MIME türü=video/mp4; codecs="avc1.4D4015"'],
     ['Video izi 1', 'Kodek=H.264 (AVC)', 'Kodek dizesi=avc1.4D4015', 'Profil=Main', 'Seviye=2,1', 'Görüntü boyutu=480 × 270', 'Döndürme (saat yönünde)=0°', 'Kare hızı=25 fps', 'Kareler=100', 'Anahtar kareler=4', 'Anahtar kare sıklığı=1 sn', 'Anahtar kareler arasındaki en uzun aralık=1 sn', 'Sırası değişen kareler (B-kareler)=Evet', 'Bit hızı=37 kbit/s', 'Veri=18 KB', 'Dil=Belirtilmemiş']
   ]);
+  // Video to MP4 on its Turkish page: the source line, the result and a refusal.
+  await page.navigate('/tr/tools/video-to-mp4.html');
+  await wait(300);
+  const turkishToMp4 = await page.evaluate(async () => {
+    const $ = (selector) => document.querySelector(selector);
+    const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    $('#vmSample').click();
+    for (let n = 0; n < 100 && $('#vmEditor').hidden; n += 1) await pause(50);
+    $('#vmConvert').click();
+    for (let n = 0; n < 100 && $('#vmResult').hidden; n += 1) await pause(50);
+    const done = { source: $('#vmSource').textContent.split(' · ').slice(1).join(' · '), size: $('#vmSize').textContent, announce: $('#vmAnnounce').textContent.split(' ').slice(0, 2).join(' ') };
+    const files = new DataTransfer(); files.items.add(new File(['not a video at all'], 'notes.txt'));
+    $('#vmFile').files = files.files; $('#vmFile').dispatchEvent(new Event('change'));
+    for (let n = 0; n < 100 && $('#vmError').hidden; n += 1) await pause(50);
+    return { ...done, error: $('#vmError').textContent };
+  });
+  assert.deepEqual(turkishToMp4, {
+    source: '19,8 KB · 0:04.000 · MP4 · H.264 (AVC)',
+    size: '19,8 KB',
+    announce: 'Dönüştürme hazır.',
+    error: 'Bu dosya bir MP4, MOV, WebM ya da Matroska videosu değil.'
+  });
   await open('/tools/hash.html');
 
   const errors = page.errors();
   assert.deepEqual(errors, [], `Browser errors: ${JSON.stringify(errors).slice(0, 500)}`);
 });
 
-console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt), the CSS generators, the data and media tools, the PEM / JWK Converter, File Checksum in parts, the User Agent Parser, Fake Data contacts, the Turkish leftovers, dates in the page language and the Video Trimmer and Video Inspector in Turkish.');
+console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt), the CSS generators, the data and media tools, the PEM / JWK Converter, File Checksum in parts, the User Agent Parser, Fake Data contacts, the Turkish leftovers, dates in the page language and the Video Trimmer, Video Inspector and Video to MP4 in Turkish.');

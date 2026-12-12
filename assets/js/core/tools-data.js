@@ -1115,6 +1115,15 @@ const TOOLS_DATA = [
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="5" width="14" height="12" rx="1.5"/><path d="m8 8.5 4 2.5-4 2.5z"/><circle cx="17.5" cy="16.5" r="3"/><path d="m19.7 18.7 2 2"/></svg>',
   },
   {
+    name: 'Video to MP4',
+    slug: 'video-to-mp4',
+    cat: 'media',
+    catLabel: 'Media',
+    desc: 'Turn a WebM, MKV or MOV video into an MP4 without re-encoding it: full quality, in moments.',
+    tags: ['video to mp4', 'webm to mp4', 'mkv to mp4', 'mov to mp4', 'convert video', 'remux', 'no re-encode', 'lossless video convert', 'screen recording to mp4', 'fast start mp4'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="8" height="7" rx="1.2"/><rect x="13.5" y="13" width="8" height="7" rx="1.2"/><path d="M6.5 14v2.5a1.5 1.5 0 0 0 1.5 1.5h3M9.5 16l2 2-2 2"/><path d="m16.5 15 2.5 1.5-2.5 1.5z"/></svg>',
+  },
+  {
     name: 'Speaker Test',
     slug: 'speaker-test',
     cat: 'media',
