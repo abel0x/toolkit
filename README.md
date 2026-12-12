@@ -49,17 +49,17 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Web Utilities | 13 | Browser and device info, URL, meta tags, CSP, cURL builder and converter, HTTP headers, sitemap |
 | Media | 26 | Image conversion, redaction, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, screen recording, audio trimming, lossless video trimming, video to GIF, video frames, webcam, microphone, screen, touch screen and speaker tests |
 
-### Latest release: 1.22.15
+### Latest release: 1.23.0
+
+New: **Video Trimmer**, which cuts a part out of an MP4, MOV, WebM or MKV video without re-encoding it, starting on a keyframe, so the cut keeps the full quality and takes moments (154 tools).
+
+### 1.22.15
 
 YAML to JSON reads keys with anchors, tags and aliases and explicit `? key` entries (300 of 352 yaml-test-suite cases pass), and the JWT Decoder and Timestamp Converter write dates in the page's language.
 
 ### 1.22.14
 
 Turkish pages translate the browser's JSON errors ("Geçersiz JSON, satır X, sütun Y"), "Result copied!", Base64 errors and the Unicode Inspector, TOTP, Cron Assistant and Certificate Inspector texts that were still English.
-
-### 1.22.13
-
-The User Agent Parser recognises Opera, Samsung Internet, iOS browsers, ChromeOS, Android tablets and bots, and no longer calls every Windows 10 PC Windows 11; JSON to Go, Rust, Java, C# and Kotlin keep whole numbers past the 64-bit range; the Fake Data Generator uses reserved example domains and fictional 555-01xx numbers.
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 

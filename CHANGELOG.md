@@ -2,6 +2,24 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.23.0] - 2026-12-12
+
+A new Media tool, Video Trimmer, cuts a part out of a video without re-encoding it.
+
+### Added
+
+- **Video Trimmer** (tool 154) cuts a part out of an MP4, MOV, WebM or Matroska (MKV) file, or a Screen Recorder recording, and saves it in the same format. The frames and the sound are copied as they are, so nothing loses quality and even a long video is cut in moments. A part can only start on a keyframe, so the tool shows the keyframe it will start on, lets you start at the keyframe after instead, and has Previous and Next keyframe buttons to find them in the player; the end is exact.
+  - MP4 and MOV files, including the fragmented MP4 that browsers record, get new sample tables and an edit list, so B-frames and the start of the sound stay in step with the picture.
+  - WebM and Matroska files, including live recordings whose clusters have no size, get new clusters, their real duration and cues, so players can seek in the cut.
+  - Picture and sound tracks are kept; subtitles, chapters and other tracks are left out. A recording cut off while it was written is cut up to its last whole frame.
+  - The source is read in parts. A cut MP4 is written straight from slices of the source, so it needs little memory; a cut WebM, MKV or fragmented MP4 is put together in memory, because Firefox cannot seek in a file made of many slices.
+
+### Tests
+
+- `tests/tool-vectors.mjs` cuts the sample clip and plays each cut, checking its length and that its frames come from the right seconds, and cuts recordings made by the browser's own MediaRecorder (WebM, and MP4 where the browser writes it), then seeks in them. It passes in Firefox and Chromium.
+- `tests/audit-regressions.mjs` checks the trimmer's notes on its Turkish page, and the axe audit checks it with a video open and cut.
+- Outside the suites, 20 files were cut and checked: H.264, VP8 and VP9 with AAC, Opus and Vorbis sound, with and without B-frames, open GOP, fragmented, streamed, cut off, half an hour long, with clusters and frames larger than 4 MB, with subtitles, and sound alone. Every cut decoded in ffmpeg with every frame equal to the source's and the sound within 0.4 ms of the picture, and loaded, lasted as long as it should and could be sought in Firefox and Chromium.
+
 ## [1.22.15] - 2026-12-12
 
 YAML keys can carry anchors and tags or be written with "?", and dates follow the page's language.
@@ -1373,6 +1391,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.23.0]: https://github.com/abel0x/toolkit/compare/v1.22.15...v1.23.0
 [1.22.15]: https://github.com/abel0x/toolkit/compare/v1.22.14...v1.22.15
 [1.22.14]: https://github.com/abel0x/toolkit/compare/v1.22.13...v1.22.14
 [1.22.13]: https://github.com/abel0x/toolkit/compare/v1.22.12...v1.22.13
