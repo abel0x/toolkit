@@ -4,8 +4,11 @@
 
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
+    "Order": "Sıralama",
     "Device Type": "Cihaz Türü",
     "Rendering Engine": "İşleme Motoru",
-    "Full UA String": "Tam UA Dizisi"
+    "Full UA String": "Tam UA Dizisi",
+    "Windows 10 or 11": "Windows 10 ya da 11",
+    "Bot or script": "Bot ya da betik"
   }))
 });

@@ -117,6 +117,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Public": "Genel",
     "Network": "Ağ",
     "Time zone": "Saat dilimi",
-    "ISO": "ISO"
+    "ISO": "ISO",
+    "Windows 10 or 11": "Windows 10 ya da 11"
   }))
 });

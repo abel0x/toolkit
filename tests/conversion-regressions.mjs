@@ -113,4 +113,30 @@ for (let repetition = 0; repetition < 3; repetition += 1) {
     assert.equal(result.notices.at(-1)[1], 'error', input);
   }
 }
-console.log('Conversion regressions passed: three repetitions of literal, operator, nested YAML and invalid-row cases.');
+
+// JSON to code: whole numbers past the signed 64-bit range get a type that holds them (checked with go, serde_json).
+{
+  const context = {};
+  context.window = context;
+  runInNewContext(readFileSync(new URL('../assets/js/core/json-code.js', import.meta.url), 'utf8'), context);
+  const sample = '{"safe": 3000000000, "past53": 9007199254740993, "u64": 18446744073709551615, "below": -9223372036854775809, "u128": 170141183460469231731687303715884105728, "huge": 1000000000000000000000000000000000000000000}';
+  const code = (language, options = {}) => context.ToolkitJsonCode.generate(sample, language, options);
+  const field = (text, name) => text.split('\n').find((line) => new RegExp(`\\b${name}\\b`, 'i').test(line))?.trim();
+  const go = code('go').code;
+  assert.deepEqual(['Safe', 'Past53', 'U64', 'Below', 'U128', 'Huge'].map((name) => field(go, name).split(/\s+/)[1]), ['int64', 'int64', 'uint64', 'json.Number', 'json.Number', 'json.Number'], go);
+  const rust = code('rust').code;
+  assert.deepEqual(['safe', 'past53', 'u64', 'below', 'u128', 'huge'].map((name) => field(rust, `pub ${name}`).split(': ')[1]), ['i64,', 'i64,', 'u64,', 'i128,', 'u128,', 'serde_json::Number,'], rust);
+  const java = code('java').code;
+  assert(java.startsWith('import java.math.BigInteger;') && java.includes('private BigInteger u64;') && java.includes('private long past53;'), java);
+  const csharp = code('csharp').code;
+  assert(csharp.includes('public ulong U64') && csharp.includes('public decimal Below') && csharp.includes('public System.Numerics.BigInteger U128'), csharp);
+  const kotlinx = code('kotlin', { annotations: 'kotlinx' }).code;
+  assert(kotlinx.includes('val u64: ULong') && kotlinx.includes('val huge: JsonElement') && kotlinx.includes('import kotlinx.serialization.json.JsonElement'), kotlinx);
+  const gson = code('kotlin', { annotations: 'gson' }).code;
+  assert(gson.includes('import java.math.BigInteger') && gson.includes('val below: BigInteger'), gson);
+  assert.equal(code('go').wide, true);
+  // 3000000000 fits a JavaScript number, so TypeScript adds no note for it.
+  assert.equal(context.ToolkitJsonCode.generate('{"n": 3000000000}', 'typescript').unsafe, false);
+  assert.equal(context.ToolkitJsonCode.generate('{"n": 9223372036854775807}', 'go').wide, false);
+}
+console.log('Conversion regressions passed: three repetitions of literal, operator, nested YAML and invalid-row cases, and wide integers in JSON to code.');

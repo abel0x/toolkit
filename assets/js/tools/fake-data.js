@@ -11,14 +11,16 @@
     var firstNames = [
       'James','Mary','John','Patricia','Robert','Jennifer','Michael','Linda','William','Barbara',
       'David','Elizabeth','Richard','Susan','Joseph','Jessica','Thomas','Sarah','Charles','Karen',
-      'Emily','Daniel','Ashley','George','Jessica','Joshua','Amanda','Kevin','Melissa','Brian'
+      'Emily','Daniel','Ashley','George','Laura','Joshua','Amanda','Kevin','Melissa','Brian'
     ];
     var lastNames = [
       'Smith','Johnson','Williams','Brown','Jones','Garcia','Miller','Davis','Rodriguez','Martinez',
       'Anderson','Taylor','Thomas','Moore','Jackson','Martin','Lee','Perez','White','Harris',
       'Clark','Walker','Young','Green','King','Wright','Scott','Torres','Hill','Adams'
     ];
-    var emailDomains = ['gmail.com','yahoo.com','outlook.com','hotmail.com','icloud.com','protonmail.com','example.com'];
+    // Test data must never reach a real person: these domains are reserved for examples (RFC 2606, RFC 6761)
+    // and 555-0100 to 555-0199 is set aside for fictional use in North American numbers.
+    var emailDomains = ['example.com','example.net','example.org','mail.example','inbox.test'];
     var streets = ['Main St','Oak Ave','Maple Dr','Cedar Ln','Pine Rd','Elm St','Park Ave','Lake Dr','Hill Rd','River Ln'];
     var cities  = ['New York','Los Angeles','Chicago','Houston','Phoenix','Philadelphia','San Antonio','San Diego','Dallas','Austin'];
     var countries = ['USA','Canada','UK','Australia','Germany','France','Brazil','Japan','India','Mexico'];
@@ -34,7 +36,7 @@
       var record = {};
       if (document.getElementById('fd-name').checked)    record.name    = first + ' ' + last;
       if (document.getElementById('fd-email').checked)   record.email   = first.toLowerCase() + '.' + last.toLowerCase() + randInt(10,99) + '@' + pick(emailDomains);
-      if (document.getElementById('fd-phone').checked)   record.phone   = '+1-' + randInt(200,999) + '-' + randInt(100,999) + '-' + randInt(1000,9999);
+      if (document.getElementById('fd-phone').checked)   record.phone   = '+1-' + randInt(201,989) + '-555-01' + String(randInt(0,99)).padStart(2, '0');
       if (document.getElementById('fd-address').checked) record.address = randInt(1,999) + ' ' + pick(streets) + ', ' + pick(cities) + ', ' + pick(countries);
       if (document.getElementById('fd-company').checked) record.company = pick(companies);
       if (document.getElementById('fd-job').checked)     record.job     = pick(jobTitles);
@@ -55,7 +57,7 @@
       records.forEach(function (r) {
         rows.push(keys.map(function (k) {
           var v = String(r[k] !== undefined ? r[k] : '');
-          if (v.indexOf(',') !== -1 || v.indexOf('"') !== -1) v = '"' + v.replace(/"/g, '""') + '"';
+          if (/[,"\r\n]/.test(v)) v = '"' + v.replace(/"/g, '""') + '"';
           return v;
         }).join(','));
       });

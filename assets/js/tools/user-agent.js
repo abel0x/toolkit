@@ -1,92 +1,125 @@
 (function initUserAgent() {
   'use strict';
 
-  const uaInput  = document.getElementById('uaInput');
+  const t = (key) => window.ToolkitI18n?.t(key) || key;
+
+  // Order matters: browsers built on Chrome also send "Chrome/", and every iOS browser sends "Safari/".
+  const BROWSERS = [
+    { name: 'Edge', rx: /Edg(?:e|A|iOS)?\/([\d.]+)/ },
+    { name: 'Opera', rx: /(?:OPR|OPiOS|Opera)\/([\d.]+)/ },
+    { name: 'Samsung Internet', rx: /SamsungBrowser\/([\d.]+)/ },
+    { name: 'Yandex Browser', rx: /YaBrowser\/([\d.]+)/ },
+    { name: 'Vivaldi', rx: /Vivaldi\/([\d.]+)/ },
+    { name: 'Chrome', rx: /CriOS\/([\d.]+)/ },
+    { name: 'Firefox', rx: /FxiOS\/([\d.]+)/ },
+    { name: 'Firefox', rx: /Firefox\/([\d.]+)/ },
+    { name: 'Chrome', rx: /Chrome\/([\d.]+)/ },
+    { name: 'Safari', rx: /Version\/([\d.]+).*Safari\// },
+    { name: 'Internet Explorer', rx: /MSIE ([\d.]+)|Trident\/.*rv:([\d.]+)/ }
+  ];
+
+  // Crawlers and command-line clients: the first group is the name, the second the version.
+  const CLIENTS = [
+    /(curl|Wget|python-requests|python-urllib3|Go-http-client|okhttp|PostmanRuntime|axios|node-fetch|HTTPie|libwww-perl|Java)\/([\d.]+)/i,
+    /([A-Za-z-]*(?:bot|crawler|spider)[A-Za-z-]*)\/([\d.]+)/i
+  ];
+
+  const WINDOWS = { '10.0': 'Windows 10 or 11', '6.3': 'Windows 8.1', '6.2': 'Windows 8', '6.1': 'Windows 7', '6.0': 'Windows Vista', '5.1': 'Windows XP' };
+
+  function detectOs(ua) {
+    const windows = ua.match(/Windows NT ([\d.]+)/);
+    if (windows) return { os: WINDOWS[windows[1]] || 'Windows', osVersion: WINDOWS[windows[1]] ? '' : `NT ${windows[1]}` };
+    const ios = ua.match(/(?:iPhone|iPad|iPod)(?:.*? OS ([\d_]+))?/);
+    if (ios) return { os: /iPad/.test(ua) ? 'iPadOS' : 'iOS', osVersion: (ios[1] || '').replace(/_/g, '.') };
+    const android = ua.match(/Android(?: ([\d.]+))?/);
+    if (android) return { os: 'Android', osVersion: android[1] || '' };
+    if (/CrOS/.test(ua)) return { os: 'ChromeOS', osVersion: '' };
+    const mac = ua.match(/Mac OS X(?: ([\d_.]+))?/);
+    if (mac) return { os: 'macOS', osVersion: (mac[1] || '').replace(/_/g, '.') };
+    if (/Linux|X11/.test(ua)) return { os: 'Linux', osVersion: '' };
+    return { os: 'Unknown', osVersion: '' };
+  }
+
+  function detect(ua) {
+    let browser = 'Unknown';
+    let browserVersion = '';
+    for (const { name, rx } of BROWSERS) {
+      const match = ua.match(rx);
+      if (match) { browser = name; browserVersion = match[1] || match[2] || ''; break; }
+    }
+    let client = null;
+    for (const rx of CLIENTS) {
+      const match = ua.match(rx);
+      if (match) { client = match; break; }
+    }
+    if (client && (browser === 'Unknown' || /bot|crawler|spider/i.test(client[1]))) {
+      browser = client[1];
+      browserVersion = client[2];
+    }
+
+    const { os, osVersion } = detectOs(ua);
+    const ios = os === 'iOS' || os === 'iPadOS';
+
+    let engine = 'Unknown';
+    if (/Trident\//.test(ua)) engine = 'Trident';
+    else if (ios && /AppleWebKit/.test(ua)) engine = 'WebKit'; // Apple requires WebKit for every iOS browser.
+    else if (/Chrome\//.test(ua)) engine = 'Blink';
+    else if (/Gecko\/\d/.test(ua)) engine = 'Gecko';
+    else if (/AppleWebKit/.test(ua)) engine = 'WebKit';
+
+    let device = 'Desktop';
+    if (client) device = 'Bot or script';
+    else if (/SmartTV|SMART-TV|Web0S|AppleTV|CrKey|BRAVIA|\bTV\b/.test(ua)) device = 'TV';
+    else if (/iPad|Tablet/.test(ua) || (os === 'Android' && !/Mobile/.test(ua))) device = 'Tablet';
+    else if (/Mobi|iPhone|iPod|Android/.test(ua)) device = 'Mobile';
+    else if (browser === 'Unknown' && os === 'Unknown') device = 'Unknown';
+
+    return { browser, browserVersion, os, osVersion, engine, device };
+  }
+
+  window.ToolkitUserAgent = Object.freeze({ detect });
+
+  const uaInput = document.getElementById('uaInput');
   const parseBtn = document.getElementById('uaParseBtn');
   const resultEl = document.getElementById('uaResult');
 
   if (!uaInput) return;
 
-  // Pre-fill with current UA
+  // Pre-fill with the current browser's UA.
   uaInput.value = navigator.userAgent;
 
-  const BROWSERS = [
-    { name: 'Edge',    rx: /Edg\/([^\s]+)/ },
-    { name: 'Chrome',  rx: /Chrome\/([^\s]+)/ },
-    { name: 'Firefox', rx: /Firefox\/([^\s]+)/ },
-    { name: 'Safari',  rx: /Version\/([^\s]+).*Safari/ },
-    { name: 'Opera',   rx: /OPR\/([^\s]+)/ },
-    { name: 'IE',      rx: /(?:MSIE |rv:)([^\s;)]+)/ }
-  ];
-
-  const OS_PATTERNS = [
-    { name: 'Windows 11', rx: /Windows NT 10\.0.*Win64/ },
-    { name: 'Windows 10', rx: /Windows NT 10\.0/ },
-    { name: 'Windows 8',  rx: /Windows NT 6\.[23]/ },
-    { name: 'Windows 7',  rx: /Windows NT 6\.1/ },
-    { name: 'macOS',      rx: /Mac OS X ([^\s;)]+)/ },
-    { name: 'iOS',        rx: /iPhone OS ([^\s;)]+)/ },
-    { name: 'Android',    rx: /Android ([^\s;)]+)/ },
-    { name: 'Linux',      rx: /Linux/ }
-  ];
-
-  const ENGINE_PATTERNS = [
-    { name: 'Blink',   rx: /Chrome/ },
-    { name: 'Gecko',   rx: /Gecko\/[0-9]/ },
-    { name: 'WebKit',  rx: /WebKit\/[0-9]/ }
-  ];
-
-  function detect(ua) {
-    let browser = 'Unknown', bVersion = '';
-    for (const b of BROWSERS) {
-      const m = ua.match(b.rx);
-      if (m) { browser = b.name; bVersion = m[1] || ''; break; }
-    }
-
-    let os = 'Unknown', osVersion = '';
-    for (const o of OS_PATTERNS) {
-      const m = ua.match(o.rx);
-      if (m) {
-        os = o.name;
-        osVersion = m[1] ? m[1].replace(/_/g, '.') : '';
-        break;
-      }
-    }
-
-    let engine = 'Unknown';
-    for (const e of ENGINE_PATTERNS) {
-      if (e.rx.test(ua)) { engine = e.name; break; }
-    }
-
-    const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua);
-    const isTablet = /iPad|Tablet/i.test(ua);
-    const device = isTablet ? 'Tablet' : isMobile ? 'Mobile' : 'Desktop';
-
-    return { browser, bVersion, os, osVersion, engine, device };
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
   }
 
   function renderResult(data, ua) {
+    // Names such as Chrome or Gecko are not translated; the generic words are.
     const rows = [
-      ['Browser', `${data.browser} ${data.bVersion}`],
-      ['OS', `${data.os} ${data.osVersion}`],
-      ['Device Type', data.device],
-      ['Rendering Engine', data.engine]
+      ['Browser', data.browser === 'Unknown' ? t('Unknown') : `${data.browser} ${data.browserVersion}`],
+      ['OS', `${t(data.os)} ${data.osVersion}`],
+      ['Device Type', t(data.device)],
+      ['Rendering Engine', t(data.engine)]
     ];
-    let html = '<div class="ix-5ff90c">';
-    rows.forEach(([label, val]) => {
-      html += `<div class="ix-083b22">
-        <div class="ix-0efce3">${label}</div>
-        <div class="font-mono ix-0efe87">${escapeHTML(val.trim() || '-')}</div>
-      </div>`;
+    const grid = element('div', 'ix-5ff90c');
+    rows.forEach(([label, value]) => {
+      const row = element('div', 'ix-083b22');
+      const valueNode = element('div', 'font-mono ix-0efe87', value.trim() || '-');
+      valueNode.setAttribute('data-i18n-skip', '');
+      row.append(element('div', 'ix-0efce3', t(label)), valueNode);
+      grid.append(row);
     });
-    html += '</div>';
-    html += `<div class="ix-9a2a14"><div class="ix-0efce3">Full UA String</div><div class="font-mono ix-fc85fa">${escapeHTML(ua)}</div></div>`;
-    resultEl.innerHTML = html;
+    const full = element('div', 'ix-9a2a14');
+    const fullValue = element('div', 'font-mono ix-fc85fa', ua);
+    fullValue.setAttribute('data-i18n-skip', '');
+    full.append(element('div', 'ix-0efce3', t('Full UA String')), fullValue);
+    resultEl.replaceChildren(grid, full);
   }
 
   function parse() {
-    const ua = uaInput.value.trim();
-    if (!ua) return;
+    const ua = uaInput.value.trim() || navigator.userAgent;
     renderResult(detect(ua), ua);
   }
 

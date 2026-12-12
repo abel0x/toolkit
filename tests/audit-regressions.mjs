@@ -792,8 +792,55 @@ await withFirefox(async (page) => {
   assert.equal(streamed.steps, 6, `File Checksum progress steps: ${streamed.steps}`);
   assert.equal(streamed.last, 1, 'File Checksum progress did not reach the end.');
 
+  // User Agent Parser: browsers built on Chrome, iOS browsers, ChromeOS, Android tablets, bots and scripts.
+  await page.navigate('/tools/user-agent.html');
+  const agents = await page.evaluate((list) => list.map((ua) => {
+    const input = document.getElementById('uaInput');
+    input.value = ua;
+    document.getElementById('uaParseBtn').click();
+    return [...document.querySelectorAll('#uaResult .ix-0efe87')].map((node) => node.textContent.trim()).join(' | ');
+  }), [
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 OPR/116.0.0.0',
+    'Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0.0.0 Mobile Safari/537.36',
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1',
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/132.0 Mobile/15E148 Safari/605.1.15',
+    'Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (Linux; Android 13; SM-X700) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+    'curl/8.11.0'
+  ]);
+  assert.deepEqual(agents, [
+    'Opera 116.0.0.0 | Windows 10 or 11 | Desktop | Blink',
+    'Samsung Internet 26.0 | Android 14 | Mobile | Blink',
+    'Chrome 131.0.6778.73 | iOS 17.5 | Mobile | WebKit',
+    'Firefox 132.0 | iOS 17.5 | Mobile | WebKit',
+    'Chrome 131.0.0.0 | ChromeOS | Desktop | Blink',
+    'Chrome 131.0.0.0 | Android 13 | Tablet | Blink',
+    'Googlebot 2.1 | Unknown | Bot or script | Unknown',
+    'curl 8.11.0 | Unknown | Bot or script | Unknown'
+  ], `User Agent Parser: ${JSON.stringify(agents)}`);
+  await open('/tools/user-agent.html', 'tr');
+  const turkishAgent = await page.evaluate(() => {
+    document.getElementById('uaInput').value = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0';
+    document.getElementById('uaParseBtn').click();
+    return document.getElementById('uaResult').textContent;
+  });
+  assert(turkishAgent.includes('Windows 10 ya da 11') && turkishAgent.includes('Masaüstü') && turkishAgent.includes('İşletim Sistemi'), `User Agent Parser in Turkish: ${turkishAgent}`);
+  await open('/tools/user-agent.html');
+
+  // Fake Data Generator: reserved example domains and fictional 555-01xx numbers only.
+  await page.navigate('/tools/fake-data.html');
+  const fake = await page.evaluate(() => {
+    document.getElementById('fd-count').value = '100';
+    document.getElementById('fd-generate-btn').click();
+    return JSON.parse(document.getElementById('fd-output').value);
+  });
+  assert.equal(fake.length, 100);
+  const realContact = fake.filter((record) => !/@(?:example\.(?:com|net|org)|mail\.example|inbox\.test)$/.test(record.email) || !/^\+1-[2-9]\d\d-555-01\d\d$/.test(record.phone));
+  assert.deepEqual(realContact, [], `Fake Data with real-looking contacts: ${JSON.stringify(realContact.slice(0, 3))}`);
+
   const errors = page.errors();
   assert.deepEqual(errors, [], `Browser errors: ${JSON.stringify(errors).slice(0, 500)}`);
 });
 
-console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt), the CSS generators, the data and media tools, the PEM / JWK Converter and File Checksum in parts.');
+console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt), the CSS generators, the data and media tools, the PEM / JWK Converter, File Checksum in parts, the User Agent Parser and Fake Data contacts.');

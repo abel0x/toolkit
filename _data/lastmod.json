@@ -172,8 +172,8 @@
     "sha256": "d5378b344a86ab4e8557de27f1d5c85765bb3a9b179b6bac1b109f4c470a1e70"
   },
   "tools/fake-data.html": {
-    "date": "2026-12-10",
-    "sha256": "abb3cc1de74e3f3842e9915ba8846926a7b280eb062884845701fd9d7c98307b"
+    "date": "2026-12-12",
+    "sha256": "af2edf8f4da07f8f65935eb4133a00f38306b81c2f91ea892f3ed4fa490b14fa"
   },
   "tools/favicon-generator.html": {
     "date": "2026-12-10",
@@ -796,8 +796,8 @@
     "sha256": "00c08361d70017a0a06fecd6d0c9c01dc12b6abedb6dbcdc54515b683895fff9"
   },
   "tr/tools/fake-data.html": {
-    "date": "2026-12-10",
-    "sha256": "3809c10163aefdca6ef41e1a8d743962ed63219e36a95747c6498e68d872a828"
+    "date": "2026-12-12",
+    "sha256": "58dcd71949afbbe78c04715b7942f182c193fff9f304def74a1effb57c77289d"
   },
   "tr/tools/favicon-generator.html": {
     "date": "2026-12-10",

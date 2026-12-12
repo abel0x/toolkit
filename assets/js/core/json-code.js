@@ -14,7 +14,7 @@
 
   /* Reading */
 
-  // Numbers come back as { number, integer, safe } so the source form survives.
+  // Numbers come back as { number, integer, safe, raw } so the source form survives.
   function parse(text) {
     let at = 0;
     const MAX_DEPTH = 500;
@@ -50,7 +50,7 @@
       at += match[0].length;
       const value = Number(match[0]);
       const integer = !match[1] && !match[2];
-      return { number: value, integer, safe: !integer || Number.isSafeInteger(value) };
+      return { number: value, integer, safe: !integer || Number.isSafeInteger(value), raw: match[0] };
     }
     function value(depth) {
       if (depth > MAX_DEPTH) fail('The JSON is nested too deeply.');
@@ -108,8 +108,21 @@
 
   /* Inferring */
 
+  // The narrowest common integer type that holds every sample exactly.
+  function integerWidth(samples) {
+    if (samples.every((sample) => sample.safe)) return 'int64';
+    const values = samples.map((sample) => BigInt(sample.raw));
+    const fits = (bits, signed) => values.every((value) => (signed ? value >= -(1n << BigInt(bits - 1)) && value < 1n << BigInt(bits - 1) : value >= 0n && value < 1n << BigInt(bits)));
+    if (fits(64, true)) return 'int64';
+    if (fits(64, false)) return 'uint64';
+    if (fits(128, true)) return 'int128';
+    if (fits(128, false)) return 'uint128';
+    return 'big';
+  }
+
   // A type: { kind: 'any'|'null'|'bool'|'int'|'float'|'string'|'array'|'object',
-  // nullable, item (arrays), fields (objects: [{ key, type, optional }]), bigInteger }.
+  // nullable, item (arrays), fields (objects: [{ key, type, optional }])
+  // and, for whole numbers, unsafe (beyond 2^53) and width: 'int64', 'uint64', 'int128', 'uint128' or 'big'.
   function infer(samples) {
     const present = samples.filter((sample) => sample !== null);
     const nullable = present.length < samples.length;
@@ -125,7 +138,12 @@
     if (kinds.size === 2 && kinds.has('int') && kinds.has('float')) { kinds.delete('int'); }
     if (kinds.size > 1) return { kind: 'any', nullable };
     const [kind] = kinds;
-    if (kind === 'int') return { kind, nullable, bigInteger: present.some((sample) => !sample.safe || Math.abs(sample.number) > 2147483647) };
+    if (kind === 'int') {
+      const width = integerWidth(present);
+      // C# decimal holds whole numbers up to 79228162514264337593543950335.
+      const decimal = width === 'int64' || present.every((sample) => { const value = BigInt(sample.raw); return value <= 79228162514264337593543950335n && value >= -79228162514264337593543950335n; });
+      return { kind, nullable, unsafe: present.some((sample) => !sample.safe), width, decimal };
+    }
     if (kind === 'array') return { kind, nullable, item: present.flat().length ? infer(present.flat()) : { kind: 'any', nullable: false } };
     if (kind !== 'object') return { kind, nullable };
     const keys = [];
@@ -267,6 +285,7 @@
         let out;
         if (type.kind === 'array') out = `[]${ref(type.item, false)}`;
         else if (type.kind === 'object') out = type.name;
+        else if (type.kind === 'int' && type.width !== 'int64') out = type.width === 'uint64' ? 'uint64' : 'json.Number';
         else out = { any: 'any', null: 'any', bool: 'bool', int: 'int64', float: 'float64', string: 'string' }[type.kind];
         return pointer && type.kind !== 'any' && type.kind !== 'array' ? `*${out}` : out;
       };
@@ -293,6 +312,7 @@
         let out;
         if (type.kind === 'array') out = `Vec<${ref(type.item)}>`;
         else if (type.kind === 'object') out = type.name;
+        else if (type.kind === 'int' && type.width !== 'int64') out = { uint64: 'u64', int128: 'i128', uint128: 'u128', big: 'serde_json::Number' }[type.width];
         else out = { any: 'serde_json::Value', null: 'serde_json::Value', bool: 'bool', int: 'i64', float: 'f64', string: 'String' }[type.kind];
         return type.nullable && type.kind !== 'any' ? `Option<${out}>` : out;
       };
@@ -395,6 +415,7 @@
       const ref = (type, boxed) => {
         if (type.kind === 'array') { imports.add('java.util.List'); return `List<${ref(type.item, true)}>`; }
         if (type.kind === 'object') return type.name;
+        if (type.kind === 'int' && type.width !== 'int64') { imports.add('java.math.BigInteger'); return 'BigInteger'; }
         const primitive = { bool: 'boolean', int: 'long', float: 'double' }[type.kind];
         if (primitive) return boxed || type.nullable ? { boolean: 'Boolean', long: 'Long', double: 'Double' }[primitive] : primitive;
         return type.kind === 'string' ? 'String' : 'Object';
@@ -448,6 +469,10 @@
         let out;
         if (type.kind === 'array') out = `List<${ref(type.item, false)}>`;
         else if (type.kind === 'object') out = type.name;
+        else if (type.kind === 'int' && type.width !== 'int64') {
+          // decimal holds whole numbers up to 7.9 × 10^28 and both JSON libraries read it.
+          out = type.width === 'uint64' ? 'ulong' : type.decimal ? 'decimal' : 'System.Numerics.BigInteger';
+        }
         else out = { any: 'object', null: 'object', bool: 'bool', int: 'long', float: 'double', string: 'string' }[type.kind];
         return (type.nullable || optional) ? `${out}?` : out;
       };
@@ -479,16 +504,21 @@
       const library = options.annotations;
       let usesAny = false;
       let renamed = false;
+      const imports = new Set();
       const ref = (type) => {
         let out;
         if (type.kind === 'array') out = `List<${ref(type.item)}>`;
         else if (type.kind === 'object') out = type.name;
         else if (type.kind === 'any' || type.kind === 'null') { usesAny = true; out = library === 'kotlinx' ? 'JsonElement' : 'Any'; }
+        else if (type.kind === 'int' && type.width !== 'int64') {
+          // kotlinx reads ULong but has no BigInteger serializer; a JsonElement keeps the digits.
+          if (library === 'kotlinx') { out = type.width === 'uint64' ? 'ULong' : 'JsonElement'; if (out === 'JsonElement') usesAny = true; }
+          else { out = 'BigInteger'; imports.add('java.math.BigInteger'); }
+        }
         else out = { any: library === 'kotlinx' ? 'JsonElement' : 'Any', null: library === 'kotlinx' ? 'JsonElement' : 'Any', bool: 'Boolean', int: 'Long', float: 'Double', string: 'String' }[type.kind];
         return type.nullable || type.kind === 'any' || type.kind === 'null' ? `${out}?` : out;
       };
       const annotation = { kotlinx: 'SerialName', gson: 'SerializedName', moshi: 'Json' }[library];
-      const imports = new Set();
       const blocks = types.map((type) => {
         const names = fieldNames(type.fields, (key) => camel(key), 'field');
         const lines = type.fields.map((field, index) => {
@@ -517,7 +547,8 @@
     }
   };
 
-  // generate(text, language, options) → { code, types, bigInteger }; throws JsonError.
+  // generate(text, language, options) → { code, types, unsafe, wide }; throws JsonError.
+  // unsafe: a whole number beyond 2^53 (JavaScript); wide: one beyond the signed 64-bit range.
   function generate(text, language, options = {}) {
     const writer = WRITERS[language];
     if (!writer) throw new Error(`Unknown language: ${language}`);
@@ -525,18 +556,28 @@
     const value = parse(text);
     const root = infer([value]);
     const types = nameTypes(root, rootName);
-    let bigInteger = false;
+    let unsafe = false;
+    let wide = false;
     const scan = (type) => {
-      if (type.kind === 'int' && type.bigInteger) bigInteger = true;
+      if (type.kind === 'int' && type.unsafe) unsafe = true;
+      if (type.kind === 'int' && type.width !== 'int64') wide = true;
       if (type.kind === 'array') scan(type.item);
       if (type.kind === 'object') type.fields.forEach((field) => scan(field.type));
     };
     scan(root);
     const code = writer(types, root, { ...options, rootName });
-    return { code: code.replace(/[ \t]+$/gm, '').replace(/\n+$/, '') + '\n', types: types.length, bigInteger, rootType: root.kind === 'object' ? root.name : null };
+    return { code: code.replace(/[ \t]+$/gm, '').replace(/\n+$/, '') + '\n', types: types.length, unsafe, wide, rootType: root.kind === 'object' ? root.name : null };
   }
 
   /* Page */
+
+  const WIDE_NOTES = {
+    go: 'Some whole numbers do not fit in int64: they use uint64, or json.Number from encoding/json when they are larger still.',
+    rust: 'Some whole numbers do not fit in i64: they use u64, i128 or u128; larger ones use serde_json::Number, which needs the arbitrary_precision feature to keep every digit.',
+    java: 'Some whole numbers do not fit in a long: they use java.math.BigInteger, which Jackson and Gson read.',
+    csharp: 'Some whole numbers do not fit in a long: they use ulong or decimal; numbers above 7.9 × 10^28 use BigInteger, which needs Newtonsoft.Json or a custom converter.',
+    kotlin: 'Some whole numbers do not fit in a Long: with kotlinx they use ULong or JsonElement; otherwise java.math.BigInteger, which Gson reads and Moshi needs an adapter for.'
+  };
 
   // mount({ language, prefix, options: { optionName: elementId } }) wires a page:
   // <prefix>Input, <prefix>Output, <prefix>Root, <prefix>Error, <prefix>Stats, <prefix>Copy.
@@ -573,7 +614,8 @@
         // A public Java class must live in a file of the same name.
         if (language === 'java') output.dataset.saveAs = `${result.rootType || 'Root'}.java`;
         const notes = [];
-        if (result.bigInteger && language === 'typescript') notes.push(t('Some whole numbers are too large for a JavaScript number; read them as strings or BigInt.'));
+        if (result.unsafe && language === 'typescript') notes.push(t('Some whole numbers are too large for a JavaScript number; read them as strings or BigInt.'));
+        if (result.wide && WIDE_NOTES[language]) notes.push(t(WIDE_NOTES[language]));
         showError('');
         if (error && notes.length) { error.textContent = notes.join(' '); error.hidden = false; error.classList.add('error-msg--note'); }
         else if (error) error.classList.remove('error-msg--note');

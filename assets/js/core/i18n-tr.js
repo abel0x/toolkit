@@ -391,6 +391,7 @@
     'Select at least one character type': 'En az bir karakter türü seçin',
     'Select at least one charset': 'En az bir karakter kümesi seçin',
     'Select at least one field': 'En az bir alan seçin',
+    'Emails use domains reserved for examples, such as example.com, and phone numbers use 555-0100 to 555-0199, set aside for fiction, so no real person is reached.': 'E-postalar example.com gibi örnekler için ayrılmış alan adlarını, telefon numaraları da kurgu için ayrılmış 555-0100 ile 555-0199 aralığını kullanır; böylece gerçek bir kişiye ulaşılmaz.',
     'XML formatted!': 'XML biçimlendirildi!',
     'XML minified!': 'XML küçültüldü!',
 
