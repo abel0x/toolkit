@@ -2,6 +2,20 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.22.15] - 2026-12-12
+
+YAML keys can carry anchors and tags or be written with "?", and dates follow the page's language.
+
+### Fixed
+
+- **YAML to JSON** and **Docker Run to Compose** read keys with anchors or tags (`&a key:`, `!!str 1:`, `!<tag:yaml.org,2002:str> key:`), alias keys (`*a : value`) and explicit `? key` entries with their `: value` line; these were refused. A key that is a list or a mapping gets a clear error, since JSON has no such key.
+- **YAML to JSON** keeps the tab of a `\<tab>` escape at the end of a double-quoted line, reads `*a:` as the alias `a:`, and treats the `!` tag as text. Two anchors on one value, an alias with an anchor and a list or mapping on the `---` line are still refused. The parser now passes 300 of the 352 yaml-test-suite cases, up from 275.
+- **JWT Decoder** and **Timestamp Converter** write dates in the page's language instead of the browser's, so Turkish pages show dates such as `15.11.2023 01:13:20`.
+
+### Tests
+
+- `tests/conversion-regressions.mjs` covers the new key forms, the escaped tab and the refused documents; `tests/audit-regressions.mjs` checks the Turkish dates.
+
 ## [1.22.14] - 2026-12-12
 
 Turkish pages show no more English leftovers in messages and results.
@@ -1359,6 +1373,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.22.15]: https://github.com/abel0x/toolkit/compare/v1.22.14...v1.22.15
 [1.22.14]: https://github.com/abel0x/toolkit/compare/v1.22.13...v1.22.14
 [1.22.13]: https://github.com/abel0x/toolkit/compare/v1.22.12...v1.22.13
 [1.22.12]: https://github.com/abel0x/toolkit/compare/v1.22.11...v1.22.12
