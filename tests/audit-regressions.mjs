@@ -887,10 +887,31 @@ await withFirefox(async (page) => {
   assert.match(turkishTexts.unicode, /^Normalleştirilmiş \(NFC\): \n\nKod noktaları:\n\(boş girdi\)$/, `Turkish Unicode Inspector: ${turkishTexts.unicode}`);
   assert.match(turkishTexts.totp, /^\d+ sn sonra yenilenir$/, `Turkish TOTP: ${turkishTexts.totp}`);
   assert(turkishTexts.copied.includes('Sonuç kopyalandı!'), `Turkish copy toast: ${turkishTexts.copied}`);
+
+  // Dates follow the page's language, not the browser's: Turkish pages write 15.11.2023 style dates.
+  await page.navigate('/tr/tools/timestamp.html');
+  await wait(300);
+  const turkishDates = await page.evaluate(() => {
+    document.getElementById('tsUnixInput').value = '1700000000';
+    document.getElementById('tsSecBtn').click();
+    document.getElementById('tsToDateBtn').click();
+    return { timestamp: document.getElementById('tsUnixResult').textContent, expected: new Date(1700000000000).toLocaleString('tr') };
+  });
+  assert(turkishDates.timestamp.includes(turkishDates.expected), `Turkish timestamp date: ${JSON.stringify(turkishDates)}`);
+  await page.navigate('/tr/tools/jwt-decoder.html');
+  await wait(300);
+  const turkishJwt = await page.evaluate(async () => {
+    const part = (value) => btoa(JSON.stringify(value)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+    document.getElementById('jwtInput').value = `${part({ alg: 'HS256', typ: 'JWT' })}.${part({ iat: 1700000000, exp: 4102444800 })}.c2ln`;
+    document.getElementById('jwtDecodeBtn').click();
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    return { text: document.getElementById('jwtResults').textContent, issued: new Date(1700000000000).toLocaleString('tr') };
+  });
+  assert(turkishJwt.text.includes(turkishJwt.issued), `Turkish JWT dates: ${turkishJwt.text.slice(0, 300)}`);
   await open('/tools/hash.html');
 
   const errors = page.errors();
   assert.deepEqual(errors, [], `Browser errors: ${JSON.stringify(errors).slice(0, 500)}`);
 });
 
-console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt), the CSS generators, the data and media tools, the PEM / JWK Converter, File Checksum in parts, the User Agent Parser, Fake Data contacts and the Turkish leftovers.');
+console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt), the CSS generators, the data and media tools, the PEM / JWK Converter, File Checksum in parts, the User Agent Parser, Fake Data contacts, the Turkish leftovers and dates in the page language.');

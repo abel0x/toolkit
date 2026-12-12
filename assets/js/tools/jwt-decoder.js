@@ -5,6 +5,9 @@
   const results   = document.getElementById('jwtResults');
   if (!input) return;
 
+  // Dates are written in the page's language (Turkish or English), not the browser's.
+  const pageLanguage = () => window.ToolkitI18n?.getLanguage() || 'en';
+
   function b64UrlDecode(str) {
     // Normalize base64url to base64
     str = str.replace(/-/g, '+').replace(/_/g, '/');
@@ -80,11 +83,11 @@
     if (payload.exp) {
       const expired = payload.exp < now;
       badges += `<span class="jwt-badge ${expired ? 'jwt-badge--expired' : 'jwt-badge--ok'}">
-        ${expired ? '✕' : '✓'} EXP: ${new Date(payload.exp * 1000).toLocaleString()} (${t(timeAgo(payload.exp))})
+        ${expired ? '✕' : '✓'} EXP: ${new Date(payload.exp * 1000).toLocaleString(pageLanguage())} (${t(timeAgo(payload.exp))})
       </span>`;
     }
     if (payload.iat) {
-      badges += `<span class="jwt-badge jwt-badge--info">${t('Issued')}: ${new Date(payload.iat * 1000).toLocaleString()}</span>`;
+      badges += `<span class="jwt-badge jwt-badge--info">${t('Issued')}: ${new Date(payload.iat * 1000).toLocaleString(pageLanguage())}</span>`;
     }
     if (payload.sub) {
       badges += `<span class="jwt-badge jwt-badge--info">${t('Subject')}: ${escapeHTML(String(payload.sub))}</span>`;

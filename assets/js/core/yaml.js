@@ -9,7 +9,9 @@
      sequences, flow collections ([a, b], {k: v}) with plain scalars,
      quoted strings with escapes, literal (|) and folded (>) block scalars,
      anchors, aliases and << merges, comments and several documents. Tags
-     are read and ignored except !!str. Complex keys (?) are refused. */
+     are read and ignored except !!str. Keys may carry anchors and tags, be
+     aliases or be written as "? key"; a key that is a list or a mapping
+     has no JSON form and is refused. */
   function parseYaml(text) {
     const fail = (message, line) => { throw new Error(line ? `Line ${line}: ${message}` : message); };
     const MAX_DEPTH = 200;
@@ -42,6 +44,15 @@
     }
     const stripComment = (text) => { const at = commentAt(text); return at === -1 ? text : text.slice(0, at); };
 
+    // trim(), except that an escaped space or tab ending a double-quoted line keeps its
+    // space or tab: in "a\<tab>" the tab is the escape, not trailing white space.
+    function trimValue(text) {
+      const start = text.trimStart();
+      const end = start.trimEnd();
+      if (start.length > end.length && /^(?:[&!][^\s,[\]{}]*\s+)*"/.test(end) && /(?:^|[^\\])(?:\\\\)*\\$/.test(end)) return end + start[end.length];
+      return end;
+    }
+
     // Where the "key:" colon of a block mapping line is, or -1.
     function keyColon(content) {
       if (/^[[{]/.test(content)) return -1;
@@ -60,6 +71,8 @@
         return match ? index + 1 + match[0].indexOf(':') : -1;
       }
       const body = stripComment(content);
+      // An alias name runs to the next space, so "*a:" is the alias "a:", not a key.
+      if (body[0] === '*') index = body.search(/\s|$/);
       for (; index < body.length; index += 1) {
         if (body[index] === ':' && (index + 1 === body.length || /\s/.test(body[index + 1]))) return index;
       }
@@ -262,11 +275,13 @@
           if (!anchors.has(alias[1])) fail(`Unknown alias *${alias[1]}.`, no);
           return anchors.get(alias[1]);
         }
-        const continuation = () => {
+        // keepEnd: a quoted string trims its own line ends, keeping escaped ones.
+        const continuation = (keepEnd) => {
           const next = lines[pos];
           if (!next) return null;
           if (!next.text.trim()) return '';
-          return indentOf(next.text, next.no) > parentIndent ? next.text.trim() : null;
+          if (indentOf(next.text, next.no) <= parentIndent) return null;
+          return keepEnd ? next.text.trimStart() : next.text.trim();
         };
         if (text[0] === '[' || text[0] === '{') {
           let source = text;
@@ -308,7 +323,7 @@
           const parts = [text];
           let joined = text;
           while (closed(joined) === -1) {
-            const next = continuation();
+            const next = continuation(true);
             if (next === null) fail('A quoted string is not closed.', no);
             parts.push(next);
             joined = parts[0] + '\n' + parts.slice(1).join('\n');
@@ -394,9 +409,12 @@
         let tag = null;
         let rest = text;
         for (;;) {
-          const match = rest.match(/^([&!][^\s,[\]{}]*)(?:\s+|$)/);
+          // "!<...>" is a verbatim tag, which may hold commas.
+          const match = rest.match(/^(&[^\s,[\]{}]+|!<[^>]*>|![^\s,[\]{}]*)(?:\s+|$)/);
           if (!match) break;
-          if (match[1][0] === '&') anchor = match[1].slice(1); else tag = match[1];
+          if (match[1][0] === '&') anchor = match[1].slice(1);
+          // "!" alone and the verbatim form of !!str both make the value text.
+          else tag = match[1] === '!' || match[1] === '!<tag:yaml.org,2002:str>' ? '!!str' : match[1];
           rest = rest.slice(match[0].length);
         }
         return { anchor, tag, rest };
@@ -404,12 +422,12 @@
 
       // The value after "key:" or "- ", with the block below it when the line ends there.
       function valueAfter(text, ownIndent, no, depth) {
-        const { anchor, tag, rest } = properties(stripComment(text).trim());
+        const { anchor, tag, rest } = properties(trimValue(stripComment(text)));
         let result;
         if (!rest) {
           const next = peek();
           const nextIndent = next ? indentOf(next.text, next.no) : -1;
-          if (next && nextIndent > ownIndent) result = node(ownIndent, depth + 1);
+          if (next && nextIndent > ownIndent) result = node(ownIndent, depth + 1, Boolean(anchor));
           else if (next && nextIndent === ownIndent && /^-(\s|$)/.test(next.text.slice(nextIndent))) result = sequence(ownIndent, depth + 1);
           else result = tag === '!!str' ? '' : null;
         } else if (rest[0] === '|' || rest[0] === '>') {
@@ -421,14 +439,18 @@
         return result;
       }
 
-      function node(parentIndent, depth) {
+      // anchored: the value already has an anchor from the line above ("key: &a").
+      function node(parentIndent, depth, anchored = false) {
         if (depth > MAX_DEPTH) fail('The document is nested too deeply.');
         const line = peek();
         if (!line) return null;
         const indent = indentOf(line.text, line.no);
         if (indent <= parentIndent) return null;
         const content = line.text.slice(indent);
+        // A block collection cannot start on the "---" line itself.
+        if (line.start && (/^[-?](\s|$)/.test(properties(content).rest) || keyColon(properties(content).rest) !== -1)) fail('A list or mapping cannot start on the --- line.', line.no);
         const { anchor, tag, rest } = properties(content);
+        if (anchor && anchored && keyColon(rest) === -1) fail('A value can have only one anchor.', line.no);
         if (anchor || tag) {
           // "&name" alone on its line anchors the block below it.
           if (!stripComment(rest).trim()) {
@@ -443,10 +465,9 @@
           }
         }
         if (/^-(\s|$)/.test(content)) return sequence(indent, depth);
-        if (/^\?(\s|$)/.test(content)) fail('Complex keys (?) are not supported.', line.no);
-        if (keyColon(content) !== -1) return mapping(indent, depth);
+        if (/^\?(\s|$)/.test(content) || keyColon(content) !== -1) return mapping(indent, depth);
         pos += 1;
-        const value = stripComment(content).trim();
+        const value = trimValue(stripComment(content));
         if (value[0] === '|' || value[0] === '>') return blockScalar(value, parentIndent, line.no);
         return inline(value, parentIndent, line.no, null);
       }
@@ -475,7 +496,7 @@
           const column = lineIndent + 1 + (rest.length - rest.trimStart().length);
           const inner = rest.trimStart();
           const { rest: bare } = properties(inner);
-          if (/^-(\s|$)/.test(bare) || keyColon(bare) !== -1) {
+          if (/^[-?](\s|$)/.test(bare) || keyColon(bare) !== -1) {
             lines[pos] = { no: line.no, text: ' '.repeat(column) + inner };
             out.push(node(indent, depth + 1));
           } else {
@@ -484,6 +505,15 @@
           }
         }
         return out;
+      }
+
+      // Text after "? " or ": " that opens a block list or mapping on the same line.
+      const opensBlock = (text) => { const rest = properties(stripComment(text).trim()).rest; return /^-(\s|$)/.test(rest) || keyColon(rest) !== -1; };
+
+      // A JSON key is text: a scalar key is written as it reads, a list or mapping has no key form.
+      function keyOf(value, no) {
+        if (value !== null && typeof value === 'object') fail('A key that is a list or a mapping has no JSON equivalent.', no);
+        return value === null ? '' : String(value);
       }
 
       function mapping(indent, depth) {
@@ -497,17 +527,41 @@
           if (lineIndent > indent) fail('Unexpected indentation.', line.no);
           const content = line.text.slice(lineIndent);
           if (/^-(\s|$)/.test(content)) break;
-          if (/^\?(\s|$)/.test(content)) fail('Complex keys (?) are not supported.', line.no);
-          const colon = keyColon(content);
-          if (colon === -1) fail('Expected "key: value".', line.no);
-          const rawKey = content.slice(0, colon).trim();
           let key;
-          if (rawKey[0] === '"') key = doubleQuoted(rawKey.slice(1, -1), line.no);
-          else if (rawKey[0] === "'") key = rawKey.slice(1, -1).replace(/''/g, "'");
-          else if (/^[&*!]/.test(rawKey)) fail('Anchors, aliases and tags on keys are not supported.', line.no);
-          else key = rawKey;
-          pos += 1;
-          const value = valueAfter(content.slice(colon + 1), indent, line.no, depth);
+          let rawKey;
+          let value;
+          if (/^\?(\s|$)/.test(content)) {
+            // "? key" with its value on a ": value" line at the same indentation, or none.
+            if (/^\?[ ]*\t/.test(content) && opensBlock(content.slice(1))) fail('Tabs cannot be used for indentation.', line.no);
+            if (opensBlock(content.slice(1))) fail('A key that is a list or a mapping has no JSON equivalent.', line.no);
+            pos += 1;
+            key = keyOf(valueAfter(content.slice(1), indent, line.no, depth), line.no);
+            rawKey = null;
+            const next = peek();
+            if (next && indentOf(next.text, next.no) === indent && /^:(\s|$)/.test(next.text.slice(indent))) {
+              if (/^:[ ]*\t/.test(next.text.slice(indent)) && opensBlock(next.text.slice(indent + 1))) fail('Tabs cannot be used for indentation.', next.no);
+              pos += 1;
+              value = valueAfter(next.text.slice(indent + 1), indent, next.no, depth);
+            } else value = null;
+          } else {
+            // Anchors and tags come first, so "&a: key: v" anchors "a:" on the key "key".
+            const { anchor, tag, rest } = /^[&!]/.test(content) ? properties(content) : { anchor: null, tag: null, rest: content };
+            const colon = keyColon(rest);
+            if (colon === -1) fail('Expected "key: value".', line.no);
+            rawKey = rest.slice(0, colon).trim();
+            const alias = rawKey.match(/^\*([^\s,[\]{}]+)$/);
+            if (alias) {
+              if (anchor || tag) fail('An alias cannot have an anchor or a tag.', line.no);
+              if (!anchors.has(alias[1])) fail(`Unknown alias *${alias[1]}.`, line.no);
+              key = keyOf(anchors.get(alias[1]), line.no);
+            } else if (rawKey[0] === '"') key = doubleQuoted(rawKey.slice(1, -1), line.no);
+            else if (rawKey[0] === "'") key = rawKey.slice(1, -1).replace(/''/g, "'");
+            else key = rawKey;
+            if (anchor) anchors.set(anchor, tag === '!!str' || alias ? key : rawKey[0] === '"' || rawKey[0] === "'" ? key : resolvePlain(key, line.no));
+            if (anchor || tag) rawKey = null;
+            pos += 1;
+            value = valueAfter(rest.slice(colon + 1), indent, line.no, depth);
+          }
           if (key === '<<' && rawKey === '<<') {
             const sources = Array.isArray(value) ? value : [value];
             if (!sources.every((source) => source && typeof source === 'object' && !Array.isArray(source))) {
@@ -550,7 +604,7 @@
         current = [];
         started = marker[1] === '---';
         const rest = stripComment(text.slice(3)).trim();
-        if (rest) current.push({ no, text: '    ' + rest });
+        if (rest) current.push({ no, text: '    ' + rest, start: true });
         return;
       }
       current.push({ no, text });

@@ -71,7 +71,9 @@
       note.textContent = window.ToolkitI18n ? window.ToolkitI18n.t(readAs) : readAs;
       unixResult.appendChild(note);
     }
-    unixResult.appendChild(resultRow('Local', d.toLocaleString(), d.toLocaleString()));
+    // Local time in the page's language (Turkish or English), not the browser's.
+    const local = d.toLocaleString(window.ToolkitI18n?.getLanguage() || 'en');
+    unixResult.appendChild(resultRow('Local', local, local));
     unixResult.appendChild(resultRow('UTC', d.toUTCString(), d.toUTCString()));
     unixResult.appendChild(resultRow('ISO 8601', d.toISOString(), d.toISOString()));
     unixResult.appendChild(resultRow('Relative', timeFromNow(d), timeFromNow(d)));

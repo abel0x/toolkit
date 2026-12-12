@@ -95,7 +95,20 @@ for (let repetition = 0; repetition < 3; repetition += 1) {
   assert.deepEqual(JSON.parse(yaml('f: >\n  a\n  b\n\n    code\n  c\n').output), { f: 'a b\n\n  code\nc\n' });
   assert.deepEqual(JSON.parse(yaml('l: |\n  a\n     \n  b\n').output), { l: 'a\n   \nb\n' });
   assert.deepEqual(JSON.parse(yaml("a: '\n  '\nb: \"\n\n  \"\nc: \"one\\\n   two\"\nd: \"tab \t\"").output), { a: ' ', b: '\n', c: 'onetwo', d: 'tab \t' });
-  for (const input of ['a: 1\na: 2', 'a: 9007199254740993', 'a: 1\n  b: 2', 'a: *missing', 'a: [1, 2', '? complex\n: key', 'a:\n\tb: 1']) {
+  // Keys with anchors, tags and aliases, "? key" entries, "\<tab>" at a quoted line end, "!" tags (yaml-test-suite cases).
+  assert.deepEqual(JSON.parse(yaml('&a: key: &a value\nfoo:\n  *a:').output), { key: 'value', foo: 'key' });
+  assert.deepEqual(JSON.parse(yaml('&a a: &b b\n*b : *a').output), { a: 'b', b: 'a' });
+  assert.deepEqual(JSON.parse(yaml('!!str &k 1: one\n!<tag:yaml.org,2002:str> 2: two').output), { 1: 'one', 2: 'two' });
+  assert.deepEqual(JSON.parse(yaml('? a\n: 1\n? b\nc: 2\n? |\n  block\n: 3').output), { a: 1, b: null, c: 2, 'block\n': 3 });
+  assert.deepEqual(JSON.parse(yaml('- ? x\n  : y').output), [{ x: 'y' }]);
+  assert.equal(JSON.parse(yaml('"3 trailing\\\t\n    tab"').output), '3 trailing\t tab');
+  assert.deepEqual(JSON.parse(yaml('- "12"\n- 12\n- ! 12').output), ['12', 12, '12']);
+  for (const input of ['? - a\n: b', 'top: &a\n  &b v', '--- a: b', 'k: &x v\n&y *x : z', '?\t- a']) {
+    const result = yaml(input);
+    assert.equal(result.output, '', input);
+    assert.equal(result.notices.at(-1)[1], 'error', input);
+  }
+  for (const input of ['a: 1\na: 2', 'a: 9007199254740993', 'a: 1\n  b: 2', 'a: *missing', 'a: [1, 2', 'a:\n\tb: 1']) {
     const result = yaml(input);
     assert.equal(result.output, '', input);
     assert.equal(result.notices.at(-1)[1], 'error', input);
