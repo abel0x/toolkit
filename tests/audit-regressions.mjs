@@ -839,8 +839,58 @@ await withFirefox(async (page) => {
   const realContact = fake.filter((record) => !/@(?:example\.(?:com|net|org)|mail\.example|inbox\.test)$/.test(record.email) || !/^\+1-[2-9]\d\d-555-01\d\d$/.test(record.phone));
   assert.deepEqual(realContact, [], `Fake Data with real-looking contacts: ${JSON.stringify(realContact.slice(0, 3))}`);
 
+  // Turkish pages: browser JSON errors, Base64, Unicode Inspector, TOTP, certificate and "Result copied!" texts.
+  const turkishTexts = {};
+  await page.navigate('/tr/tools/json-validator.html');
+  await wait(300);
+  turkishTexts.json = await page.evaluate(async () => {
+    document.getElementById('jval-input').value = 'zz!!';
+    document.getElementById('jval-btn').click();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    return document.getElementById('jval-msg').textContent;
+  });
+  await page.navigate('/tr/tools/base64.html');
+  await wait(300);
+  turkishTexts.base64 = await page.evaluate(async () => {
+    document.getElementById('b64Input').value = 'a$b';
+    document.getElementById('b64DecodeBtn').click();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    return document.getElementById('b64Error').textContent;
+  });
+  await page.navigate('/tr/tools/unicode-inspector.html');
+  await wait(300);
+  turkishTexts.unicode = await page.evaluate(() => {
+    document.getElementById('unicodeRun').click();
+    return document.getElementById('unicodeOutput').value;
+  });
+  await page.navigate('/tr/tools/totp.html');
+  await wait(300);
+  turkishTexts.totp = await page.evaluate(async () => {
+    document.getElementById('totpSecret').value = 'JBSWY3DPEHPK3PXP';
+    document.getElementById('totpGenerate').click();
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    return document.getElementById('totpCountdown').textContent;
+  });
+  await page.navigate('/tr/tools/string-escape.html');
+  await wait(300);
+  turkishTexts.copied = await page.evaluate(async () => {
+    try { navigator.clipboard.writeText = async () => {}; } catch { /* read-only in some engines */ }
+    document.getElementById('seInput').value = 'a"b';
+    document.getElementById('seInput').dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    document.getElementById('seCopy').click();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    return document.getElementById('toast-container').textContent;
+  });
+  assert.match(turkishTexts.json, /^Geçersiz JSON, satır 1, sütun 1/, `Turkish JSON error: ${turkishTexts.json}`);
+  assert.equal(turkishTexts.base64, 'Geçersiz Base64 dizesi: beklenmeyen karakterler var.');
+  assert.match(turkishTexts.unicode, /^Normalleştirilmiş \(NFC\): \n\nKod noktaları:\n\(boş girdi\)$/, `Turkish Unicode Inspector: ${turkishTexts.unicode}`);
+  assert.match(turkishTexts.totp, /^\d+ sn sonra yenilenir$/, `Turkish TOTP: ${turkishTexts.totp}`);
+  assert(turkishTexts.copied.includes('Sonuç kopyalandı!'), `Turkish copy toast: ${turkishTexts.copied}`);
+  await open('/tools/hash.html');
+
   const errors = page.errors();
   assert.deepEqual(errors, [], `Browser errors: ${JSON.stringify(errors).slice(0, 500)}`);
 });
 
-console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt), the CSS generators, the data and media tools, the PEM / JWK Converter, File Checksum in parts, the User Agent Parser and Fake Data contacts.');
+console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt), the CSS generators, the data and media tools, the PEM / JWK Converter, File Checksum in parts, the User Agent Parser, Fake Data contacts and the Turkish leftovers.');

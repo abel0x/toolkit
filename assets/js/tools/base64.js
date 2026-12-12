@@ -36,7 +36,7 @@
   }
 
   function showError(msg) {
-    errorEl.textContent = msg;
+    errorEl.textContent = window.ToolkitI18n?.t(msg) || msg;
     errorEl.hidden = false;
   }
 

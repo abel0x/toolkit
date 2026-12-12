@@ -487,7 +487,16 @@
   }
 
   function translatePattern(key, t) {
-    let match = key.match(/^Search (\d+) tools…$/);
+    // The browser's own JSON.parse messages (Firefox, Chromium, Safari) are English: say in Turkish that the JSON
+    // is not valid and where, and keep the browser's detail. An optional "Name: " prefix is translated.
+    let match = key.match(/^(?:([^:]{1,40}): )?((?:JSON\.parse: |JSON Parse error: ).+|.*(?:" is not valid JSON\b|Unexpected end of JSON input| in JSON at position \d+).*)$/);
+    if (match) {
+      const detail = match[2];
+      const where = detail.match(/\bline (\d+),? column (\d+)/i);
+      const reason = detail.replace(/^JSON\.parse: |^JSON Parse error: /, '').replace(/ at line \d+ column \d+ of the JSON data$/, '').replace(/ \(Line \d+, Column \d+\)$/, '');
+      return `${match[1] ? `${t(match[1])}: ` : ''}Geçersiz JSON${where ? `, satır ${where[1]}, sütun ${where[2]}` : ''} (${reason})`;
+    }
+    match = key.match(/^Search (\d+) tools…$/);
     if (match) return `${match[1]} araç ara…`;
     match = key.match(/^Browse (\d+) Tools$/);
     if (match) return `${match[1]} Araca Göz At`;
@@ -772,7 +781,7 @@
     match = key.match(/^Line (\d+), column (\d+): (.+)$/);
     if (match) return `Satır ${match[1]}, sütun ${match[2]}: ${t(match[3])}`;
     match = key.match(/^(.+) copied!$/);
-    if (match && match[1] !== 'Image' && match[1] !== 'Result') return `${t(match[1])} kopyalandı!`;
+    if (match && match[1] !== 'Image') return `${t(match[1])} kopyalandı!`;
     match = key.match(/^(-{1,2}[\w-]+) needs a value\.$/);
     if (match) return `${match[1]} bir değer ister.`;
     match = key.match(/^Unknown option (-{1,2}[\w-]+)\.$/);

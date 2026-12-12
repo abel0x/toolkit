@@ -10,6 +10,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Decoded bytes are not valid UTF-8.": "Kodu çözülen baytlar geçerli UTF-8 değil.",
     "standard": "standart",
     "Invalid Base64 string: its length cannot be right.": "Geçersiz Base64 dizesi: uzunluğu doğru olamaz.",
+    "Invalid Base64 string: found unexpected characters.": "Geçersiz Base64 dizesi: beklenmeyen karakterler var.",
     "Base64 input": "Base64 girdisi"
   }))
 });

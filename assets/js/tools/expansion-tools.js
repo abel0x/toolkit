@@ -343,7 +343,7 @@
         if (!secret) return;
         try {
           $('#totpCode').textContent = await totp(secret, Number($('#totpDigits').value), period);
-          $('#totpCountdown').textContent = `Refreshes in ${period - (Math.floor(Date.now() / 1000) % period)}s`;
+          $('#totpCountdown').textContent = t('Refreshes in {{seconds}}s', { seconds: period - (Math.floor(Date.now() / 1000) % period) });
         } catch (error) { $('#totpCode').textContent = '------'; $('#totpCountdown').textContent = error.message; }
       }
       $('#totpGenerate').addEventListener('click', () => { clearInterval(timer); update(); timer = setInterval(update, 1000); });
@@ -399,7 +399,7 @@
           const input = $('#certInput').value;
           if (!/BEGIN CERTIFICATE/.test(input)) throw new Error('Paste a PEM certificate.');
           const bytes = pemBytes(input);
-          const report = [`Certificate size: ${bytes.length} bytes`, '', ...derTree(bytes)].join('\n');
+          const report = [t('Certificate size: {{bytes}} bytes', { bytes: bytes.length }), '', ...derTree(bytes)].join('\n');
           $('#certOutput').value = report;
         } catch (error) { toast(error.message || 'Certificate inspection failed.', 'error'); }
       });
@@ -540,7 +540,7 @@
             minute: expressions[0], hour: expressions[1], day: expressions[2], month: expressions[3], weekday: expressions[4]
           });
           const list = document.createElement('ol'); runs.forEach((date) => { const item = document.createElement('li'); item.textContent = date.toLocaleString(locale()); list.appendChild(item); });
-          result.append(summary, runs.length ? list : document.createTextNode('No matching time was found in the next year.'));
+          result.append(summary, runs.length ? list : document.createTextNode(t('No matching time was found in the next year.')));
         } catch (error) { toast(error.message || 'Use a valid five-field numeric cron expression.', 'error'); }
       });
       $('#cronRun').click();
@@ -791,7 +791,7 @@
       $('#unicodeRun').addEventListener('click', () => {
         const text = $('#unicodeInput').value; const form = $('#unicodeForm').value; const normalized = text.normalize(form);
         const points = [...text].map((character, index) => `${String(index + 1).padStart(3, ' ')}  U+${character.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}  ${character}`).join('\n');
-        $('#unicodeOutput').value = `Normalized (${form}): ${normalized}\n\nCode points:\n${points || '(empty input)'}`;
+        $('#unicodeOutput').value = `${t('Normalized ({{form}}):', { form })} ${normalized}\n\n${t('Code points:')}\n${points || t('(empty input)')}`;
       });
     });
   }

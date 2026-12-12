@@ -209,7 +209,7 @@
       data = JSON.parse(raw);
     } catch (e) {
       setBadge(false, 'Invalid JSON ✗');
-      msgEl.textContent = parseError(raw, e);
+      msgEl.textContent = t(parseError(raw, e));
       msgEl.style.color = 'var(--red)';
       return;
     }
@@ -225,7 +225,7 @@
       schema = JSON.parse(schemaText);
     } catch (e) {
       setBadge(false, 'The schema is not valid JSON ✗');
-      msgEl.textContent = parseError(schemaText, e);
+      msgEl.textContent = t(parseError(schemaText, e));
       msgEl.style.color = 'var(--red)';
       return;
     }
