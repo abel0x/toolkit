@@ -13,6 +13,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     ".webm": ".webm",
     "video": "video",
     "player": "oyuncu",
+    "Fragmented": "Parçalı",
     "Take": "Alınacak",
     "The length could not be written into this file, so some players cannot skip around in it. It plays from the start as normal.": "Uzunluk bu dosyaya yazılamadı, bu yüzden bazı oynatıcılar dosyada ileri geri atlayamaz. Baştan normal şekilde oynar.",
     "Cancel": "İptal",

@@ -932,10 +932,24 @@ await withFirefox(async (page) => {
     none: 'Başlangıç ile bitiş arasında anahtar kare yok. Bitişi ileri alın ya da başlangıcı önceki anahtar kareye alın.',
     announce: 'Kesim hazır.'
   });
+  // Video Inspector's sections, made at run time, on its Turkish page: Turkish labels, numbers and dates.
+  await page.navigate('/tr/tools/video-inspector.html');
+  await wait(300);
+  const turkishInspector = await page.evaluate(async () => {
+    const $ = (selector) => document.querySelector(selector);
+    const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    $('#viSample').click();
+    for (let n = 0; n < 100 && $('#viResult').hidden; n += 1) await pause(50);
+    return [...document.querySelectorAll('#viSections section')].map((section) => [section.querySelector('h2').textContent, ...[...section.querySelectorAll('.dt-stat')].map((group) => `${group.querySelector('dt').textContent}=${group.querySelector('dd').textContent}`)]);
+  });
+  assert.deepEqual(turkishInspector, [
+    ['Dosya', 'Kapsayıcı=MP4 (isom)', 'Boyut=19,8 KB', 'Uzunluk=0:04.000', 'Toplam bit hızı=41 kbit/s', 'Hızlı başlangıç=Evet', 'Bu tarayıcıda oynar=Evet', 'Kodekleriyle MIME türü=video/mp4; codecs="avc1.4D4015"'],
+    ['Video izi 1', 'Kodek=H.264 (AVC)', 'Kodek dizesi=avc1.4D4015', 'Profil=Main', 'Seviye=2,1', 'Görüntü boyutu=480 × 270', 'Döndürme (saat yönünde)=0°', 'Kare hızı=25 fps', 'Kareler=100', 'Anahtar kareler=4', 'Anahtar kare sıklığı=1 sn', 'Anahtar kareler arasındaki en uzun aralık=1 sn', 'Sırası değişen kareler (B-kareler)=Evet', 'Bit hızı=37 kbit/s', 'Veri=18 KB', 'Dil=Belirtilmemiş']
+  ]);
   await open('/tools/hash.html');
 
   const errors = page.errors();
   assert.deepEqual(errors, [], `Browser errors: ${JSON.stringify(errors).slice(0, 500)}`);
 });
 
-console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt), the CSS generators, the data and media tools, the PEM / JWK Converter, File Checksum in parts, the User Agent Parser, Fake Data contacts, the Turkish leftovers, dates in the page language and the Video Trimmer in Turkish.');
+console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt), the CSS generators, the data and media tools, the PEM / JWK Converter, File Checksum in parts, the User Agent Parser, Fake Data contacts, the Turkish leftovers, dates in the page language and the Video Trimmer and Video Inspector in Turkish.');

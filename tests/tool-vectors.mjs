@@ -1668,6 +1668,116 @@ await withFirefox(async (page) => {
       ['mistakes', mistakes, [['The end must come after the start.', '-'], ['The start is after the end of the video.', '-'], ['Type the start and end as seconds or minutes, such as 1:02.5.', '-'], ['No keyframe lies between the start and the end. Move the end later or snap the start back.', '-']]],
       ['not a video', refused, 'true This file is not an MP4, MOV, WebM or Matroska video.']];`);
 
+  await check('video-inspector', `
+    const V = window.ToolkitVideoFile;
+    // Builds small MP4 files with the codec boxes ffmpeg writes, to check what the inspector reads from them.
+    const hexBytes = (text) => Uint8Array.from(text.match(/../g), (pair) => parseInt(pair, 16));
+    const n32 = (value) => { const out = new Uint8Array(4); new DataView(out.buffer).setUint32(0, value >>> 0); return out; };
+    const n16 = (value) => { const out = new Uint8Array(2); new DataView(out.buffer).setUint16(0, value); return out; };
+    const zeros = (count) => new Uint8Array(count);
+    const text4 = (value) => new TextEncoder().encode(value);
+    const join = (parts) => { const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0)); let at = 0; for (const part of parts) { out.set(part, at); at += part.length; } return out; };
+    const mbox = (kind, ...parts) => { const body = join(parts); return join([n32(body.length + 8), text4(kind), body]); };
+    const packLanguage = (code) => n16(((code.charCodeAt(0) - 0x60) << 10) | ((code.charCodeAt(1) - 0x60) << 5) | (code.charCodeAt(2) - 0x60));
+    const MATRIX = { 0: [0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000], 90: [0, 0x10000, 0, 0xffff0000, 0, 0, 0, 0, 0x40000000] };
+    function videoEntry(kind, width, height, config) {
+      return mbox(kind, zeros(6), n16(1), zeros(16), n16(width), n16(height), n32(0x480000), n32(0x480000), zeros(4), n16(1), zeros(32), n16(0x18), n16(0xffff), config);
+    }
+    function soundEntry(kind, channels, rate, config) {
+      return mbox(kind, zeros(6), n16(1), zeros(8), n16(channels), n16(16), zeros(4), n32(rate * 65536), config);
+    }
+    function trak(track, offset) {
+      const { id, handler, timescale, delta, sizes, language, rotation, entry, width = 0, height = 0 } = track;
+      const duration = delta * sizes.length;
+      const tkhd = mbox('tkhd', n32(3), zeros(8), n32(id), zeros(4), n32(duration), zeros(8), zeros(4), n16(handler === 'soun' ? 0x100 : 0), zeros(2), ...MATRIX[rotation || 0].map(n32), n32(width * 65536), n32(height * 65536));
+      const mdhd = mbox('mdhd', zeros(4), zeros(8), n32(timescale), n32(duration), language ? packLanguage(language) : n16(0x55c4), zeros(2));
+      const hdlr = mbox('hdlr', zeros(8), text4(handler), zeros(12), zeros(1));
+      const stbl = mbox('stbl',
+        mbox('stsd', zeros(4), n32(1), entry),
+        mbox('stts', zeros(4), n32(1), n32(sizes.length), n32(delta)),
+        ...(handler === 'vide' ? [mbox('stss', zeros(4), n32(1), n32(1))] : []),
+        mbox('stsc', zeros(4), n32(1), n32(1), n32(sizes.length), n32(1)),
+        mbox('stsz', zeros(4), n32(0), n32(sizes.length), ...sizes.map(n32)),
+        mbox('stco', zeros(4), n32(1), n32(offset)));
+      return mbox('trak', tkhd, mbox('mdia', mdhd, hdlr, mbox('minf', stbl)));
+    }
+    // ftyp, moov, then mdat with every sample: the moov comes first (fast start).
+    function buildMp4(brand, tracks, created) {
+      const ftyp = mbox('ftyp', text4(brand), zeros(4), text4(brand), text4('isom'));
+      const stamp = created ? (Date.parse(created) - Date.UTC(1904, 0, 1)) / 1000 : 0;
+      const moovFor = (offsets) => mbox('moov', mbox('mvhd', zeros(4), n32(stamp), n32(stamp), n32(1000), n32(4000), n32(0x10000), n16(0x100), zeros(10), ...MATRIX[0].map(n32), zeros(24), n32(tracks.length + 1)), ...tracks.map((track, index) => trak(track, offsets[index])));
+      const head = ftyp.length + moovFor(tracks.map(() => 0)).length + 8;
+      const offsets = [];
+      let at = head;
+      for (const track of tracks) { offsets.push(at); at += track.sizes.reduce((sum, size) => sum + size, 0); }
+      const data = zeros(at - head);
+      return new File([ftyp, moovFor(offsets), mbox('mdat', data)], 'built.mp4', { type: 'video/mp4' });
+    }
+    // The configuration boxes ffmpeg wrote (hvcC cut to its header), some changed to other profiles.
+    const HVCC = mbox('hvcC', hexBytes('0101600000009000000000003cf000fcfdf8f800000f00'));
+    const AV1C = mbox('av1C', hexBytes('81084c000a0b0200000521e7fde017c002'));
+    const VPCC = mbox('vpcC', hexBytes('01000000021fa20202020000'));
+    const ESDS_HE_AAC = mbox('esds', hexBytes('000000000380808025000100048080801740150000000001f4000001de7205808080052b92080000068080800102'));
+    const ESDS_MP3 = mbox('esds', hexBytes('00000000038080801b000200048080800d6b150000000000f9fe0000f9fe068080800102'));
+    const DOPS = mbox('dOps', hexBytes('000101380000bb80000000'));
+    const FILES = {
+      hevc: () => buildMp4('isom', [
+        { id: 1, handler: 'vide', timescale: 30000, delta: 1001, sizes: [40, 10, 10, 10], rotation: 90, language: 'tur', width: 1920, height: 1080, entry: videoEntry('hvc1', 1920, 1080, HVCC) },
+        { id: 2, handler: 'soun', timescale: 44100, delta: 1024, sizes: [20, 20, 20, 20, 20], language: 'eng', entry: soundEntry('mp4a', 2, 44100, ESDS_HE_AAC) }
+      ], '2024-05-06T07:08:09Z'),
+      av1: () => buildMp4('isom', [
+        { id: 1, handler: 'vide', timescale: 25, delta: 1, sizes: [40, 10, 10], width: 640, height: 360, entry: videoEntry('av01', 640, 360, AV1C) },
+        { id: 2, handler: 'soun', timescale: 48000, delta: 960, sizes: [20, 20, 20], entry: soundEntry('Opus', 2, 48000, DOPS) }
+      ]),
+      vp9: () => buildMp4('isom', [
+        { id: 1, handler: 'vide', timescale: 1000, delta: 40, sizes: [40, 10], width: 320, height: 240, entry: videoEntry('vp09', 320, 240, VPCC) },
+        { id: 2, handler: 'soun', timescale: 44100, delta: 1152, sizes: [20, 20], entry: soundEntry('mp4a', 1, 44100, ESDS_MP3) }
+      ])
+    };
+    const pick = (info) => info.tracks.map((track) => [track.kind, track.codec, track.codecString, track.profile || null, track.level || null, track.width || null, track.height || null, track.rotation ?? null, track.frameRate ? Number(track.frameRate.toFixed(2)) : null, track.language, track.channels || null, track.sampleRate || null, track.bitDepth || null, track.frames]);
+    const described = {};
+    for (const [name, make] of Object.entries(FILES)) described[name] = V.describe(await V.open(make()));
+    const hevc = described.hevc;
+    // The page, with the sample clip: its sections, in English and in Turkish.
+    const copied = []; const copy = window.copyToClipboard; window.copyToClipboard = (value) => copied.push(value);
+    const names = []; const anchorClick = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { names.push(this.download); };
+    const read = () => [...document.querySelectorAll('#viSections section')].map((section) => [section.querySelector('h2').textContent, ...[...section.querySelectorAll('.dt-stat')].map((group) => group.querySelector('dt').textContent + '=' + group.querySelector('dd').textContent)]);
+    click('#viSample');
+    for (let n = 0; n < 100 && $('#viResult').hidden; n += 1) await wait(50);
+    const page = read();
+    click('#viCopy');
+    const json = JSON.parse(copied[0]);
+    click('#viDownload');
+    // A file of our own, then something that is not a video.
+    const files = new DataTransfer(); files.items.add(FILES.hevc());
+    $('#viFile').files = files.files; $('#viFile').dispatchEvent(new Event('change'));
+    for (let n = 0; n < 100 && !text('#viSource').startsWith('built.mp4'); n += 1) await wait(50);
+    const built = read().map((section) => section.filter((line) => /^(Video|Sound) track|^(Rotation|Language|Codec string|Level|Channels|Created|Fast start)/.test(line)));
+    const junk = new DataTransfer(); junk.items.add(new File(['not a video at all'], 'notes.txt'));
+    $('#viFile').files = junk.files; $('#viFile').dispatchEvent(new Event('change'));
+    for (let n = 0; n < 100 && $('#viError').hidden; n += 1) await wait(50);
+    const refused = [$('#viResult').hidden, text('#viError')];
+    window.copyToClipboard = copy; HTMLAnchorElement.prototype.click = anchorClick;
+    return [
+      ['HEVC with HE-AAC, turned and with languages', [hevc.container, hevc.created.toISOString(), hevc.fastStart, hevc.mimeType, pick(hevc)], ['MP4', '2024-05-06T07:08:09.000Z', true, 'video/mp4; codecs="hvc1.1.6.L60.90, mp4a.40.5"', [
+        ['video', 'HEVC (H.265)', 'hvc1.1.6.L60.90', 'Main', '2', 1920, 1080, 90, 29.97, 'tur', null, null, null, 4],
+        ['audio', 'AAC', 'mp4a.40.5', 'HE-AAC', null, null, null, null, null, 'eng', 2, 44100, null, 5]]]],
+      ['AV1 10-bit with Opus', [described.av1.mimeType, pick(described.av1)], ['video/mp4; codecs="av01.0.08M.10, opus"', [
+        ['video', 'AV1', 'av01.0.08M.10', 'Main', '4.0', 640, 360, 0, 25, null, null, null, 10, 3],
+        ['audio', 'Opus', 'opus', null, null, null, null, null, null, null, 2, 48000, null, 3]]]],
+      ['VP9 profile 2 with MP3', [described.vp9.mimeType, pick(described.vp9)], ['video/mp4; codecs="vp09.02.31.10, mp4a.6B"', [
+        ['video', 'VP9', 'vp09.02.31.10', '2', '3.1', 320, 240, 0, 25, null, null, null, 10, 2],
+        ['audio', 'MP3', 'mp4a.6B', null, null, null, null, null, null, null, 1, 44100, null, 2]]]],
+      ['the sample on the page', page, [
+        ['File', 'Container=MP4 (isom)', 'Size=19.8 KB', 'Length=0:04.000', 'Overall bit rate=41 kbit/s', 'Fast start=Yes', 'Plays in this browser=Yes', 'MIME type with codecs=video/mp4; codecs="avc1.4D4015"'],
+        ['Video track 1', 'Codec=H.264 (AVC)', 'Codec string=avc1.4D4015', 'Profile=Main', 'Level=2.1', 'Picture size=480 × 270', 'Rotation (clockwise)=0°', 'Frame rate=25 fps', 'Frames=100', 'Keyframes=4', 'A keyframe every=1 s', 'Longest gap between keyframes=1 s', 'Frames out of order (B-frames)=Yes', 'Bit rate=37 kbit/s', 'Data=18 KB', 'Language=Not set']]],
+      ['copy and download', [json.name, json.tracks[0].codecString, json.playsInThisBrowser, json.created, names], ['sample-clip.mp4', 'avc1.4D4015', 'yes', null, ['sample-clip-info.json']]],
+      ['a file of our own on the page', built, [
+        ['Fast start=Yes', 'Created=May 6, 2024, 7:08 AM UTC'],
+        ['Video track 1', 'Codec string=hvc1.1.6.L60.90', 'Level=2.0', 'Rotation (clockwise)=90°', 'Language=Turkish (tur)'],
+        ['Sound track 2', 'Codec string=mp4a.40.5', 'Channels=2 (stereo)', 'Language=English (eng)']]],
+      ['not a video', refused, [true, 'This file is not an MP4, MOV, WebM or Matroska video.']]];`);
+
   await check('image-redactor', `
     const R = window.ToolkitImageRedactor;
     click('#irSample');

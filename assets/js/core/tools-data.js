@@ -1106,6 +1106,15 @@ const TOOLS_DATA = [
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="5" width="12" height="14" rx="1.5"/><path d="M2.5 9h12M2.5 15h12"/><circle cx="19" cy="7.5" r="2"/><circle cx="19" cy="16.5" r="2"/><path d="M17.6 9 21.5 15M17.6 15 21.5 9"/></svg>',
   },
   {
+    name: 'Video Inspector',
+    slug: 'video-inspector',
+    cat: 'media',
+    catLabel: 'Media',
+    desc: 'See what is inside an MP4, MOV, WebM or MKV file: codecs, codec strings, size, frame rate, keyframes and sound.',
+    tags: ['video inspector', 'video info', 'video metadata', 'codec checker', 'mediainfo', 'ffprobe online', 'codec string', 'mp4 info', 'webm info', 'keyframe interval'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="5" width="14" height="12" rx="1.5"/><path d="m8 8.5 4 2.5-4 2.5z"/><circle cx="17.5" cy="16.5" r="3"/><path d="m19.7 18.7 2 2"/></svg>',
+  },
+  {
     name: 'Speaker Test',
     slug: 'speaker-test',
     cat: 'media',

@@ -261,6 +261,8 @@
       });
     }
     const tracks = new Map();
+    // Tracks other than picture and sound, by their handler, for the Video Inspector.
+    const others = [];
     for (const trak of children(moov, root, 'trak')) {
       const tkhd = child(moov, trak, 'tkhd');
       const mdia = child(moov, trak, 'mdia');
@@ -271,7 +273,7 @@
       if (!tkhd || !mdhd || !hdlr || !stbl) continue;
       const handler = kindAt(moov, hdlr.start + 8);
       // Only picture and sound are kept; timecode, chapter and data tracks are left out.
-      if (handler !== 'vide' && handler !== 'soun') continue;
+      if (handler !== 'vide' && handler !== 'soun') { others.push(handler); continue; }
       const id = u32(moov, tkhd.start + (moov[tkhd.start] === 1 ? 20 : 12));
       const timescale = u32(moov, mdhd.start + (moov[mdhd.start] === 1 ? 20 : 12));
       // The edit list says where presentation starts: empty edits delay it, the first real one names the media time shown at 0.
@@ -300,7 +302,9 @@
     const ftypBox = top.find((box) => box.kind === 'ftyp');
     const ftyp = ftypBox ? await read(file, ftypBox.at, ftypBox.end) : null;
     for (const track of tracks.values()) track.samples = finishSamples(track.samples, file.size);
-    return { kind: 'mp4', file, moov, root, mvhd, movieScale, ftyp, fragmented, tracks: [...tracks.values()].filter((track) => track.samples.count) };
+    const firstData = top.findIndex((box) => box.kind === 'mdat' || box.kind === 'moof');
+    const fastStart = firstData === -1 || top.indexOf(moovBox) < firstData;
+    return { kind: 'mp4', file, moov, root, mvhd, movieScale, ftyp, fragmented, fastStart, others, tracks: [...tracks.values()].filter((track) => track.samples.count) };
   }
 
   // Seconds at which a sample is shown, after the track's edit list.
@@ -876,5 +880,293 @@
     return times.sort((a, b) => a - b);
   }
 
-  window.ToolkitVideoFile = Object.freeze({ open, trim, keyframes, hasSound, VideoFileError });
+
+  /* ---------- Describing a file (the Video Inspector) ---------- */
+
+  const hex = (value, digits = 2) => value.toString(16).toUpperCase().padStart(digits, '0');
+  const AVC_PROFILES = { 66: 'Baseline', 77: 'Main', 88: 'Extended', 100: 'High', 110: 'High 10', 122: 'High 4:2:2', 244: 'High 4:4:4' };
+  const HEVC_PROFILES = { 1: 'Main', 2: 'Main 10', 3: 'Main Still Picture', 4: 'Range Extensions' };
+  const AV1_PROFILES = ['Main', 'High', 'Professional'];
+  const AAC_TYPES = { 1: 'AAC Main', 2: 'AAC-LC', 3: 'AAC SSR', 4: 'AAC LTP', 5: 'HE-AAC', 29: 'HE-AAC v2', 23: 'AAC-LD', 39: 'AAC-ELD' };
+
+  // H.264 from its decoder configuration (avcC): name, codec string, profile and level.
+  function avcInfo(bytes, start, prefix = 'avc1') {
+    const profile = bytes[start + 1];
+    const constraints = bytes[start + 2];
+    const level = bytes[start + 3];
+    const name = profile === 66 && constraints & 0x40 ? 'Constrained Baseline' : AVC_PROFILES[profile] || String(profile);
+    return { codec: 'H.264 (AVC)', codecString: `${prefix}.${hex(profile)}${hex(constraints)}${hex(level)}`, profile: name, level: String(level / 10) };
+  }
+
+  // HEVC from its decoder configuration (hvcC), with the codec string of ISO/IEC 14496-15 annex E.
+  function hevcInfo(bytes, start, prefix = 'hvc1') {
+    const first = bytes[start + 1];
+    const space = ['', 'A', 'B', 'C'][first >> 6];
+    const tier = first & 0x20 ? 'H' : 'L';
+    const profile = first & 0x1f;
+    let compatible = u32(bytes, start + 2);
+    let reversed = 0;
+    for (let bit = 0; bit < 32; bit += 1) { reversed = (reversed * 2) + (compatible & 1); compatible >>>= 1; }
+    const level = bytes[start + 12];
+    const constraints = Array.from(bytes.subarray(start + 6, start + 12));
+    while (constraints.length && !constraints[constraints.length - 1]) constraints.pop();
+    const codecString = [prefix, `${space}${profile}`, reversed.toString(16).toUpperCase(), `${tier}${level}`, ...constraints.map((value) => hex(value))].join('.');
+    return { codec: 'HEVC (H.265)', codecString, profile: `${HEVC_PROFILES[profile] || profile}${tier === 'H' ? ' (High tier)' : ''}`, level: String(Math.round(level / 3) / 10) };
+  }
+
+  // AV1 from its configuration (av1C).
+  function av1Info(bytes, start) {
+    const profile = bytes[start + 1] >> 5;
+    const level = bytes[start + 1] & 0x1f;
+    const tier = bytes[start + 2] & 0x80 ? 'H' : 'M';
+    const depth = bytes[start + 2] & 0x40 ? (bytes[start + 2] & 0x20 ? 12 : 10) : 8;
+    return { codec: 'AV1', codecString: `av01.${profile}.${String(level).padStart(2, '0')}${tier}.${String(depth).padStart(2, '0')}`, profile: `${AV1_PROFILES[profile] || profile}${tier === 'H' ? ' (High tier)' : ''}`, level: level === 31 ? 'max' : `${2 + (level >> 2)}.${level & 3}`, bitDepth: depth };
+  }
+
+  // The audio object type in an AAC AudioSpecificConfig.
+  function aacType(bytes, start, end) {
+    if (end - start < 1) return 2;
+    const type = bytes[start] >> 3;
+    return type === 31 && end - start > 1 ? 32 + (((bytes[start] & 7) << 3) | (bytes[start + 1] >> 5)) : type;
+  }
+
+  // An MPEG-4 descriptor's tag, start and end in an esds box.
+  function descriptor(bytes, at, end) {
+    if (at + 2 > end) return null;
+    let size = 0;
+    let position = at + 1;
+    for (let count = 0; count < 4 && position < end; count += 1) {
+      const byte = bytes[position++];
+      size = (size << 7) | (byte & 0x7f);
+      if (!(byte & 0x80)) break;
+    }
+    return { tag: bytes[at], start: position, end: Math.min(position + size, end) };
+  }
+
+  // MP4 audio from its elementary stream descriptor (esds): AAC or MP3.
+  function esdsInfo(bytes, box) {
+    const es = descriptor(bytes, box.start + 4, box.end);
+    if (!es || es.tag !== 3) return null;
+    const flags = bytes[es.start + 2];
+    // After ES_ID and flags: a stream it depends on (0x80), a URL (0x40), an OCR stream (0x20).
+    let at = es.start + 3;
+    if (flags & 0x80) at += 2;
+    if (flags & 0x40) at += 1 + bytes[at];
+    if (flags & 0x20) at += 2;
+    const config = descriptor(bytes, at, es.end);
+    if (!config || config.tag !== 4) return null;
+    const object = bytes[config.start];
+    if (object === 0x6b || object === 0x69) return { codec: 'MP3', codecString: `mp4a.${hex(object)}` };
+    if (object !== 0x40 && object !== 0x67 && object !== 0x66) return { codec: `MPEG-4 audio (type ${hex(object)})`, codecString: `mp4a.${hex(object)}` };
+    at = config.start + 13;
+    const specific = descriptor(bytes, at, config.end);
+    const type = specific && specific.tag === 5 ? aacType(bytes, specific.start, specific.end) : 2;
+    return { codec: 'AAC', codecString: `mp4a.40.${type}`, profile: AAC_TYPES[type] || String(type) };
+  }
+
+  const SAMPLE_ENTRIES = { 'Opus': ['Opus', 'opus'], 'fLaC': ['FLAC', 'flac'], 'ac-3': ['AC-3 (Dolby Digital)', 'ac-3'], 'ec-3': ['E-AC-3 (Dolby Digital Plus)', 'ec-3'], 'alac': ['ALAC', 'alac'], '.mp3': ['MP3', 'mp3'], 'lpcm': ['PCM', 'lpcm'], 'sowt': ['PCM', 'sowt'], 'twos': ['PCM', 'twos'], 'apch': ['Apple ProRes 422 HQ', 'apch'], 'apcn': ['Apple ProRes 422', 'apcn'], 'apcs': ['Apple ProRes 422 LT', 'apcs'], 'apco': ['Apple ProRes 422 Proxy', 'apco'], 'ap4h': ['Apple ProRes 4444', 'ap4h'], 'mp4v': ['MPEG-4 Part 2', 'mp4v'], 'jpeg': ['Motion JPEG', 'jpeg'], 'vp08': ['VP8', 'vp08'] };
+
+  // A sample entry's codec: from its configuration box when it has one, else its four letters.
+  function entryCodec(bytes, entry, childrenFrom) {
+    const inside = boxes(bytes, childrenFrom, entry.end);
+    const find = (kind) => inside.find((item) => item.kind === kind);
+    const format = entry.kind;
+    if ((format === 'avc1' || format === 'avc3') && find('avcC')) return avcInfo(bytes, find('avcC').start, format);
+    if ((format === 'hvc1' || format === 'hev1') && find('hvcC')) return hevcInfo(bytes, find('hvcC').start, format);
+    if (format === 'av01' && find('av1C')) return av1Info(bytes, find('av1C').start);
+    if (format === 'vp09' && find('vpcC')) {
+      const at = find('vpcC').start + 4;
+      const depth = bytes[at + 2] >> 4;
+      return { codec: 'VP9', codecString: `vp09.${String(bytes[at]).padStart(2, '0')}.${String(bytes[at + 1]).padStart(2, '0')}.${String(depth).padStart(2, '0')}`, profile: String(bytes[at]), level: String(bytes[at + 1] / 10), bitDepth: depth };
+    }
+    if (format === 'mp4a' && find('esds')) return esdsInfo(bytes, find('esds')) || { codec: 'MPEG-4 audio', codecString: 'mp4a' };
+    if (format === 'mp4a' && find('wave')) {
+      const esds = boxes(bytes, find('wave').start, find('wave').end).find((item) => item.kind === 'esds');
+      if (esds) return esdsInfo(bytes, esds) || { codec: 'AAC', codecString: 'mp4a.40.2' };
+    }
+    const known = SAMPLE_ENTRIES[format];
+    return known ? { codec: known[0], codecString: known[1] } : { codec: format.trim() || '?', codecString: format };
+  }
+
+  // The most common of some numbers (the usual frame length; a few odd frames do not change it).
+  function usual(values) {
+    const counts = new Map();
+    let best = 0;
+    let bestCount = 0;
+    for (const value of values) {
+      const count = (counts.get(value) || 0) + 1;
+      counts.set(value, count);
+      if (count > bestCount) { best = value; bestCount = count; }
+    }
+    return best;
+  }
+
+  // Seconds between keyframes: how many, on average and at most.
+  function keyframeGaps(times, duration) {
+    if (!times.length) return { count: 0, averageGap: null, longestGap: null };
+    let longest = 0;
+    for (let index = 1; index < times.length; index += 1) longest = Math.max(longest, times[index] - times[index - 1]);
+    longest = Math.max(longest, duration - times[times.length - 1]);
+    return { count: times.length, averageGap: duration / times.length, longestGap: longest };
+  }
+
+  // A packed ISO 639-2/T language code (mdhd), or null for none or "und".
+  function packedLanguage(value) {
+    const code = String.fromCharCode(((value >> 10) & 31) + 0x60, ((value >> 5) & 31) + 0x60, (value & 31) + 0x60);
+    return /^[a-z]{3}$/.test(code) && code !== 'und' ? code : null;
+  }
+
+  function describeMp4Track(movie, track) {
+    const { moov, samples } = { moov: movie.moov, samples: track.samples };
+    const stsd = child(moov, track.stbl, 'stsd');
+    const entry = stsd && boxes(moov, stsd.start + 8, stsd.end)[0];
+    let ticks = 0;
+    let bytes = 0;
+    let reordered = false;
+    for (let index = 0; index < samples.count; index += 1) {
+      ticks += samples.duration[index];
+      bytes += samples.size[index];
+      if (samples.cto[index] !== samples.cto[0]) reordered = true;
+    }
+    const duration = ticks / track.timescale;
+    const mdhdVersion = moov[track.mdhd.start];
+    const info = {
+      kind: track.handler === 'vide' ? 'video' : 'audio',
+      id: track.id,
+      duration,
+      frames: samples.count,
+      bytes,
+      bitrate: duration ? (bytes * 8) / duration : null,
+      language: packedLanguage(u16(moov, track.mdhd.start + (mdhdVersion === 1 ? 32 : 20)))
+    };
+    if (!entry) return { ...info, codec: '?', codecString: '' };
+    if (info.kind === 'video') {
+      const tkhdVersion = moov[track.tkhd.start];
+      const matrix = track.tkhd.start + (tkhdVersion === 1 ? 52 : 40);
+      const a = i32(moov, matrix) / 65536;
+      const b = i32(moov, matrix + 4) / 65536;
+      const rotation = (Math.round((Math.atan2(b, a) * 180) / Math.PI) + 360) % 360;
+      const times = [];
+      for (let index = 0; index < samples.count; index += 1) if (samples.sync[index]) times.push(showTime(track, index));
+      times.sort((x, y) => x - y);
+      return {
+        ...info,
+        ...entryCodec(moov, entry, entry.start + 78),
+        width: u16(moov, entry.start + 24),
+        height: u16(moov, entry.start + 26),
+        rotation,
+        frameRate: (() => { const frame = usual(samples.duration.subarray ? samples.duration.subarray(0, samples.count) : samples.duration.slice(0, samples.count)); return frame ? track.timescale / frame : null; })(),
+        reordered,
+        keyframes: keyframeGaps(times, duration)
+      };
+    }
+    // Sound: QuickTime sound descriptions of version 1 and 2 are longer.
+    const version = u16(moov, entry.start + 8);
+    const childrenFrom = entry.start + (version === 1 ? 44 : version === 2 ? 64 : 28);
+    const channels = version === 2 ? u32(moov, entry.start + 40) : u16(moov, entry.start + 16);
+    let sampleRate = version === 2 ? new DataView(moov.buffer, moov.byteOffset + entry.start + 32, 8).getFloat64(0) : u32(moov, entry.start + 24) / 65536;
+    if (!sampleRate) sampleRate = track.timescale;
+    return { ...info, ...entryCodec(moov, entry, childrenFrom), channels, sampleRate: Math.round(sampleRate) };
+  }
+
+  const MATROSKA_CODECS = {
+    'V_MPEG4/ISO/AVC': 'H.264 (AVC)', 'V_MPEGH/ISO/HEVC': 'HEVC (H.265)', V_AV1: 'AV1', V_VP8: 'VP8', V_VP9: 'VP9', V_THEORA: 'Theora', 'V_MPEG4/ISO/ASP': 'MPEG-4 Part 2', V_MPEG2: 'MPEG-2', V_MJPEG: 'Motion JPEG', 'V_MS/VFW/FOURCC': 'Video for Windows',
+    A_OPUS: 'Opus', A_VORBIS: 'Vorbis', A_AAC: 'AAC', 'A_MPEG/L3': 'MP3', 'A_MPEG/L2': 'MP2', A_FLAC: 'FLAC', A_AC3: 'AC-3 (Dolby Digital)', A_EAC3: 'E-AC-3 (Dolby Digital Plus)', A_DTS: 'DTS', A_TRUEHD: 'Dolby TrueHD', 'A_PCM/INT/LIT': 'PCM', 'A_PCM/FLOAT/IEEE': 'PCM (float)', A_ALAC: 'ALAC',
+    'S_TEXT/UTF8': 'SubRip text', 'S_TEXT/ASS': 'ASS', 'S_TEXT/SSA': 'SSA', 'S_TEXT/WEBVTT': 'WebVTT', S_VOBSUB: 'VobSub', 'S_HDMV/PGS': 'PGS'
+  };
+  const MATROSKA_STRINGS = { V_VP8: 'vp8', V_VP9: 'vp9', A_OPUS: 'opus', A_VORBIS: 'vorbis', A_FLAC: 'flac', 'A_MPEG/L3': 'mp3', A_AC3: 'ac-3', A_EAC3: 'ec-3' };
+  const TRACK_TYPES = { 1: 'video', 2: 'audio', 3: 'complex', 16: 'logo', 17: 'subtitles', 18: 'buttons', 32: 'control', 33: 'metadata' };
+  const MKV = { CODEC: 0x86, PRIVATE: 0x63a2, LANGUAGE: 0x22b59c, BCP47: 0x22b59d, NAME: 0x536e, VIDEO: 0xe0, AUDIO: 0xe1, WIDTH: 0xb0, HEIGHT: 0xba, RATE: 0xb5, CHANNELS: 0x9f, DEPTH: 0x6264, ENCODINGS: 0x6d80, DATE: 0x4461, WRITING: 0x5741, MUXING: 0x4d80, DOCTYPE: 0x4282 };
+
+  function describeWebm(movie) {
+    const { bytes } = movie.tracksElement;
+    const text = (data, item) => new TextDecoder().decode(data.subarray(item.start, item.end)).replace(/\0+$/, '');
+    const number = (data, item) => (item.end - item.start === 4 || item.end - item.start === 8 ? new DataView(data.buffer, data.byteOffset + item.start, item.end - item.start)[item.end - item.start === 4 ? 'getFloat32' : 'getFloat64'](0) : uint(data, item));
+    const duration = webmDuration(movie);
+    const tracks = elements(bytes, movie.tracksElement.start, movie.tracksElement.end).filter((entry) => entry.id === EBML.ENTRY).map((entry) => {
+      const fields = elements(bytes, entry.start, entry.end);
+      const field = (id, list = fields) => list.find((item) => item.id === id);
+      const value = (id) => (field(id) ? uint(bytes, field(id)) : 0);
+      const codecId = field(MKV.CODEC) ? text(bytes, field(MKV.CODEC)) : '';
+      const kind = TRACK_TYPES[value(EBML.TYPE)] || 'other';
+      const trackNumber = value(EBML.NUMBER);
+      const language = field(MKV.BCP47) ? text(bytes, field(MKV.BCP47)) : field(MKV.LANGUAGE) ? text(bytes, field(MKV.LANGUAGE)) : null;
+      const info = { kind, id: trackNumber, codec: MATROSKA_CODECS[codecId] || codecId || '?', codecId, codecString: MATROSKA_STRINGS[codecId] || '', language: language && language !== 'und' ? language : null };
+      if (field(MKV.NAME)) info.name = text(bytes, field(MKV.NAME));
+      if (field(MKV.ENCODINGS)) info.compressed = true;
+      const privateData = field(MKV.PRIVATE);
+      if (privateData) {
+        if (codecId === 'V_MPEG4/ISO/AVC') Object.assign(info, avcInfo(bytes, privateData.start));
+        else if (codecId === 'V_MPEGH/ISO/HEVC') Object.assign(info, hevcInfo(bytes, privateData.start));
+        else if (codecId === 'V_AV1') Object.assign(info, av1Info(bytes, privateData.start));
+        else if (codecId.startsWith('A_AAC')) { const type = aacType(bytes, privateData.start, privateData.end); Object.assign(info, { codecString: `mp4a.40.${type}`, profile: AAC_TYPES[type] || String(type) }); }
+      }
+      if (codecId.startsWith('A_AAC/')) Object.assign(info, { codec: 'AAC', codecString: info.codecString || 'mp4a.40.2' });
+      const own = movie.blocks.filter((block) => block.track === trackNumber);
+      if (own.length) {
+        let size = 0;
+        for (const block of own) size += block.end - block.timeAt - 3;
+        Object.assign(info, { duration, frames: own.length, bytes: size, bitrate: duration ? (size * 8) / duration : null });
+      }
+      const video = field(MKV.VIDEO);
+      if (video) {
+        const inside = elements(bytes, video.start, video.end);
+        const frame = value(EBML.DEFAULT_DURATION);
+        const keys = own.filter((block) => block.key).map((block) => seconds(movie, block.time)).sort((a, b) => a - b);
+        Object.assign(info, {
+          width: field(MKV.WIDTH, inside) ? uint(bytes, field(MKV.WIDTH, inside)) : null,
+          height: field(MKV.HEIGHT, inside) ? uint(bytes, field(MKV.HEIGHT, inside)) : null,
+          frameRate: frame ? 1e9 / frame : (() => { const gap = usual(own.slice(1).map((block, index) => block.time - own[index].time).filter((value) => value > 0)); return gap ? 1e9 / (gap * movie.scale) : null; })(),
+          keyframes: keyframeGaps(keys, duration)
+        });
+      }
+      const audio = field(MKV.AUDIO);
+      if (audio) {
+        const inside = elements(bytes, audio.start, audio.end);
+        if (field(MKV.RATE, inside)) info.sampleRate = Math.round(number(bytes, field(MKV.RATE, inside)));
+        info.channels = field(MKV.CHANNELS, inside) ? uint(bytes, field(MKV.CHANNELS, inside)) : 1;
+        // Bit depth means something only for uncompressed and lossless sound.
+        if (field(MKV.DEPTH, inside) && /^A_(PCM|FLAC|ALAC)/.test(codecId)) info.bitDepth = uint(bytes, field(MKV.DEPTH, inside));
+      }
+      return info;
+    });
+    const infoFields = elements(movie.info.bytes, movie.info.start, movie.info.end);
+    const infoText = (id) => { const found = infoFields.find((item) => item.id === id); return found ? text(movie.info.bytes, found) : null; };
+    const date = infoFields.find((item) => item.id === MKV.DATE);
+    // DateUTC counts nanoseconds from the start of 2001 (UTC), as a signed 8-byte number.
+    const created = date && date.end - date.start === 8 ? new Date(Date.UTC(2001, 0, 1) + Number(new DataView(movie.info.bytes.buffer, movie.info.bytes.byteOffset + date.start, 8).getBigInt64(0) / 1000000n)) : null;
+    const docTypeAt = elements(movie.headerBytes, 0, movie.headerBytes.length)[0];
+    const docTypeField = docTypeAt && elements(movie.headerBytes, docTypeAt.start, docTypeAt.end).find((item) => item.id === MKV.DOCTYPE);
+    const docType = docTypeField ? text(movie.headerBytes, docTypeField) : 'matroska';
+    return { container: docType === 'webm' ? 'WebM' : 'Matroska', brand: docType, duration, created, writingApp: infoText(MKV.WRITING), muxingApp: infoText(MKV.MUXING), tracks };
+  }
+
+  /* What a file holds: its container, length, size and bit rate, and for
+     each track its codec (with the codec string browsers use), size, frame
+     rate, rotation, keyframes, sample rate, channels and language. */
+  function describe(opened) {
+    const { movie } = opened;
+    let out;
+    if (movie.kind === 'webm') out = describeWebm(movie);
+    else {
+      const major = movie.ftyp ? kindAt(movie.ftyp, 8) : null;
+      const version = movie.moov[movie.mvhd.start];
+      const stamp = version === 1 ? u64(movie.moov, movie.mvhd.start + 4) : u32(movie.moov, movie.mvhd.start + 4);
+      // MP4 times count seconds from the start of 1904 (UTC).
+      const created = stamp ? new Date(Date.UTC(1904, 0, 1) + stamp * 1000) : null;
+      const tracks = movie.tracks.map((track) => describeMp4Track(movie, track));
+      for (const handler of movie.others) tracks.push({ kind: { text: 'subtitles', sbtl: 'subtitles', subt: 'subtitles', clcp: 'captions', tmcd: 'timecode', meta: 'metadata', hint: 'hint' }[handler] || 'other', codec: handler, codecString: '' });
+      out = { container: major === 'qt  ' ? 'QuickTime (MOV)' : 'MP4', brand: major, duration: opened.duration, created: created && created.getUTCFullYear() > 1970 ? created : null, fastStart: movie.fastStart, fragmented: movie.fragmented, tracks };
+    }
+    out.size = movie.file.size;
+    out.duration = opened.duration;
+    out.bitrate = opened.duration ? (movie.file.size * 8) / opened.duration : null;
+    const strings = out.tracks.filter((track) => (track.kind === 'video' || track.kind === 'audio') && track.codecString).map((track) => track.codecString);
+    const hasVideo = out.tracks.some((track) => track.kind === 'video');
+    const base = movie.kind === 'webm' ? (out.brand === 'webm' ? 'webm' : 'x-matroska') : 'mp4';
+    out.mimeType = `${hasVideo ? 'video' : 'audio'}/${base}${strings.length ? `; codecs="${strings.join(', ')}"` : ''}`;
+    return out;
+  }
+
+  window.ToolkitVideoFile = Object.freeze({ open, trim, keyframes, hasSound, describe, VideoFileError });
 })();

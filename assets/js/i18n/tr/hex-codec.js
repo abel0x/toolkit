@@ -10,6 +10,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Decoded bytes are not valid UTF-8.": "Kodu çözülen baytlar geçerli UTF-8 değil.",
     "Hex string length must be even.": "Hex dizgesinin uzunluğu çift olmalıdır.",
     "Invalid hex characters found.": "Geçersiz hex karakterleri bulundu.",
+    "Codec": "Kodek",
     "Encoded to hex!": "Hex'e kodlandı!"
   }))
 });

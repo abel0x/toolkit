@@ -18,6 +18,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Length:": "Uzunluk:",
     "Token": "Belirteç",
     "daily": "günlük",
+    "Profile": "Profil",
     "Enabled": "Açık",
     "Finger": "Parmak",
     "Touch": "Dokunmatik",

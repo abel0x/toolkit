@@ -1341,6 +1341,17 @@
       "added": "1.23.0"
     },
     {
+      "slug": "video-inspector",
+      "name": "Video Inspector",
+      "cat": "media",
+      "desc": "See what is inside an MP4, MOV, WebM or MKV file: codecs, codec strings, size, frame rate, keyframes and sound.",
+      "meta": "Inspect a video in your browser: open an MP4, MOV, M4A, WebM or MKV file and see its container, length, bit rate and whether it starts fast, and for each track the codec with profile and level, the codec string for the HTML video element, the picture size, rotation, frame rate, keyframes, sample rate, channels and language, and whether this browser can play it. Copy it all as JSON. Only the headers are read, and nothing is uploaded.",
+      "tags": ["video inspector", "video info", "video metadata", "codec checker", "mediainfo", "ffprobe online", "codec string", "mp4 info", "webm info", "keyframe interval"],
+      "related": ["video-trimmer", "video-to-gif", "video-frame-extractor", "image-metadata"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><rect x=\"2.5\" y=\"5\" width=\"14\" height=\"12\" rx=\"1.5\"/><path d=\"m8 8.5 4 2.5-4 2.5z\"/><circle cx=\"17.5\" cy=\"16.5\" r=\"3\"/><path d=\"m19.7 18.7 2 2\"/></svg>",
+      "added": "1.24.0"
+    },
+    {
       "slug": "speaker-test",
       "name": "Speaker Test",
       "cat": "media",

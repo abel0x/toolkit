@@ -1256,5 +1256,13 @@
       "title": "Video Trimmer | Toolkit",
       "description": "Trim a video in your browser without re-encoding: open an MP4, MOV, WebM or MKV file or a screen recording, choose the part by typing times or from the player, and save it in the same format with the frames and the sound copied as they are, so nothing loses quality and even long videos are cut in moments. The part starts on a keyframe. Nothing is uploaded."
     }
+  },
+  "tools/video-inspector.html": {
+    "title": "Video Bilgisi | Toolkit",
+    "description": "Bir videoyu tarayıcınızda inceleyin: bir MP4, MOV, M4A, WebM ya da MKV dosyası açın; kapsayıcısını, süresini, bit hızını ve hızlı başlayıp başlamadığını, her iz için de profil ve düzeyiyle kodeği, HTML video öğesi için kodek dizesini, görüntü boyutunu, döndürmeyi, kare hızını, anahtar kareleri, örnekleme hızını, kanalları ve dili, ayrıca bu tarayıcının oynatıp oynatamayacağını görün. Hepsini JSON olarak kopyalayın. Yalnızca başlıklar okunur ve hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Video Inspector | Toolkit",
+      "description": "Inspect a video in your browser: open an MP4, MOV, M4A, WebM or MKV file and see its container, length, bit rate and whether it starts fast, and for each track the codec with profile and level, the codec string for the HTML video element, the picture size, rotation, frame rate, keyframes, sample rate, channels and language, and whether this browser can play it. Copy it all as JSON. Only the headers are read, and nothing is uploaded."
+    }
   }
 }

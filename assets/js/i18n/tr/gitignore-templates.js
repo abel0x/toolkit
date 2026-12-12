@@ -32,6 +32,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     ".conf": ".conf",
     ".apk": ".apk",
     "Reference": "Referans",
+    "Profile": "Profil",
     "Include": "Kayda ekle",
     "Recordings": "Kayıtlar",
     "Recording": "Kayıt",

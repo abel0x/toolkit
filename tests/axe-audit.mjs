@@ -127,6 +127,11 @@ await withFirefox(async (page) => {
       const cut = setInterval(() => { if (!document.querySelector('#vtEditor').hidden) { clearInterval(cut); document.querySelector('#vtStart').value = '1.5'; document.querySelector('#vtStart').dispatchEvent(new Event('input')); document.querySelector('#vtCut').click(); } }, 50);
       return true;
     }, '#vtResult:not([hidden])', 'a video cut'],
+    ['tools/video-inspector.html', 1280, 900, () => {
+      // The sections of a described video stay hidden until a file is open.
+      document.querySelector('#viSample').click();
+      return true;
+    }, '#viResult:not([hidden]) .di-section', 'a video described'],
     ...['success', 'error'].map((type) => ['tools/random-token.html', 390, 844, new Function(`
       // On a long page a toast can float over a light button; put it there.
       const button = document.querySelector('main .btn--primary, main .btn-primary');
@@ -157,5 +162,5 @@ await withFirefox(async (page) => {
       + (process.env.AXE_DETAIL ? `\n    ${violation.detail.join('\n    ')}` : ''));
     throw new Error(`axe-core found ${violations.length} violations:\n${lines.join('\n')}`);
   }
-  console.log(`axe audit passed: ${audits} page states (${englishPages.length} English and ${turkishPages.length} Turkish pages on desktop, the English pages on a phone and in the Midnight theme, the tool finder, the recently used tabs in both languages, the shortcut help, both kinds of toast and four tool results, in both themes) with no WCAG 2.2 A/AA or best-practice violations.`);
+  console.log(`axe audit passed: ${audits} page states (${englishPages.length} English and ${turkishPages.length} Turkish pages on desktop, the English pages on a phone and in the Midnight theme, the tool finder, the recently used tabs in both languages, the shortcut help, both kinds of toast and five tool results, in both themes) with no WCAG 2.2 A/AA or best-practice violations.`);
 });
