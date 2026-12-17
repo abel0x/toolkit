@@ -932,6 +932,31 @@ await withFirefox(async (page) => {
     none: 'Başlangıç ile bitiş arasında anahtar kare yok. Bitişi ileri alın ya da başlangıcı önceki anahtar kareye alın.',
     announce: 'Kesim hazır.'
   });
+  // Sound only on the Turkish page, with a MOV that has sound (the sample clip has none).
+  const turkishSoundOnly = await page.evaluate(async () => {
+    const $ = (selector) => document.querySelector(selector);
+    const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const set = (selector, value, type = 'input') => { $(selector).value = value; $(selector).dispatchEvent(new Event(type)); };
+    const noSound = $('#vtKeep option[value="sound"]').disabled;
+    const files = new DataTransfer();
+    files.items.add(new File([await (await fetch('/tests/fixtures/video/h264-aac.mov')).arrayBuffer()], 'clip.mov'));
+    $('#vtFile').files = files.files; $('#vtFile').dispatchEvent(new Event('change'));
+    for (let n = 0; n < 100 && !$('#vtSource').textContent.startsWith('clip.mov'); n += 1) await pause(50);
+    set('#vtKeep', 'sound', 'change'); set('#vtStart', '0.55'); set('#vtEnd', '1.2');
+    const label = $('#vtKeep option[value="sound"]').textContent;
+    const note = $('#vtNote').textContent;
+    $('#vtResult').hidden = true;
+    $('#vtCut').click();
+    for (let n = 0; n < 100 && $('#vtResult').hidden; n += 1) await pause(50);
+    return { noSound, label, note, snapOff: $('#vtSnap').disabled, announce: $('#vtAnnounce').textContent.split(' ').slice(0, 2).join(' ') };
+  });
+  assert.deepEqual(turkishSoundOnly, {
+    noSound: true,
+    label: 'Yalnızca ses (M4A, WebM)',
+    note: 'Yalnızca ses korunuyor, bu yüzden bölüm seçtiğiniz yerde ya da saniyenin birkaç yüzde biri önce başlar.',
+    snapOff: true,
+    announce: 'Kesim hazır.'
+  });
   // Video Inspector's sections, made at run time, on its Turkish page: Turkish labels, numbers and dates.
   await page.navigate('/tr/tools/video-inspector.html');
   await wait(300);

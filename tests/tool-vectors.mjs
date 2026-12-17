@@ -48,6 +48,11 @@ qrCode.addData('https://example.com/from-the-camera');
 qrCode.make();
 const QR_MODULES = Array.from({ length: qrCode.getModuleCount() }, (_, row) => Array.from({ length: qrCode.getModuleCount() }, (_, col) => qrCode.isDark(row, col) ? 1 : 0));
 
+// Small videos made with ffmpeg (tests/fixtures/video/make.sh) and what ffprobe
+// reads from them: every packet's time, keyframe flag and hash, and the
+// decoder configuration ffmpeg writes when it copies each track into an MP4.
+const VIDEO_EXPECTED = readFileSync(new URL('./fixtures/video/expected.json', import.meta.url), 'utf8');
+
 const failures = [];
 // A 64×48 JPEG with EXIF (camera, exposure, GPS, orientation 6) and a comment, made with Pillow.
 const JPEG = '/9j/4AAQSkZJRgABAQAAAQABAAD/4QG0RXhpZgAATU0AKgAAAAgACAEPAAIAAAAGAAAAbgEQAAIAAAAHAAAAdAESAAMAAAABAAYAAAExAAIAAAANAAAAfAE7AAIAAAAFAAAAioKYAAIAAAAHAAAAkIdpAAQAAAABAAAAmIglAAQAAAABAAABJgAAAABDYW5vbgBFT1MgUjYAAFRvb2xraXQgdGVzdAAAQXk/ZQAAPyAyMDI2AAAAB4KaAAUAAAABAAAA8oKdAAUAAAABAAAA+ognAAMAAAABAZAAAJADAAIAAAAUAAABApIJAAMAAAABAAEAAJIKAAUAAAABAAABFqQ0AAIAAAAIAAABHgAAAAAAAAABAAAA+gAAAA4AAAAFMjAyNjoxMToxNCAxMDoyMDozMAAAAAAyAAAAAVJGIDUwbW0AAAYAAQACAAAAAk4AAAAAAgAFAAAAAwAAAXQAAwACAAAAAkUAAAAABAAFAAAAAwAAAYwABQABAAAAAQAAAAAABgAFAAAAAQAAAaQAAAAAAAAAJgAAAAEAAAAZAAAAAQAAAmkAAAAyAAAAGwAAAAEAAAAIAAAAAQAAAB4AAAABAAAAeAAAAAH//gAHaGVsbG//2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAwAEADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDOooor5s+4CiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9k=';
@@ -1871,6 +1876,151 @@ await withFirefox(async (page) => {
       ['a sound recording on the page', soundPage, [true, 'Opus', 'sound.m4a']],
       ['a VP8 recording on the page', refusedPage, [true, 'The picture of this video is VP8, which an MP4 file cannot hold. Keep it as it is, or re-encode it with a video editor.']],
       ['not a video', junkPage, [true, 'This file is not an MP4, MOV, WebM or Matroska video.']]];`);
+
+  // Video to MP4 and the Video Trimmer on files ffmpeg made, read back with a
+  // small MP4 reader of the test's own: every sample must be the source's
+  // packet, byte for byte, with its keyframe flag and its time.
+  await check('video-to-mp4', `
+    const V = window.ToolkitVideoFile;
+    const EXPECTED = ${VIDEO_EXPECTED};
+    const view = (bytes) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const fourcc = (bytes, at) => String.fromCharCode(bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]);
+    const boxes = (bytes, start, end) => {
+      const out = [];
+      for (let at = start; at + 8 <= end;) {
+        let size = view(bytes).getUint32(at); let head = 8;
+        if (size === 1) { size = Number(view(bytes).getBigUint64(at + 8)); head = 16; } else if (size === 0) size = end - at;
+        out.push({ kind: fourcc(bytes, at + 4), body: at + head, end: at + size });
+        at += size;
+      }
+      return out;
+    };
+    const child = (bytes, box, kind) => boxes(bytes, box.body, box.end).find((item) => item.kind === kind);
+    const hash = async (bytes) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].slice(0, 8).map((byte) => byte.toString(16).padStart(2, '0')).join('');
+    // The part of a configuration box that says how to decode: for esds the
+    // object type and the decoder-specific info, since its bit rates vary.
+    const configHash = async (kind, bytes) => {
+      if (kind !== 'esds') return hash(bytes);
+      const tags = {};
+      for (let at = 4; at < bytes.length;) {
+        const tag = bytes[at++]; let size = 0;
+        for (let n = 0; n < 4; n += 1) { const byte = bytes[at++]; size = (size << 7) | (byte & 0x7f); if (!(byte & 0x80)) break; }
+        tags[tag] = bytes.subarray(at, at + size);
+        at = tag === 3 ? at + 3 : tag === 4 ? at + 13 : at + size;
+      }
+      return hash(new Uint8Array([tags[4][0], ...(tags[5] || [])]));
+    };
+    async function readMp4(bytes) {
+      const d = view(bytes);
+      const version = (box) => bytes[box.body];
+      const top = boxes(bytes, 0, bytes.length);
+      const moov = top.find((box) => box.kind === 'moov');
+      const mvhd = child(bytes, moov, 'mvhd');
+      const movieScale = d.getUint32(mvhd.body + (version(mvhd) === 1 ? 20 : 12));
+      const tracks = [];
+      for (const trak of boxes(bytes, moov.body, moov.end).filter((box) => box.kind === 'trak')) {
+        const mdia = child(bytes, trak, 'mdia'); const mdhd = child(bytes, mdia, 'mdhd');
+        const scale = d.getUint32(mdhd.body + (version(mdhd) === 1 ? 20 : 12));
+        const handler = fourcc(bytes, child(bytes, mdia, 'hdlr').body + 8);
+        const stbl = child(bytes, child(bytes, mdia, 'minf'), 'stbl');
+        const get = (kind) => child(bytes, stbl, kind);
+        const table = (box, width, read) => Array.from({ length: d.getUint32(box.body + 4) }, (_, i) => read(box.body + 8 + i * width));
+        const entryAt = get('stsd').body + 8;
+        const entry = fourcc(bytes, entryAt + 4);
+        // Sound entries of version 1 and 2 (QuickTime) are longer.
+        const entryBoxes = boxes(bytes, entryAt + 8 + (handler === 'vide' ? 78 : ({ 1: 44, 2: 64 }[d.getUint16(entryAt + 16)] || 28)), entryAt + d.getUint32(entryAt));
+        const config = entryBoxes.find((box) => ['avcC', 'hvcC', 'av1C', 'vpcC', 'esds', 'dOps'].includes(box.kind));
+        const dts = []; let clock = 0;
+        for (const [count, delta] of table(get('stts'), 8, (at) => [d.getUint32(at), d.getUint32(at + 4)])) for (let n = 0; n < count; n += 1) { dts.push(clock); clock += delta; }
+        const offsetsInTime = [];
+        const ctts = get('ctts');
+        if (ctts) for (const [count, offset] of table(ctts, 8, (at) => [d.getUint32(at), version(ctts) === 1 ? d.getInt32(at + 4) : d.getUint32(at + 4)])) for (let n = 0; n < count; n += 1) offsetsInTime.push(offset);
+        const stss = get('stss');
+        const sync = stss ? new Set(table(stss, 4, (at) => d.getUint32(at) - 1)) : null;
+        const stsz = get('stsz'); const sameSize = d.getUint32(stsz.body + 4); const count = d.getUint32(stsz.body + 8);
+        const sizes = Array.from({ length: count }, (_, i) => sameSize || d.getUint32(stsz.body + 12 + i * 4));
+        const co64 = get('co64');
+        const chunks = co64 ? table(co64, 8, (at) => Number(d.getBigUint64(at))) : table(get('stco'), 4, (at) => d.getUint32(at));
+        const runs = table(get('stsc'), 12, (at) => [d.getUint32(at), d.getUint32(at + 4)]);
+        const where = [];
+        chunks.forEach((chunk, index) => {
+          const perChunk = runs.filter(([first]) => first - 1 <= index).pop()[1];
+          for (let n = 0, at = chunk; n < perChunk && where.length < count; n += 1) { where.push(at); at += sizes[where.length - 1]; }
+        });
+        // The edit list: empty edits delay the track, then it starts at a media time.
+        let delay = 0; let start = 0; let shownFor = null;
+        const edts = child(bytes, trak, 'edts');
+        if (edts) {
+          const elst = child(bytes, edts, 'elst'); const wide = version(elst) === 1;
+          for (const [length, media] of table(elst, wide ? 20 : 12, (at) => wide ? [Number(d.getBigUint64(at)), Number(d.getBigInt64(at + 8))] : [d.getUint32(at), d.getInt32(at + 4)])) {
+            if (media === -1) delay += length / movieScale; else { start = media; shownFor = Math.round((length / movieScale) * 1e6); break; }
+          }
+        }
+        const samples = [];
+        for (let i = 0; i < count; i += 1) samples.push([Math.round(((dts[i] + (offsetsInTime[i] || 0) - start) / scale + delay) * 1e6), !sync || sync.has(i) ? 1 : 0, await hash(bytes.subarray(where[i], where[i] + sizes[i]))]);
+        tracks.push({ handler, entry: config ? [entry, config.kind, await configHash(config.kind, bytes.subarray(config.body, config.end))] : [entry, 'no configuration box among', entryBoxes.map((box) => box.kind).join(' ')], samples, shownFor });
+      }
+      return { order: top.map((box) => box.kind).filter((kind) => kind !== 'free'), tracks };
+    }
+    // Compares samples with the packets they should be: the same count, bytes
+    // and keyframes, and times within the tolerance (Matroska counts in ms).
+    const differences = (samples, packets, tolerance, shift = 0) => {
+      const found = [];
+      if (samples.length !== packets.length) found.push(samples.length + ' samples, not ' + packets.length);
+      samples.forEach((sample, i) => {
+        const packet = packets[i]; if (!packet) return;
+        if (sample[2] !== packet[2]) found.push('sample ' + i + ' has other bytes');
+        if (sample[1] !== packet[1]) found.push('sample ' + i + (sample[1] ? ' is' : ' is not') + ' a keyframe');
+        if (Math.abs(sample[0] - (packet[0] - shift)) > tolerance) found.push('sample ' + i + ' at ' + sample[0] + ' us, not ' + (packet[0] - shift));
+      });
+      return found.slice(0, 4);
+    };
+    const load = async (name) => new File([await (await fetch('/tests/fixtures/video/' + name)).arrayBuffer()], name);
+    const results = [];
+    for (const [name, tracks] of Object.entries(EXPECTED)) {
+      const made = await V.toMp4(await V.open(await load(name)));
+      const read = await readMp4(new Uint8Array(await made.blob.arrayBuffer()));
+      const tolerance = /[.](mkv|webm)$/.test(name) ? 1000 : 1;
+      /* The fragmented file has no edit list, so ffprobe shows its first
+         frame at 0.2 s (after two B-frames) and stretches the first sound
+         packet to meet it. The MP4 shows that frame at 0 and moves the sound
+         by as much, so they stay in step. */
+      const shift = name === 'fragmented.mp4' ? 200000 : 0;
+      results.push([name + ': plain MP4, index first', [made.blob.type, read.order, made.leftOut], ['video/mp4', ['ftyp', 'moov', 'mdat'], []]]);
+      results.push([name + ': tracks as ffmpeg writes them', read.tracks.map((track) => [track.handler, ...track.entry]), tracks.map((track) => [track.kind === 'video' ? 'vide' : 'soun', ...track.entry])]);
+      results.push([name + ': every frame and sound packet', read.tracks.map((track, i) => differences(track.samples, tracks[i].packets, tolerance, shift)), tracks.map(() => [])]);
+    }
+    // A MOV with PCM sound: the picture alone, the sound named. ProRes: refused.
+    const pcm = await V.toMp4(await V.open(await load('pcm-sound.mov')));
+    const pcmRead = await readMp4(new Uint8Array(await pcm.blob.arrayBuffer()));
+    results.push(['PCM sound left out', [pcm.leftOut, pcmRead.tracks.map((track) => track.handler + ' ' + track.entry[0] + ' ' + track.samples.length)], [['PCM'], ['vide avc1 5']]]);
+    let prores;
+    try { await V.toMp4(await V.open(await load('prores.mov'))); prores = 'converted'; } catch (error) { prores = [error instanceof V.VideoFileError, error.message, error.values]; }
+    results.push(['ProRes refused', prores, [true, 'The picture of this video is {{codec}}, which an MP4 file cannot hold. Keep it as it is, or re-encode it with a video editor.', { codec: 'Apple ProRes 422 Proxy' }]]);
+    /* The Video Trimmer on the MOV: from 0.55 s to 1.2 s starts on the
+       keyframe at 0.5 s, so the part holds that frame and the ones after,
+       and the sound from one frame before it. The frame shown at 1.3 s is
+       kept too, as the B-frames at 1.1 and 1.2 s need it, and the edit list
+       stops showing at 1.2 s. Sound alone starts at 0.55 s exactly, through
+       the edit list. Each sample must be the source's, shown at its source
+       time less the start. */
+    const mov = EXPECTED['h264-aac.mov'];
+    const runOf = (samples, packets, shift) => {
+      const first = packets.findIndex((packet) => packet[2] === samples[0][2]);
+      return [first, differences(samples, packets.slice(first, first + samples.length), 1, shift)];
+    };
+    const cut = await V.trim(await V.open(await load('h264-aac.mov')), 0.55, 1.2);
+    const cutRead = await readMp4(new Uint8Array(await cut.blob.arrayBuffer()));
+    const [video, sound] = cutRead.tracks;
+    results.push(['trimmed MOV: frames from the keyframe at 0.5 s', [runOf(video.samples, mov[0].packets, 500000), video.samples.length, video.shownFor], [[5, []], 8, 700000]]);
+    results.push(['trimmed MOV: sound from the frame before the part', [runOf(sound.samples, mov[1].packets, 500000)[1], sound.samples[0][0] < 0, sound.samples[1][0] <= 0], [[], true, true]]);
+    const soundCut = await V.trim(await V.open(await load('h264-aac.mov')), 0.55, 1.2, { soundOnly: true });
+    const soundRead = await readMp4(new Uint8Array(await soundCut.blob.arrayBuffer()));
+    const m4a = soundRead.tracks[0];
+    const firstAfter = m4a.samples.find((sample) => sample[0] >= 0);
+    results.push(['sound alone as M4A', [soundCut.blob.type, soundRead.order, soundRead.tracks.length, runOf(m4a.samples, mov[1].packets, 550000)[1]], ['audio/mp4', ['ftyp', 'moov', 'mdat'], 1, []]]);
+    results.push(['sound alone from 0.55 to 1.2 s', [firstAfter[0] < 23220, m4a.shownFor], [true, 650000]]);
+    return results;`);
 
   await check('image-redactor', `
     const R = window.ToolkitImageRedactor;
