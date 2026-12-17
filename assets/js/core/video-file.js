@@ -484,7 +484,7 @@
         const syncs = range(samples.sync);
         const stts = runsOf(durations);
         const parts = [
-          box('stsd', moov.slice(child(moov, track.stbl, 'stsd').start, child(moov, track.stbl, 'stsd').end)),
+          box('stsd', (movie.descriptions && movie.descriptions.get(track)) || moov.slice(child(moov, track.stbl, 'stsd').start, child(moov, track.stbl, 'stsd').end)),
           table('stts', 0, 8, stts.length, new Uint8Array(0), (view, at, index) => { view.setUint32(at, stts[index][0]); view.setUint32(at + 4, stts[index][1]); })
         ];
         if (ctos.some(Boolean)) {
@@ -997,6 +997,9 @@
 
   const SAMPLE_ENTRIES = { 'Opus': ['Opus', 'opus'], 'fLaC': ['FLAC', 'flac'], 'ac-3': ['AC-3 (Dolby Digital)', 'ac-3'], 'ec-3': ['E-AC-3 (Dolby Digital Plus)', 'ec-3'], 'alac': ['ALAC', 'alac'], '.mp3': ['MP3', 'mp3'], 'lpcm': ['PCM', 'lpcm'], 'sowt': ['PCM', 'sowt'], 'twos': ['PCM', 'twos'], 'apch': ['Apple ProRes 422 HQ', 'apch'], 'apcn': ['Apple ProRes 422', 'apcn'], 'apcs': ['Apple ProRes 422 LT', 'apcs'], 'apco': ['Apple ProRes 422 Proxy', 'apco'], 'ap4h': ['Apple ProRes 4444', 'ap4h'], 'mp4v': ['MPEG-4 Part 2', 'mp4v'], 'jpeg': ['Motion JPEG', 'jpeg'], 'vp08': ['VP8', 'vp08'] };
 
+  // Where the boxes of a sound entry start: QuickTime sound descriptions of version 1 and 2 are longer.
+  const soundBoxesFrom = (bytes, entry) => ({ 1: 44, 2: 64 }[u16(bytes, entry.start + 8)] || 28);
+
   // A sample entry's codec: from its configuration box when it has one, else its four letters.
   function entryCodec(bytes, entry, childrenFrom) {
     const inside = boxes(bytes, childrenFrom, entry.end);
@@ -1093,7 +1096,7 @@
     }
     // Sound: QuickTime sound descriptions of version 1 and 2 are longer.
     const version = u16(moov, entry.start + 8);
-    const childrenFrom = entry.start + (version === 1 ? 44 : version === 2 ? 64 : 28);
+    const childrenFrom = entry.start + soundBoxesFrom(moov, entry);
     const channels = version === 2 ? u32(moov, entry.start + 40) : u16(moov, entry.start + 16);
     let sampleRate = version === 2 ? new DataView(moov.buffer, moov.byteOffset + entry.start + 32, 8).getFloat64(0) : u32(moov, entry.start + 24) / 65536;
     if (!sampleRate) sampleRate = track.timescale;
@@ -1370,6 +1373,32 @@
     return be16(((text.charCodeAt(0) - 0x60) << 10) | ((text.charCodeAt(1) - 0x60) << 5) | (text.charCodeAt(2) - 0x60));
   }
 
+  // Whether an HEVC frame carries a VPS, SPS or PPS of its own (NAL types 32 to 34).
+  function hevcParameterSetsIn(frame, hvcc) {
+    const length = hvcc.length > 21 ? (hvcc[21] & 3) + 1 : 4;
+    for (let at = 0; at + length < frame.length;) {
+      let size = 0;
+      for (let n = 0; n < length; n += 1) size = size * 256 + frame[at + n];
+      const type = (frame[at + length] >> 1) & 0x3f;
+      if (type >= 32 && type <= 34) return true;
+      at += length + size;
+    }
+    return false;
+  }
+
+  // An hvcC whose VPS, SPS and PPS arrays are marked complete, as an hvc1 entry requires (ffmpeg does the same).
+  function hevcComplete(hvcc) {
+    const copy = hvcc.slice();
+    for (let at = 23, array = 0; array < (copy[22] || 0) && at + 3 <= copy.length; array += 1) {
+      const type = copy[at] & 0x3f;
+      if (type >= 32 && type <= 34) copy[at] |= 0x80;
+      const count = (copy[at + 1] << 8) | copy[at + 2];
+      at += 3;
+      for (let n = 0; n < count && at + 2 <= copy.length; n += 1) at += 2 + ((copy[at] << 8) | copy[at + 1]);
+    }
+    return copy;
+  }
+
   const VIDEO_INTO_MP4 = { 'V_MPEG4/ISO/AVC': 'avc1', 'V_MPEGH/ISO/HEVC': 'hvc1', V_AV1: 'av01', V_VP9: 'vp09' };
 
   /* Plans each track of a WebM or Matroska file as an MP4 track: its
@@ -1422,8 +1451,15 @@
         const displayWidth = field(0x54b0, inside) ? uint(bytes, field(0x54b0, inside)) : width;
         const displayHeight = field(0x54ba, inside) ? uint(bytes, field(0x54ba, inside)) : height;
         let config;
+        let entryKind = kind;
         if (kind === 'avc1') config = box('avcC', avc);
-        else if (kind === 'hvc1') config = box('hvcC', codecPrivate);
+        else if (kind === 'hvc1') {
+          // hvc1 promises every parameter set in the hvcC, which players such as Safari need; frames that repeat them make it hev1.
+          const key = own.find((block) => block.key) || own[0];
+          const inBand = hevcParameterSetsIn(await read(movie.file, key.timeAt + 3, key.dataEnd), codecPrivate);
+          entryKind = inBand ? 'hev1' : 'hvc1';
+          config = box('hvcC', inBand ? codecPrivate : hevcComplete(codecPrivate));
+        }
         else if (kind === 'av01') config = box('av1C', codecPrivate);
         else {
           const key = own.find((block) => block.key) || own[0];
@@ -1432,7 +1468,7 @@
           const level = (VP9_LEVELS.find(([, rate, size]) => width * height <= size && width * height * fps <= rate) || [62])[0];
           config = fullBox('vpcC', 1, 0, Uint8Array.of(header.profile, level, (header.depth << 4) | (header.chroma << 1) | header.range, 2, 2, 2, 0, 0));
         }
-        const sampleEntry = box(kind, new Uint8Array(6), be16(1), new Uint8Array(16), be16(width), be16(height), be32(0x480000), be32(0x480000), be32(0), be16(1), new Uint8Array(32), be16(0x18), be16(0xffff), config);
+        const sampleEntry = box(entryKind, new Uint8Array(6), be16(1), new Uint8Array(16), be16(width), be16(height), be32(0x480000), be32(0x480000), be32(0), be16(1), new Uint8Array(32), be16(0x18), be16(0xffff), config);
         plans.push({ handler: 'vide', codec: codecName, entry: sampleEntry, timescale: Math.round(1e9 / movie.scale), blocks: own, width: displayWidth, height: displayHeight, language, annexB });
         continue;
       }
@@ -1682,16 +1718,68 @@
     return pack([ftyp, moovBytes, mdatHeader, ...ranges.map((range) => (Array.isArray(range) ? file.slice(range[0], range[1]) : range))], soundOnly ? 'audio/mp4' : 'video/mp4');
   }
 
+  // Sample entries an MP4 file holds and players read in one.
+  const MP4_PICTURES = new Set(['avc1', 'avc3', 'hvc1', 'hev1', 'av01', 'vp09', 'mp4v', 'dvh1', 'dvhe', 'dva1', 'dvav']);
+  const MP4_SOUNDS = new Set(['mp4a', 'Opus', 'fLaC', 'ac-3', 'ec-3', 'alac']);
+
+  /* A sound entry as an MP4 writes it. A MOV's QuickTime sound description
+     of version 1 or 2, with its configuration in a 'wave' box, becomes a
+     version 0 entry with the configuration inside, as ffmpeg writes it;
+     null for a codec an MP4 cannot hold. */
+  function isoSoundEntry(bytes, entry) {
+    if (!MP4_SOUNDS.has(entry.kind)) return null;
+    const version = u16(bytes, entry.start + 8);
+    const inside = boxes(bytes, entry.start + soundBoxesFrom(bytes, entry), entry.end);
+    const wave = inside.find((item) => item.kind === 'wave');
+    // In a 'wave': frma, an empty box named after the codec, the configuration and a terminator of zeros.
+    const fromWave = wave ? boxes(bytes, wave.start, wave.end).filter((item) => item.kind !== 'frma' && item.kind !== entry.kind && item.kind !== '\0\0\0\0') : [];
+    const config = [...inside.filter((item) => item.kind !== 'wave' && item.kind !== 'chan'), ...fromWave];
+    if (entry.kind === 'mp4a' && !config.some((item) => item.kind === 'esds')) return null;
+    if (version === 0 && !wave) return bytes.slice(entry.at, entry.end);
+    const channels = version === 2 ? u32(bytes, entry.start + 40) : u16(bytes, entry.start + 16);
+    const rate = version === 2 ? new DataView(bytes.buffer, bytes.byteOffset + entry.start + 32, 8).getFloat64(0) : u32(bytes, entry.start + 24) / 65536;
+    return box(entry.kind, new Uint8Array(6), bytes.slice(entry.start + 6, entry.start + 8), new Uint8Array(8), be16(channels), be16(16), be32(0), be32((Math.round(Math.min(rate, 65535) * 65536)) >>> 0), ...config.map((item) => bytes.slice(item.at, item.end)));
+  }
+
+  /* The tracks of an MP4 or MOV that go into an MP4, each with the sample
+     descriptions (stsd body) to write. A picture an MP4 cannot hold (ProRes,
+     Motion JPEG...) is refused; such sound (PCM...) is left out and named. */
+  function isoTracks(movie) {
+    const { moov } = movie;
+    const tracks = [];
+    const descriptions = new Map();
+    const leftOut = [];
+    for (const track of movie.tracks) {
+      const stsd = child(moov, track.stbl, 'stsd');
+      const entries = stsd ? boxes(moov, stsd.start + 8, stsd.end) : [];
+      const sound = track.handler === 'soun';
+      const written = entries.map((entry) => (sound ? isoSoundEntry(moov, entry) : MP4_PICTURES.has(entry.kind) ? moov.slice(entry.at, entry.end) : null));
+      if (entries.length && written.every(Boolean)) {
+        tracks.push(track);
+        descriptions.set(track, concat([moov.slice(stsd.start, stsd.start + 8), ...written]));
+        continue;
+      }
+      const entry = entries[written.indexOf(null)];
+      const codec = entry ? entryCodec(moov, entry, entry.start + (sound ? soundBoxesFrom(moov, entry) : 78)).codec : '?';
+      if (!sound) throw new VideoFileError('The picture of this video is {{codec}}, which an MP4 file cannot hold. Keep it as it is, or re-encode it with a video editor.', { codec });
+      leftOut.push(codec);
+    }
+    return { tracks, descriptions, leftOut };
+  }
+
   /* Turns an opened file into a plain MP4 with the index first, copying
      the frames and the sound as they are. Resolves to { blob, leftOut }:
      the codecs of sound tracks an MP4 cannot hold, left out. */
   async function toMp4(opened) {
     const { movie } = opened;
     if (movie.kind !== 'webm') {
-      const choice = chooseMp4(movie, 0, Infinity);
+      const { tracks, descriptions, leftOut } = isoTracks(movie);
+      if (!tracks.length) throw new VideoFileError('This file has no picture or sound that an MP4 file can hold ({{codecs}}).', { codecs: leftOut.join(', ') });
+      const kept = { ...movie, tracks, descriptions };
+      const choice = chooseMp4(kept, 0, Infinity);
       // Without the source's ftyp the new file gets an isom one: a MOV or a fragmented MP4 becomes a plain MP4.
-      const soundOnly = !movie.tracks.some((track) => track.handler === 'vide');
-      return { blob: await writeMp4({ ...movie, ftyp: null, soundOnly, file: movie.file.slice(0, movie.file.size, 'video/mp4') }, choice), leftOut: [] };
+      const soundOnly = !tracks.some((track) => track.handler === 'vide');
+      return { blob: await writeMp4({ ...kept, ftyp: null, soundOnly, file: movie.file.slice(0, movie.file.size, 'video/mp4') }, choice), leftOut };
     }
     const { plans, leftOut } = await planWebm(movie);
     if (!plans.length) throw new VideoFileError('This file has no picture or sound that an MP4 file can hold ({{codecs}}).', { codecs: leftOut.join(', ') });

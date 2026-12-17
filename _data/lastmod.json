@@ -612,8 +612,8 @@
     "sha256": "c8ca5ec0e8caf02d4aed40a6ae9f0884dfe59070646d3a1ba7fadfefe63357c4"
   },
   "tools/video-to-mp4.html": {
-    "date": "2026-12-12",
-    "sha256": "abb0f6bca269cb9253b5be09c3796ec947007e39969a8ce619d5c8814e79cec1"
+    "date": "2026-12-17",
+    "sha256": "50d48efd1a23b98a294c1a9573ade475065a1a9aa3e6ada2b33b3eedd274b309"
   },
   "tools/video-trimmer.html": {
     "date": "2026-12-12",
@@ -1248,8 +1248,8 @@
     "sha256": "050e499feae610b86ee10ecc63e40ce79db8d460b68b460088876ee008292260"
   },
   "tr/tools/video-to-mp4.html": {
-    "date": "2026-12-12",
-    "sha256": "495aa2765f3e9f9f850a862907bd6fe78bc15e1f0b76342f79d126cafa0ca210"
+    "date": "2026-12-17",
+    "sha256": "34994d0e12c938d53671e534a6d2fa0a4ca9ba33d5601b01bbd808bc6a50a5f2"
   },
   "tr/tools/video-trimmer.html": {
     "date": "2026-12-12",
