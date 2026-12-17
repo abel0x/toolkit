@@ -2,6 +2,35 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.24.0] - 2026-12-17
+
+Two new Media tools, Video Inspector and Video to MP4, and the Video Trimmer can keep the sound alone.
+
+### Added
+
+- **Video Inspector** (tool 155) shows what is inside an MP4, MOV, M4A, WebM or Matroska (MKV) file, reading only its headers and frame index, so even a large file opens at once.
+  - The file: container, size, length, overall bit rate, whether its index comes first (fast start), the creation date and the application that wrote it.
+  - Each track: the codec with its profile and level, the codec string browsers use (such as `avc1.640028`, `hvc1`, `av01`, `vp09`, `mp4a.40.2` or `opus`), picture size, rotation, frame rate, keyframe count and the gaps between keyframes, B-frames, sample rate, channels, bit depth, bit rate and language.
+  - It asks this browser whether it can play that exact type and codec string, and the whole report can be copied or downloaded as JSON.
+- **Video to MP4** (tool 156) turns a WebM or Matroska video, a Screen Recorder recording, a MOV file or a fragmented MP4 into a plain MP4 with its index first, copying the frames and the sound as they are, so nothing loses quality and the conversion takes moments.
+  - From WebM and Matroska it copies H.264, HEVC, AV1 and VP9 pictures and AAC, Opus and MP3 sound. Frame times are rebuilt so B-frames stay in order, and the sound starts and ends on the same sample as in the source.
+  - Chrome's H.264 recordings, which carry no decoder settings, are given them, so the MP4 plays everywhere.
+  - From MOV and fragmented MP4 files it writes the sound entries an MP4 expects (a MOV's QuickTime sound description becomes the standard one) and HEVC as `hvc1`, the entry Safari needs, with its parameter sets marked complete (`hev1` when the frames repeat them).
+  - VP8, Theora, ProRes and Motion JPEG pictures cannot go into an MP4 and are refused; sound an MP4 cannot hold (Vorbis, FLAC from a WebM, PCM and others) is left out and named. A file of sound alone becomes an M4A.
+- **Video Trimmer** can keep only the sound of a part ("What to keep: Sound only"): an MP4 or MOV gives an M4A file, a WebM a WebM of sound and an MKV an MKA file, copied as they are. Without pictures the part starts where you choose (an MP4 exactly; a WebM on the sound block that holds the start), so the keyframe choice is turned off. The option is turned off for files without sound.
+
+### Changed
+
+- **Video Trimmer** keeps one sound frame before a part that starts inside it and skips it through the edit list, so the first AAC frame sounds the same as in the source, and it honours the end of a source's edit list.
+- The video reader and writer the trimmer used is now shared by the three video tools, and is cached for offline use with the rest of the site.
+
+### Tests
+
+- `tests/tool-vectors.mjs` builds MP4 files with the HEVC, AV1, VP9, HE-AAC, MP3 and Opus settings ffmpeg writes (with rotation, languages and a creation date) and checks the Video Inspector's report, its copy and download and a file that is not a video; it converts browser recordings (VP9 WebM, H.264 Matroska written by Chrome, fragmented MP4, Opus sound) to MP4, then plays and seeks in each, checks that VP8 is refused, and cuts the sound of recordings that now carry a tone. It passes in Firefox and Chromium.
+- `tests/audit-regressions.mjs` checks both new tools and the trimmer's sound only option on their Turkish pages (labels, numbers, dates, the result and a refusal), and the axe audit checks each with a file open.
+- `tests/fixtures/video/` holds nine small videos made with ffmpeg (H.264 with B-frames, HEVC, AV1 and 10-bit VP9; AAC, Opus and MP3; Matroska, WebM, MOV, fragmented MP4, laced Opus, PCM sound and ProRes) and what ffprobe reads from them. `tests/tool-vectors.mjs` converts them and reads the MP4s back with a reader of its own: every frame and sound packet must be the source's, byte for byte, with its keyframe flag and its time, and each decoder configuration must match the one ffmpeg writes. It also cuts the MOV with the trimmer, picture and sound and sound alone, and checks that PCM is left out and ProRes refused. It runs in Firefox, so CI checks it too, and in Chromium. Three deliberate bugs (an hvcC not marked complete, Opus sound starting 1 ms late, a MOV's AAC settings dropped) each made it fail.
+- Outside the suites, 27 files were converted and checked against ffmpeg: every frame, frame time and decoded sound sample equal to the source's.
+
 ## [1.23.0] - 2026-12-12
 
 A new Media tool, Video Trimmer, cuts a part out of a video without re-encoding it.
@@ -1391,6 +1420,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.24.0]: https://github.com/abel0x/toolkit/compare/v1.23.0...v1.24.0
 [1.23.0]: https://github.com/abel0x/toolkit/compare/v1.22.15...v1.23.0
 [1.22.15]: https://github.com/abel0x/toolkit/compare/v1.22.14...v1.22.15
 [1.22.14]: https://github.com/abel0x/toolkit/compare/v1.22.13...v1.22.14

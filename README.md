@@ -4,10 +4,10 @@
 
 # Toolkit
 
-### 154 developer utilities that run entirely in your browser.
+### 156 developer utilities that run entirely in your browser.
 
 [![Live site](https://img.shields.io/badge/Live%20site-abel0x.github.io%2Ftoolkit-262626?style=flat-square&logo=github)](https://abel0x.github.io/toolkit/)
-[![Tools](https://img.shields.io/badge/Tools-154-262626?style=flat-square)](https://abel0x.github.io/toolkit/#tools-hub)
+[![Tools](https://img.shields.io/badge/Tools-156-262626?style=flat-square)](https://abel0x.github.io/toolkit/#tools-hub)
 [![License](https://img.shields.io/badge/License-Apache--2.0-262626?style=flat-square)](LICENSE)
 [![Runtime](https://img.shields.io/badge/Runtime-Static%20%2B%20offline-262626?style=flat-square)](#privacy-and-offline)
 
@@ -34,7 +34,7 @@ Toolkit is a static collection of developer utilities for the everyday work that
 
 ## Tool catalogue
 
-The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable catalogue of all 154 tools. The current distribution is:
+The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable catalogue of all 156 tools. The current distribution is:
 
 | Area | Tools | Examples |
 | --- | ---: | --- |
@@ -47,19 +47,19 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Generators | 8 | UUID, QR, barcodes, lorem ipsum, random numbers, names and colours, fake data |
 | Converters | 9 | Timestamp, time zones by country, date duration, bytes, number bases |
 | Web Utilities | 13 | Browser and device info, URL, meta tags, CSP, cURL builder and converter, HTTP headers, sitemap |
-| Media | 26 | Image conversion, redaction, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, screen recording, audio trimming, lossless video trimming, video to GIF, video frames, webcam, microphone, screen, touch screen and speaker tests |
+| Media | 28 | Image conversion, redaction, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, screen recording, audio trimming, lossless video trimming, video inspection, video to MP4 without re-encoding, video to GIF, video frames, webcam, microphone, screen, touch screen and speaker tests |
 
-### Latest release: 1.23.0
+### Latest release: 1.24.0
+
+New: **Video Inspector**, which shows the codecs, codec strings, frame rate, keyframes, rotation and languages inside a video, and **Video to MP4**, which turns WebM, MKV, MOV and screen recordings into a plain MP4 without re-encoding. The Video Trimmer can now keep the sound alone (156 tools).
+
+### 1.23.0
 
 New: **Video Trimmer**, which cuts a part out of an MP4, MOV, WebM or MKV video without re-encoding it, starting on a keyframe, so the cut keeps the full quality and takes moments (154 tools).
 
 ### 1.22.15
 
 YAML to JSON reads keys with anchors, tags and aliases and explicit `? key` entries (300 of 352 yaml-test-suite cases pass), and the JWT Decoder and Timestamp Converter write dates in the page's language.
-
-### 1.22.14
-
-Turkish pages translate the browser's JSON errors ("Geçersiz JSON, satır X, sütun Y"), "Result copied!", Base64 errors and the Unicode Inspector, TOTP, Cron Assistant and Certificate Inspector texts that were still English.
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 
@@ -197,7 +197,7 @@ CHROMIUM_BINARY=/absolute/path/to/chrome node tests/typing-regressions.mjs
 # Guard audit fixes: Turkish İ search and folding, palette copy, Markdown parsing, Base64 image, checksum ordering, blob cleanup, CSP-safe copy buttons, and keyboard access to the QR Reader drop zone.
 node tests/audit-regressions.mjs
 
-# Check the output of 106 tools against independently computed known answers (hashes and MD5, bcrypt under every prefix, JWT signatures Node signed with HS/RS/PS/ES/EdDSA keys, UUID v7, OKLCH, passphrases, a QR code shown to the camera, text diffs, JSON trees, regex replacement, Markdown as HTML, encodings, conversions, XML, SQL …).
+# Check the output of 111 tools against independently computed known answers (hashes and MD5, bcrypt under every prefix, JWT signatures Node signed with HS/RS/PS/ES/EdDSA keys, UUID v7, OKLCH, passphrases, a QR code shown to the camera, text diffs, JSON trees, regex replacement, Markdown as HTML, encodings, conversions, XML, SQL, videos converted and cut, compared packet by packet with ffprobe …).
 node tests/tool-vectors.mjs
 
 # Optional: smoke-test every page in WebKit (Safari's engine). Needs Playwright, which is test-only and never a site dependency; CI runs it in .github/workflows/webkit.yml.
@@ -220,7 +220,7 @@ node tests/accessibility-audit.mjs
 npm install --no-save --no-package-lock axe-core@4.14.0
 node tests/axe-audit.mjs
 
-# Smoke-test all 154 tool pages and the licence and privacy pages in Firefox across desktop and mobile layouts, in English and Turkish, including aligned headers, breadcrumbs and related-tools rows, file and copy buttons that stay out of side-by-side layouts, the language menu, English pages free of Turkish dictionaries, accessible control names, example starters that each produce a result, and the Ctrl+Enter run shortcut.
+# Smoke-test all 156 tool pages and the licence and privacy pages in Firefox across desktop and mobile layouts, in English and Turkish, including aligned headers, breadcrumbs and related-tools rows, file and copy buttons that stay out of side-by-side layouts, the language menu, English pages free of Turkish dictionaries, accessible control names, example starters that each produce a result, and the Ctrl+Enter run shortcut.
 node tests/tool-pages-e2e.mjs
 
 # Check that every page applies the stored theme before it paints, and that the header button switches, remembers and names it across reloads, tool, Turkish and 404 pages and other tabs.
@@ -250,7 +250,7 @@ The browser checks start and stop their own local server and require a current F
 toolkit/
   index.html                    # Hub, filters, and tool catalogue
   404.html                      # Page-not-found page (English and Turkish)
-  tools/                        # 154 individual static tool pages
+  tools/                        # 156 individual static tool pages
   license/ · privacy/           # Licence and privacy pages
   tr/                           # Turkish copies of every page (generated)
   words/                        # Reusable bilingual word-list data
@@ -277,7 +277,7 @@ toolkit/
           features/             # Expansion tools and typing test styles
           tools/                # Rules for a single tool page
       js/
-          core/                 # Navigation, theme, i18n, finder, file I/O, share links, JSON and YAML engines
+          core/                 # Navigation, theme, i18n, finder, file I/O, share links, JSON and YAML engines, the video file reader and writer
           i18n/tr/              # Turkish string packs for tr/ (generated)
           pages/                # Page-specific controllers
           tools/                # Tool implementations
