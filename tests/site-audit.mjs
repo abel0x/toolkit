@@ -673,6 +673,22 @@ for (const file of pages) {
   assert(readFileSync(file, 'utf8').includes(`No data leaves your device. <a class="footer-privacy" href="${prefix}privacy/index.html">Privacy</a></p>`),
     `${relative}: footer does not link the privacy page.`);
 }
+
+// _scripts/copyright_year.py moves the last copyright year in January; every
+// notice must name the same one, on the English and the Turkish pages.
+const lastYear = Number(readFileSync(join(root, 'LICENSE'), 'utf8').match(/^ +Copyright 2024-(\d{4}) abel0x$/m)?.[1]);
+assert(lastYear >= 2026, 'LICENSE has no "Copyright 2024-YYYY abel0x" line.');
+for (const file of ['README.md', 'license/index.html', 'tr/license/index.html', 'assets/js/core/i18n-tr.js']) {
+  const years = [...readFileSync(join(root, file), 'utf8').matchAll(/2024-(\d{4}) abel0x/g)].map((match) => Number(match[1]));
+  assert(years.length > 0 && years.every((year) => year === lastYear), `${file}: the copyright notice must end in ${lastYear}, as LICENSE does.`);
+}
+const footerYears = lastYear > 2026 ? `2026-${lastYear}` : '2026';
+for (const relative of pages.map((file) => file.slice(root.length + 1))) {
+  for (const copy of [relative, `tr/${relative}`]) {
+    if (copy === 'tr/404.html') continue;
+    assert(readFileSync(join(root, copy), 'utf8').includes(`<p>© ${footerYears} Toolkit. `), `${copy}: the footer must read © ${footerYears}.`);
+  }
+}
 // Search Console verifies the URL-prefix property from this tag; removing it loses ownership.
 assert(readFileSync(join(root, 'index.html'), 'utf8')
   .includes('<meta name="google-site-verification" content="XacY5y52KIxRIvYicwvR-VJYq8Yw1od7nXy4N9m9evI" />'),

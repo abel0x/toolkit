@@ -3,6 +3,9 @@
 (function initExampleStarters() {
   'use strict';
 
+  // For the examples that speak of the current year.
+  const THIS_YEAR = new Date().getFullYear();
+
   const examples = Object.freeze({
     base64: [
       { name: 'Friendly hello', values: { '#b64Input': 'Hello, curious human!' }, action: '#b64EncodeBtn' },
@@ -292,7 +295,7 @@
       { name: 'Y2K38 edge', values: { '#tsUnixInput': '2147483647' }, action: ['#tsSecBtn', '#tsToDateBtn'] }
     ],
     'number-base': [
-      { name: 'This year', values: { '#numDec': '2026' } },
+      { name: 'This year', values: { '#numDec': String(THIS_YEAR) } },
       { name: 'Answer to everything', values: { '#numDec': '42' } }
     ],
     'case-converter': [
@@ -369,7 +372,7 @@
     ],
     'time-zone-converter': [
       { name: 'Team call', values: { '#zoneDate': '2026-12-01T16:00', '#zoneList': 'Europe/Istanbul\nEurope/London\nAmerica/New_York\nAsia/Tokyo' }, action: '#zoneRun' },
-      { name: 'New Year countdown', values: { '#zoneDate': '2026-12-31T23:59', '#zoneList': 'Pacific/Auckland\nEurope/Istanbul\nAmerica/Los_Angeles' }, action: '#zoneRun' }
+      { name: 'New Year countdown', values: { '#zoneDate': `${THIS_YEAR}-12-31T23:59`, '#zoneList': 'Pacific/Auckland\nEurope/Istanbul\nAmerica/Los_Angeles' }, action: '#zoneRun' }
     ],
     'aes-gcm': [
       { name: 'Secret recipe', values: { '#aesText': 'Grandma’s tea: two spoons, four minutes, one cinnamon stick.', '#aesPass': 'correct-kettle-violet-42' }, action: '#aesEncrypt' },

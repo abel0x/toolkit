@@ -1,0 +1,104 @@
+name: Update the copyright year
+
+# Every January the notices move on by themselves: © 2026 becomes © 2026-2027
+# in the footers, and 2024-2026 becomes 2024-2027 in the licence notices. The
+# runs on 2 and 3 January do nothing unless an earlier one failed.
+on:
+  schedule:
+    - cron: '17 0 1-3 1 *'
+  workflow_dispatch:
+    inputs:
+      rehearse_year:
+        description: 'Rehearse a year (such as 2027) without publishing; leave empty for a real run'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: copyright-year
+
+jobs:
+  update:
+    name: Update the notices
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Update the notices and the generated pages
+        id: update
+        env:
+          REHEARSE_YEAR: ${{ inputs.rehearse_year }}
+        run: |
+          python3 _scripts/copyright_year.py ${REHEARSE_YEAR:+"$REHEARSE_YEAR"}
+          if git diff --quiet; then
+            echo "Nothing to do."
+            exit 0
+          fi
+          python3 build.py --all
+          git diff --stat | tail -1
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # The deploy workflow runs every suite before it publishes; these quick
+      # ones keep a broken result from reaching main at all.
+      - name: Check the result
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          python3 build.py --check
+          node tests/site-audit.mjs
+          node tests/i18n-audit.mjs
+          node tests/turkish-seo-audit.mjs
+
+      # GitHub signs a commit the workflow token creates through the API, but
+      # not one made with git. So the files travel on a temporary branch, and
+      # the commit on main is created from their tree.
+      - name: Commit to main
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: copyright-year-${{ github.run_id }}
+          REHEARSE_YEAR: ${{ inputs.rehearse_year }}
+        run: |
+          parent=$(git rev-parse HEAD)
+          year=$(sed -nE 's/^ +Copyright [0-9]{4}-([0-9]{4}) abel0x$/\1/p' LICENSE)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qam "Temporary commit"
+          git push -q origin "HEAD:refs/heads/$BRANCH"
+          trap 'git push -q origin --delete "$BRANCH"' EXIT
+          commit=$(gh api "repos/$REPO/git/commits" -f message="chore: copyright year $year" \
+            -f tree="$(git rev-parse 'HEAD^{tree}')" -f "parents[]=$parent" --jq .sha)
+          verified=$(gh api "repos/$REPO/git/commits/$commit" --jq .verification.verified)
+          if [ "$verified" != true ]; then
+            echo "::error::GitHub did not sign $commit; main was left as it was."
+            exit 1
+          fi
+          if [ -n "$REHEARSE_YEAR" ]; then
+            echo "Rehearsal: $commit is signed and ready; main was left as it was."
+            exit 0
+          fi
+          # Refused when main has moved since the checkout; the next run retries.
+          gh api -X PATCH "repos/$REPO/git/refs/heads/main" -f sha="$commit" -F force=false --jq .object.sha
+
+      # A push made with the workflow token starts no workflows.
+      - name: Deploy the site
+        if: steps.update.outputs.changed == 'true' && inputs.rehearse_year == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh workflow run deploy-pages.yml --ref main
+          gh workflow run webkit.yml --ref main

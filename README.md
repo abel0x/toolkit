@@ -266,7 +266,7 @@ toolkit/
   _scripts/*.py, *.sh, *.mjs    # Maintainer helpers (new tool, translations, release)
   .github/social-preview.png    # Repository social preview (upload in Settings)
   .githooks/pre-commit          # Optional generated-file check
-  .github/workflows/            # Build, test and deploy; WebKit smoke test; vendor audit
+  .github/workflows/            # Build, test and deploy; WebKit smoke test; vendor audit; copyright year
   assets/
       css/
           core.css              # Tokens, reset, base rules

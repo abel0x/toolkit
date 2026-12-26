@@ -322,7 +322,7 @@ def _expansion_page(tool):
         </div>
       </div>
       <div class="footer-bottom">
-        <p>© 2026 Toolkit. No data leaves your device. <a class="footer-privacy" href="../privacy/index.html">Privacy</a></p>
+        <p>© {_footer_years()} Toolkit. No data leaves your device. <a class="footer-privacy" href="../privacy/index.html">Privacy</a></p>
         <p class="footer-tech">{tool_count} tools · HTML · CSS · Vanilla JS · Web Crypto API</p>
       </div>
     </div>
@@ -526,6 +526,9 @@ def _sitemap_pages():
         yield TR_PREFIX + location, TR_PREFIX + relative, alternates
 
 
+_FOOTER_LAST_YEAR = re.compile(r'(<p>© \d{4})-\d{4}(?= Toolkit\.)')
+
+
 def run_sitemap():
     """Generate sitemap.xml; a page's lastmod moves only when its bytes change.
 
@@ -546,8 +549,10 @@ def run_sitemap():
         except FileNotFoundError:
             raise SystemExit(f'{relative} is listed in _data/tools.json but does not exist; '
                              'create the page (expansion shells are created automatically).')
-        # Asset versions change on every release; only real content moves lastmod.
-        digest = hashlib.sha256(_without_asset_versions(page.decode('utf-8')).encode('utf-8')).hexdigest()
+        # Asset versions change on every release and the footer's last year every
+        # January; only real content moves lastmod.
+        content = _FOOTER_LAST_YEAR.sub(r'\1', _without_asset_versions(page.decode('utf-8')))
+        digest = hashlib.sha256(content.encode('utf-8')).hexdigest()
         record = ledger.get(relative)
         if not record or record['sha256'] != digest:
             record = {'date': today, 'sha256': digest}
@@ -615,12 +620,23 @@ def run_words_manifest():
 
 # Every page's footer links the privacy page right after "No data leaves
 # your device.", so the promise and its details sit side by side.
-_FOOTER_NOTE = re.compile(r'<p>© (\d{4}) Toolkit\. No data leaves your device\.(?: <a class="footer-privacy" href="[^"]*">Privacy</a>)?</p>')
+_FOOTER_FIRST_YEAR = 2026
+_FOOTER_NOTE = re.compile(r'<p>© \d{4}(?:-\d{4})? Toolkit\. No data leaves your device\.(?: <a class="footer-privacy" href="[^"]*">Privacy</a>)?</p>')
+
+
+def _footer_years():
+    """The footer's years: from its first year to the last one LICENSE names."""
+    match = re.search(r'^ +Copyright \d{4}-(\d{4}) abel0x$', _read(os.path.join(ROOT, 'LICENSE')), re.MULTILINE)
+    if not match:
+        raise SystemExit('LICENSE has no "Copyright YYYY-YYYY abel0x" line.')
+    last = int(match.group(1))
+    return f'{_FOOTER_FIRST_YEAR}-{last}' if last > _FOOTER_FIRST_YEAR else str(_FOOTER_FIRST_YEAR)
 
 
 def run_footer_links():
-    """Link the privacy page from every page's footer."""
+    """Write the copyright years and the privacy link into every page's footer."""
     print('\n[--nav] Linking the privacy page from every footer...')
+    years = _footer_years()
     updated = 0
     for path in _published_pages():
         relative = os.path.relpath(path, ROOT).replace(os.sep, '/')
@@ -628,7 +644,7 @@ def run_footer_links():
         prefix = '' if relative in ('index.html', '404.html') else '../'
         html = _read(path)
         revised, count = _FOOTER_NOTE.subn(
-            lambda match: f'<p>© {match.group(1)} Toolkit. No data leaves your device. '
+            lambda match: f'<p>© {years} Toolkit. No data leaves your device. '
                           f'<a class="footer-privacy" href="{prefix}privacy/index.html">Privacy</a></p>', html)
         if count != 1:
             raise SystemExit(f'{relative}: expected one footer note, found {count}.')

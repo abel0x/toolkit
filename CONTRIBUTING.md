@@ -193,10 +193,13 @@ The static checks verify publication structure, word data, localisation, the gen
 | `set_description.py SLUG …` | Change a tool's `desc` and `meta` in English and Turkish together. |
 | `screenshot.mjs URL out.png W H [script]` | Capture a page in Firefox, full height (`SCREENSHOT_VIEWPORT=1` for the viewport only); used for the README screenshots. |
 | `readme_images.sh` | Retake the README screenshots that show the tool count (`Main`, `Category`, `Finder`, `Theme`, `Mobile`) from the built site; needs Pillow. Look at each before committing it. |
+| `copyright_year.py [YEAR]` | Move the last copyright year in `LICENSE`, `README.md`, the licence page and its Turkish string to YEAR (default: this year, UTC); never moves it back. Then run `python3 build.py --all`, which writes the footers. |
 | `release_notes.py VERSION PREVIOUS changelog.md readme.md` | Add a dated CHANGELOG section and its compare link, and the README summary, keeping the latest three releases there. |
 | `release.sh VERSION commit.txt tag.txt` | Maintainers only: checks the repository description and the README screenshots against the tool count, then signed commits, push, wait for CI, check the commits are verified, then a signed tag and the GitHub release from the CHANGELOG section. |
 
 `.github/workflows/vendor-audit.yml` checks the versions pinned in `_data/vendor.json` once a month with `_scripts/vendor_audit.mjs`, which reads `npm audit`, and reports newer upstream releases. Any advisory for a pinned package or for code it ships fails the run. An advisory reached only through a dependency listed under `_notShipped` for that package (one the published file does not contain, such as a command-line helper) is reported as a notice; add a dependency there only after checking the published file. When a library in `assets/js/vendor/` is updated, update its entry there and in `assets/js/vendor/README.md` together; the site audit checks they agree.
+
+`.github/workflows/copyright-year.yml` runs on 1, 2 and 3 January at 00:17 UTC. When the notices still end in the old year it runs `_scripts/copyright_year.py` and `build.py --all`, checks the result, commits it to `main` through the GitHub API (so the commit is signed) and starts the deploy and WebKit workflows, because a push made with the workflow token does not start them. The later days only matter when the first run failed. The footers read `© 2026` plus the last year `LICENSE` names; a new footer year alone does not move a page's `lastmod`. To rehearse, start the workflow by hand with a year in "Rehearse a year": it does everything, including a signed commit that no branch keeps, except moving `main` and deploying.
 
 ## Style guide
 

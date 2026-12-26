@@ -978,7 +978,7 @@
     if (match) return `${match[1]} satır sıralandı`;
     match = key.match(/^(\d+) duplicate\(s\) removed$/);
     if (match) return `${match[1]} yinelenen kayıt kaldırıldı`;
-    match = key.match(/^(©\s*\d{4}\s+Toolkit\.\s*)No data leaves your device\.$/);
+    match = key.match(/^(©\s*\d{4}(?:-\d{4})?\s+Toolkit\.\s*)No data leaves your device\.$/);
     if (match) return `${match[1]}Verileriniz cihazınızdan ayrılmaz.`;
     match = key.match(/^(\d+) tools for encoding, security, JSON, text, the web, images and PDFs\. Everything runs locally in your browser\.$/);
     if (match) return `${match[1]} araç: kodlama, güvenlik, JSON, metin, web, görseller ve PDF. Hepsi tarayıcınızda, yerel olarak çalışır.`;
