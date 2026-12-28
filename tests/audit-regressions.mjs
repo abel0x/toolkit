@@ -993,10 +993,64 @@ await withFirefox(async (page) => {
     announce: 'Dönüştürme hazır.',
     error: 'Bu dosya bir MP4, MOV, WebM ya da Matroska videosu değil.'
   });
+  // The Analysis tools on their Turkish pages: every label, number and sentence made at run time.
+  const turkishAnalysis = async (slug, body) => {
+    await page.navigate(`/tr/tools/${slug}.html`);
+    await wait(300);
+    const shown = await page.evaluate(async (source) => {
+      const $ = (selector) => document.querySelector(selector);
+      const until = async (test) => { for (let n = 0; n < 150 && !test(); n += 1) await new Promise((resolve) => setTimeout(resolve, 20)); };
+      const choose = (selector, bytes, name) => { const files = new DataTransfer(); files.items.add(new File([bytes], name)); $(selector).files = files.files; $(selector).dispatchEvent(new Event('change')); };
+      const stats = (selector) => [...document.querySelectorAll(`${selector} .dt-stat`)].map((item) => `${item.querySelector('dt').textContent}=${item.querySelector('dd').textContent}`);
+      return new Function('$', 'until', 'choose', 'stats', `return (async () => { ${source} })();`)($, until, choose, stats);
+    }, body);
+    // With its results on show, the page still fits the narrowest phone: only the byte and entry tables scroll.
+    await page.viewport(320, 800);
+    await wait(150);
+    const outside = await page.evaluate(() => {
+      const card = document.querySelector('.tool-card, .card') || document.querySelector('main');
+      const edge = Math.min(innerWidth, card.getBoundingClientRect().right) + 0.5;
+      return [...card.querySelectorAll('*')].filter((node) => node.getBoundingClientRect().right > edge && !node.parentElement.closest('.an-hex-wrap, .an-table-wrap')).map((node) => `${node.tagName} ${node.id || node.className}`);
+    });
+    assert.deepEqual(outside, [], `${slug} is wider than a phone`);
+    await page.viewport(1280, 900);
+    return shown;
+  };
+  assert.deepEqual(await turkishAnalysis('binary-inspector', `
+    $('#biSample').click(); await until(() => stats('#biStats').length > 3);
+    $('#biSearch').value = '00'; $('#biFind').click(); await until(() => $('#biMatches').textContent.includes('konum'));
+    $('#biStrings').click(); await until(() => !$('#biStringsResult').hidden);
+    return [stats('#biStats'), stats('#biValues').slice(1, 3), stats('#biValues').slice(9, 14), $('#biPosition').textContent, $('#biSelection').textContent, $('#biMatches').textContent, $('#biStringsStatus').textContent, $('#biGrid th').textContent];`), [
+    ['Dosya türü=Tanınmadı', 'Dosya boyutu=4 KB (4.096 bayt)', 'Entropi=bayt başına 8 bit üzerinden 5,996', 'Farklı bayt değeri=256 üzerinden 256', 'Sıfır baytlar=1.468 (%35,8)', 'Metin karakterleri=1.089 (%26,6)'],
+    ['uint8 / int8=0 / 0', 'uint16 / int16=0 / 0'],
+    ['ULEB128=0 (1 bayt)', 'SLEB128=0 (1 bayt)', 'UTF-8 karakteri=\\u0000 (U+0000)', 'Unix zamanı (32 bit)=2015-07-29 16:32:00 UTC', 'Windows FILETIME=1601-01-01 12:34:00 UTC'],
+    '0x0 - 0x17F, toplam 4.096 bayt', 'Seçili: 0x7 (7) konumundaki bayt', '1.468 eşleşmeden 1., konum 0x7', '37 dizi bulundu, 37 tanesi gösteriliyor', 'Konum'
+  ]);
+  assert.deepEqual(await turkishAnalysis('file-comparison', `
+    choose('#fcFileA', 'bir\\niki\\n', 'a.txt'); choose('#fcFileB', 'bir\\r\\niki\\r\\n', 'b.txt'); await until(() => !$('#fcResult').hidden);
+    const storage = $('#fcTextNote').textContent;
+    $('#fcSample').click(); await until(() => stats('#fcStats')[0].includes('637'));
+    $('input[name="fcMode"][value="aligned"]').click(); await until(() => stats('#fcStats').length > 10);
+    return [storage, $('#fcVerdict').textContent, stats('#fcStats'), $('#fcCount').textContent, $('#fcWhere').textContent, [...document.querySelectorAll('#fcBody tr')].map((row) => row.innerText.replace(/\\s+/g, ' ').trim())];`), [
+    'Metin aynı. Dosyalar yalnızca şunlarda ayrılıyor: satır sonları. Birinci dosya: UTF-8, LF, satır sayısı: 2. İkinci dosya: UTF-8, CRLF, satır sayısı: 2.', 'Dosyalar farklı.',
+    ['Birinci dosyanın boyutu=637 bayt', 'İkinci dosyanın boyutu=649 bayt', 'Dosya türü=ASCII', 'İlk fark=0x9C (156)', 'İlk farkın satırı ve baytı=10. satır, 14. bayt', 'Aynı konumda farklı olan bayt=465', 'Yalnızca uzun dosyadaki bayt=12', 'Baştaki eşit bayt=156', 'Sondaki eşit bayt=161',
+      'Hizalama sonrası değişmeyen=619 (%95,38)', 'Silinen bayt=18', 'Eklenen bayt=30'], 'Fark sayısı: 3', '3 farktan 1.', ['1 Değişti 0x9C · 2 bayt 0x9C · 3 bayt', '2 Yalnızca ikinci dosyada - 0x13F · 27 bayt', '3 Yalnızca birinci dosyada 0x1CC · 16 bayt -']
+  ]);
+  assert.deepEqual(await turkishAnalysis('archive-inspector', `
+    $('#aiSample').click(); await until(() => !$('#aiResult').hidden);
+    $('#aiCheck').click(); await until(() => $('#aiProgress').textContent.includes('uyan'));
+    const shown = [stats('#aiStats'), [...document.querySelectorAll('#aiFindings li')].map((item) => item.innerText.replace(/\\s+/g, ' ').trim()), $('#aiProgress').textContent, $('#aiCount').textContent, [...document.querySelectorAll('#aiBody tr')].at(-1).innerText.replace(/\\s+/g, ' ').replace(/\\d{4}-\\S+ \\S+/, 'TARİH').trim()];
+    choose('#aiFile', 'düz metin', 'not.txt'); await until(() => !$('#aiError').hidden);
+    return [...shown, $('#aiError').textContent];`), [
+    ['Arşiv biçimi=ZIP', 'Dosyalar=5', 'Klasörler=0', 'Açılmış boyut=159 bayt'],
+    ['Tehlike Adı belge veya resim gibi görünen programlar (örneğin fatura.pdf.exe): 1.', 'Tehlike Yolu, açıldığı klasörün dışına çıkan girdiler ("../"): 1. Dikkatsiz bir program başka yerdeki dosyaların üzerine yazar (Zip Slip).', 'Uyarı Bir başkasından yalnızca büyük/küçük harfle ayrılan adlar: 1. Windows ve macOS\'ta biri diğerinin yerini alır.'],
+    'Sağlama toplamı uyan girdi: 5 / 5.', '5 girdiden 5 tanesi gösteriliyor', '../../startup/run.sh klasörden çıkıyor Dosya 15 bayt 15 bayt (%100) Sıkıştırılmamış TARİH - 62E72A2B Uyuyor Kaydet',
+    'Bu, aracın okuyabildiği bir arşiv değil. ZIP, TAR, gzip ve TAR.GZ dosyalarını, ayrıca JAR, APK, DOCX ve EPUB gibi ZIP tabanlı dosyaları açar.'
+  ]);
   await open('/tools/hash.html');
 
   const errors = page.errors();
   assert.deepEqual(errors, [], `Browser errors: ${JSON.stringify(errors).slice(0, 500)}`);
 });
 
-console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt), the CSS generators, the data and media tools, the PEM / JWK Converter, File Checksum in parts, the User Agent Parser, Fake Data contacts, the Turkish leftovers, dates in the page language and the Video Trimmer, Video Inspector and Video to MP4 in Turkish.');
+console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt), the CSS generators, the data and media tools, the PEM / JWK Converter, File Checksum in parts, the User Agent Parser, Fake Data contacts, the Turkish leftovers, dates in the page language, the Video Trimmer, Video Inspector, Video to MP4 and the Analysis tools in Turkish.');

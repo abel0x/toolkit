@@ -7,6 +7,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "CSV input": "CSV girdisi",
     "Conflict": "Çakışma",
     ".conf": ".conf",
+    "backslash": "ters eğik çizgi",
     "cells": "hücre",
     "Column": "Sütun",
     "Type of": "Türü:",

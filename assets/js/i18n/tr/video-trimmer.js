@@ -11,6 +11,8 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Editor": "Editör",
     "video": "video",
     "player": "oyuncu",
+    "Sound": "Ses",
+    "Video": "Video",
     "Only the sound is kept, so the part starts where you chose or a few hundredths of a second before.": "Yalnızca ses korunuyor, bu yüzden bölüm seçtiğiniz yerde ya da saniyenin birkaç yüzde biri önce başlar.",
     "This file has no sound to keep.": "Bu dosyada korunacak ses yok.",
     "No keyframe lies between the start and the end. Move the end later or snap the start back.": "Başlangıç ile bitiş arasında anahtar kare yok. Bitişi ileri alın ya da başlangıcı önceki anahtar kareye alın.",

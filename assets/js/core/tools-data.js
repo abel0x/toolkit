@@ -1221,5 +1221,32 @@ const TOOLS_DATA = [
     desc: 'Convert images between PNG, JPEG, WebP and AVIF, crop to any ratio, rotate, flip and resize to exact pixels.',
     tags: ['image', 'convert', 'png', 'jpeg', 'webp', 'avif', 'svg to png', 'crop', 'resize', 'rotate'],
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>',
+  },
+  {
+    name: 'Binary Inspector',
+    slug: 'binary-inspector',
+    cat: 'analysis',
+    catLabel: 'Analysis',
+    desc: 'Open any file as bytes: hex view, values at each offset, byte and text search, strings and entropy.',
+    tags: ['hex viewer', 'hex editor', 'hexdump', 'binary viewer', 'strings', 'entropy', 'magic bytes', 'file signature', 'file type', 'data inspector', 'xxd', 'endian'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 7.5v3M16 13.5v3"/><rect x="13.5" y="7.5" width="3" height="3" rx="1"/><rect x="7" y="13.5" width="3" height="3" rx="1"/></svg>',
+  },
+  {
+    name: 'File Comparison',
+    slug: 'file-comparison',
+    cat: 'analysis',
+    catLabel: 'Analysis',
+    desc: 'Compare two files byte by byte: where they differ, what was inserted or removed, and whether only line endings changed.',
+    tags: ['file comparison', 'compare files', 'binary diff', 'file diff', 'cmp', 'identical files', 'hex diff', 'byte compare', 'line endings', 'crlf'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h5l2 2v13H4z"/><path d="M20 21h-5l-2-2V6h7z"/><path d="M6.5 10h2M6.5 13.5h2M15.5 11h2M15.5 14.5h2"/></svg>',
+  },
+  {
+    name: 'Archive Inspector',
+    slug: 'archive-inspector',
+    cat: 'analysis',
+    catLabel: 'Analysis',
+    desc: 'Look inside ZIP, TAR and gzip archives without unpacking them, and find dangerous paths, disguised programs and damage.',
+    tags: ['zip viewer', 'archive viewer', 'open zip online', 'tar', 'gzip', 'tar.gz', 'zip slip', 'zip bomb', 'crc check', 'jar', 'apk', 'epub', 'unzip'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5V20h16V7.5"/><path d="M2.5 4h19v3.5h-19z"/><circle cx="11.5" cy="13" r="2.5"/><path d="m13.4 14.9 2.1 2.1"/></svg>',
   },  // TOOLS:END
 ];

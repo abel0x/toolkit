@@ -8,6 +8,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Lookup": "Ara",
     "image/webp": "resim/webp",
     "image/png": "resim/png",
-    "video": "video"
+    "video": "video",
+    "MIME type": "MIME türü"
   }))
 });

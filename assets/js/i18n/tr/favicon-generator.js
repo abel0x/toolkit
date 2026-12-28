@@ -8,6 +8,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "image/png": "resim/png",
     ".ico": ".ico",
     ".webm": ".webm",
+    "Font": "Yazı tipi",
     "Quality": "Kalite",
     "Fit": "Yerleşim",
     "Shape": "Şekil",

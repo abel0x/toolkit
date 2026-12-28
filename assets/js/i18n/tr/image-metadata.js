@@ -16,6 +16,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Latitude": "Enlem",
     "Longitude": "Boylam",
     "Location": "Konum",
+    "Offset": "Konum",
     "JPEG": "JPEG",
     "Take": "Alınacak",
     "WebP": "WebP",

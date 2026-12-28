@@ -1,0 +1,2328 @@
+{
+ "zip": {
+  "aes128.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "readme.txt",
+     "size": 16,
+     "packed": 38,
+     "crc": 0,
+     "method": 99,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": true
+    }
+   ]
+  },
+  "aes256.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "readme.txt",
+     "size": 16,
+     "packed": 46,
+     "crc": 0,
+     "method": 99,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": true
+    }
+   ]
+  },
+  "backwards.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "third.txt",
+     "size": 2,
+     "packed": 2,
+     "crc": 1189742623,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac"
+    },
+    {
+     "path": "second.txt",
+     "size": 2,
+     "packed": 2,
+     "crc": 1189742623,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac"
+    },
+    {
+     "path": "first.txt",
+     "size": 2,
+     "packed": 2,
+     "crc": 1189742623,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac"
+    }
+   ]
+  },
+  "bad-crc.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "good.txt",
+     "size": 5,
+     "packed": 5,
+     "crc": 750416053,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "106675dc1490d5cdd6d1f0410731316ce93fc964c6cf6726e2b0d53e19688feb"
+    },
+    {
+     "path": "bad.txt",
+     "size": 9,
+     "packed": 9,
+     "crc": 2938766156,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "error": "BadZipFile"
+    }
+   ]
+  },
+  "bad-size.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "small.txt",
+     "size": 50,
+     "packed": 22,
+     "crc": 3902640426,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "error": "BadZipFile"
+    }
+   ]
+  },
+  "bomb.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "zeros.bin",
+     "size": 12582912,
+     "packed": 12234,
+     "crc": 33238221,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "cfadd44a103cbd6d5726fa07b27d7aad2f67ed3930ff96901c486a5beaf7e723"
+    }
+   ]
+  },
+  "comment.zip": {
+   "comment": "the archive comment",
+   "entries": [
+    {
+     "path": "a.txt",
+     "size": 2,
+     "packed": 4,
+     "crc": 3723141383,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "about a",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"
+    }
+   ]
+  },
+  "descriptors.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "plain.txt",
+     "size": 2,
+     "packed": 2,
+     "crc": 1189742623,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac"
+    },
+    {
+     "path": "signed.txt",
+     "size": 2,
+     "packed": 2,
+     "crc": 1189742623,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac"
+    },
+    {
+     "path": "wide.txt",
+     "size": 2,
+     "packed": 2,
+     "crc": 1189742623,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac"
+    },
+    {
+     "path": "signed-wide.txt",
+     "size": 2,
+     "packed": 2,
+     "crc": 1189742623,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac"
+    }
+   ]
+  },
+  "duplicate.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "same.txt",
+     "size": 5,
+     "packed": 7,
+     "crc": 2456940119,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "a7937b64b8caa58f03721bb6bacf5c78cb235febe0e70b1b84cd99541461a08e"
+    },
+    {
+     "path": "same.txt",
+     "size": 6,
+     "packed": 8,
+     "crc": 3055489385,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "16367aacb67a4a017c8da8ab95682ccb390863780f7114dda0a0e0c55644c7c4"
+    }
+   ]
+  },
+  "encrypted.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "readme.txt",
+     "size": 16,
+     "packed": 28,
+     "crc": 4013920848,
+     "method": 0,
+     "dos": "2026-01-01 01:02:04",
+     "comment": "",
+     "directory": false,
+     "encrypted": true
+    },
+    {
+     "path": "data/repeat.txt",
+     "size": 8400,
+     "packed": 76,
+     "crc": 2346976769,
+     "method": 8,
+     "dos": "2026-01-01 01:02:04",
+     "comment": "",
+     "directory": false,
+     "encrypted": true
+    }
+   ]
+  },
+  "gap-end.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "a.txt",
+     "size": 2,
+     "packed": 2,
+     "crc": 1189742623,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac"
+    }
+   ]
+  },
+  "gap.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "a.txt",
+     "size": 2,
+     "packed": 2,
+     "crc": 1189742623,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac"
+    },
+    {
+     "path": "b.txt",
+     "size": 2,
+     "packed": 2,
+     "crc": 1189742623,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac"
+    }
+   ]
+  },
+  "hidden.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "shown.txt",
+     "size": 6,
+     "packed": 8,
+     "crc": 3160855799,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "3690bc42f7aa217812434597c728b3e74b05df88da62512e81755e03e3e1967d"
+    }
+   ]
+  },
+  "hostile-links.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "link",
+     "size": 13,
+     "packed": 13,
+     "crc": 2986297920,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "e28b700f2449d902a77c46549f66fa06dc5428009311e2c4ee92fe827e9e6441"
+    },
+    {
+     "path": "link/planted.txt",
+     "size": 1,
+     "packed": 3,
+     "crc": 2363233923,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+    },
+    {
+     "path": "near",
+     "size": 12,
+     "packed": 14,
+     "crc": 1451411495,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "af0c21aeed937a5189a78a643b478239d1a3e776b499da9099d6c0bd347117b4"
+    },
+    {
+     "path": "ordinary.txt",
+     "size": 1,
+     "packed": 3,
+     "crc": 2363233923,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+    }
+   ]
+  },
+  "hostile-names.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "../../etc/cron.d/job",
+     "size": 1,
+     "packed": 3,
+     "crc": 2363233923,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+    },
+    {
+     "path": "/etc/passwd",
+     "size": 1,
+     "packed": 3,
+     "crc": 2363233923,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+    },
+    {
+     "path": "C:/Windows/evil.dll",
+     "size": 1,
+     "packed": 3,
+     "crc": 2363233923,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+    },
+    {
+     "path": "a/../../b.txt",
+     "size": 1,
+     "packed": 3,
+     "crc": 2363233923,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+    },
+    {
+     "path": "safe/../fine.txt",
+     "size": 1,
+     "packed": 3,
+     "crc": 2363233923,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+    },
+    {
+     "path": "invoice.pdf.exe",
+     "size": 1,
+     "packed": 3,
+     "crc": 2363233923,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+    },
+    {
+     "path": "photo.jpg            .scr",
+     "size": 1,
+     "packed": 3,
+     "crc": 2363233923,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+    },
+    {
+     "path": "cod‮gpj.exe",
+     "size": 1,
+     "packed": 3,
+     "crc": 2363233923,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+    },
+    {
+     "path": "line\nbreak.txt",
+     "size": 1,
+     "packed": 3,
+     "crc": 2363233923,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+    },
+    {
+     "path": "CON.txt",
+     "size": 1,
+     "packed": 3,
+     "crc": 2363233923,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+    },
+    {
+     "path": "README",
+     "size": 1,
+     "packed": 3,
+     "crc": 2363233923,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+    },
+    {
+     "path": "readme",
+     "size": 1,
+     "packed": 3,
+     "crc": 2363233923,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+    },
+    {
+     "path": "inner.zip",
+     "size": 1,
+     "packed": 3,
+     "crc": 2363233923,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+    },
+    {
+     "path": "ordinary.txt",
+     "size": 1,
+     "packed": 3,
+     "crc": 2363233923,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881"
+    }
+   ]
+  },
+  "infozip-stored.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "readme.txt",
+     "size": 16,
+     "packed": 16,
+     "crc": 4013920848,
+     "method": 0,
+     "dos": "2026-01-01 01:02:04",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "568c2a79c58ffc5dff3eae46d070f039f748b0f08c856ea086a505eafc454c4e"
+    },
+    {
+     "path": "data/",
+     "size": 0,
+     "packed": 0,
+     "crc": 0,
+     "method": 0,
+     "dos": "2026-01-01 01:02:04",
+     "comment": "",
+     "directory": true,
+     "encrypted": false,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "path": "data/link.txt",
+     "size": 13,
+     "packed": 13,
+     "crc": 1666945358,
+     "method": 0,
+     "dos": "2026-01-01 01:02:04",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "a1307631a187b42d53e72ad1b287c349a0ad7d2fb3e5d29e7cdf4114c8d1e878"
+    },
+    {
+     "path": "data/Türkçe şeker.txt",
+     "size": 13,
+     "packed": 13,
+     "crc": 2298632053,
+     "method": 0,
+     "dos": "2026-01-01 01:02:04",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "e277b6dc5a813f33cc351ca9b165bcf56134ad90b951fd9a1486d71417d4d6a4"
+    },
+    {
+     "path": "data/noise.bin",
+     "size": 1280,
+     "packed": 1280,
+     "crc": 402092940,
+     "method": 0,
+     "dos": "2026-01-01 01:02:04",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "caf5bf0a6be52b5759719cc653e906d8992f4c93a2ccd85af24a8332cda350b3"
+    },
+    {
+     "path": "data/repeat.txt",
+     "size": 8400,
+     "packed": 8400,
+     "crc": 2346976769,
+     "method": 0,
+     "dos": "2026-01-01 01:02:04",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "e266dbe8cb5d73fae91156a5cfaea3cb3cbf17e9d23652edb5ece597ae765e25"
+    }
+   ]
+  },
+  "infozip.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "long/",
+     "size": 0,
+     "packed": 0,
+     "crc": 0,
+     "method": 0,
+     "dos": "2026-01-01 01:02:04",
+     "comment": "",
+     "directory": true,
+     "encrypted": false,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "path": "long/folder-with-a-long-name/",
+     "size": 0,
+     "packed": 0,
+     "crc": 0,
+     "method": 0,
+     "dos": "2026-01-01 01:02:04",
+     "comment": "",
+     "directory": true,
+     "encrypted": false,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "path": "long/folder-with-a-long-name/folder-with-a-long-name/",
+     "size": 0,
+     "packed": 0,
+     "crc": 0,
+     "method": 0,
+     "dos": "2026-01-01 01:02:04",
+     "comment": "",
+     "directory": true,
+     "encrypted": false,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "path": "long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/",
+     "size": 0,
+     "packed": 0,
+     "crc": 0,
+     "method": 0,
+     "dos": "2026-01-01 01:02:04",
+     "comment": "",
+     "directory": true,
+     "encrypted": false,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "path": "long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/",
+     "size": 0,
+     "packed": 0,
+     "crc": 0,
+     "method": 0,
+     "dos": "2026-01-01 01:02:04",
+     "comment": "",
+     "directory": true,
+     "encrypted": false,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "path": "long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/",
+     "size": 0,
+     "packed": 0,
+     "crc": 0,
+     "method": 0,
+     "dos": "2026-01-01 01:02:04",
+     "comment": "",
+     "directory": true,
+     "encrypted": false,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "path": "long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/and-a-file-with-a-long-name-too.txt",
+     "size": 5,
+     "packed": 5,
+     "crc": 664713346,
+     "method": 0,
+     "dos": "2026-01-01 01:02:04",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "64896f89fd11190013b70103e603a1c5826e56b7fb7d2197ab279b0690043599"
+    },
+    {
+     "path": "data/",
+     "size": 0,
+     "packed": 0,
+     "crc": 0,
+     "method": 0,
+     "dos": "2026-01-01 01:02:04",
+     "comment": "",
+     "directory": true,
+     "encrypted": false,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "path": "data/link.txt",
+     "size": 13,
+     "packed": 13,
+     "crc": 1666945358,
+     "method": 0,
+     "dos": "2026-01-01 01:02:04",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "a1307631a187b42d53e72ad1b287c349a0ad7d2fb3e5d29e7cdf4114c8d1e878"
+    },
+    {
+     "path": "data/Türkçe şeker.txt",
+     "size": 13,
+     "packed": 13,
+     "crc": 2298632053,
+     "method": 0,
+     "dos": "2026-01-01 01:02:04",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "e277b6dc5a813f33cc351ca9b165bcf56134ad90b951fd9a1486d71417d4d6a4"
+    },
+    {
+     "path": "data/noise.bin",
+     "size": 1280,
+     "packed": 1280,
+     "crc": 402092940,
+     "method": 0,
+     "dos": "2026-01-01 01:02:04",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "caf5bf0a6be52b5759719cc653e906d8992f4c93a2ccd85af24a8332cda350b3"
+    },
+    {
+     "path": "data/repeat.txt",
+     "size": 8400,
+     "packed": 64,
+     "crc": 2346976769,
+     "method": 8,
+     "dos": "2026-01-01 01:02:04",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "e266dbe8cb5d73fae91156a5cfaea3cb3cbf17e9d23652edb5ece597ae765e25"
+    },
+    {
+     "path": "empty.txt",
+     "size": 0,
+     "packed": 0,
+     "crc": 0,
+     "method": 0,
+     "dos": "2026-01-01 01:02:04",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "path": "readme.txt",
+     "size": 16,
+     "packed": 16,
+     "crc": 4013920848,
+     "method": 0,
+     "dos": "2026-01-01 01:02:04",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "568c2a79c58ffc5dff3eae46d070f039f748b0f08c856ea086a505eafc454c4e"
+    }
+   ]
+  },
+  "late-gap.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "a.txt",
+     "size": 2,
+     "packed": 2,
+     "crc": 1189742623,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac"
+    },
+    {
+     "path": "b.txt",
+     "size": 2,
+     "packed": 2,
+     "crc": 1189742623,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac"
+    }
+   ]
+  },
+  "methods.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "stored.txt",
+     "size": 600,
+     "packed": 600,
+     "crc": 3078790899,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "80764969c8ca00912226bad94be14d3d00571862a54fb0ce55667f000a685c41"
+    },
+    {
+     "path": "deflate.txt",
+     "size": 600,
+     "packed": 23,
+     "crc": 3078790899,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "80764969c8ca00912226bad94be14d3d00571862a54fb0ce55667f000a685c41"
+    },
+    {
+     "path": "bzip2.txt",
+     "size": 600,
+     "packed": 64,
+     "crc": 3078790899,
+     "method": 12,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "80764969c8ca00912226bad94be14d3d00571862a54fb0ce55667f000a685c41"
+    },
+    {
+     "path": "lzma.txt",
+     "size": 600,
+     "packed": 38,
+     "crc": 3078790899,
+     "method": 14,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "80764969c8ca00912226bad94be14d3d00571862a54fb0ce55667f000a685c41"
+    }
+   ]
+  },
+  "mismatch.zip": {
+   "comment": "the archive comment",
+   "entries": [
+    {
+     "path": "a.txt",
+     "size": 2,
+     "packed": 4,
+     "crc": 3723141383,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "about a",
+     "directory": false,
+     "encrypted": false,
+     "error": "BadZipFile"
+    }
+   ]
+  },
+  "overlap.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "a.txt",
+     "size": 2,
+     "packed": 4,
+     "crc": 3723141383,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "about a",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"
+    },
+    {
+     "path": "b.txt",
+     "size": 2,
+     "packed": 4,
+     "crc": 3723141383,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "about a",
+     "directory": false,
+     "encrypted": false,
+     "error": "BadZipFile"
+    }
+   ]
+  },
+  "prefix.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "a.txt",
+     "size": 16,
+     "packed": 18,
+     "crc": 3032653220,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "07f1a238a751623306fe6212853f6188e073fdf2871be2ef9dd717a179046913"
+    }
+   ]
+  },
+  "signed.apk.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "classes.dex",
+     "size": 2,
+     "packed": 2,
+     "crc": 1189742623,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac"
+    }
+   ]
+  },
+  "streamed.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "readme.txt",
+     "size": 16,
+     "packed": 18,
+     "crc": 4013920848,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "568c2a79c58ffc5dff3eae46d070f039f748b0f08c856ea086a505eafc454c4e"
+    },
+    {
+     "path": "data/",
+     "size": 0,
+     "packed": 0,
+     "crc": 0,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": true,
+     "encrypted": false,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "path": "data/link.txt",
+     "size": 13,
+     "packed": 13,
+     "crc": 1666945358,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "a1307631a187b42d53e72ad1b287c349a0ad7d2fb3e5d29e7cdf4114c8d1e878"
+    },
+    {
+     "path": "data/Türkçe şeker.txt",
+     "size": 13,
+     "packed": 16,
+     "crc": 2298632053,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "e277b6dc5a813f33cc351ca9b165bcf56134ad90b951fd9a1486d71417d4d6a4"
+    },
+    {
+     "path": "data/noise.bin",
+     "size": 1280,
+     "packed": 1285,
+     "crc": 402092940,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "caf5bf0a6be52b5759719cc653e906d8992f4c93a2ccd85af24a8332cda350b3"
+    },
+    {
+     "path": "data/repeat.txt",
+     "size": 8400,
+     "packed": 95,
+     "crc": 2346976769,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "e266dbe8cb5d73fae91156a5cfaea3cb3cbf17e9d23652edb5ece597ae765e25"
+    },
+    {
+     "path": "empty.txt",
+     "size": 0,
+     "packed": 2,
+     "crc": 0,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ]
+  },
+  "streamed64.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "-",
+     "size": 8400,
+     "packed": 64,
+     "crc": 2346976769,
+     "method": 8,
+     "dos": "2026-12-28 18:39:42",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "e266dbe8cb5d73fae91156a5cfaea3cb3cbf17e9d23652edb5ece597ae765e25"
+    }
+   ]
+  },
+  "trailing.zip": {
+   "comment": "the archive comment",
+   "entries": [
+    {
+     "path": "a.txt",
+     "size": 2,
+     "packed": 4,
+     "crc": 3723141383,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "about a",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"
+    }
+   ]
+  },
+  "two-ends.zip": {
+   "comment": "the archive comment",
+   "entries": [
+    {
+     "path": "a.txt",
+     "size": 2,
+     "packed": 4,
+     "crc": 3723141383,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "about a",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"
+    }
+   ]
+  },
+  "wrong-descriptor.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "a.txt",
+     "size": 2,
+     "packed": 2,
+     "crc": 1189742623,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac"
+    },
+    {
+     "path": "b.txt",
+     "size": 2,
+     "packed": 2,
+     "crc": 1189742623,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac"
+    }
+   ]
+  },
+  "zero-gap.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "a.txt",
+     "size": 2,
+     "packed": 2,
+     "crc": 1189742623,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac"
+    },
+    {
+     "path": "b.txt",
+     "size": 2,
+     "packed": 2,
+     "crc": 1189742623,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac"
+    }
+   ]
+  },
+  "zip64-end.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "one.txt",
+     "size": 2,
+     "packed": 2,
+     "crc": 1189742623,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac"
+    },
+    {
+     "path": "two.txt",
+     "size": 7,
+     "packed": 7,
+     "crc": 101695614,
+     "method": 0,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "480c2336b410f1ad5f8bf1b28944490255804b65350c527787e74ebdd511e3a4"
+    }
+   ]
+  },
+  "zip64.zip": {
+   "comment": "",
+   "entries": [
+    {
+     "path": "forced.txt",
+     "size": 360,
+     "packed": 20,
+     "crc": 3009121848,
+     "method": 8,
+     "dos": "2026-01-01 01:02:02",
+     "comment": "",
+     "directory": false,
+     "encrypted": false,
+     "sha256": "15183e94c10d5c3eba977577d1b04dbfdf597678b23cb47f06a2098efbf94d49"
+    }
+   ]
+  }
+ },
+ "tar": {
+  "base256.tar": {
+   "entries": [
+    {
+     "path": "binary-size.txt",
+     "size": 5,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "1000/1000",
+     "sha256": "ac169f9fb7cb48d431466d7b3bf2dc3e1d2e7ad6630f6b767a1ac1801c496b35",
+     "sparse": false
+    }
+   ]
+  },
+  "gnu.tar": {
+   "entries": [
+    {
+     "path": ".",
+     "size": 0,
+     "mode": 448,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./data",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./data/Türkçe şeker.txt",
+     "size": 13,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "e277b6dc5a813f33cc351ca9b165bcf56134ad90b951fd9a1486d71417d4d6a4",
+     "sparse": false
+    },
+    {
+     "path": "./data/link.txt",
+     "size": 0,
+     "mode": 511,
+     "mtime": 1767229323,
+     "type": "symlink",
+     "link": "../readme.txt",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./data/noise.bin",
+     "size": 1280,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "caf5bf0a6be52b5759719cc653e906d8992f4c93a2ccd85af24a8332cda350b3",
+     "sparse": false
+    },
+    {
+     "path": "./data/repeat.txt",
+     "size": 8400,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "e266dbe8cb5d73fae91156a5cfaea3cb3cbf17e9d23652edb5ece597ae765e25",
+     "sparse": false
+    },
+    {
+     "path": "./empty.txt",
+     "size": 0,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "sparse": false
+    },
+    {
+     "path": "./long",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name/folder-with-a-long-name",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/and-a-file-with-a-long-name-too.txt",
+     "size": 5,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "64896f89fd11190013b70103e603a1c5826e56b7fb7d2197ab279b0690043599",
+     "sparse": false
+    },
+    {
+     "path": "./readme.txt",
+     "size": 16,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "568c2a79c58ffc5dff3eae46d070f039f748b0f08c856ea086a505eafc454c4e",
+     "sparse": false
+    }
+   ]
+  },
+  "hardlink.tar": {
+   "entries": [
+    {
+     "path": "readme.txt",
+     "size": 16,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "568c2a79c58ffc5dff3eae46d070f039f748b0f08c856ea086a505eafc454c4e",
+     "sparse": false
+    },
+    {
+     "path": "same.txt",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "hardlink",
+     "link": "readme.txt",
+     "owner": "mira/users",
+     "sparse": false
+    }
+   ]
+  },
+  "hostile.tar": {
+   "entries": [
+    {
+     "path": "../up.txt",
+     "size": 2,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "1000/1000",
+     "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac",
+     "sparse": false
+    },
+    {
+     "path": "out",
+     "size": 0,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "symlink",
+     "link": "/etc",
+     "owner": "1000/1000",
+     "sparse": false
+    },
+    {
+     "path": "out/passwd",
+     "size": 2,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "1000/1000",
+     "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac",
+     "sparse": false
+    },
+    {
+     "path": "root",
+     "size": 2,
+     "mode": 2541,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "1000/1000",
+     "sha256": "73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac",
+     "sparse": false
+    },
+    {
+     "path": "null",
+     "size": 0,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "device",
+     "link": "",
+     "owner": "1000/1000",
+     "sparse": false
+    },
+    {
+     "path": "hard",
+     "size": 0,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "hardlink",
+     "link": "../../shadow",
+     "owner": "1000/1000",
+     "sparse": false
+    }
+   ]
+  },
+  "large.tar.gz": {
+   "entries": [
+    {
+     "path": "part-0.txt",
+     "size": 280000,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "593c60d208508163549db65af131040652e040ce1bf3bc1e9f1e8bfc50b3b213",
+     "sparse": false
+    },
+    {
+     "path": "part-1.txt",
+     "size": 7,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "39d031a6c1c196352ec2aea7fb3dc91ff031888b841d140bc400baa403f2d4de",
+     "sparse": false
+    },
+    {
+     "path": "part-2.txt",
+     "size": 164192,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "dfbabb152c022f28819b65fdcd897ef5fd1cfa4a8e7bb7932cd2b9eba13c135e",
+     "sparse": false
+    },
+    {
+     "path": "part-3.txt",
+     "size": 0,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "sparse": false
+    },
+    {
+     "path": "part-4.txt",
+     "size": 699993,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "1d0771454063d6dae5443121cdc18b1f6c772890e3a36594f99b80782d1ecf7e",
+     "sparse": false
+    }
+   ]
+  },
+  "libarchive.tar": {
+   "entries": [
+    {
+     "path": "readme.txt",
+     "size": 16,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "abel/abel",
+     "sha256": "568c2a79c58ffc5dff3eae46d070f039f748b0f08c856ea086a505eafc454c4e",
+     "sparse": false
+    },
+    {
+     "path": "data",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "abel/abel",
+     "sparse": false
+    },
+    {
+     "path": "data/link.txt",
+     "size": 0,
+     "mode": 511,
+     "mtime": 1767229323,
+     "type": "symlink",
+     "link": "../readme.txt",
+     "owner": "abel/abel",
+     "sparse": false
+    },
+    {
+     "path": "data/Türkçe şeker.txt",
+     "size": 13,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "abel/abel",
+     "sha256": "e277b6dc5a813f33cc351ca9b165bcf56134ad90b951fd9a1486d71417d4d6a4",
+     "sparse": false
+    },
+    {
+     "path": "data/noise.bin",
+     "size": 1280,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "abel/abel",
+     "sha256": "caf5bf0a6be52b5759719cc653e906d8992f4c93a2ccd85af24a8332cda350b3",
+     "sparse": false
+    },
+    {
+     "path": "data/repeat.txt",
+     "size": 8400,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "abel/abel",
+     "sha256": "e266dbe8cb5d73fae91156a5cfaea3cb3cbf17e9d23652edb5ece597ae765e25",
+     "sparse": false
+    }
+   ]
+  },
+  "long-link-gnu.tar": {
+   "entries": [
+    {
+     "path": "far",
+     "size": 0,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "symlink",
+     "link": "folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder",
+     "owner": "mira/20",
+     "sparse": false
+    },
+    {
+     "path": "near",
+     "size": 0,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "symlink",
+     "link": "readme.txt",
+     "owner": "501/users",
+     "sparse": false
+    },
+    {
+     "path": "numbers",
+     "size": 0,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "symlink",
+     "link": "readme.txt",
+     "owner": "501/20",
+     "sparse": false
+    }
+   ]
+  },
+  "long-link-pax.tar": {
+   "entries": [
+    {
+     "path": "far",
+     "size": 0,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "symlink",
+     "link": "folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder/folder",
+     "owner": "mira/20",
+     "sparse": false
+    },
+    {
+     "path": "near",
+     "size": 0,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "symlink",
+     "link": "readme.txt",
+     "owner": "501/users",
+     "sparse": false
+    },
+    {
+     "path": "numbers",
+     "size": 0,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "symlink",
+     "link": "readme.txt",
+     "owner": "501/20",
+     "sparse": false
+    }
+   ]
+  },
+  "no-end.tar": {
+   "entries": [
+    {
+     "path": "a.txt",
+     "size": 2,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "1000/1000",
+     "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7",
+     "sparse": false
+    }
+   ]
+  },
+  "pax.tar": {
+   "entries": [
+    {
+     "path": ".",
+     "size": 0,
+     "mode": 448,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./data",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./data/Türkçe şeker.txt",
+     "size": 13,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "e277b6dc5a813f33cc351ca9b165bcf56134ad90b951fd9a1486d71417d4d6a4",
+     "sparse": false
+    },
+    {
+     "path": "./data/link.txt",
+     "size": 0,
+     "mode": 511,
+     "mtime": 1767229323,
+     "type": "symlink",
+     "link": "../readme.txt",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./data/noise.bin",
+     "size": 1280,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "caf5bf0a6be52b5759719cc653e906d8992f4c93a2ccd85af24a8332cda350b3",
+     "sparse": false
+    },
+    {
+     "path": "./data/repeat.txt",
+     "size": 8400,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "e266dbe8cb5d73fae91156a5cfaea3cb3cbf17e9d23652edb5ece597ae765e25",
+     "sparse": false
+    },
+    {
+     "path": "./empty.txt",
+     "size": 0,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "sparse": false
+    },
+    {
+     "path": "./long",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name/folder-with-a-long-name",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/and-a-file-with-a-long-name-too.txt",
+     "size": 5,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "64896f89fd11190013b70103e603a1c5826e56b7fb7d2197ab279b0690043599",
+     "sparse": false
+    },
+    {
+     "path": "./readme.txt",
+     "size": 16,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "568c2a79c58ffc5dff3eae46d070f039f748b0f08c856ea086a505eafc454c4e",
+     "sparse": false
+    }
+   ]
+  },
+  "plain.tar.gz": {
+   "entries": [
+    {
+     "path": ".",
+     "size": 0,
+     "mode": 448,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./data",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./data/Türkçe şeker.txt",
+     "size": 13,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "e277b6dc5a813f33cc351ca9b165bcf56134ad90b951fd9a1486d71417d4d6a4",
+     "sparse": false
+    },
+    {
+     "path": "./data/link.txt",
+     "size": 0,
+     "mode": 511,
+     "mtime": 1767229323,
+     "type": "symlink",
+     "link": "../readme.txt",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./data/noise.bin",
+     "size": 1280,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "caf5bf0a6be52b5759719cc653e906d8992f4c93a2ccd85af24a8332cda350b3",
+     "sparse": false
+    },
+    {
+     "path": "./data/repeat.txt",
+     "size": 8400,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "e266dbe8cb5d73fae91156a5cfaea3cb3cbf17e9d23652edb5ece597ae765e25",
+     "sparse": false
+    },
+    {
+     "path": "./empty.txt",
+     "size": 0,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "sparse": false
+    },
+    {
+     "path": "./long",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name/folder-with-a-long-name",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/and-a-file-with-a-long-name-too.txt",
+     "size": 5,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "64896f89fd11190013b70103e603a1c5826e56b7fb7d2197ab279b0690043599",
+     "sparse": false
+    },
+    {
+     "path": "./readme.txt",
+     "size": 16,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "568c2a79c58ffc5dff3eae46d070f039f748b0f08c856ea086a505eafc454c4e",
+     "sparse": false
+    }
+   ]
+  },
+  "sparse-gnu.tar": {
+   "entries": [
+    {
+     "path": "sparse.bin",
+     "size": 3145728,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": true
+    },
+    {
+     "path": "readme.txt",
+     "size": 16,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "568c2a79c58ffc5dff3eae46d070f039f748b0f08c856ea086a505eafc454c4e",
+     "sparse": false
+    }
+   ]
+  },
+  "sparse-pax.tar": {
+   "entries": [
+    {
+     "path": "sparse.bin",
+     "size": 3145728,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": true
+    },
+    {
+     "path": "readme.txt",
+     "size": 16,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "568c2a79c58ffc5dff3eae46d070f039f748b0f08c856ea086a505eafc454c4e",
+     "sparse": false
+    }
+   ]
+  },
+  "trailing.tar": {
+   "entries": [
+    {
+     "path": "a.txt",
+     "size": 2,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "1000/1000",
+     "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7",
+     "sparse": false
+    }
+   ]
+  },
+  "ustar.tar": {
+   "entries": [
+    {
+     "path": ".",
+     "size": 0,
+     "mode": 448,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./data",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./data/Türkçe şeker.txt",
+     "size": 13,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "e277b6dc5a813f33cc351ca9b165bcf56134ad90b951fd9a1486d71417d4d6a4",
+     "sparse": false
+    },
+    {
+     "path": "./data/link.txt",
+     "size": 0,
+     "mode": 511,
+     "mtime": 1767229323,
+     "type": "symlink",
+     "link": "../readme.txt",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./data/noise.bin",
+     "size": 1280,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "caf5bf0a6be52b5759719cc653e906d8992f4c93a2ccd85af24a8332cda350b3",
+     "sparse": false
+    },
+    {
+     "path": "./data/repeat.txt",
+     "size": 8400,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "e266dbe8cb5d73fae91156a5cfaea3cb3cbf17e9d23652edb5ece597ae765e25",
+     "sparse": false
+    },
+    {
+     "path": "./empty.txt",
+     "size": 0,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "sparse": false
+    },
+    {
+     "path": "./long",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name/folder-with-a-long-name",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "mira/users",
+     "sparse": false
+    },
+    {
+     "path": "./long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/and-a-file-with-a-long-name-too.txt",
+     "size": 5,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "64896f89fd11190013b70103e603a1c5826e56b7fb7d2197ab279b0690043599",
+     "sparse": false
+    },
+    {
+     "path": "./readme.txt",
+     "size": 16,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "mira/users",
+     "sha256": "568c2a79c58ffc5dff3eae46d070f039f748b0f08c856ea086a505eafc454c4e",
+     "sparse": false
+    }
+   ]
+  },
+  "v7.tar": {
+   "entries": [
+    {
+     "path": "readme.txt",
+     "size": 16,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "1000/100",
+     "sha256": "568c2a79c58ffc5dff3eae46d070f039f748b0f08c856ea086a505eafc454c4e",
+     "sparse": false
+    },
+    {
+     "path": "empty.txt",
+     "size": 0,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "1000/100",
+     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "sparse": false
+    },
+    {
+     "path": "data",
+     "size": 0,
+     "mode": 493,
+     "mtime": 1767229323,
+     "type": "directory",
+     "link": "",
+     "owner": "1000/100",
+     "sparse": false
+    },
+    {
+     "path": "data/Türkçe şeker.txt",
+     "size": 13,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "1000/100",
+     "sha256": "e277b6dc5a813f33cc351ca9b165bcf56134ad90b951fd9a1486d71417d4d6a4",
+     "sparse": false
+    },
+    {
+     "path": "data/link.txt",
+     "size": 0,
+     "mode": 511,
+     "mtime": 1767229323,
+     "type": "symlink",
+     "link": "../readme.txt",
+     "owner": "1000/100",
+     "sparse": false
+    },
+    {
+     "path": "data/noise.bin",
+     "size": 1280,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "1000/100",
+     "sha256": "caf5bf0a6be52b5759719cc653e906d8992f4c93a2ccd85af24a8332cda350b3",
+     "sparse": false
+    },
+    {
+     "path": "data/repeat.txt",
+     "size": 8400,
+     "mode": 420,
+     "mtime": 1767229323,
+     "type": "file",
+     "link": "",
+     "owner": "1000/100",
+     "sha256": "e266dbe8cb5d73fae91156a5cfaea3cb3cbf17e9d23652edb5ece597ae765e25",
+     "sparse": false
+    }
+   ]
+  }
+ },
+ "gzip": {
+  "members.gz": {
+   "size": 356,
+   "sha256": "7629b7db0d68f75d23a2ec90b4bd096110fa7833ac6a37117c12d9f3c3fc9063"
+  },
+  "named.gz": {
+   "size": 1100,
+   "sha256": "7955e6447ef35629a8a0d444c50294c6b63d223f244d2eb40c589a7f2d4f501f"
+  },
+  "padded.gz": {
+   "size": 1100,
+   "sha256": "7955e6447ef35629a8a0d444c50294c6b63d223f244d2eb40c589a7f2d4f501f"
+  }
+ }
+}

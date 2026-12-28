@@ -4,7 +4,8 @@
 #   _scripts/test_all.sh            all suites
 #   _scripts/test_all.sh site-audit tool-vectors    only these
 #
-# Needs Node, Python, Firefox, an audio server (PipeWire or PulseAudio), zbar-tools and librsvg2-bin (for the QR suite).
+# Needs Node, Python, Firefox, an audio server (PipeWire or PulseAudio), zbar-tools and librsvg2-bin (for the QR suite),
+# binutils and diffutils (strings and cmp, for the analysis suite).
 # axe-core is taken from AXE_CORE_PATH, else node_modules, else installed there
 # the way CI does it. Each suite's full output goes to $LOGS (default
 # ${TMPDIR:-/tmp}/toolkit-tests); failures are printed and the exit status is 1.
@@ -20,7 +21,7 @@ if [ -z "${AXE_CORE_PATH:-}" ]; then
   export AXE_CORE_PATH="$PWD/node_modules/axe-core/axe.min.js"
 fi
 export AXE_DETAIL=1
-SUITES=(site-audit tool-dom-audit words-audit i18n-audit turkish-seo-audit conversion-regressions accessibility-audit axe-audit
+SUITES=(site-audit tool-dom-audit words-audit i18n-audit turkish-seo-audit analysis-vectors conversion-regressions accessibility-audit axe-audit
   tool-pages-e2e theme-e2e shortcuts-share-e2e tool-io-e2e expansion-e2e typing-regressions audit-regressions tool-vectors turkish-pages-e2e
   qr-generator-e2e offline)
 [ $# -gt 0 ] && SUITES=("$@")

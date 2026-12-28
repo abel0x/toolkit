@@ -10,6 +10,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     ".bin": ".bin",
     ".yaml": ".yaml",
     ".ini": ".ini",
+    "backslash": "ters eğik çizgi",
     "Relative": "Göreli",
     "held": "basılı tutuldu",
     "Volume": "Ses düzeyi",

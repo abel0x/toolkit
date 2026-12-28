@@ -14,6 +14,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     ".mov": ".mov",
     "video": "video",
     "player": "oyuncu",
+    "Video": "Video",
     "Number of frames": "Kare sayısı",
     "The sample video could not be loaded. Choose a video of your own.": "Örnek video yüklenemedi. Kendi videonuzdan birini seçin.",
     "Choose a video file": "Bir video dosyası seçin",

@@ -11,6 +11,8 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "image/png": "resim/png",
     "Megapixels": "Megapiksel",
     "video": "video",
+    "Video": "Video",
+    "Device": "Aygıt",
     "Tracks": "İzler",
     "Frames": "Kareler",
     "The video": "Video",

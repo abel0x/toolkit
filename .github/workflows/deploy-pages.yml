@@ -64,6 +64,9 @@ jobs:
       - name: Audit Turkish pages and hreflang links
         run: node tests/turkish-seo-audit.mjs
 
+      - name: Check the analysis engines against zlib, strings and cmp
+        run: node tests/analysis-vectors.mjs
+
       - name: Test conversion edge cases
         run: node tests/conversion-regressions.mjs
 

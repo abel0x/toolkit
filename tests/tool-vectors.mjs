@@ -53,6 +53,24 @@ const QR_MODULES = Array.from({ length: qrCode.getModuleCount() }, (_, row) => A
 // decoder configuration ffmpeg writes when it copies each track into an MP4.
 const VIDEO_EXPECTED = readFileSync(new URL('./fixtures/video/expected.json', import.meta.url), 'utf8');
 
+// Archives made by other programs or built to mislead (tests/fixtures/analysis/make.py).
+const analysisFixture = (name) => readFileSync(new URL(`./fixtures/analysis/${name}`, import.meta.url)).toString('base64');
+// What every Analysis page test needs: files from bytes, a way to choose them, and what a click saves or copies.
+const ANALYSIS = `
+    const bytesOf = (base64) => Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
+    const choose = (selector, file) => { const files = new DataTransfer(); files.items.add(file); $(selector).files = files.files; $(selector).dispatchEvent(new Event('change', { bubbles: true })); };
+    const until = async (test) => { for (let i = 0; i < 300 && !test(); i += 1) await wait(20); return Boolean(test()); };
+    const saved = []; const copied = [];
+    const createUrl = URL.createObjectURL; URL.createObjectURL = (blob) => { saved.push({ blob }); return createUrl.call(URL, blob); };
+    HTMLAnchorElement.prototype.click = function click() { saved[saved.length - 1].name = this.download; };
+    window.copyToClipboard = (value) => { copied.push(value); };
+    // While broken, no file can be read, as when it was deleted after being chosen; slow holds back the first read only.
+    const readBlob = Blob.prototype.arrayBuffer; let broken = false; let slow = 0;
+    Blob.prototype.arrayBuffer = async function arrayBuffer() { if (slow) { const time = slow; slow = 0; await wait(time); } if (broken) throw new DOMException('gone', 'NotFoundError'); return readBlob.call(this); };
+    const stats = (list) => [...$(list).querySelectorAll('.dt-stat')].map((item) => item.querySelector('dt').textContent + '=' + item.querySelector('dd').textContent);
+    const stat = (list, label) => [...$(list).querySelectorAll('.dt-stat')].find((item) => item.querySelector('dt').textContent === label)?.querySelector('dd').textContent;
+`;
+
 const failures = [];
 // A 64×48 JPEG with EXIF (camera, exposure, GPS, orientation 6) and a comment, made with Pillow.
 const JPEG = '/9j/4AAQSkZJRgABAQAAAQABAAD/4QG0RXhpZgAATU0AKgAAAAgACAEPAAIAAAAGAAAAbgEQAAIAAAAHAAAAdAESAAMAAAABAAYAAAExAAIAAAANAAAAfAE7AAIAAAAFAAAAioKYAAIAAAAHAAAAkIdpAAQAAAABAAAAmIglAAQAAAABAAABJgAAAABDYW5vbgBFT1MgUjYAAFRvb2xraXQgdGVzdAAAQXk/ZQAAPyAyMDI2AAAAB4KaAAUAAAABAAAA8oKdAAUAAAABAAAA+ognAAMAAAABAZAAAJADAAIAAAAUAAABApIJAAMAAAABAAEAAJIKAAUAAAABAAABFqQ0AAIAAAAIAAABHgAAAAAAAAABAAAA+gAAAA4AAAAFMjAyNjoxMToxNCAxMDoyMDozMAAAAAAyAAAAAVJGIDUwbW0AAAYAAQACAAAAAk4AAAAAAgAFAAAAAwAAAXQAAwACAAAAAkUAAAAABAAFAAAAAwAAAYwABQABAAAAAQAAAAAABgAFAAAAAQAAAaQAAAAAAAAAJgAAAAEAAAAZAAAAAQAAAmkAAAAyAAAAGwAAAAEAAAAIAAAAAQAAAB4AAAABAAAAeAAAAAH//gAHaGVsbG//2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAwAEADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDOooor5s+4CiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//9k=';
@@ -3576,6 +3594,234 @@ await withFirefox(async (page) => {
     return [['camera reads the code', document.querySelector('.qr-read-text')?.textContent, 'https://example.com/from-the-camera'],
       ['camera stops after reading', stream.getTracks().every((track) => track.readyState === 'ended'), true],
       ['preview hidden again', $('#qrCamera').hidden, true]];`);
+
+  /* Analysis: the engines are checked against other programs in
+     analysis-vectors.mjs; these check that the pages show what they found. */
+  await check('binary-inspector', `${ANALYSIS}
+    const data = new Uint8Array(1000);
+    for (let i = 0; i < 1000; i += 1) data[i] = i < 256 ? i : 0;
+    new TextEncoder().encodeInto('needle', data.subarray(700)); new TextEncoder().encodeInto('NEEDLE', data.subarray(900));
+    [...'wide text'].forEach((letter, i) => { data[800 + i * 2] = letter.charCodeAt(0); });
+    choose('#biFile', new File([data], 'things.png'));
+    await until(() => stat('#biStats', 'Entropy'));
+    const cell = (offset) => $('#biGrid [data-offset="' + offset + '"]');
+    const picked = () => [...document.querySelectorAll('#biGrid [aria-selected="true"]')].map((node) => Number(node.dataset.offset));
+    const key = async (name, options = {}) => { document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...options })); await wait(60); };
+    const results = [];
+    const add = (...item) => results.push(item);
+    const first = [...document.querySelectorAll('#biGrid tbody tr')];
+    add('rows and bytes', [first.length, document.querySelectorAll('#biGrid [data-offset]').length], [24, 384]);
+    add('row 2 as hex', [...first[2].querySelectorAll('[data-offset]')].map((node) => node.textContent).join(' '), '20 21 22 23 24 25 26 27 28 29 2A 2B 2C 2D 2E 2F');
+    add('row 2 as text', first[2].querySelector('.an-hex__text').textContent, ' !"#$%&\\'()*+,-./');
+    add('size', stat('#biStats', 'File size'), '1000 Bytes (1,000 bytes)');
+    add('zero bytes', stat('#biStats', 'Zero bytes'), '724 (72.4%)');
+    cell(16).dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 })); await wait(60);
+    add('little endian', [stat('#biValues', 'uint16 / int16'), stat('#biValues', 'uint32 / int32'), stat('#biValues', 'uint8 / int8')], ['4,368 / 4,368', '319,951,120 / 319,951,120', '16 / 16']);
+    click('input[name="biOrder"][value="big"]'); await wait(60);
+    add('big endian', stat('#biValues', 'uint32 / int32'), '269,554,195 / 269,554,195');
+    add('one byte selected', text('#biSelection'), 'Selected: the byte at 0x10 (16)');
+    await key('ArrowRight', { shiftKey: true }); await key('ArrowDown', { shiftKey: true });
+    add('selection by keys', [picked().length, picked()[0], picked().at(-1), text('#biSelection')], [18, 16, 33, 'Selected: 0x10 to 0x21, 18 bytes']);
+    add('focus stays on the cursor', document.activeElement.dataset.offset, '33');
+    add('one tab stop', document.querySelectorAll('#biGrid [tabindex="0"]').length, 1);
+    set('#biFormat', 'c', 'change'); cell(1).dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 })); cell(3).dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0, shiftKey: true })); await wait(60);
+    click('#biCopy'); await wait(60); set('#biFormat', 'hex', 'change'); click('#biCopy'); await wait(60); set('#biFormat', 'base64', 'change'); click('#biCopy'); await wait(60);
+    add('copies', copied, ['{ 0x01, 0x02, 0x03 }', '01 02 03', 'AQID']);
+    click('#biSave'); await wait(30);
+    add('saved selection', [saved.at(-1).name, [...new Uint8Array(await saved.at(-1).blob.arrayBuffer())]], ['things.png-1-3.bin', [1, 2, 3]]);
+    await key('End', { ctrlKey: true });
+    add('last byte', [document.activeElement.dataset.offset, text('#biPosition'), $('#biNext').disabled, stat('#biValues', 'uint16 / int16')], ['999', '0x270 to 0x3E7 of 1,000 bytes', true, '- / -']);
+    await key('ArrowDown'); add('no row below', document.activeElement.dataset.offset, '999');
+    const page = () => [document.activeElement.dataset.offset, text('#biPosition').split(' of')[0]];
+    await key('PageUp'); add('a page up', page(), ['615', '0x260 to 0x3DF']);
+    await key('Home', { ctrlKey: true }); await key('ArrowUp'); await key('ArrowLeft'); add('nothing before the first byte', page(), ['0', '0x0 to 0x17F']);
+    await key('PageDown'); add('a page down', page(), ['384', '0x10 to 0x18F']);
+    await key('End'); add('end of the row', page()[0], '399'); await key('ArrowRight'); add('on to the next row', page(), ['400', '0x20 to 0x19F']);
+    await key('ArrowLeft'); await key('Home'); add('start of the row', page()[0], '384'); await key('ArrowUp'); add('a row up', page()[0], '368'); await key('PageDown'); await key('PageDown'); add('never past the last byte', page()[0], '999');
+    await key('Home', { ctrlKey: true });
+    const turn = async (button) => { click(button); await wait(60); return [text('#biPosition').split(' of')[0], $('#biPrev').disabled, $('#biNext').disabled]; };
+    add('pages', [await turn('#biNext'), await turn('#biNext'), await turn('#biPrev'), await turn('#biPrev')], [['0x180 to 0x2FF', false, false], ['0x270 to 0x3E7', false, true], ['0xF0 to 0x26F', false, false], ['0x0 to 0x17F', true, false]]);
+    // Every value at 0x40, computed with Python's struct, uuid and datetime.
+    click('input[name="biOrder"][value="little"]'); set('#biOffset', '40h'); click('#biGo'); await wait(80);
+    add('values, little endian', stats('#biValues'), ['Binary=01000000', 'uint8 / int8=64 / 64', 'uint16 / int16=16,704 / 16,704', 'uint32 / int32=1,128,415,552 / 1,128,415,552', 'uint64=5,135,868,584,551,137,600', 'int64=5,135,868,584,551,137,600', 'float16=2.625', 'float32=194.25488', 'float64=2.3127085096212408E35', 'ULEB128=64 (1 byte)', 'SLEB128=-64 (1 byte)', 'UTF-8 character=@ (U+0040)', 'Unix time (32-bit)=2005-10-04 08:45:52 UTC', 'Windows FILETIME=-', 'MS-DOS date and time=2013-10-02 08:10:00', 'GUID=43424140-4544-4746-4849-4a4b4c4d4e4f']);
+    click('input[name="biOrder"][value="big"]'); await wait(60);
+    add('values, big endian', [stat('#biValues', 'uint64'), stat('#biValues', 'float16'), stat('#biValues', 'float32'), stat('#biValues', 'float64')], ['4,630,054,748,589,213,255', '2.126953125', '3.0196693', '34.51767781622453']);
+    // The entropy of each 256 bytes, also from Python, as the height of its bar out of 64.
+    const canvas = $('#biMapCanvas'); const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, 64).data;
+    const barAt = (x) => Array.from({ length: 64 }, (_, y) => pixels[(y * canvas.width + x) * 4 + 3]).filter(Boolean).length;
+    add('entropy bars', [canvas.width, [0, 192, 384, 576].map(barAt), [190, 191, 767].map(barAt)], [768, [64, 1, 2, 4], [64, 0, 0]]);
+    add('highest entropy', [text('#biMapNote'), stat('#biStats', 'Entropy'), stat('#biStats', 'Different byte values'), stat('#biStats', 'Text characters')], [{}, '3.037 of 8 bits per byte', '256 of 256', '119 (11.9%)'].map((item, i) => (i ? item : 'Highest: 8 bits at 0x0. Values near 8 mean compressed, encrypted or random data; text is usually between 4 and 5.')));
+    canvas.scrollIntoView(); const box = canvas.getBoundingClientRect(); canvas.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: box.left + box.width * 0.6 })); await wait(80);
+    add('a click on the map', text('#biSelection'), 'Selected: the byte at 0x200 (512)');
+    set('#biOffset', '0x100'); click('#biGo'); await wait(60);
+    add('go to hex', [text('#biSelection'), cell(256) !== null], ['Selected: the byte at 0x100 (256)', true]);
+    set('#biOffset', '1000'); click('#biGo'); add('past the end', [text('#biError'), $('#biOffset').getAttribute('aria-invalid')], ['The file ends at 0x3E7.', 'true']);
+    set('#biOffset', 'zz'); click('#biGo'); add('not an offset', text('#biError'), 'Type an offset as a number (4096) or in hex (0x1000).');
+    set('#biOffset', '0'); click('#biGo'); await wait(60); add('error cleared', $('#biError').hidden, true);
+    set('#biSearch', '6E 65 ?? 64'); click('#biFind'); await until(() => /Match/.test(text('#biMatches')));
+    add('hex search', [text('#biMatches'), picked()], ['Match 1 of 1, at 0x2BC', [700, 701, 702, 703]]);
+    set('#biSearchKind', 'utf-8', 'change'); set('#biIgnoreCase', true, 'change'); set('#biSearch', 'needle'); click('#biFind'); await until(() => /of 2/.test(text('#biMatches')));
+    add('any case, from the cursor', text('#biMatches'), 'Match 1 of 2, at 0x2BC');
+    click('#biNextMatch'); await wait(80); add('next match', [text('#biMatches'), picked()[0]], ['Match 2 of 2, at 0x384', 900]);
+    click('#biNextMatch'); await wait(80); add('around to the first', text('#biMatches'), 'Match 1 of 2, at 0x2BC');
+    set('#biSearch', 'absent'); click('#biFind'); await until(() => /No/.test(text('#biMatches'))); add('no match', [text('#biMatches'), $('#biNextMatch').disabled], ['No matches.', true]);
+    set('#biSearchKind', 'hex', 'change'); set('#biSearch', 'F'); click('#biFind'); await wait(40); add('half a byte', text('#biError'), { includes: 'pairs of hex digits' });
+    set('#biMinLength', '5'); click('#biStrings'); await until(() => /found/.test(text('#biStringsStatus')));
+    const listed = () => [...document.querySelectorAll('#biStringsBody tr')].map((row) => [...row.cells].map((node) => node.textContent).join('|'));
+    add('strings', listed().slice(1), ['0x2BC|ASCII|needle', '0x320|UTF-16LE|wide text', '0x384|ASCII|NEEDLE']);
+    set('#biStringsFilter', 'WIDE'); add('filtered strings', listed(), ['0x320|UTF-16LE|wide text']);
+    $('#biStringsBody button').click(); await wait(80); add('a string selects its bytes', [picked()[0], picked().length], [800, 18]);
+    set('#biStringsFilter', 'NEEDLE'); $('#biStringsBody button').click(); await wait(80); add('an ASCII string too', [picked()[0], picked().length], [700, 6]); set('#biStringsFilter', 'WIDE');
+    click('#biStringsSave'); add('saved strings', await saved.at(-1).blob.text(), '0x00000320\\tUTF-16LE\\twide text\\n');
+    choose('#biFile', new File([bytesOf('iVBORw0KGgoAAAANSUhEUg==')], 'photo.jpg')); await until(() => /PNG/.test(stat('#biStats', 'File type')) && stat('#biStats', 'Entropy'));
+    add('type from the content', [stat('#biStats', 'File type'), stat('#biStats', 'MIME type'), text('#biNote')], ['PNG (Picture)', 'image/png', 'The name ends in .jpg, but the content is PNG.']);
+    add('a new file starts afresh', [$('#biStringsResult').hidden, text('#biMatches'), document.querySelectorAll('#biGrid [data-offset]').length], [true, '', 16]);
+    choose('#biFile', new File([], 'none')); await wait(60); add('empty file', [text('#biError'), $('#biResult').hidden], ['This file is empty.', true]);
+    click('#biSample'); await until(() => !$('#biResult').hidden); add('sample', text('#biSource'), 'sample.bin · 4 KB');
+    // Matches on every page, one of them across the edge of two pages.
+    const spread = new Uint8Array(4096); const places = [...Array.from({ length: 41 }, (_, i) => 50 + i * 100), 767].sort((a, b) => a - b);
+    for (const at of places) spread.set([0xab, 0xcd], at);
+    choose('#biFile', new File([spread], 'spread.bin')); await until(() => stat('#biStats', 'Zero bytes') === '4,012 (98%)');
+    set('#biSearchKind', 'hex', 'change'); set('#biSearch', 'AB CD'); click('#biFind'); await until(() => /of 42/.test(text('#biMatches')));
+    const lit = () => [...document.querySelectorAll('#biGrid td.an-hex--match[data-offset]')].map((node) => Number(node.dataset.offset));
+    const within = (from, to) => places.flatMap((at) => [at, at + 1]).filter((at) => at >= from && at < to);
+    add('matches on the first page', lit(), within(0, 384)); click('#biNext'); await wait(50); click('#biNext'); await wait(50);
+    add('matches on the third page', [lit()[0], lit()], [768, within(768, 1152)]);
+    click('#biPrevMatch'); await wait(80); add('back around to the last match', [text('#biMatches'), picked()], ['Match 42 of 42, at 0xFD2', [4050, 4051]]);
+    set('#biOffset', '1000'); click('#biGo'); await wait(50); click('#biFind'); await until(() => /0x41A/.test(text('#biMatches'))); add('the search starts at the selection', text('#biMatches'), 'Match 12 of 42, at 0x41A');
+    // More matches than are kept, more strings than are shown.
+    const many = Array.from({ length: 450 }, (_, i) => 'text' + (1000 + i) + '\\n').join('') + 'x'.repeat(12000);
+    choose('#biFile', new File([many.replaceAll('\\n', '\\0')], 'many.txt')); await until(() => stat('#biStats', 'Zero bytes')?.startsWith('450 '));
+    set('#biSearch', '78'); click('#biFind'); await until(() => /first/.test(text('#biMatches'))); add('more matches than are kept', text('#biMatches'), 'Match 1 of the first 10,000 (12,450 in all), at 0x2');
+    set('#biMinLength', '1'); click('#biStrings'); add('shortest string too short', [text('#biError'), $('#biMinLength').getAttribute('aria-invalid')], ['The shortest string must be between 2 and 1000 characters.', 'true']);
+    set('#biMinLength', '8'); click('#biStrings'); await until(() => /found/.test(text('#biStringsStatus')));
+    const more = () => [text('#biStringsStatus'), document.querySelectorAll('#biStringsBody tr').length, $('#biStringsMore').hidden];
+    const steps = [more()]; click('#biStringsMore'); steps.push(more()); click('#biStringsMore'); steps.push(more());
+    add('strings in parts', steps, [['451 strings found, 200 shown', 200, false], ['451 strings found, 400 shown', 400, false], ['451 strings found, 451 shown', 451, true]]);
+    add('a very long string is cut on the page', document.querySelector('#biStringsBody tr:last-child').cells[2].textContent, 'x'.repeat(2000) + '…');
+    set('#biStringsKind', 'utf16', 'change'); click('#biStrings'); await until(() => /No strings/.test(text('#biStringsStatus'))); add('no UTF-16 strings', [text('#biStringsStatus'), $('#biStringsResult').hidden], ['No strings of this length.', true]);
+    // Two searches: the first is held back and must not replace the second.
+    const big = new Uint8Array(3 << 20); big.set([1, 2, 3], 2500000);
+    choose('#biFile', new File([big], 'big.bin')); await until(() => stat('#biStats', 'Zero bytes')?.startsWith('3,145,725 '));
+    set('#biSearch', '00'); slow = 400; click('#biFind'); await wait(30); set('#biSearch', '01 02 03'); click('#biFind'); await wait(700);
+    add('only the newest search counts', [text('#biMatches'), picked()], ['Match 1 of 1, at 0x2625A0', [2500000, 2500001, 2500002]]);
+    set('#biOffset', '0'); click('#biGo'); await wait(60); cell(0).focus(); await key('End', { ctrlKey: true, shiftKey: true }); const copies = copied.length; click('#biCopy'); await wait(60);
+    add('too much to copy', [copied.length - copies, text('#biError')], [0, 'Up to 1 MB can be copied at once. Save the selection as a file instead.']);
+    // The file is gone: every action says so.
+    const gone = 'This file could not be read. It may have been moved or changed; choose it again.'; const told = [];
+    broken = true;
+    for (const action of [() => click('#biFind'), () => click('#biStrings'), () => { set('#biOffset', '0x180000'); click('#biGo'); }, () => click('#biPrev')]) { $('#biError').hidden = true; action(); await until(() => !$('#biError').hidden); told.push(text('#biError')); }
+    add('a file that is gone', [told, text('#biMatches'), text('#biStringsStatus')], [[gone, gone, gone, gone], '', '']);
+    choose('#biFile', new File(['x'], 'gone.txt')); await wait(80); add('a file that cannot be opened', [text('#biError'), $('#biResult').hidden], [gone, true]);
+    return results;`);
+
+  await check('file-comparison', `${ANALYSIS}
+    const pair = async (a, b) => { choose('#fcFileA', new File([a], 'a.txt')); choose('#fcFileB', new File([b], 'b.txt')); await wait(30); await until(() => !$('#fcResult').hidden && !text('#fcStatus')); };
+    const rows = () => [...document.querySelectorAll('#fcBody tr')].map((row) => [...row.cells].map((node) => node.textContent).join('|'));
+    const marked = (pane) => [...document.querySelectorAll(pane + ' td.an-hex--match')].map((node) => node.textContent).join(' ');
+    const results = []; const add = (...item) => results.push(item);
+    choose('#fcFileA', new File(['x'], 'only.txt')); await wait(60); add('one file is not enough', [text('#fcStatus'), $('#fcResult').hidden], ['Choose the other file to compare.', true]);
+    await pair('same text\\n', 'same text\\n');
+    add('identical', [text('#fcVerdict'), $('#fcDifferences').hidden, $('#fcVerdict').className], ['The files are identical: every byte is the same.', true, 'an-verdict an-verdict--same']);
+    await pair('one\\ntwo\\nthree\\n', 'one\\ntwO\\nthree\\n');
+    add('one byte', [text('#fcVerdict'), stat('#fcStats', 'First difference'), stat('#fcStats', 'Line and byte of the first difference'), stat('#fcStats', 'Differing bytes at the same positions'), rows()], ['The files differ.', '0x6 (6)', 'line 2, byte 3', '1', ['1|Changed|0x6 · 1 byte|0x6 · 1 byte']]);
+    add('the byte is marked in both', [marked('#fcPaneA'), marked('#fcPaneB')], ['6F', '4F']);
+    add('other words', text('#fcTextNote'), { includes: 'their wording differs' });
+    await pair('one\\ntwo\\n', 'one\\r\\ntwo\\r\\n');
+    add('only line endings', text('#fcTextNote'), 'The text is the same. The files differ only in the line endings. First file: UTF-8, LF, Lines: 2. Second file: UTF-8, CRLF, Lines: 2.');
+    await pair('start', 'start and more');
+    add('a start of the other', [text('#fcVerdict'), stat('#fcStats', 'Bytes only in the longer file'), rows()], ['The files differ: the shorter one is the start of the longer one.', '9', ['1|Only in the second file|-|0x5 · 9 bytes']]);
+    const noise = Uint8Array.from({ length: 3000 }, (_, i) => (Math.imul(i + 1, 2654435761) >>> 24));
+    const changed = new Uint8Array([...noise.slice(0, 1000), 1, 2, 3, ...noise.slice(1000, 2000), ...noise.slice(2010)]);
+    await pair(noise, changed);
+    add('same positions: nearly all differs', Number(stat('#fcStats', 'Differing bytes at the same positions').replace(',', '')) > 1500, true);
+    click('input[name="fcMode"][value="aligned"]'); await until(() => stat('#fcStats', 'Added bytes'));
+    add('aligned', [rows(), stat('#fcStats', 'Added bytes'), stat('#fcStats', 'Removed bytes')], [['1|Only in the second file|-|0x3E8 · 3 bytes', '2|Only in the first file|0x7D0 · 10 bytes|-'], '3', '10']);
+    add('the added bytes are marked', [marked('#fcPaneA'), marked('#fcPaneB'), $('#fcPrev').disabled], ['', '01 02 03', true]);
+    click('#fcNext'); await wait(60); add('next difference', [text('#fcWhere'), marked('#fcPaneB'), marked('#fcPaneA').split(' ').length, $('#fcNext').disabled], ['Difference 2 of 2', '', 10, true]);
+    click('#fcCopy'); const report = JSON.parse(copied.at(-1));
+    add('report', [report.identical, report.method, report.differences], [false, 'aligned', [{ type: 'added', firstOffset: 1000, firstLength: 0, secondOffset: 1000, secondLength: 3 }, { type: 'removed', firstOffset: 2000, firstLength: 10, secondOffset: 2003, secondLength: 0 }]]);
+    choose('#fcFileB', new File([noise], 'same.bin')); await until(() => /identical/.test(text('#fcVerdict'))); add('a new second file is compared at once', $('#fcDifferences').hidden, true);
+    broken = true; click('#fcSample'); await until(() => !$('#fcError').hidden); add('files that are gone', [text('#fcError'), $('#fcResult').hidden, text('#fcStatus')], ['One of the files could not be read. It may have been moved or changed; choose it again.', true, '']); broken = false;
+    click('input[name="fcMode"][value="same"]');
+    await pair('ab\\nXd\\nlonger', 'ab\\ncd\\n');
+    add('the first file is longer', rows(), ['1|Changed|0x3 · 1 byte|0x3 · 1 byte', '2|Only in the first file|0x6 · 6 bytes|-']);
+    click('#fcCopy'); const words = (textOf, lines, finalNewline) => ({ text: textOf, encoding: 'UTF-8', bom: false, lineEnding: 'LF', finalNewline, lines });
+    const full = JSON.parse(copied.at(-1)); delete full.text;
+    add('whole report', full, { first: { name: 'a.txt', size: 12, type: 'ASCII' }, second: { name: 'b.txt', size: 6, type: 'ASCII' }, identical: false, firstDifference: 3, line: 2, differingBytes: 1, differingRanges: 1, equalStart: 3, equalEnd: 0, method: 'same position',
+      differences: [{ type: 'changed', firstOffset: 3, firstLength: 1, secondOffset: 3, secondLength: 1 }, { type: 'removed', firstOffset: 6, firstLength: 6, secondOffset: 6, secondLength: 0 }], differencesListed: 2 });
+    click('#fcDownload'); add('saved report', [saved.at(-1).name, await saved.at(-1).blob.text()], ['a.txt-comparison.json', copied.at(-1)]);
+    const zeros = new Uint8Array(12000); const ones = Uint8Array.from({ length: 12000 }, (_, i) => i % 2);
+    await pair(zeros, ones);
+    const listed = () => [text('#fcCount'), rows().length, $('#fcMore').hidden];
+    add('more differences than are kept', listed(), ['6,000 differences; the first 5,000 are listed', 100, false]);
+    click('#fcMore'); add('the next hundred', [listed()[1], rows().at(-1)], [200, '200|Changed|0x18F · 1 byte|0x18F · 1 byte']);
+    document.querySelectorAll('#fcBody button')[149].click(); await wait(60);
+    add('a chosen difference', [text('#fcWhere'), $('#fcPaneA th').textContent, document.querySelector('#fcBody .an-row--current').cells[0].textContent, marked('#fcPaneB').split(' ').length], ['Difference 150 of 5,000', '00000100', '150', 96]);
+    click('#fcPrev'); await wait(60); add('and the one before', text('#fcWhere'), 'Difference 149 of 5,000');
+    click('#fcCopy'); add('a long report', [JSON.parse(copied.at(-1)).differences.length, JSON.parse(copied.at(-1)).differingRanges, JSON.parse(copied.at(-1)).differencesListed], [5000, 6000, 5000]);
+    click('input[name="fcMode"][value="aligned"]'); await until(() => stat('#fcStats', 'Added bytes'));
+    const heavy = new Uint8Array(33 << 20); const other = heavy.slice(); other[5] = other[20000000] = 1;
+    const mode = () => [$('input[name="fcMode"]:checked').value, $('input[name="fcMode"][value="aligned"]').disabled, text('#fcModeNote')];
+    await pair(heavy, other); add('over 32 MB only the same positions', [mode(), rows(), $('#fcTextNote').hidden], [['same', true, 'Finding insertions works for files up to 32 MB.'], ['1|Changed|0x5 · 1 byte|0x5 · 1 byte', '2|Changed|0x1312D00 · 1 byte|0x1312D00 · 1 byte'], true]);
+    await wait(250); broken = true; click('#fcNext'); // The first pane has replaced the part read last.
+    await until(() => !$('#fcError').hidden); add('gone while looking', text('#fcError'), { includes: 'could not be read' }); broken = false;
+    await pair('same size', 'SAME size'); add('starts at the first difference again', [text('#fcWhere'), $('#fcError').hidden], ['Difference 1 of 1', true]);
+    await pair('', ''); add('two empty files', text('#fcVerdict'), { includes: 'identical' });
+    await pair('', 'x'); add('an empty file and another', [rows(), mode()], [['1|Only in the second file|-|0x0 · 1 byte'], ['same', false, '']]);
+    return results;`);
+
+  await check('archive-inspector', `${ANALYSIS}
+    const files = ${JSON.stringify(Object.fromEntries(['infozip.zip', 'hostile-names.zip', 'hidden.zip', 'bad-crc.zip', 'plain.tar.gz', 'hostile.tar', 'encrypted.zip', 'cut.gz', 'mismatch.zip', 'aes128.zip'].map((name) => [name, analysisFixture(name)])))};
+    const open = async (name, bytes = bytesOf(files[name])) => { choose('#aiFile', new File([bytes], name)); await wait(20); await until(() => !text('#aiStatus')); };
+    const rows = () => [...document.querySelectorAll('#aiBody tr')].map((row) => [...row.cells].map((node) => node.textContent));
+    const found = () => [...document.querySelectorAll('#aiFindings li')].map((item) => item.className.split('--')[1] + ' ' + item.querySelector('.an-finding__text').textContent);
+    const results = []; const add = (...item) => results.push(item);
+    await open('infozip.zip');
+    add('counts', [stat('#aiStats', 'Archive format'), stat('#aiStats', 'Files'), stat('#aiStats', 'Folders'), stat('#aiStats', 'Links and other entries')], ['ZIP', '6', '7', '1']);
+    add('nothing to report', [found(), $('#aiClean').hidden], [[], false]);
+    const readme = rows().find((cells) => cells[0] === 'readme.txt');
+    add('an entry', [readme[1], readme[2], readme[4], readme[6], readme[7], readme[8]], ['File', '16 Bytes', 'Stored', 'rwxr-xr-x', 'EF3F9250', '-']);
+    add('a link and its target', rows().some((cells) => cells[0] === 'data/link.txt→ ../readme.txt' && cells[1] === 'Link'), true);
+    add('size after compression', [stat('#aiStats', 'Unpacked size'), stat('#aiStats', 'Size after compression')], ['9.5 KB', '38.6%']);
+    click('#aiCopy'); const one = JSON.parse(copied.at(-1)).entries.find((entry) => entry.path === 'data/repeat.txt'); delete one.offset;
+    add('an entry in the report', one, { path: 'data/repeat.txt', type: 'file', size: 8400, packedSize: 64, method: 'Deflate', crc32: '8be40601', modified: '2026-01-01 01:02:04', mode: '0644' });
+    add('packed size', rows().find((cells) => cells[0] === 'data/repeat.txt')[3], '64 Bytes (0.8%)');
+    click('#aiCheck'); await until(() => /match/.test(text('#aiProgress'))); add('all sound', text('#aiProgress'), 'Entries that match their checksum: 7 of 7.');
+    set('#aiFilter', 'REPEAT'); add('filter', [rows().length, rows()[0][0], text('#aiCount')], [1, 'data/repeat.txt', '1 of 14 entries shown']);
+    $('#aiBody button').click(); await until(() => saved.length); add('saved entry', [saved.at(-1).name, (await saved.at(-1).blob.text()) === 'The same line again.\\n'.repeat(400), saved.at(-1).blob.type], ['repeat.txt', true, 'application/octet-stream']);
+    await open('hostile-names.zip');
+    add('a new archive clears the filter', [value('#aiFilter'), text('#aiProgress'), rows().length], ['', '', 14]);
+    add('dangers', [found().filter((item) => item.startsWith('danger')).length, $('#aiClean').hidden, found().some((item) => item.includes('Zip Slip') && item.includes(': 2.'))], [4, true, true]);
+    add('reversed name is shown as a code', rows().some((cells) => cells[0].startsWith('cod\\\\u202Egpj.exe')), true);
+    set('#aiFlagged', true, 'change'); add('only entries with findings', rows().every((cells) => !['README', 'ordinary.txt', 'safe/../fine.txt'].includes(cells[0])) && rows().length, 11);
+    click('#aiCopy'); const report = JSON.parse(copied.at(-1)); add('report', [report.format, report.entries.length, report.entries[0].findings], ['zip', 14, ['path-traversal']]);
+    await open('hidden.zip'); add('hidden entry', found()[0], 'danger A file that the archive\\'s list leaves out: hidden.txt, at 0x2F. Most programs will not show it.');
+    await open('mismatch.zip'); add('two names', rows()[0][0], { includes: 'its own header says: b.txt' });
+    await open('bad-crc.zip'); click('#aiCheck'); await until(() => /match/.test(text('#aiProgress'))); add('damage is named', [text('#aiProgress'), rows().map((cells) => cells[8]), [...document.querySelectorAll('#aiBody tr')].map((row) => row.cells[8].className)], ['Entries that match their checksum: 1 of 2. Damaged: 1.', ['Matches', 'Wrong checksum'], ['an-nowrap an-good', 'an-nowrap an-bad']]);
+    const before = saved.length; document.querySelectorAll('#aiBody button')[1].click(); await until(() => !$('#aiError').hidden); add('damaged content is not saved', [saved.length - before, text('#aiError')], [0, 'bad.txt was not saved: its contents are damaged (wrong checksum).']);
+    await open('plain.tar.gz'); add('tar.gz', [stat('#aiStats', 'Archive format'), stat('#aiStats', 'gzip checksum'), $('#aiCheck').hidden, rows().find((cells) => cells[0] === './readme.txt').slice(5, 7)], ['TAR + gzip', 'Matches', true, ['2026-01-01 01:02:03 UTC', 'rwxr-xr-x mira/users']]);
+    const count = saved.length; [...document.querySelectorAll('#aiBody tr')].find((row) => row.cells[0].textContent === './readme.txt').querySelector('button').click(); await until(() => saved.length > count); add('saved from tar.gz', await saved.at(-1).blob.text(), 'Hello, archive.\\n');
+    click('#aiCopy'); const tar = JSON.parse(copied.at(-1));
+    add('every entry of a TAR as tarfile reads it', [tar.format, tar.findings, tar.entries.map(({ offset, packedSize, ...entry }) => ({ ...entry, path: entry.path.replace(/(.)[/]$/, '$1') }))], ['tar.gz', [], [{"path": ".", "type": "directory", "size": 0, "modified": "2026-01-01 01:02:03 UTC", "mode": "0700", "owner": "mira/users"}, {"path": "./data", "type": "directory", "size": 0, "modified": "2026-01-01 01:02:03 UTC", "mode": "0755", "owner": "mira/users"}, {"path": "./data/T\\u00fcrk\\u00e7e \\u015feker.txt", "type": "file", "size": 13, "modified": "2026-01-01 01:02:03 UTC", "mode": "0644", "owner": "mira/users"}, {"path": "./data/link.txt", "type": "symlink", "size": 0, "modified": "2026-01-01 01:02:03 UTC", "mode": "0777", "owner": "mira/users", "link": "../readme.txt"}, {"path": "./data/noise.bin", "type": "file", "size": 1280, "modified": "2026-01-01 01:02:03 UTC", "mode": "0644", "owner": "mira/users"}, {"path": "./data/repeat.txt", "type": "file", "size": 8400, "modified": "2026-01-01 01:02:03 UTC", "mode": "0644", "owner": "mira/users"}, {"path": "./empty.txt", "type": "file", "size": 0, "modified": "2026-01-01 01:02:03 UTC", "mode": "0644", "owner": "mira/users"}, {"path": "./long", "type": "directory", "size": 0, "modified": "2026-01-01 01:02:03 UTC", "mode": "0755", "owner": "mira/users"}, {"path": "./long/folder-with-a-long-name", "type": "directory", "size": 0, "modified": "2026-01-01 01:02:03 UTC", "mode": "0755", "owner": "mira/users"}, {"path": "./long/folder-with-a-long-name/folder-with-a-long-name", "type": "directory", "size": 0, "modified": "2026-01-01 01:02:03 UTC", "mode": "0755", "owner": "mira/users"}, {"path": "./long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name", "type": "directory", "size": 0, "modified": "2026-01-01 01:02:03 UTC", "mode": "0755", "owner": "mira/users"}, {"path": "./long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name", "type": "directory", "size": 0, "modified": "2026-01-01 01:02:03 UTC", "mode": "0755", "owner": "mira/users"}, {"path": "./long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name", "type": "directory", "size": 0, "modified": "2026-01-01 01:02:03 UTC", "mode": "0755", "owner": "mira/users"}, {"path": "./long/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/folder-with-a-long-name/and-a-file-with-a-long-name-too.txt", "type": "file", "size": 5, "modified": "2026-01-01 01:02:03 UTC", "mode": "0644", "owner": "mira/users"}, {"path": "./readme.txt", "type": "file", "size": 16, "modified": "2026-01-01 01:02:03 UTC", "mode": "0755", "owner": "mira/users"}]]);
+    click('#aiDownload'); add('saved report', [saved.at(-1).name, await saved.at(-1).blob.text()], ['plain.tar.gz-contents.json', copied.at(-1)]);
+    const crowd = window.ToolkitZip.zip(Array.from({ length: 450 }, (_, i) => ({ name: 'file-' + (1000 + i) + (i === 449 ? '.pdf.exe' : '.txt'), data: new Uint8Array(1) })));
+    await open('crowd.zip', crowd); const part = () => [text('#aiCount'), rows().length, $('#aiMore').hidden];
+    const steps = [part()]; click('#aiMore'); steps.push(part()); click('#aiMore'); steps.push(part());
+    add('entries in parts', steps, [['200 of 450 entries shown', 200, false], ['400 of 450 entries shown', 400, false], ['450 of 450 entries shown', 450, true]]);
+    set('#aiFlagged', true, 'change'); add('one finding among many', [part(), rows()[0][0]], [['1 of 450 entries shown', 1, true], 'file-1449.pdf.exedisguised program']);
+    await open('heavy.zip', window.ToolkitZip.zip([{ name: 'heavy.bin', data: new Uint8Array(3 << 20) }, { name: 'light.txt', data: new Uint8Array(9) }]));
+    broken = true; click('#aiCheck'); await until(() => !$('#aiError').hidden); add('gone while checking', [text('#aiError'), text('#aiProgress'), $('#aiCheck').disabled], ['This file could not be read. It may have been moved or changed; choose it again.', '', false]);
+    await open('gone.zip', crowd); add('gone before opening', [text('#aiError'), $('#aiResult').hidden], ['This file could not be read. It may have been moved or changed; choose it again.', true]); broken = false;
+    await open('aes128.zip'); click('#aiCheck'); await until(() => /match/.test(text('#aiProgress')));
+    add('AES', [rows()[0][4], rows()[0][8], text('#aiProgress'), $('#aiClean').hidden], ['', 'Encrypted', 'Entries that match their checksum: 0 of 1. Not checked, because they are encrypted or packed with another method: 1.', false].map((item, i) => (i ? item : 'Deflate + AES-128')));
+    await open('cut.gz'); add('cut tar.gz', [found()[0], rows().length > 0], ['warning The file ends too early: it is incomplete, and the last entries may be missing.', true]);
+    await open('hostile.tar'); add('hostile tar', found().filter((item) => item.startsWith('danger')).length, 3);
+    await open('encrypted.zip'); add('encrypted entries cannot be saved', [document.querySelectorAll('#aiBody button').length, found().length], [0, 1]);
+    await open('photo.png', bytesOf('iVBORw0KGgoAAAANSUhEUg==')); add('not an archive', [text('#aiError'), $('#aiResult').hidden], [{}, true].map((item, i) => (i ? item : 'This is not an archive this tool can read. It opens ZIP, TAR, gzip and TAR.GZ files, and files built on ZIP such as JAR, APK, DOCX and EPUB.')));
+    await open('a.7z', bytesOf('N3q8ryccAAQAAAAA')); add('7z is named', text('#aiError'), 'This is a 7-Zip file. This tool does not open that format; it reads ZIP, TAR, gzip and TAR.GZ.');
+    click('#aiSample'); await until(() => /sample/.test(text('#aiSource'))); add('sample has findings', [found().length, $('#aiError').hidden], [3, true]);
+    return results;`);
 
   // Generators: verify invariants rather than exact values.
   await check('uuid', `

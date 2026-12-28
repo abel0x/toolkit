@@ -1272,5 +1272,29 @@
       "title": "Video to MP4 | Toolkit",
       "description": "Convert a video to MP4 in your browser without re-encoding: open a WebM or MKV file, a screen recording, a MOV or a fragmented MP4 and save a plain MP4 with its index first, with the H.264, HEVC, AV1 or VP9 frames and the AAC, Opus or MP3 sound copied as they are, so nothing loses quality and even long videos take moments. Nothing is uploaded."
     }
+  },
+  "tools/binary-inspector.html": {
+    "title": "İkili Dosya İnceleyici | Toolkit",
+    "description": "Tarayıcınızda her boyutta dosya için hex görüntüleyici: baytları ve metni yan yana görün, seçili baytları tam sayı, kayan noktalı sayı, tarih ya da GUID olarak okuyun, joker karakterli hex desenleri ya da metin arayın, ASCII ve UTF-16 dizilerini listeleyin, dosya boyunca entropiyi görün. Gerçek dosya türünü içeriğinden bulur. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Binary Inspector | Toolkit",
+      "description": "Hex viewer in your browser for files of any size: see bytes and text side by side, read the selected bytes as integers, floats, dates or a GUID, search for hex patterns with wildcards or text, list ASCII and UTF-16 strings, and see the entropy along the file. Detects the real file type from its content. Nothing is uploaded."
+    }
+  },
+  "tools/file-comparison.html": {
+    "title": "Dosya Karşılaştırma | Toolkit",
+    "description": "Her türden iki dosyayı tarayıcınızda karşılaştırın: aynı olup olmadıklarını öğrenin, farklı bayt aralıklarını hex olarak yan yana görün, dosyaları hizalayıp eklenen ve silinen baytları bulun, iki metnin yalnızca satır sonu, kodlama ya da satır sonu boşluklarında ayrıldığını anlayın. Büyük dosyalarda da çalışır ve hiçbir şey yüklenmez.",
+    "source": {
+      "title": "File Comparison | Toolkit",
+      "description": "Compare two files of any kind in your browser: find out whether they are identical, see every differing byte range side by side in hex, line files up to find inserted and removed bytes, and learn when two texts differ only in line endings, encoding or trailing spaces. Works on large files, and nothing is uploaded."
+    }
+  },
+  "tools/archive-inspector.html": {
+    "title": "Arşiv İnceleyici | Toolkit",
+    "description": "ZIP, TAR, GZ, TAR.GZ, JAR, APK, DOCX ya da EPUB dosyasını açmadan önce tarayıcınızda inceleyin: içindekileri boyut, tarih ve izinleriyle listeleyin, her girdiyi sağlama toplamıyla denetleyin; Zip Slip yolları, dışarı çıkan bağlantılar, gizli ya da çakışan girdiler, ZIP bombaları ve kılık değiştirmiş programlar için uyarı alın. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Archive Inspector | Toolkit",
+      "description": "Inspect a ZIP, TAR, GZ, TAR.GZ, JAR, APK, DOCX or EPUB file in your browser before you unpack it: list its contents with sizes, dates and permissions, check every entry against its checksum, and get warned about Zip Slip paths, links that lead outside, hidden or overlapping entries, ZIP bombs and disguised programs. Nothing is uploaded."
+    }
   }
 }

@@ -4,6 +4,8 @@
 
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
+    "control characters": "denetim karakterleri",
+    "backslash": "ters eğik çizgi",
     "SQL string": "SQL dizesi",
     "\\u needs 4 hex digits in JSON.": "JSON'da \\u 4 onaltılık basamak ister.",
     "\\u needs 4 hex digits in JavaScript.": "JavaScript'te \\u 4 onaltılık basamak ister.",

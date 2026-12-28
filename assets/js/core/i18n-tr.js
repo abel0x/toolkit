@@ -178,6 +178,8 @@
     'Converters': 'Dönüştürücüler',
     'Web Utils': 'Web Araçları',
     'Media': 'Medya',
+    'Analysis': 'Analiz',
+    'All analysis tools': 'Tüm analiz araçları',
 
     // Shared buttons, fields and messages
     'Input': 'Girdi',

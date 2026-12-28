@@ -9,7 +9,8 @@
     "generators": "Generators",
     "converters": "Converters",
     "web": "Web Utils",
-    "media": "Media"
+    "media": "Media",
+    "analysis": "Analysis"
   },
   "tools": [
     {
@@ -1478,6 +1479,39 @@
       "tags": ["image", "convert", "png", "jpeg", "webp", "avif", "svg to png", "crop", "resize", "rotate"],
       "related": ["image-compressor", "image-redactor", "image-metadata", "favicon-generator"],
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M6 2v14a2 2 0 0 0 2 2h14\"/><path d=\"M18 22V8a2 2 0 0 0-2-2H2\"/></svg>"
+    },
+    {
+      "slug": "binary-inspector",
+      "name": "Binary Inspector",
+      "cat": "analysis",
+      "desc": "Open any file as bytes: hex view, values at each offset, byte and text search, strings and entropy.",
+      "meta": "Hex viewer in your browser for files of any size: see bytes and text side by side, read the selected bytes as integers, floats, dates or a GUID, search for hex patterns with wildcards or text, list ASCII and UTF-16 strings, and see the entropy along the file. Detects the real file type from its content. Nothing is uploaded.",
+      "tags": ["hex viewer", "hex editor", "hexdump", "binary viewer", "strings", "entropy", "magic bytes", "file signature", "file type", "data inspector", "xxd", "endian"],
+      "related": ["file-comparison", "archive-inspector", "file-checksum", "hex-codec"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M8 7.5v3M16 13.5v3\"/><rect x=\"13.5\" y=\"7.5\" width=\"3\" height=\"3\" rx=\"1\"/><rect x=\"7\" y=\"13.5\" width=\"3\" height=\"3\" rx=\"1\"/></svg>",
+      "added": "1.25.0"
+    },
+    {
+      "slug": "file-comparison",
+      "name": "File Comparison",
+      "cat": "analysis",
+      "desc": "Compare two files byte by byte: where they differ, what was inserted or removed, and whether only line endings changed.",
+      "meta": "Compare two files of any kind in your browser: find out whether they are identical, see every differing byte range side by side in hex, line files up to find inserted and removed bytes, and learn when two texts differ only in line endings, encoding or trailing spaces. Works on large files, and nothing is uploaded.",
+      "tags": ["file comparison", "compare files", "binary diff", "file diff", "cmp", "identical files", "hex diff", "byte compare", "line endings", "crlf"],
+      "related": ["binary-inspector", "text-diff", "file-checksum", "archive-inspector"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 3h5l2 2v13H4z\"/><path d=\"M20 21h-5l-2-2V6h7z\"/><path d=\"M6.5 10h2M6.5 13.5h2M15.5 11h2M15.5 14.5h2\"/></svg>",
+      "added": "1.25.0"
+    },
+    {
+      "slug": "archive-inspector",
+      "name": "Archive Inspector",
+      "cat": "analysis",
+      "desc": "Look inside ZIP, TAR and gzip archives without unpacking them, and find dangerous paths, disguised programs and damage.",
+      "meta": "Inspect a ZIP, TAR, GZ, TAR.GZ, JAR, APK, DOCX or EPUB file in your browser before you unpack it: list its contents with sizes, dates and permissions, check every entry against its checksum, and get warned about Zip Slip paths, links that lead outside, hidden or overlapping entries, ZIP bombs and disguised programs. Nothing is uploaded.",
+      "tags": ["zip viewer", "archive viewer", "open zip online", "tar", "gzip", "tar.gz", "zip slip", "zip bomb", "crc check", "jar", "apk", "epub", "unzip"],
+      "related": ["binary-inspector", "file-checksum", "file-comparison", "certificate-inspector"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 7.5V20h16V7.5\"/><path d=\"M2.5 4h19v3.5h-19z\"/><circle cx=\"11.5\" cy=\"13\" r=\"2.5\"/><path d=\"m13.4 14.9 2.1 2.1\"/></svg>",
+      "added": "1.25.0"
     },
     {
       "slug": "aes-gcm",

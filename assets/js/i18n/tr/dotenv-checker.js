@@ -6,6 +6,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "Checker": "Denetleyici",
     ".yaml": ".yaml",
+    "encrypted": "şifreli",
     "Repeat": "Tekrar",
     "Export": "Dışa aktar",
     "Dollar signs are written as $$ so that Compose keeps them.": "Dolar işaretleri, Compose korusun diye $$ olarak yazıldı.",
