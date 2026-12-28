@@ -220,6 +220,8 @@ def make_gaps():
                           {'name': b'before-1970', 'extra': struct.pack('<2HBi', 0x5455, 5, 1, -86400)}])
     raw_zip('hosts.zip', [{'name': b'unix', 'host': 3, 'attributes': 0o100640 << 16}, {'name': b'mac', 'host': 19, 'attributes': 0o100600 << 16}, {'name': b'unix-none', 'host': 3}, {'name': b'dos', 'host': 0, 'attributes': 0o100640 << 16},
                           {'name': b'dos-folder', 'host': 0, 'attributes': 16, 'content': b''}, {'name': b'unix-16', 'host': 3, 'attributes': 16, 'content': b''}])
+    # Names in the old DOS character set, without the flag for UTF-8.
+    raw_zip('letters.zip', [{'name': bytes(range(start, start + 16))} for start in range(128, 256, 16)])
     raw_zip('extras.zip', [{'name': b'ntfs.txt', 'extra': struct.pack('<2H', 0x6666, 3) + b'abc' + ntfs}, {'name': b'old.txt', 'extra': unicode_path(b'old.txt', zlib.crc32(b'old.txt'))},
                            {'name': b'stale.txt', 'extra': unicode_path(b'stale.txt', 1)}, {'name': b'\x87a\x8b\xe1.txt'}, {'name': b'cut.txt', 'extra': struct.pack('<2H', 0x5455, 9) + b'\1'}])
 
@@ -340,9 +342,9 @@ def main():
         tree(folder)
         make_archives(folder)
     make_hostile()
-    expected = {'zip': {}, 'tar': {}, 'gzip': {}}
+    expected = {'cp437': bytes(range(128, 256)).decode('cp437'), 'zip': {}, 'tar': {}, 'gzip': {}}
     for name in sorted(os.listdir(HERE)):
-        if name in ('directory-size.zip', 'lost.zip', 'extras.zip', 'dates.zip', 'hosts.zip', 'zip64-end-moved.zip'):
+        if name in ('directory-size.zip', 'lost.zip', 'extras.zip', 'dates.zip', 'hosts.zip', 'zip64-end-moved.zip', 'letters.zip'):
             continue  # read differently by zipfile, or built wrong; the suite states what is in them
         if name.endswith('.zip'):
             expected['zip'][name] = expected_zip(name)
@@ -352,7 +354,7 @@ def main():
             data = gzip.decompress(read(name))
             expected['gzip'][name] = {'size': len(data), 'sha256': digest(data)}
     with open(out('expected.json'), 'w', encoding='utf-8') as handle:
-        json.dump(expected, handle, ensure_ascii=False, indent=1)
+        json.dump(expected, handle, indent=1)
         handle.write('\n')
 
 

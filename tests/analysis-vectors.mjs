@@ -177,7 +177,7 @@ await run('archive', async () => {
   // Sound archives: no alarm where there is nothing to report.
   const QUIET = { 'infozip.zip': [], 'infozip-stored.zip': [], 'streamed.zip': [], 'streamed64.zip': [], 'zip64.zip': [], 'comment.zip': [], 'encrypted.zip': ['encrypted'], 'methods.zip': ['unsupported-method'],
     'v7.tar': [], 'ustar.tar': [], 'gnu.tar': [], 'pax.tar': [], 'libarchive.tar': [], 'sparse-gnu.tar': [], 'sparse-pax.tar': [], 'hardlink.tar': [], 'base256.tar': [], 'plain.tar.gz': [], 'named.gz': [], 'padded.gz': [], 'members.gz': ['members'],
-    'zero-gap.zip': [], 'zip64-end.zip': [], 'zip64-end-moved.zip': [], 'dates.zip': [], 'hosts.zip': [], 'backwards.zip': [], 'long-link-gnu.tar': [], 'long-link-pax.tar': [], 'descriptors.zip': [], 'extras.zip': [], 'aes128.zip': ['encrypted'], 'aes256.zip': ['encrypted'], 'signed.apk.zip': ['signing-block'], 'mixed.tar': [], 'large.tar.gz': [] };
+    'zero-gap.zip': [], 'letters.zip': [], 'zip64-end.zip': [], 'zip64-end-moved.zip': [], 'dates.zip': [], 'hosts.zip': [], 'backwards.zip': [], 'long-link-gnu.tar': [], 'long-link-pax.tar': [], 'descriptors.zip': [], 'extras.zip': [], 'aes128.zip': ['encrypted'], 'aes256.zip': ['encrypted'], 'signed.apk.zip': ['signing-block'], 'mixed.tar': [], 'large.tar.gz': [] };
   for (const [name, wanted] of Object.entries(QUIET)) equal(`${name} findings`, codes(await openBytes(fixture(name), name)), wanted);
 
   // Hostile ones: exactly the findings each was built for, on the right entries.
@@ -203,6 +203,9 @@ await run('archive', async () => {
   };
   const checkedHeader = await openBytes(gzipHeader(0), 'x.gz');
   equal('gzip header with a checksum', [zlib.gunzipSync(gzipHeader(0)).toString(), checkedHeader.entries.map((entry) => [entry.path, entry.size]), checkedHeader.issues], ['hello', [['name.txt', 5]], []]);
+  // Every letter of the old DOS character set, against Python's table (kept in expected.json).
+  const everyLetter = Buffer.from(fixture('letters.zip'));
+  equal('names in code page 437', (await openBytes(everyLetter)).entries.map((entry) => entry.path).join(''), expected.cp437);
   const dates = await openBytes(fixture('dates.zip'));
   equal('which date counts', dates.entries.map((entry) => [entry.path, entry.modified, entry.utc]), [['ntfs-then-unix', '2026-01-02 01:02:03', true], ['unix-then-ntfs', '2026-01-02 01:02:03', true], ['access-only', '2026-01-01 01:02:02', false], ['other-ntfs-tag', '2026-01-01 01:02:02', false], ['short-ntfs', '2026-01-01 01:02:02', false], ['before-1970', '1969-12-31 00:00:00', true]]);
   equal('permissions only from systems that have them', (await openBytes(fixture('hosts.zip'))).entries.map((entry) => [entry.path, entry.type, entry.mode ?? null]), [['unix', 'file', 0o640], ['mac', 'file', 0o600], ['unix-none', 'file', null], ['dos', 'file', null], ['dos-folder', 'directory', null], ['unix-16', 'file', null]]);

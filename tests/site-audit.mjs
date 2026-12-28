@@ -737,10 +737,10 @@ assert(i18nCore.includes("'View project license': 'Proje lisansını görüntül
   'Turkish i18n is missing the project license navigation label.');
 
 // House style: plain punctuation. No em or en dashes and no box-drawing rules
-// in any tracked text file (vendored libraries excepted); write a colon,
+// in any text file, tracked or about to be (vendored libraries excepted); write a colon,
 // comma, hyphen or parentheses, and plain comment headings.
 const textFile = /\.(?:html|js|mjs|css|json|md|py|sh|txt|xml|yml|yaml|svg|webmanifest)$|^(?:LICENSE|\.github\/.*)$/;
-const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n')
+const tracked = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' }).split('\n')
   .filter((name) => name && textFile.test(name) && !name.startsWith('assets/js/vendor/') && existsSync(join(root, name)));
 const dashed = tracked.filter((name) => /[\u2013\u2014\u2500-\u257f]/.test(readFileSync(join(root, name), 'utf8')));
 assert.deepEqual(dashed, [], 'These files contain an em or en dash or a box-drawing rule; use plain punctuation instead.');
