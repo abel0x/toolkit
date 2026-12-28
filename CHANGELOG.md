@@ -2,6 +2,41 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.25.0] - 2026-12-28
+
+A new Analysis category with three tools: Binary Inspector, File Comparison and Archive Inspector.
+
+### Added
+
+- **Analysis** is a new category for looking inside files and finding out what is wrong with them. Its tools read files of any size in parts, name what they find and never call a file safe: they say what their checks did not find.
+- **Binary Inspector** (tool 157) opens any file as bytes.
+  - A hex view with the text beside it, moved by mouse or keyboard, with selections to copy (hex, C array, Base64 or text) or save.
+  - The value at the selected byte as integers, floating point numbers, LEB128, a UTF-8 character, Unix, Windows and MS-DOS times and a GUID, little or big endian.
+  - Search for bytes (with `??` for any byte) or for UTF-8 and UTF-16 text, the strings in the file with their offsets, and the entropy along it.
+  - The file type from its content, with a note when the name says something else.
+- **File Comparison** (tool 158) compares two files byte by byte.
+  - "Same positions" lists every range that differs, in files of any size. "Find insertions" aligns files up to 32 MB first, so one added byte does not make the rest look different.
+  - Both files are shown side by side at each difference, and the result can be copied or saved as JSON.
+  - For two texts it says when they differ only in line endings, encoding, a byte order mark, spaces at line ends or the last line break.
+- **Archive Inspector** (tool 159) lists what is in a ZIP (with ZIP64, and files built on ZIP such as JAR, APK, DOCX and EPUB), TAR, gzip or TAR.GZ file without unpacking it to disk.
+  - It warns about paths that leave the folder (Zip Slip), absolute paths, links that lead outside, programs disguised as documents, hidden characters in names, repeated names and names Windows refuses.
+  - For ZIP files it compares the archive's list with each entry's own header, and finds entries the list leaves out, entries that share data and foreign data between them.
+  - It checks every entry against its checksum, saves single entries, and refuses to save one that is damaged. Entries that are encrypted or packed with BZIP2, LZMA or Zstandard are listed but not opened.
+- The copyright years on every page move on by themselves: a yearly workflow updates them on 1 January, commits the change and deploys the site.
+
+### Changed
+
+- The checksum the ZIP writer uses can now be computed in parts, for files larger than memory.
+- The category tabs on the home page stand a little closer together, so all eleven fit on one line in both languages.
+
+### Tests
+
+- `tests/analysis-vectors.mjs` is a new suite of more than 40,000 checks that runs the engines of the three tools in Node against other programs: DEFLATE against zlib, archives against Python's `zipfile` and `tarfile`, strings against GNU `strings`, and comparisons against `cmp`. Thousands of streams and archives are damaged or cut at random and must be refused or reported the way the reference does.
+- `tests/fixtures/analysis/` holds small archives made with Info-ZIP, GNU tar, bsdtar and Python, and others written field by field to mislead, with the script that makes them.
+- The engines and the pages were also tested with faults put into them on purpose, and checks were added for the ones that went unnoticed.
+- `tests/tool-vectors.mjs` checks the three pages in Firefox and Chromium: selections, keys, values, searches, reports, saved files, limits and files that vanish while they are open. `tests/audit-regressions.mjs` checks their Turkish pages and that they fit the narrowest phone, and the axe audit checks each with a file open.
+- Outside the suites, 190 archives were read and compared with Python, a set of malformed ones with Go's readers, an archive of 70,000 entries and one of 4.5 GB.
+
 ## [1.24.0] - 2026-12-17
 
 Two new Media tools, Video Inspector and Video to MP4, and the Video Trimmer can keep the sound alone.
@@ -1420,6 +1455,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.25.0]: https://github.com/abel0x/toolkit/compare/v1.24.0...v1.25.0
 [1.24.0]: https://github.com/abel0x/toolkit/compare/v1.23.0...v1.24.0
 [1.23.0]: https://github.com/abel0x/toolkit/compare/v1.22.15...v1.23.0
 [1.22.15]: https://github.com/abel0x/toolkit/compare/v1.22.14...v1.22.15
