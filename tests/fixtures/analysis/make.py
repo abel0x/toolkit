@@ -291,6 +291,11 @@ def make_hostile():
           + tar_header(b'pax', 19, b'x') + padded(pax_record(b'path=from pax/a')) + tar_header(b'ignored', 2) + padded(b'b\n') + tar_header(b'next', 2) + padded(b'c\n') + bytes(1024))
     good = tar_header(b'a.txt', 2) + padded(b'a\n')
     write('no-end.tar', good)
+    # 64,000 folders deep in a few hundred bytes, which once froze the page.
+    deep = io.BytesIO()
+    with tarfile.open(fileobj=deep, mode='w', format=tarfile.PAX_FORMAT) as archive:
+        archive.addfile(tarfile.TarInfo('a/' * 64000 + 'x'))
+    write('deep.tar.gz', gzip.compress(deep.getvalue(), mtime=0))
     write('cut.tar', tar_header(b'big.bin', 5000) + bytes(700))
     write('damaged.tar', good + b'\1' + tar_header(b'b.txt', 2)[1:] + padded(b'b\n') + bytes(1024))
     write('trailing.tar', good + bytes(1024) + b'extra')
@@ -348,7 +353,7 @@ def main():
             continue  # read differently by zipfile, or built wrong; the suite states what is in them
         if name.endswith('.zip'):
             expected['zip'][name] = expected_zip(name)
-        elif name.endswith(('.tar', '.tar.gz')) and not name.startswith(('cut', 'damaged', 'sizes', 'huge', 'bad-pax', 'mixed')):
+        elif name.endswith(('.tar', '.tar.gz')) and not name.startswith(('cut', 'deep', 'damaged', 'sizes', 'huge', 'bad-pax', 'mixed')):
             expected['tar'][name] = expected_tar(name)
         elif name in ('named.gz', 'members.gz', 'padded.gz'):
             data = gzip.decompress(read(name))

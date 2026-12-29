@@ -18,6 +18,8 @@
 
   /* A ZIP or TAR may list millions of entries in a small file. */
   const MAX_ENTRIES = 200000;
+  /* So may names: a small gzip file can hold gigabytes of them. The longest real lists stay below this many characters. */
+  const MAX_NAMES = 32 * 1024 * 1024;
   /* A gzip file may unpack to a thousand times its size: reading stops here. */
   const MAX_UNPACKED = 8 * 1024 ** 3;
 
@@ -71,14 +73,21 @@
   }
 
   const isAbsolute = (path) => /^(?:[\\/]|[a-z]:)/i.test(path);
-  const PROGRAM = 'exe|scr|com|pif|bat|cmd|msi|msp|hta|cpl|js|jse|vbs|vbe|wsf|wsh|ps1|lnk|jar|reg|dll|iso|img';
+  // What a double click runs: programs, scripts, shortcuts, and Office files that carry macros.
+  const PROGRAM = 'exe|scr|com|pif|bat|cmd|msi|msp|hta|cpl|js|jse|vbs|vbe|wsf|wsh|ps1|lnk|jar|reg|dll|iso|img|sh|command|desktop|appimage|app|docm|xlsm|pptm';
   const DOUBLE_EXTENSION = new RegExp(`\\.(?:pdf|docx?|xlsx?|pptx?|rtf|odt|txt|csv|jpe?g|png|gif|bmp|webp|heic|mp3|wav|mp4|avi|mov|mkv|zip|rar|7z|html?)[\\s_.]*\\.(?:${PROGRAM})$`, 'i');
-  const PADDED_EXTENSION = new RegExp(`\\s{5,}\\.(?:${PROGRAM})$`, 'i');
+  const PADDED_EXTENSION = new RegExp(`\\s{5}\\.(?:${PROGRAM})$`, 'i');
+  // Ordinary names in web projects (index.html.js, data.csv.js), though Windows would run them too.
+  const SCRIPT_SUFFIX = /\.(?:html?|csv)\.js$/i;
   const WINDOWS_NAME = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)|[<>:"|?*]|[. ]$/i;
   // Characters that change how the rest of a name is shown, and invisible ones.
-  const HIDDEN_CHARACTER = /[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/;
+  // Joiners (U+200C, U+200D) belong in Persian or Indic words and in emoji; between Latin letters they only hide.
+  const HIDDEN_CHARACTER = /[\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]|[\p{Script=Latin}\d][\u200c\u200d]+(?=[\p{Script=Latin}\d])/u;
+  const JOINER = /[\u200c\u200d]/;
   // eslint-disable-next-line no-control-regex
   const CONTROL_CHARACTER = /[\x00-\x1f\x7f-\x9f]/;
+  // Ordinary trees stay far below this, and many programs fail far above it.
+  const DEEP = 100;
 
   function pathIssues(path) {
     const issues = [];
@@ -86,8 +95,12 @@
     if (resolve(path) === null) issues.push('path-traversal');
     if (CONTROL_CHARACTER.test(path)) issues.push('control-character');
     if (HIDDEN_CHARACTER.test(path)) issues.push('hidden-character');
-    const name = path.replace(/[\\/]+$/, '').split(/[\\/]/).pop();
-    if (DOUBLE_EXTENSION.test(name) || PADDED_EXTENSION.test(name)) issues.push('disguised-program');
+    else if (JOINER.test(path)) issues.push('joiner');
+    const parts = path.split(/[\\/]/).filter(Boolean);
+    const name = parts.at(-1) || '';
+    if (SCRIPT_SUFFIX.test(name) && !PADDED_EXTENSION.test(name)) issues.push('script-suffix');
+    else if (DOUBLE_EXTENSION.test(name) || PADDED_EXTENSION.test(name)) issues.push('disguised-program');
+    if (parts.length > DEEP) issues.push('deep-path');
     if (path.split('/').some((part) => part && part !== '.' && part !== '..' && WINDOWS_NAME.test(part)) && !/^[a-z]:/i.test(path)) issues.push('windows-name');
     if (path.includes('\\')) issues.push('backslash');
     return issues;
@@ -95,29 +108,63 @@
 
   const LEVELS = {
     danger: ['path-traversal', 'absolute-path', 'link-outside', 'through-link', 'overlap', 'header-mismatch', 'ambiguous-end', 'hidden-entry', 'disguised-program', 'hidden-character'],
-    warning: ['duplicate', 'control-character', 'case-collision', 'high-ratio', 'device', 'special-mode', 'outside-file', 'prefix-data', 'trailing-data', 'gap-data', 'count-mismatch', 'directory-size', 'header-damaged', 'no-end', 'truncated', 'gzip-checksum', 'gzip-size', 'gzip-corrupt', 'limit', 'unpacked-limit'],
-    info: ['encrypted', 'windows-name', 'backslash', 'nested-archive', 'unsupported-method', 'signing-block', 'updated', 'members']
+    warning: ['duplicate', 'control-character', 'case-collision', 'deep-path', 'high-ratio', 'device', 'special-mode', 'outside-file', 'prefix-data', 'trailing-data', 'gap-data', 'count-mismatch', 'directory-size', 'header-damaged', 'no-end', 'truncated', 'gzip-checksum', 'gzip-size', 'gzip-corrupt', 'limit', 'unpacked-limit'],
+    info: ['encrypted', 'script-suffix', 'joiner', 'windows-name', 'backslash', 'nested-archive', 'unsupported-method', 'signing-block', 'updated', 'members']
   };
   const LEVEL_OF = Object.fromEntries(Object.entries(LEVELS).flatMap(([level, codes]) => codes.map((code) => [code, level])));
 
+  /* Entries stored behind a link that came before them. Sorted, with a separator
+     no key holds, a link stands right before everything inside it, so one pass
+     finds them however deep the paths are. */
+  function behindLinks(keys, links) {
+    const found = [];
+    if (!links.size) return found;
+    // eslint-disable-next-line no-control-regex
+    const plain = (key) => `${key.replace(/[\0\x01]/g, (character) => (character === '\0' ? '\x01\x02' : '\x01\x03')).replaceAll('/', '\0')}\0`;
+    const sorted = keys.map(({ key, index }) => ({ key: plain(key), index, link: links.has(key) && links.get(key) === index }));
+    sorted.sort((a, b) => (a.key < b.key ? -1 : Number(a.key > b.key)));
+    const around = []; // the links the current key is in, outermost first, each with the earliest index so far
+    for (const { key, index, link } of sorted) {
+      while (around.length && !key.startsWith(around.at(-1).key)) around.pop();
+      // A link is not inside itself, nor is a later entry with its very path.
+      const outer = around.at(-1)?.key === key ? around.at(-2) : around.at(-1);
+      if (outer && outer.first < index) found.push(index);
+      if (link) around.push({ key, first: Math.min(index, outer ? outer.first : index) });
+    }
+    return found;
+  }
+
   /* What can be said once every entry is known: the per-entry codes gathered
-     into one list, with how many entries each concerns. */
-  function review(archive) {
+     into one list, with how many entries each concerns. A long list is worked
+     through in short turns, so that the page stays alive; null when stopped. */
+  async function review(archive, keepGoing) {
     const { entries, issues } = archive;
     const byPath = new Map();
     const byFolded = new Map();
-    const links = new Map();
+    const links = new Map(); // the first link at each path
+    const keys = [];
+    const bundles = new Set();
     let unpacked = 0;
-    entries.forEach((entry, index) => {
+    let turn = Date.now();
+    for (const [index, entry] of entries.entries()) {
+      if (Date.now() - turn > 50) {
+        await new Promise((resume) => { setTimeout(resume); });
+        if (!keepGoing()) return null;
+        turn = Date.now();
+      }
       const add = (code) => { if (!entry.issues.includes(code)) entry.issues.push(code); };
       pathIssues(entry.path).forEach(add);
       unpacked += entry.size || 0;
       const parts = resolve(entry.path);
       if (parts) {
         const key = parts.join('/');
-        // An earlier link that this path goes through leads elsewhere.
-        for (let depth = 1; depth < parts.length; depth += 1) {
-          if (links.has(parts.slice(0, depth).join('/'))) { add('through-link'); break; }
+        keys.push({ key, index });
+        // A macOS program is a folder: name the first entry of each one that is disguised.
+        const bundle = /\.app(?:\/|$)/i.test(key) ? parts.findIndex((part) => /\.app$/i.test(part) && DOUBLE_EXTENSION.test(part)) : -1;
+        if (bundle >= 0) {
+          const folder = parts.slice(0, bundle + 1).join('/');
+          if (!bundles.has(folder)) add('disguised-program');
+          bundles.add(folder);
         }
         // A folder may be listed twice without harm.
         const before = byPath.get(key);
@@ -134,17 +181,17 @@
         }
         if (entry.type === 'symlink' && entry.link !== undefined) {
           if (isAbsolute(entry.link) || resolve(entry.link, parts.slice(0, -1)) === null) add('link-outside');
-          links.set(key, index);
-        } else if (entry.type === 'symlink') {
-          links.set(key, index);
         }
+        if (entry.type === 'symlink' && !links.has(key)) links.set(key, index);
         if (entry.type === 'hardlink' && (isAbsolute(entry.link) || resolve(entry.link) === null)) add('link-outside');
       }
       if (entry.type === 'device') add('device');
       if (entry.type !== 'symlink' && entry.type !== 'directory' && entry.mode !== undefined && entry.mode & 0o6000) add('special-mode');
       if (entry.encrypted) add('encrypted');
       if (entry.type === 'file' && /\.(?:zip|7z|rar|tar|gz|tgz|bz2|xz|zst|cab|jar|iso)$/i.test(entry.path)) add('nested-archive');
-    });
+    }
+    // An earlier link that a path goes through leads elsewhere.
+    for (const index of behindLinks(keys, links)) if (!entries[index].issues.includes('through-link')) entries[index].issues.push('through-link');
     archive.unpacked = unpacked;
     // A plain TAR is as large as its contents, unless they are sparse files.
     const packs = archive.format !== 'tar' || entries.some((entry) => entry.sparse);
@@ -615,6 +662,7 @@
     let longLink = null;
     let ended = false;
     let seen = 0;
+    let names = 0;
     const text = (bytes) => tarText(bytes);
     while (!ended) {
       if ((seen += 1) % 256 === 0) { await null; if (!keepGoing()) return null; }
@@ -645,13 +693,14 @@
         continue;
       }
 
-      if (archive.entries.length >= MAX_ENTRIES) { archive.issues.push({ code: 'limit', values: { count: MAX_ENTRIES } }); return archive; }
       const pax = { ...shared, ...own };
       const magic = String.fromCharCode(...block.subarray(257, 263));
       const prefix = magic === 'ustar\0' ? text(block.subarray(345, 500)) : '';
       const shortName = text(block.subarray(0, 100));
       const path = pax['GNU.sparse.name'] || pax.path || longName || (prefix ? `${prefix}/${shortName}` : shortName);
       const link = pax.linkpath || longLink || text(block.subarray(157, 257));
+      names += path.length + link.length;
+      if (archive.entries.length >= MAX_ENTRIES || names > MAX_NAMES) { archive.issues.push({ code: 'limit', values: { count: archive.entries.length } }); return archive; }
       const modified = pax.mtime === undefined ? tarNumber(block.subarray(136, 148)) : Number(pax.mtime);
       let length = pax.size === undefined ? size : Number(pax.size);
       if (!Number.isSafeInteger(length) || length < 0) { archive.issues.push({ code: 'header-damaged', values: { offset } }); break; }
@@ -769,7 +818,7 @@
     }
     if (!archive) return null;
     archive.source = source;
-    return review(archive);
+    return review(archive, keepGoing);
   }
 
   /* Unpacks one entry: { status, size, parts }. A TAR keeps no checksum for an

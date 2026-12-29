@@ -37,11 +37,12 @@
     'header-mismatch': 'Entries whose own header disagrees with the archive\'s list about the name, size or method: {{count}}. Programs may show one thing and unpack another.',
     'ambiguous-end': 'The file holds more than one valid list of files. Different programs will show different contents.',
     'hidden-entry': 'A file that the archive\'s list leaves out: {{name}}, at {{offset}}. Most programs will not show it.',
-    'disguised-program': 'Programs whose name pretends to be a document or picture, such as invoice.pdf.exe: {{count}}.',
+    'disguised-program': 'Programs, or Office files with macros, whose name pretends to be a harmless document or picture, such as invoice.pdf.exe: {{count}}.',
     'hidden-character': 'Names with invisible characters or ones that reverse the text: {{count}}. They are shown here as codes such as \\u202E.',
     duplicate: 'Entries that repeat the path of an earlier one: {{count}}. Which one you get depends on the program.',
     'control-character': 'Names with control characters: {{count}}.',
     'case-collision': 'Names that differ from another only in upper and lower case: {{count}}. On Windows and macOS one replaces the other.',
+    'deep-path': 'Paths more than 100 folders deep: {{count}}. Ordinary archives have none, and many programs fail or hang on them.',
     'high-ratio': 'The contents are {{ratio}} times larger than the archive. Make sure there is room before unpacking: ZIP bombs look like this.',
     device: 'Device files: {{count}}. An ordinary archive has no reason to hold them.',
     'special-mode': 'Files with the setuid or setgid bit: {{count}}. Unpacked as root, they run with their owner\'s rights.',
@@ -60,6 +61,8 @@
     limit: 'Only the first {{count}} entries are listed.',
     'unpacked-limit': 'Reading stopped after 8 GB of unpacked data. The list is incomplete.',
     encrypted: 'Encrypted entries: {{count}}. Their names and sizes are visible, but their contents cannot be checked here.',
+    'script-suffix': 'Scripts with a second ending, such as index.html.js or data.csv.js: {{count}}. Web projects name files like this, but Windows runs a .js file when it is opened.',
+    joiner: 'Names with joining characters (U+200C, U+200D): {{count}}. Persian and Indic words and emoji need them. They are shown here as codes such as \\u200D.',
     'windows-name': 'Names Windows does not allow, such as CON or names with a colon: {{count}}.',
     backslash: 'Names with a backslash: {{count}}. Windows treats it as a folder separator, other systems as part of the name.',
     'nested-archive': 'Archives inside this archive: {{count}}. Save one and open it here to look inside.',
@@ -73,7 +76,7 @@
   // Short words for the column that shows an entry's own findings.
   const TAGS = {
     'path-traversal': 'leaves the folder', 'absolute-path': 'absolute path', 'link-outside': 'link to outside', 'through-link': 'behind a link', overlap: 'shared data', 'header-mismatch': 'headers disagree',
-    'disguised-program': 'disguised program', 'hidden-character': 'hidden characters', duplicate: 'repeated path', 'control-character': 'control characters', 'case-collision': 'same name, other case', device: 'device file',
+    'disguised-program': 'disguised program', 'hidden-character': 'hidden characters', duplicate: 'repeated path', 'control-character': 'control characters', 'case-collision': 'same name, other case', 'deep-path': 'very deep path', 'script-suffix': 'script file', joiner: 'joining characters', device: 'device file',
     'special-mode': 'setuid or setgid', 'outside-file': 'data out of place', 'header-damaged': 'damaged header', truncated: 'cut short', encrypted: 'encrypted', 'windows-name': 'not allowed on Windows', backslash: 'backslash',
     'nested-archive': 'archive', 'unsupported-method': 'cannot be unpacked here', updated: 'replaces an earlier one'
   };

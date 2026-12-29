@@ -1840,7 +1840,9 @@ await withFirefox(async (page) => {
         const seek = (time) => new Promise((resolve) => { const done = () => resolve(true); element.addEventListener('seeked', done, { once: true }); element.currentTime = time; setTimeout(() => resolve(false), 5000); });
         sought = (await seek(length / 2)) && (await seek(0.05));
       }
-      return [made.blob.type, info.fastStart, Boolean(info.fragmented), info.tracks.map((track) => track.codec).join('+'), source.tracks.filter((track) => track.kind === 'video' || track.kind === 'audio').map((track) => track.codec).join('+'), made.leftOut, Math.abs(length - source.duration) < 0.15, sought];
+      // Recorders differ in which track they write first.
+      const codecs = (tracks) => tracks.map((track) => track.codec).sort().join('+');
+      return [made.blob.type, info.fastStart, Boolean(info.fragmented), codecs(info.tracks), codecs(source.tracks.filter((track) => track.kind === 'video' || track.kind === 'audio')), made.leftOut, Math.abs(length - source.duration) < 0.15, sought];
     };
     const results = [];
     const recordings = [
@@ -3772,7 +3774,7 @@ await withFirefox(async (page) => {
     return results;`);
 
   await check('archive-inspector', `${ANALYSIS}
-    const files = ${JSON.stringify(Object.fromEntries(['infozip.zip', 'hostile-names.zip', 'hidden.zip', 'bad-crc.zip', 'plain.tar.gz', 'hostile.tar', 'encrypted.zip', 'cut.gz', 'mismatch.zip', 'aes128.zip'].map((name) => [name, analysisFixture(name)])))};
+    const files = ${JSON.stringify(Object.fromEntries(['infozip.zip', 'hostile-names.zip', 'hidden.zip', 'bad-crc.zip', 'plain.tar.gz', 'hostile.tar', 'encrypted.zip', 'cut.gz', 'mismatch.zip', 'aes128.zip', 'deep.tar.gz'].map((name) => [name, analysisFixture(name)])))};
     const open = async (name, bytes = bytesOf(files[name])) => { choose('#aiFile', new File([bytes], name)); await wait(20); await until(() => !text('#aiStatus')); };
     const rows = () => [...document.querySelectorAll('#aiBody tr')].map((row) => [...row.cells].map((node) => node.textContent));
     const found = () => [...document.querySelectorAll('#aiFindings li')].map((item) => item.className.split('--')[1] + ' ' + item.querySelector('.an-finding__text').textContent);
@@ -3796,6 +3798,10 @@ await withFirefox(async (page) => {
     add('reversed name is shown as a code', rows().some((cells) => cells[0].startsWith('cod\\\\u202Egpj.exe')), true);
     set('#aiFlagged', true, 'change'); add('only entries with findings', rows().every((cells) => !['README', 'ordinary.txt', 'safe/../fine.txt'].includes(cells[0])) && rows().length, 11);
     click('#aiCopy'); const report = JSON.parse(copied.at(-1)); add('report', [report.format, report.entries.length, report.entries[0].findings], ['zip', 14, ['path-traversal']]);
+    await open('names.zip', window.ToolkitZip.zip(['\\u{1F468}\\u200D\\u{1F469}.png', 'index.html.js', 'x'].map((name) => ({ name, data: new Uint8Array(1) }))));
+    add('ordinary names are notes, not alarms', [found().map((item) => item.split(':')[0]), $('#aiClean').hidden, rows().map((cells) => cells[0])], [['info Names with joining characters (U+200C, U+200D)', 'info Scripts with a second ending, such as index.html.js or data.csv.js'], false, ['\\u{1F468}\\\\u200D\\u{1F469}.pngjoining characters', 'index.html.jsscript file', 'x']]);
+    const started = performance.now(); await open('deep.tar.gz'); const took = performance.now() - started;
+    add('a very deep path', [found(), $('#aiClean').hidden, rows()[0][0].length > 128000, took < 4000 || took], [['warning Paths more than 100 folders deep: 1. Ordinary archives have none, and many programs fail or hang on them.'], true, true, true]);
     await open('hidden.zip'); add('hidden entry', found()[0], 'danger A file that the archive\\'s list leaves out: hidden.txt, at 0x2F. Most programs will not show it.');
     await open('mismatch.zip'); add('two names', rows()[0][0], { includes: 'its own header says: b.txt' });
     await open('bad-crc.zip'); click('#aiCheck'); await until(() => /match/.test(text('#aiProgress'))); add('damage is named', [text('#aiProgress'), rows().map((cells) => cells[8]), [...document.querySelectorAll('#aiBody tr')].map((row) => row.cells[8].className)], ['Entries that match their checksum: 1 of 2. Damaged: 1.', ['Matches', 'Wrong checksum'], ['an-nowrap an-good', 'an-nowrap an-bad']]);

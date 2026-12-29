@@ -205,9 +205,16 @@ async function withChromium(callback) {
       base,
       async navigate(path) {
         const url = base + path;
-        await cdp.call('Page.navigate', { url });
+        // Once a test has chosen Turkish, English pages send the browser on to their /tr/ twin,
+        // so both addresses count. The page being left may already be at one of them: mark it,
+        // and wait for another document that is not itself about to redirect.
+        const places = JSON.stringify([url, base + '/tr' + path]);
+        await run('void (window.toolkitLeaving = true)');
+        const { loaderId } = await cdp.call('Page.navigate', { url });
+        const arrived = (loaderId ? '!window.toolkitLeaving && ' : '') + places + '.includes(location.href) && document.readyState === "complete"'
+          + ' && (location.pathname.startsWith("/tr/") || sessionStorage.getItem("toolkit-language-redirect") === null)';
         for (let attempt = 0; attempt < 200; attempt += 1) {
-          try { if (await run('location.href === ' + JSON.stringify(url) + ' && document.readyState === "complete"')) return; } catch {}
+          try { if (await run(arrived)) return; } catch {}
           await sleep(20);
         }
         throw new Error('Navigation did not complete: ' + url);

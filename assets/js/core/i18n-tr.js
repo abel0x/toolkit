@@ -490,13 +490,16 @@
 
   function translatePattern(key, t) {
     // The browser's own JSON.parse messages (Firefox, Chromium, Safari) are English: say in Turkish that the JSON
-    // is not valid and where, and keep the browser's detail. An optional "Name: " prefix is translated.
-    let match = key.match(/^(?:([^:]{1,40}): )?((?:JSON\.parse: |JSON Parse error: ).+|.*(?:" is not valid JSON\b|Unexpected end of JSON input| in JSON at position \d+).*)$/);
+    // is not valid and where, and keep the browser's detail. An optional "Name: " prefix is translated, unless it
+    // says the same. Text already translated comes by again when it is put on the page: leave it as it is.
+    if (/^(?:[^:"]{1,40}: )?Geçersiz JSON(?:,| \()/.test(key)) return key;
+    let match = key.match(/^(?:([^:"]{1,40}): )?((?:JSON\.parse: |JSON Parse error: ).+|.*(?:" is not valid JSON\b|Unexpected end of JSON input| (?:in|after) JSON at position \d+).*)$/s);
     if (match) {
       const detail = match[2];
       const where = detail.match(/\bline (\d+),? column (\d+)/i);
-      const reason = detail.replace(/^JSON\.parse: |^JSON Parse error: /, '').replace(/ at line \d+ column \d+ of the JSON data$/, '').replace(/ \(Line \d+, Column \d+\)$/, '');
-      return `${match[1] ? `${t(match[1])}: ` : ''}Geçersiz JSON${where ? `, satır ${where[1]}, sütun ${where[2]}` : ''} (${reason})`;
+      const reason = detail.replace(/^JSON\.parse: |^JSON Parse error: /, '').replace(/ at line \d+ column \d+ of the JSON data$/, '').replace(/ \(Line \d+, Column \d+\)$/, '')
+        .replace(/( after JSON| in JSON) at position \d+ \(line \d+ column \d+\)$/, (_, place) => (place === ' in JSON' ? '' : place));
+      return `${match[1] && match[1] !== 'Invalid JSON' ? `${t(match[1])}: ` : ''}Geçersiz JSON${where ? `, satır ${where[1]}, sütun ${where[2]}` : ''} (${reason})`;
     }
     match = key.match(/^Search (\d+) tools…$/);
     if (match) return `${match[1]} araç ara…`;

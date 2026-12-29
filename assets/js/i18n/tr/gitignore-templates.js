@@ -32,6 +32,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     ".conf": ".conf",
     ".apk": ".apk",
     "Reference": "Referans",
+    "script file": "betik dosyası",
     "Archive": "Arşiv",
     "absolute path": "mutlak yol",
     "encrypted": "şifreli",

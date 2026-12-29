@@ -264,10 +264,31 @@ await run('archive', async () => {
   // Paths, in archives made here so that every spelling can be tried.
   const withPaths = async (...paths) => (await archives.open(zipper.zip(paths.map((name) => ({ name, data: Buffer.from('x') }))))).entries.map((entry) => entry.issues.join());
   equal('one path in several spellings', await withPaths('a/b.txt', './a/b.txt', 'a//b.txt', 'a/c/../b.txt', 'a/B.txt'), ['', 'duplicate', 'duplicate', 'duplicate', 'case-collision']);
+  equal('a folder listed twice, and a file in its place', await withPaths('d/', 'd/', 'd', 'e', 'e/'), ['', '', 'duplicate', '', 'duplicate']);
   equal('paths that climb', await withPaths('..', 'a/..', 'a/../..', '..a/b', 'a..', '...', 'x/..\\..\\y'), ['path-traversal', '', 'path-traversal', '', 'windows-name', 'windows-name', 'path-traversal,backslash']);
   equal('absolute paths', await withPaths('\\\\server\\x', 'c:x', '/', 'cc:x'), ['absolute-path,backslash', 'absolute-path', 'absolute-path', 'windows-name']);
   equal('programs in disguise', await withPaths('a.docx.js', 'a.txt.gz', 'setup.exe', 'a.pdf .exe', 'a.pdf_.scr', 'my.report.v2.pdf', 'a.tar.gz', 'list.txt.lnk'), ['disguised-program', 'nested-archive', '', 'disguised-program', 'disguised-program', '', 'nested-archive', 'disguised-program']);
-  equal('names Windows refuses', await withPaths('aux', 'nul.txt', 'com1/x', 'console', 'a<b', 'end.', 'end /x', 'com10'), ['windows-name', 'windows-name', 'windows-name', '', 'windows-name', 'windows-name', 'windows-name', '']);
+  equal('more programs in disguise', await withPaths('a.pdf.sh', 'bill.pdf.desktop', 'report.docx.docm', 'x.pdf.AppImage', 'a.png.command', 'r.xls.xlsm', 's.ppt.pptm', 'install.sh', 'report.docm', 'a.tar.sh', 'App.app'),
+    [...Array(7).fill('disguised-program'), '', '', '', '']);
+  equal('a macOS program is a folder, named once', await withPaths('r\u00e9sum\u00e9.pdf.app/Contents/Info.plist', 'r\u00e9sum\u00e9.pdf.app/Contents/MacOS/run', 'r\u00e9sum\u00e9.pdf.app/Icon', 'b.pdf.app/', 'b.pdf.app/x', 'Real.app/Contents/x', 'notes.pdf/x.app'), ['disguised-program', '', '', 'disguised-program', '', '', '']);
+  equal('scripts of web projects', await withPaths('index.html.js', 'data.csv.js', 'a.htm.JS', 'a.html.jse', 'a.html.exe', 'a.pdf.js', 'index.html        .js', 'app.js'), ['script-suffix', 'script-suffix', 'script-suffix', 'disguised-program', 'disguised-program', 'disguised-program', 'disguised-program', '']);
+  equal('joining characters', await withPaths('\u{1F468}\u200d\u{1F469}\u200d\u{1F467}.png', '\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645.txt', 'inv\u200doice.txt', 'inv\u200c\u200doice.txt', '\u{1F468}\u200d\u{1F469}\u202ex', 'a\u200e', 'a\u200f'),
+    ['joiner', 'joiner', 'hidden-character', 'hidden-character', 'hidden-character', 'hidden-character', 'hidden-character']);
+  equal('how serious each is', (await archives.open(zipper.zip(['a\u{1F468}\u200d', 'i.html.js', 'a/'.repeat(101), 'a.pdf.sh'].map((name) => ({ name, data: Buffer.from('x') }))))).issues.map((issue) => [issue.code, issue.level, issue.count]),
+    [['disguised-program', 'danger', 1], ['deep-path', 'warning', 1], ['joiner', 'info', 1], ['script-suffix', 'info', 1]]);
+  equal('where deep begins', await withPaths(`${'a/'.repeat(99)}x`, `${'a/'.repeat(100)}x`), ['', 'deep-path']);
+  // Names as long as a header allows must cost no more than reading them.
+  const long = (text) => text.repeat(Math.floor(60000 / text.length));
+  for (const [what, name] of Object.entries({ slashes: `${long('/')}x`, backslashes: `${long('\\')}x`, spaces: `${long(' ')}x`, folders: `${long('a/')}x`, 'steps up': `${long('../')}x`, dots: `a.pdf${long('.')}x`, joiners: `a${'\u200d'.repeat(20000)}b` })) {
+    const started = Date.now();
+    await withPaths(name);
+    equal(`a name of 60,000 ${what} is quick`, Date.now() - started < 1000 || Date.now() - started, true);
+  }
+  // A few hundred bytes that once held the page for 28 seconds.
+  const deepStart = Date.now();
+  const deep = await openBytes(fixture('deep.tar.gz'), 'deep.tar.gz');
+  equal('a path 64,000 folders deep', [deep.entries.map((entry) => [entry.path.length, entry.issues]), deep.issues, Date.now() - deepStart < 4000 || Date.now() - deepStart], [[[128001, ['deep-path']]], [{ code: 'deep-path', count: 1, level: 'warning' }], true]);
+  equal('names Windows refuses', await withPaths('aux', 'nul.txt', 'com1/x', 'console', 'a<b', 'end.', 'end /x', 'com10', 'COM9', 'lpt9.txt'), ['windows-name', 'windows-name', 'windows-name', '', 'windows-name', 'windows-name', 'windows-name', '', 'windows-name', 'windows-name']);
   equal('invisible characters', await withPaths('a\u200bb', 'a\ufeffb', 'a\u2066b', 'a\u0085b', 'caf\u00e9'), ['hidden-character', 'hidden-character', 'hidden-character', 'control-character', '']);
   const byEntry = async (name) => Object.fromEntries((await openBytes(fixture(name), name)).entries.map((entry) => [entry.path, [...entry.issues].sort()]));
   equal('hostile names', await byEntry('hostile-names.zip'), {
@@ -276,7 +297,34 @@ await run('archive', async () => {
     'CON.txt': ['windows-name'], README: [], readme: ['case-collision'], 'inner.zip': ['nested-archive'], 'ordinary.txt': []
   });
   equal('hostile links', await byEntry('hostile-links.zip'), { link: ['link-outside'], 'link/planted.txt': ['through-link'], near: [], 'ordinary.txt': [] });
+  // A link whose target cannot be read is still a link to whatever comes after it.
+  const unread = await openBytes(patched('hostile-links.zip', (copy) => { copy.write('0', copy.indexOf('../../outside') + 6); }));
+  equal('a link with a damaged target', unread.entries.slice(0, 2).map((entry) => [entry.path, entry.link ?? null, entry.issues]), [['link', null, []], ['link/planted.txt', null, ['through-link']]]);
   equal('hostile tar', await byEntry('hostile.tar'), { '../up.txt': ['path-traversal'], out: ['link-outside'], 'out/passwd': ['through-link'], root: ['special-mode'], null: ['device'], hard: ['link-outside'] });
+  // Links and what lies behind them, against the plain way of asking: was any folder on the way an earlier link?
+  const paxPath = (name) => { const text = `path=${name}\n`; let size = Buffer.byteLength(text) + 3; while (`${size} `.length + Buffer.byteLength(text) !== size) size += 1; const data = Buffer.from(`${size} ${text}`); return [tarBlock([0x78], data.length, 'x'), data, Buffer.alloc((512 - (data.length % 512)) % 512)]; };
+  const planted = async (list) => (await openBytes(Buffer.concat([...list.flatMap(([name, link]) => [...paxPath(name), tarBlock([0x79], 0, link ? '2' : '0')]), ending]))).entries;
+  let behind = 0;
+  for (let round = 0; round < 1500; round += 1) {
+    const names = ['a', 'b', 'a!', 'a\x01', 'a-b'];
+    const list = Array.from({ length: 1 + below(12) }, () => [Array.from({ length: 1 + below(4) }, () => names[below(names.length)]).join('/'), random() < 0.4]);
+    const wanted = list.map(([name, link], index) => list.slice(0, index).some(([other, isLink]) => isLink && (name.startsWith(`${other}/`) || (name === other && !link))));
+    behind += wanted.filter(Boolean).length;
+    equal(`links, round ${round}: ${JSON.stringify(list)}`, (await planted(list)).map((entry) => entry.issues.includes('through-link')), wanted);
+  }
+  equal('many entries were behind links', behind > 500 || behind, true);
+  // Deep links beside deep paths, and links inside links.
+  const deepLinks = Array.from({ length: 60 }, (_, index) => [`${'a/'.repeat(20000)}${index}${index % 2 ? '/x' : ''}`, index % 2 === 0]);
+  const linkStart = Date.now();
+  equal('deep links', (await planted([...deepLinks, [`${'a/'.repeat(20000)}0/y`, false]])).filter((entry) => entry.issues.includes('through-link')).length, 1);
+  equal('deep links are quick', Date.now() - linkStart < 4000 || Date.now() - linkStart, true);
+  // Names alone can fill gigabytes: the list stops in time, says so, and lets go of the page while it is checked.
+  const crowdOfNames = zlib.gzipSync(Buffer.concat([...Array.from({ length: 400 }, (_, index) => [...paxPath(`${'a/'.repeat(64000)}${index}`), tarBlock([0x79], 0, '0')]).flat(), ending]));
+  const crowd = await openBytes(crowdOfNames, 'names.tar.gz');
+  equal('a list of very long names', [crowd.entries.length, crowd.issues.map((issue) => [issue.code, issue.count ?? issue.values.count]), crowd.verified], [262, [['limit', 262], ['deep-path', 262]], true]);
+  // Under 256 headers the reader never asks whether to go on, so this can only be the check of the names.
+  const fewNames = Buffer.concat([...Array.from({ length: 100 }, (_, index) => [...paxPath(`${'a/'.repeat(64000)}${index}`), tarBlock([0x79], 0, '0')]).flat(), ending]);
+  equal('stopped while the names are checked', await archives.open(new Blob([fewNames]), { keepGoing: () => false }), null);
   equal('levels put danger first', (await openBytes(fixture('hostile-names.zip'))).issues.map((issue) => issue.level).join(' ').replace(/(\w+)( \1)+/g, '$1'), 'danger warning info');
   const hidden = (await openBytes(fixture('hidden.zip'))).issues[0];
   equal('the hidden entry is named', hidden.values.name, 'hidden.txt');

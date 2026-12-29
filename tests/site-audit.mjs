@@ -745,4 +745,9 @@ const tracked = execFileSync('git', ['ls-files', '--cached', '--others', '--excl
 const dashed = tracked.filter((name) => /[\u2013\u2014\u2500-\u257f]/.test(readFileSync(join(root, name), 'utf8')));
 assert.deepEqual(dashed, [], 'These files contain an em or en dash or a box-drawing rule; use plain punctuation instead.');
 
+// The documentation runs these as commands, so Git must keep them executable.
+const scripts = execFileSync('git', ['ls-files', '-s', '*.sh'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+assert(scripts.length > 0, 'Git lists no shell scripts.');
+assert.deepEqual(scripts.filter((line) => !line.startsWith('100755 ')), [], 'These shell scripts are not executable: git update-index --chmod=+x FILE.');
+
 console.log(`Site audit passed: ${pages.length} published pages and ${toolPages.length} tools.`);

@@ -882,7 +882,23 @@ await withFirefox(async (page) => {
     await new Promise((resolve) => setTimeout(resolve, 300));
     return document.getElementById('toast-container').textContent;
   });
-  assert.match(turkishTexts.json, /^Geçersiz JSON, satır 1, sütun 1/, `Turkish JSON error: ${turkishTexts.json}`);
+  // Chromium gives no line for this one. The words must stand there once, whichever browser it is.
+  assert.match(turkishTexts.json, /^Geçersiz JSON(?:, satır 1, sütun 1)? \((?!.*Geçersiz)/, `Turkish JSON error: ${turkishTexts.json}`);
+  // What each browser says, translated the same everywhere, and unchanged when it is translated again.
+  const jsonErrors = {
+    'JSON.parse: unexpected character at line 1 column 1 of the JSON data': 'Geçersiz JSON, satır 1, sütun 1 (unexpected character)',
+    'Unexpected token \'z\', "zz!!" is not valid JSON': 'Geçersiz JSON (Unexpected token \'z\', "zz!!" is not valid JSON)',
+    'Unexpected token \'}\', "{\n  "a": }" is not valid JSON': 'Geçersiz JSON (Unexpected token \'}\', "{\n  "a": }" is not valid JSON)',
+    'Expected double-quoted property name in JSON at position 7 (line 1 column 8)': 'Geçersiz JSON, satır 1, sütun 8 (Expected double-quoted property name)',
+    'Unexpected non-whitespace character after JSON at position 2 (line 1 column 3)': 'Geçersiz JSON, satır 1, sütun 3 (Unexpected non-whitespace character after JSON)',
+    'Unexpected end of JSON input': 'Geçersiz JSON (Unexpected end of JSON input)',
+    'JSON Parse error: Unexpected identifier "zz"': 'Geçersiz JSON (Unexpected identifier "zz")'
+  };
+  const jsonTranslated = await page.evaluate((messages) => messages.map((message) => {
+    const { t } = window.ToolkitI18n;
+    return [t(message), t(t(message)), t(`Invalid JSON: ${message}`), t(t(`Invalid JSON: ${message}`)), t(t(`Schema: ${message}`))];
+  }), Object.keys(jsonErrors));
+  assert.deepEqual(jsonTranslated, Object.values(jsonErrors).map((text) => [text, text, text, text, `Schema: ${text}`]));
   assert.equal(turkishTexts.base64, 'Geçersiz Base64 dizesi: beklenmeyen karakterler var.');
   assert.match(turkishTexts.unicode, /^Normalleştirilmiş \(NFC\): \n\nKod noktaları:\n\(boş girdi\)$/, `Turkish Unicode Inspector: ${turkishTexts.unicode}`);
   assert.match(turkishTexts.totp, /^\d+ sn sonra yenilenir$/, `Turkish TOTP: ${turkishTexts.totp}`);
@@ -1043,7 +1059,7 @@ await withFirefox(async (page) => {
     choose('#aiFile', 'düz metin', 'not.txt'); await until(() => !$('#aiError').hidden);
     return [...shown, $('#aiError').textContent];`), [
     ['Arşiv biçimi=ZIP', 'Dosyalar=5', 'Klasörler=0', 'Açılmış boyut=159 bayt'],
-    ['Tehlike Adı belge veya resim gibi görünen programlar (örneğin fatura.pdf.exe): 1.', 'Tehlike Yolu, açıldığı klasörün dışına çıkan girdiler ("../"): 1. Dikkatsiz bir program başka yerdeki dosyaların üzerine yazar (Zip Slip).', 'Uyarı Bir başkasından yalnızca büyük/küçük harfle ayrılan adlar: 1. Windows ve macOS\'ta biri diğerinin yerini alır.'],
+    ['Tehlike Adı zararsız bir belge veya resim gibi görünen programlar ya da makrolu Office dosyaları (örneğin fatura.pdf.exe): 1.', 'Tehlike Yolu, açıldığı klasörün dışına çıkan girdiler ("../"): 1. Dikkatsiz bir program başka yerdeki dosyaların üzerine yazar (Zip Slip).', 'Uyarı Bir başkasından yalnızca büyük/küçük harfle ayrılan adlar: 1. Windows ve macOS\'ta biri diğerinin yerini alır.'],
     'Sağlama toplamı uyan girdi: 5 / 5.', '5 girdiden 5 tanesi gösteriliyor', '../../startup/run.sh klasörden çıkıyor Dosya 15 bayt 15 bayt (%100) Sıkıştırılmamış TARİH - 62E72A2B Uyuyor Kaydet',
     'Bu, aracın okuyabildiği bir arşiv değil. ZIP, TAR, gzip ve TAR.GZ dosyalarını, ayrıca JAR, APK, DOCX ve EPUB gibi ZIP tabanlı dosyaları açar.'
   ]);
