@@ -50,17 +50,17 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Media | 28 | Image conversion, redaction, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, screen recording, audio trimming, lossless video trimming, video inspection, video to MP4 without re-encoding, video to GIF, video frames, webcam, microphone, screen, touch screen and speaker tests |
 | Analysis | 3 | Any file as bytes, two files compared byte by byte, what is inside a ZIP, TAR or gzip file and what is wrong with it |
 
-### Latest release: 1.25.0
+### Latest release: 1.25.1
+
+Fixes for the **Archive Inspector**. A file of a few hundred bytes with an extremely deep path could freeze the page, and so could names tens of thousands of characters long; both now open at once, and very deep paths get a warning. Emoji and Persian names and scripts such as `index.html.js` are no longer called dangerous, while programs disguised with endings such as `.sh`, `.desktop`, `.appimage`, `.app` or `.docm` are now found. On the Turkish pages, Chrome no longer shows JSON errors twice.
+
+### 1.25.0
 
 New category: **Analysis**, with **Binary Inspector** (hex view, values, search, strings and entropy of any file), **File Comparison** (byte by byte, or aligned to find insertions) and **Archive Inspector** (what is in a ZIP, TAR or gzip file, with dangerous paths, disguised programs and damage pointed out) (159 tools).
 
 ### 1.24.0
 
 New: **Video Inspector**, which shows the codecs, codec strings, frame rate, keyframes, rotation and languages inside a video, and **Video to MP4**, which turns WebM, MKV, MOV and screen recordings into a plain MP4 without re-encoding. The Video Trimmer can now keep the sound alone (156 tools).
-
-### 1.23.0
-
-New: **Video Trimmer**, which cuts a part out of an MP4, MOV, WebM or MKV video without re-encoding it, starting on a keyframe, so the cut keeps the full quality and takes moments (154 tools).
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 

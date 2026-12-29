@@ -2,6 +2,33 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.25.1] - 2026-12-29
+
+Fixes for the Archive Inspector: a small archive could freeze the page, harmless names were called dangerous, and some disguised programs went unnoticed. JSON errors on the Turkish pages read properly in Chrome again.
+
+### Fixed
+
+- **Archive Inspector** no longer freezes on archives made to stall it.
+  - One path 64,000 folders deep, in a file of a few hundred bytes, held the page for 15 to 30 seconds and was then reported as free of problems. It now opens at once.
+  - Names made of tens of thousands of slashes or spaces took several seconds each. They no longer do.
+  - A small TAR.GZ can hold gigabytes of names. They are now checked in short turns that leave the page usable, and the list ends after 32 million characters of names, with the usual note that only the first entries are listed.
+- Names with joining characters, as in emoji such as a family and in Persian words, are a note instead of a danger. Between Latin letters or digits, where they only hide something, they are still a danger, and so are characters that reverse the text.
+- Scripts such as `index.html.js` and `data.csv.js`, ordinary in web projects, are a note instead of "disguised program".
+- Disguised programs are also found when they end in `.sh`, `.command`, `.desktop`, `.appimage` or `.app`, and Office files with macros (`.docm`, `.xlsm`, `.pptm`) when their name pretends to be another document, such as `report.docx.docm`. A macOS program is a folder, so the first entry of each one is marked.
+- On the Turkish pages, Chrome and other Chromium browsers showed JSON errors twice, one inside the other, and some of them partly or wholly in English. Every browser's message is now translated once, with the line and column where the browser gives them.
+- **Binary Inspector**: on the Turkish page, the choice of string kinds no longer sticks out of the card on phones 320 pixels wide in Chromium browsers.
+
+### Added
+
+- **Archive Inspector** warns about paths more than 100 folders deep.
+
+### Tests
+
+- `tests/analysis-vectors.mjs` opens the archive that froze the page, names of 60,000 characters of several kinds, and a list of very long names, each within a time limit. It also compares the search for entries behind links with a plain one on 1,500 random archives.
+- Two suites failed in Chromium once a test had chosen Turkish, because the test browser did not expect to be sent on to the Turkish page. It now waits for the page it ends up on. Running to the end again, they found the two Chromium problems above, and check the JSON messages of all browser engines.
+- The Video to MP4 checks no longer depend on which track a browser's recorder writes first.
+- The shell scripts are executable in Git, as the README runs them, and the site audit checks that they stay so.
+
 ## [1.25.0] - 2026-12-28
 
 A new Analysis category with three tools: Binary Inspector, File Comparison and Archive Inspector.
@@ -1455,6 +1482,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.25.1]: https://github.com/abel0x/toolkit/compare/v1.25.0...v1.25.1
 [1.25.0]: https://github.com/abel0x/toolkit/compare/v1.24.0...v1.25.0
 [1.24.0]: https://github.com/abel0x/toolkit/compare/v1.23.0...v1.24.0
 [1.23.0]: https://github.com/abel0x/toolkit/compare/v1.22.15...v1.23.0
