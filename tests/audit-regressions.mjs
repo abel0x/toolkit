@@ -1063,6 +1063,54 @@ await withFirefox(async (page) => {
     'Sağlama toplamı uyan girdi: 5 / 5.', '5 girdiden 5 tanesi gösteriliyor', '../../startup/run.sh klasörden çıkıyor Dosya 15 bayt 15 bayt (%100) Sıkıştırılmamış TARİH - 62E72A2B Uyuyor Kaydet',
     'Bu, aracın okuyabildiği bir arşiv değil. ZIP, TAR, gzip ve TAR.GZ dosyalarını, ayrıca JAR, APK, DOCX ve EPUB gibi ZIP tabanlı dosyaları açar.'
   ]);
+  // Cells of a CSV file are data: a Turkish page must not translate the ones that happen to be words it knows.
+  assert.deepEqual(await turkishAnalysis('csv-viewer', `
+    $('#csvViewerInput').value = 'Name,Status,none\\nError,Size,Other'; $('#csvViewerRun').click(); await until(() => $('#csvViewerResult table'));
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    return [$('#csvViewerRun').textContent, ...[...document.querySelectorAll('#csvViewerResult th, #csvViewerResult td')].map((cell) => cell.textContent)];`), ['CSV’yi önizle', 'Name', 'Status', 'none', 'Error', 'Size', 'Other']);
+  assert.deepEqual(await turkishAnalysis('har-inspector', `
+    $('#hiSample').click(); await until(() => !$('#hiResult').hidden);
+    document.querySelectorAll('#hiBody button')[4].click(); URL.createObjectURL = () => 'blob:none'; HTMLAnchorElement.prototype.click = () => {};
+    $('#hiSave').click(); await until(() => $('#hiRemoved li'));
+    const lines = (selector) => [...document.querySelectorAll(selector + ' li')].map((item) => item.innerText.replace(/\\s+/g, ' ').trim());
+    const shown = [stats('#hiStats'), lines('#hiFindings'), lines('#hiSecrets'), lines('#hiRemoved'), $('#hiCount').textContent, document.querySelectorAll('#hiBody tr')[3].innerText.replace(/\\s+/g, ' ').trim(), $('#hiDetailsTitle').textContent, stats('#hiDetailStats'), [...document.querySelectorAll('#hiDetailParts h3')].map((node) => node.textContent)];
+    choose('#hiFile', '{"a":1}', 'not.har'); await until(() => !$('#hiError').hidden);
+    return [...shown, $('#hiError').textContent];`), [
+    ['İstekler=8', 'Sunucu=1', 'Süre=2.830 ms', 'Aktarılan=2,2 MB', 'Kayıt zamanı=2026-01-15 09:30:00 UTC', 'Oluşturan=Toolkit sample 1'],
+    ['Hata Sunucunun hata verdiği istekler (durum 500 ve üstü): 1.', 'Uyarı Sunucunun geri çevirdiği istekler (durum 400-499): 1.', 'Uyarı Bir saniye ya da daha uzun süren istekler: 2.', 'Uyarı 1 MB ve üstündeki yanıtlar: 1.', 'Not Sıkıştırılmadan gönderilen metin yanıtları: 1. gzip ya da Brotli ile çok daha küçük olurlardı.'],
+    ['Özel Bulunan çerez değerleri: 16, farklı olanlar: 1. Oturum çerezini ele geçiren başka biri hesabı kullanabilir.', 'Özel Başlıklarda bulunan oturum bilgileri ve anahtarlar: 1, farklı olanlar: 1.', 'Özel Adreslerde bulunan anahtarlar: 1, farklı olanlar: 1.', 'Özel Gövdelerde bulunan parolalar ve anahtarlar: 2, farklı olanlar: 2.', 'Uyarı Gövdeler: isteklerde 1, yanıtlarda 1. Hiçbir denetimin tanıyamayacağı adlar, mesajlar ve başka kişisel veriler içerebilirler.'],
+    ['Çıkarıldı Çıkarılan değerler: 20. Çıkarılan gövdeler: 0.', 'Uyarı Kopyada hâlâ kişisel veri içerebilecek gövdeler var. Onları da çıkarmak için yukarıdan gövdelerin tamamını seçin.'],
+    '8 istekten 8 tanesi gösteriliyor', '4 GET 200 /hero.jpg shop.example yavaş büyük Görsel 1,8 MB 1.250 ms +160 ms', '5. istek',
+    ['Adres=https://shop.example/api/login', 'Yöntem=POST', 'Durum=200', 'Protokol=h2', 'İçerik türü=application/json', 'İçeriğin boyutu=480 bayt', 'Sıkıştırma=br', 'Süre=210 ms', 'Sırada bekleme=1 ms', 'Gönderme=1 ms', 'Yanıtı bekleme=168 ms', 'Alma=40 ms'],
+    ['İstek başlıkları', 'İstek gövdesi', 'Yanıt başlıkları', 'Yanıt gövdesi'], 'Bu JSON, ama HAR kaydı değil: içinde istek listesi yok.'
+  ]);
+  assert.deepEqual(await turkishAnalysis('http-message-diff', `
+    $('#hdSample').click(); await until(() => !$('#hdResult').hidden);
+    const rows = () => [...document.querySelectorAll('#hdBody tr')].map((row) => [...row.cells].slice(0, 3).map((cell) => cell.innerText.replace(/\\s+/g, ' ').trim()).join(' | '));
+    const shown = [$('#hdVerdict').textContent, stats('#hdStats'), $('#hdCount').textContent, rows()];
+    $('#hdA').value = 'X-A: 1\\nno colon'; $('#hdB').value = 'X-A: 1'; $('#hdCompare').click();
+    const note = $('#hdNoteList li').innerText.replace(/\\s+/g, ' ').trim();
+    $('#hdB').value = 'yok'; $('#hdCompare').click();
+    const error = $('#hdError').textContent; $('#hdSample').click();
+    return [...shown, note, error];`), [
+    'Mesajlar farklı. Gerçek farklar: 3.', ['Birinci mesaj=200 OK', 'İkinci mesaj=200', 'Gerçek farklar=3', 'Her seferinde değişen alanlar=1', 'Aynı anlam, başka yazım=6', 'Gövdeler=JSON olarak karşılaştırıldı'], '10 farktan 10 tanesi gösteriliyor',
+    ['Gerçek fark | Set-Cookie session | Farklı çerez özellikleri', 'Gerçek fark | Gövde user.id | Başka türde değer', 'Gerçek fark | Gövde user.roles[1] | Yalnızca ikinci mesajda', 'Her seferinde değişir | Başlık Date | Farklı değer', 'Aynı anlam | İlk satır | Başka HTTP sürümü', 'Aynı anlam | İlk satır | Durumun başka sözle anlatımı', 'Aynı anlam | Başlık Content-Type | Başka biçimde yazılmış', 'Aynı anlam | Başlık Cache-Control | Başka biçimde yazılmış', 'Aynı anlam | Başlık Vary | Başka biçimde yazılmış', 'Aynı anlam | Başlık | Başka sıra'],
+    'Tehlike Birinci mesaj, 2. satır: İki nokta içermeyen bir başlık satırı atlandı: no colon', 'İkinci metin bir HTTP mesajı değil: ne "GET / HTTP/1.1" gibi bir ilk satırı ne de başlıkları var.'
+  ]);
+  assert.deepEqual(await turkishAnalysis('log-inspector', `
+    $('#liSample').click(); await until(() => $('#liBody tr'));
+    const bars = $('#liBar').textContent; $('#liBars').dispatchEvent(new KeyboardEvent('keydown', { key: 'End' }));
+    const shown = [stats('#liStats'), [...document.querySelectorAll('#liFindings li')].map((item) => item.innerText.replace(/\\s+/g, ' ').trim()), $('#liLevels').innerText.replace(/\\s+/g, ' ').trim(), bars, $('#liBar').textContent, $('#liCount').textContent, document.querySelector('#liGroups tr:nth-child(2)').cells[1].textContent];
+    $('#liLevels input[value="info"]').click(); await until(() => $('#liFiltered').textContent.includes('eşleşiyor'));
+    shown.push($('#liFiltered').textContent);
+    choose('#liFile', '', 'bos.log'); await until(() => !$('#liError').hidden); const error = $('#liError').textContent;
+    $('#liSample').click(); await until(() => !$('#liResult').hidden);
+    return [...shown, error];`), [
+    ['Kayıtlar=300', 'Satırlar=302', 'Log biçimi=Zamanlı satırlar', 'Hatalar=26 (%8,7)', 'Uyarılar=9', 'İlk zaman=2026-01-15 09:00:00 UTC', 'Son zaman=2026-01-15 10:59:30 UTC', 'Süre=2 sa 0 dk', 'Saat dilimi=Belirtilmiş, UTC olarak gösteriliyor'],
+    ['Tehlike Hata yığılması: 2026-01-15 10:00 UTC ile başlayan dakikada 26 hata.', 'Not Logun yarısından fazlası tek bir mesaj (240 kayıt): INFO request <*> finished in <*> ms'],
+    'Hata ayıklama (24) Bilgi (241) Uyarı (9) Hata (26)', 'Her çubuk 5 dk kapsar; en yüksek çubuğun kayıt sayısı: 39. Kayıtlarını görmek için bir çubuk seçin.', '2026-01-15 10:55:00 - 2026-01-15 10:59:59. Kayıt: 10, hata: 0, uyarı: 0', '300 kayıttan 100 tanesi gösteriliyor', 'Hata', '300 kayıttan 59 tanesi eşleşiyor',
+    'Bu dosyada kayıt yok: dosya boş ya da yalnızca boş satırlardan oluşuyor.'
+  ]);
   await open('/tools/hash.html');
 
   const errors = page.errors();

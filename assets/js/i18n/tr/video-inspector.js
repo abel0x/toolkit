@@ -10,6 +10,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Digits": "Basamak sayısı",
     "Created": "Oluşturuldu",
     "video": "video",
+    "Other": "Diğer",
     "MIME type": "MIME türü",
     "Picture": "Resim",
     "Sound": "Ses",

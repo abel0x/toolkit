@@ -10,6 +10,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Digits": "Basamak sayısı",
     "image/png": "resim/png",
     ".svg": ".svg",
+    "Weight": "Önem",
     "Type the text for the barcode.": "Barkodun metnini yazın.",
     "Unknown barcode type.": "Bilinmeyen barkod türü.",
     "Code 39 has no lowercase letters, so the text is in capitals.": "Code 39'da küçük harf yok, bu yüzden metin büyük harfle yazıldı.",

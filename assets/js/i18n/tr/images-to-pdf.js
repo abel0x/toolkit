@@ -7,6 +7,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Remove": "Kaldır",
     "image/png": "resim/png",
     ".pdf": ".pdf",
+    "Images": "Görseller",
     "JPEG": "JPEG",
     "Saved": "Kaydedildi",
     "pixels": "piksel",

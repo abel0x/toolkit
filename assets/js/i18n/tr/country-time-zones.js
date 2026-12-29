@@ -8,6 +8,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "From": "Başlangıç",
     "video": "video",
     "weekly": "haftalık",
+    "Other": "Diğer",
     "Offset": "Konum",
     "cells": "hücre",
     "More": "Daha çok",

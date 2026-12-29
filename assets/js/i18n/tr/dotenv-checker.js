@@ -6,6 +6,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "Checker": "Denetleyici",
     ".yaml": ".yaml",
+    "not encrypted": "şifresiz",
     "encrypted": "şifreli",
     "Repeat": "Tekrar",
     "Export": "Dışa aktar",

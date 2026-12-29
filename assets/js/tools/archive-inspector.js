@@ -10,7 +10,7 @@
   const bodyEl = field('aiBody');
   if (!bodyEl || !window.ToolkitArchive) return;
   const { open, unpack, modeText, ArchiveError } = window.ToolkitArchive;
-  const { lang, number, size, hex, create, dropZone, readouts, findings, save, saveName, visible } = window.ToolkitAnalysisUi;
+  const { lang, number, size, hex, create, dropZone, readouts, findings, save, saveName, brief } = window.ToolkitAnalysisUi;
   const t = (key, values) => (window.ToolkitI18n ? window.ToolkitI18n.t(key, values) : key.replace(/\{\{(\w+)\}\}/g, (_, name) => values[name]));
 
   const SHOWN = 200;
@@ -43,6 +43,7 @@
     'control-character': 'Names with control characters: {{count}}.',
     'case-collision': 'Names that differ from another only in upper and lower case: {{count}}. On Windows and macOS one replaces the other.',
     'deep-path': 'Paths more than 100 folders deep: {{count}}. Ordinary archives have none, and many programs fail or hang on them.',
+    'long-name': 'Names longer than 255 characters: {{count}}. Most systems cannot store them. They are shown shortened here and whole in the JSON report.',
     'high-ratio': 'The contents are {{ratio}} times larger than the archive. Make sure there is room before unpacking: ZIP bombs look like this.',
     device: 'Device files: {{count}}. An ordinary archive has no reason to hold them.',
     'special-mode': 'Files with the setuid or setgid bit: {{count}}. Unpacked as root, they run with their owner\'s rights.',
@@ -76,7 +77,7 @@
   // Short words for the column that shows an entry's own findings.
   const TAGS = {
     'path-traversal': 'leaves the folder', 'absolute-path': 'absolute path', 'link-outside': 'link to outside', 'through-link': 'behind a link', overlap: 'shared data', 'header-mismatch': 'headers disagree',
-    'disguised-program': 'disguised program', 'hidden-character': 'hidden characters', duplicate: 'repeated path', 'control-character': 'control characters', 'case-collision': 'same name, other case', 'deep-path': 'very deep path', 'script-suffix': 'script file', joiner: 'joining characters', device: 'device file',
+    'disguised-program': 'disguised program', 'hidden-character': 'hidden characters', duplicate: 'repeated path', 'control-character': 'control characters', 'case-collision': 'same name, other case', 'deep-path': 'very deep path', 'long-name': 'very long name', 'script-suffix': 'script file', joiner: 'joining characters', device: 'device file',
     'special-mode': 'setuid or setgid', 'outside-file': 'data out of place', 'header-damaged': 'damaged header', truncated: 'cut short', encrypted: 'encrypted', 'windows-name': 'not allowed on Windows', backslash: 'backslash',
     'nested-archive': 'archive', 'unsupported-method': 'cannot be unpacked here', updated: 'replaces an earlier one'
   };
@@ -104,7 +105,7 @@
 
   function issueText({ code, values = {}, count }) {
     const shownValues = {};
-    for (const [name, value] of Object.entries(values)) shownValues[name] = name === 'offset' ? hex(value) : name === 'name' ? visible(value) : number(value);
+    for (const [name, value] of Object.entries(values)) shownValues[name] = name === 'offset' ? hex(value) : name === 'name' ? brief(value) : number(value);
     if (values.bytes !== undefined) shownValues.size = size(values.bytes);
     if (count !== undefined) shownValues.count = number(count);
     return t(FINDINGS[code], shownValues);
@@ -116,14 +117,14 @@
     const files = count('file');
     const folders = count('directory');
     const others = archive.entries.length - files - folders;
-    field('aiSource').textContent = `${visible(file.name)} · ${size(file.size)}`;
+    field('aiSource').textContent = `${brief(file.name)} · ${size(file.size)}`;
     const uncompressed = archive.format === 'tar' ? null : archive.unpacked;
     readouts(field('aiStats'), [
       [t('Archive format'), archive.name], [t('Files'), number(files)], [t('Folders'), number(folders)], others ? [t('Links and other entries'), number(others)] : null,
       [t('Unpacked size'), size(archive.unpacked)],
       uncompressed > file.size ? [t('Size after compression'), percent(file.size, uncompressed)] : null,
       archive.verified !== undefined ? [t('gzip checksum'), t(archive.verified ? 'Matches' : 'Does not match')] : null,
-      archive.comment ? [t('Comment'), visible(archive.comment), true] : null
+      archive.comment ? [t('Comment'), brief(archive.comment, 2000), true] : null
     ]);
     findings(field('aiFindings'), archive.issues.map((issue) => ({ level: issue.level, label: t(LEVELS[issue.level]), text: issueText(issue) })));
     field('aiClean').hidden = archive.issues.some((issue) => issue.level !== 'info');
@@ -141,10 +142,10 @@
   }
 
   function row(entry) {
-    const name = create('td', { class: 'an-text' }, visible(entry.path));
-    if (entry.link !== undefined) name.append(create('span', { class: 'an-sub' }, `→ ${visible(entry.link)}`));
-    if (entry.localPath !== undefined) name.append(create('span', { class: 'an-sub' }, t('its own header says: {{name}}', { name: visible(entry.localPath) })));
-    if (entry.comment) name.append(create('span', { class: 'an-sub' }, visible(entry.comment)));
+    const name = create('td', { class: 'an-text' }, brief(entry.path));
+    if (entry.link !== undefined) name.append(create('span', { class: 'an-sub' }, `→ ${brief(entry.link)}`));
+    if (entry.localPath !== undefined) name.append(create('span', { class: 'an-sub' }, t('its own header says: {{name}}', { name: brief(entry.localPath) })));
+    if (entry.comment) name.append(create('span', { class: 'an-sub' }, brief(entry.comment)));
     if (entry.issues.length) name.append(create('span', { class: 'an-tags' }, ...entry.issues.map((code) => create('span', { class: 'an-tag' }, t(TAGS[code])))));
     const isFile = entry.type === 'file';
     const packing = entry.method === 'Stored' ? t('Stored') : entry.method;
@@ -152,14 +153,14 @@
     const check = entry.check || (archive.format !== 'zip' ? null : undefined);
     const action = create('td');
     if (isFile && !entry.sparse && !entry.encrypted && (archive.format !== 'zip' || [0, 8].includes(entry.methodId))) {
-      const button = create('button', { type: 'button', class: 'an-link', 'aria-label': `${t('Save')}: ${visible(entry.path)}` }, t('Save'));
+      const button = create('button', { type: 'button', class: 'an-link', 'aria-label': `${t('Save')}: ${brief(entry.path)}` }, t('Save'));
       button.addEventListener('click', () => saveEntry(entry));
       action.append(button);
     }
     return create('tr', {}, name, create('td', {}, t(TYPES[entry.type])), create('td', { class: 'an-number', title: entry.size === 1 ? t('1 byte') : t('{{count}} bytes', { count: number(entry.size) }) }, isFile ? size(entry.size) : ''),
       create('td', { class: 'an-number' }, isFile && method && entry.size ? `${size(entry.packed)} (${percent(entry.packed, entry.size)})` : ''), create('td', {}, isFile ? method || '-' : ''),
       create('td', { class: 'an-nowrap' }, entry.modified ? `${entry.modified}${entry.utc ? ' UTC' : ''}` : '-'),
-      create('td', { class: 'an-nowrap' }, [entry.mode === undefined ? '' : modeText(entry.mode), entry.owner && visible(entry.owner)].filter(Boolean).join(' ') || '-'),
+      create('td', { class: 'an-nowrap' }, [entry.mode === undefined ? '' : modeText(entry.mode), entry.owner && brief(entry.owner, 160)].filter(Boolean).join(' ') || '-'),
       create('td', { class: 'an-nowrap' }, entry.crc === undefined ? '-' : entry.crc.toString(16).toUpperCase().padStart(8, '0')),
       create('td', { class: `an-nowrap${check && !['ok', 'no-checksum', 'encrypted', 'unsupported'].includes(check) ? ' an-bad' : check === 'ok' ? ' an-good' : ''}` }, check ? t(CHECKS[check]) : '-'), action);
   }
@@ -217,7 +218,7 @@
     if (result.status !== 'ok' && result.status !== 'no-checksum') {
       entry.check = result.status;
       renderRows();
-      showError(t('{{name}} was not saved: its contents are damaged ({{reason}}).', { name: visible(entry.path), reason: t(CHECKS[result.status]).toLocaleLowerCase(lang()) }));
+      showError(t('{{name}} was not saved: its contents are damaged ({{reason}}).', { name: brief(entry.path), reason: t(CHECKS[result.status]).toLocaleLowerCase(lang()) }));
       return;
     }
     // Always as plain data, so the browser never opens it.
@@ -269,7 +270,7 @@
     field('aiStatus').textContent = '';
     render();
     resultEl.hidden = false;
-    field('aiAnnounce').textContent = `${t('Loaded.')} ${visible(file.name)}`;
+    field('aiAnnounce').textContent = `${t('Loaded.')} ${brief(file.name)}`;
   }
 
   // An archive with a little of what this tool looks for. The programs in it are only text.

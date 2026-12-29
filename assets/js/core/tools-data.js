@@ -1248,5 +1248,32 @@ const TOOLS_DATA = [
     desc: 'Look inside ZIP, TAR and gzip archives without unpacking them, and find dangerous paths, disguised programs and damage.',
     tags: ['zip viewer', 'archive viewer', 'open zip online', 'tar', 'gzip', 'tar.gz', 'zip slip', 'zip bomb', 'crc check', 'jar', 'apk', 'epub', 'unzip'],
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5V20h16V7.5"/><path d="M2.5 4h19v3.5h-19z"/><circle cx="11.5" cy="13" r="2.5"/><path d="m13.4 14.9 2.1 2.1"/></svg>',
+  },
+  {
+    name: 'HAR Inspector',
+    slug: 'har-inspector',
+    cat: 'analysis',
+    catLabel: 'Analysis',
+    desc: 'Open a HAR network recording, find slow and failed requests, and save a copy without cookies, keys and passwords.',
+    tags: ['har', 'har viewer', 'har analyzer', 'http archive', 'network log', 'waterfall', 'devtools', 'har sanitizer', 'remove cookies', 'redact tokens', 'slow requests'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v14"/><path d="M4 7h7M8 12h8M13 17h7"/></svg>',
+  },
+  {
+    name: 'HTTP Message Diff',
+    slug: 'http-message-diff',
+    cat: 'analysis',
+    catLabel: 'Analysis',
+    desc: 'Compare two HTTP requests or responses by meaning, and tell real differences from another order, case or format.',
+    tags: ['http diff', 'compare http requests', 'compare http responses', 'header diff', 'api response diff', 'request comparison', 'cookies', 'json body', 'http/2'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h8v6H3zM13 13h8v6h-8z"/><path d="M15 6h4a1 1 0 0 1 1 1v2M9 18H5a1 1 0 0 1-1-1v-2"/></svg>',
+  },
+  {
+    name: 'Log Inspector',
+    slug: 'log-inspector',
+    cat: 'analysis',
+    catLabel: 'Analysis',
+    desc: 'Read large log files: filter by level, time and text, count repeated messages and see errors over time.',
+    tags: ['log viewer', 'log analyzer', 'access log', 'nginx log', 'apache log', 'syslog', 'json log', 'error log', 'log filter', 'large log file', 'gzip'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5z"/><path d="M8.5 7.5h7M8.5 11h4"/><path d="M8.5 17v-2M12 17v-4M15.5 17v-1"/></svg>',
   },  // TOOLS:END
 ];

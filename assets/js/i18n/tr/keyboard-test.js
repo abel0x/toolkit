@@ -8,6 +8,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Digits": "Basamak sayısı",
     "Period": "Süre",
     "Decimal": "Ondalık",
+    "Other": "Diğer",
     "Pause": "Duraklat",
     "Layout": "Düzen",
     "Key repeat": "Tuş tekrarı",

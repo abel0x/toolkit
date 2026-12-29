@@ -155,7 +155,17 @@ export async function withFirefox(callback) {
     const base = 'http://127.0.0.1:' + server.address().port;
     await callback({
       base,
-      navigate: (path) => bidi.call('browsingContext.navigate', { context: tab.context, url: base + path, wait: 'complete' }),
+      async navigate(path) {
+        await bidi.call('browsingContext.navigate', { context: tab.context, url: base + path, wait: 'complete' });
+        // Once a test has chosen Turkish, an English page sends the browser on to its /tr/ twin:
+        // "complete" was then about the page being left, so wait for the one it leads to.
+        const settled = '() => document.readyState === "complete" && (location.pathname.startsWith("/tr/") || sessionStorage.getItem("toolkit-language-redirect") === null)';
+        for (let attempt = 0; attempt < 200; attempt += 1) {
+          try { if (await evaluate(bidi, tab.context, `(${settled})()`)) return; } catch {}
+          await sleep(20);
+        }
+        throw new Error('Navigation did not complete: ' + path);
+      },
       evaluate: (fn, argument) => evaluate(bidi, tab.context, '(' + fn.toString() + ')(' + JSON.stringify(argument) + ')'),
       viewport: (width, height) => bidi.call('browsingContext.setViewport', { context: tab.context, viewport: { width, height }, devicePixelRatio: 1 }),
       errors: () => bidi.events.filter((event) => event.method === 'log.entryAdded' && event.params?.level === 'error')

@@ -1,22 +1,26 @@
 #!/usr/bin/env node
 /* The engines behind the Analysis tools, run in Node against independent
    programs: archives made and read by other software (tests/fixtures/analysis),
-   GNU strings and cmp, and zlib. Then the same engines on thousands of cut and
+   GNU strings, cmp, diff and grep, zlib, Node's HTTP parser, and recordings and
+   logs that browsers and logging libraries wrote. Then the same engines on thousands of cut and
    damaged files, where they may refuse but never hang, crash or invent data.
-   Needs strings (binutils) and cmp (diffutils). ANALYSIS_ONLY=archive,inflate
+   Needs strings (binutils), cmp and diff (diffutils) and grep. ANALYSIS_ONLY=har,log
    runs just those groups; ANALYSIS_SEED repeats a run. */
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { createServer } from 'node:http';
+import { connect } from 'node:net';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import zlib from 'node:zlib';
 
 // The groups are independent: a full run gives each its own process, two at a time.
 if (!process.env.ANALYSIS_ONLY) {
-  const waiting = ['damage', 'inflate', 'compare', 'binary', 'archive,types'];
+  const waiting = ['damage', 'inflate', 'compare', 'binary', 'archive,types', 'har', 'http', 'log'];
   let failed = false;
   await Promise.all([0, 1].map(async () => {
     while (waiting.length) {
@@ -25,7 +29,7 @@ if (!process.env.ANALYSIS_ONLY) {
     }
   }));
   if (failed) { console.error('Analysis vectors failed.'); process.exit(1); }
-  console.log('Analysis vectors passed: DEFLATE, archives, damaged files, bytes, file types and comparisons match zlib, zipfile, tarfile, strings and cmp.');
+  console.log('Analysis vectors passed: DEFLATE, archives, damaged files, bytes, file types, comparisons, HAR recordings, HTTP messages and logs match the programs they were compared with.');
   process.exit(0);
 }
 
@@ -34,10 +38,10 @@ const fixtures = new URL('./fixtures/analysis/', import.meta.url);
 
 // The scripts attach to window; run here in Node's own realm, which keeps typed arrays fast.
 const window = {};
-for (const name of ['zip', 'binary', 'inflate', 'archive', 'file-compare']) {
+for (const name of ['zip', 'binary', 'inflate', 'archive', 'file-compare', 'json-exact', 'har', 'http-message', 'log']) {
   new Function('window', readFileSync(new URL(`assets/js/core/${name}.js`, root), 'utf8'))(window);
 }
-const { ToolkitBinary: binary, ToolkitInflate: inflater, ToolkitArchive: archives, ToolkitFileCompare: compare, ToolkitZip: zipper } = window;
+const { ToolkitBinary: binary, ToolkitInflate: inflater, ToolkitArchive: archives, ToolkitFileCompare: compare, ToolkitZip: zipper, ToolkitHar: har, ToolkitHttpMessage: http, ToolkitLog: logs } = window;
 
 const only = new Set(process.env.ANALYSIS_ONLY.split(','));
 const seed = Number(process.env.ANALYSIS_SEED) || 20261228;
@@ -276,6 +280,42 @@ await run('archive', async () => {
     ['joiner', 'joiner', 'hidden-character', 'hidden-character', 'hidden-character', 'hidden-character', 'hidden-character']);
   equal('how serious each is', (await archives.open(zipper.zip(['a\u{1F468}\u200d', 'i.html.js', 'a/'.repeat(101), 'a.pdf.sh'].map((name) => ({ name, data: Buffer.from('x') }))))).issues.map((issue) => [issue.code, issue.level, issue.count]),
     [['disguised-program', 'danger', 1], ['deep-path', 'warning', 1], ['joiner', 'info', 1], ['script-suffix', 'info', 1]]);
+  // A character nobody sees must not hide the ending of a program.
+  const J = '\u200d';
+  equal('endings behind unseen characters', await withPaths(`1.pdf${J}.exe`, `2.pdf.${J}exe`, `3.pdf.exe${J}`, '4.pdf\u200c.exe', `5.pdf.e${J}xe`, `6.pd${J}f.exe`, `7.html${J}.js`, '8.pdf\u00ad.exe', '9.pdf.exe\ufe0f', `10.pdf${J}.app/Contents/x`, `a.pdf      .${J}exe`),
+    ['joiner,disguised-program', 'joiner,disguised-program', 'joiner,disguised-program', 'joiner,disguised-program', 'hidden-character,disguised-program', 'hidden-character,disguised-program', 'joiner,disguised-program', 'disguised-program', 'disguised-program', 'joiner,disguised-program', 'joiner,disguised-program']);
+  equal('emoji, Persian words and ordinary endings stay as they are', await withPaths('\u{1F468}\u200d\u{1F469}.exe', '\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645.pdf', '\u2764\ufe0f.png', 'b.pdf\u200d', 'c\u{1F468}\u200d\u{1F469}.html'), ['joiner', 'joiner', '', 'joiner', 'joiner']);
+  equal('where a long name begins', await withPaths('n'.repeat(255), 'n'.repeat(256), `${'n'.repeat(255)}/${'m'.repeat(255)}`, `d/${'n'.repeat(256)}/x`), ['', 'long-name', '', 'long-name']);
+  equal('a long name is a warning', (await archives.open(zipper.zip([{ name: 'n'.repeat(300), data: Buffer.from('x') }]))).issues, [{ code: 'long-name', count: 1, level: 'warning' }]);
+
+  // pax headers: a few kilobytes of gzip can hold millions of records that count for every entry after them.
+  const paxLine = (key, value) => { const rest = ` ${key}=${value}\n`; const length = Buffer.byteLength(rest); let total = length + 1; while (String(total).length + length !== total) total += 1; return Buffer.from(`${total}${rest}`); };
+  const paxHead = (kind, ...lines) => { const data = Buffer.concat(lines); return Buffer.concat([tarBlock([0x70], data.length, kind), data, Buffer.alloc((512 - (data.length % 512)) % 512)]); };
+  const empties = (count) => Buffer.concat(Array.from({ length: count }, (_, n) => tarBlock(Buffer.from(`f${n}`), 0, '0')));
+  const manyRecords = Buffer.concat(Array.from({ length: 300000 }, (_, n) => paxLine(`k${n}`, 'v')));
+  for (const [what, count, limit, tape] of [
+    ['300,000 shared records', 100, 3000, [paxHead('g', manyRecords, paxLine('uname', 'mira')), empties(100)]],
+    ['300,000 shared records and more shared headers', 200, 4000, [paxHead('g', manyRecords, paxLine('uname', 'mira')), ...Array.from({ length: 200 }, (_, n) => Buffer.concat([paxHead('g', paxLine(`z${n}`, 'v')), tarBlock(Buffer.from(`f${n}`), 0, '0')]))]],
+    ['a time of eight million digits', 400, 3000, [paxHead('g', paxLine('mtime', '1'.repeat(8000000)), paxLine('uname', 'mira')), empties(400)]]
+  ]) {
+    const started = Date.now();
+    const { entries, issues } = await openBytes(zlib.gzipSync(Buffer.concat([...tape, ending])), 'a.tar.gz');
+    const took = Date.now() - started;
+    equal(`${what}: read, and in time`, [entries.length, entries.at(-1).path, entries.at(-1).owner.split('/')[0], issues, took < limit || took], [count, `f${count - 1}`, 'mira', [], true]);
+  }
+  const owners = await openBytes(zlib.gzipSync(Buffer.concat([paxHead('g', paxLine('uname', 'u'.repeat(4194304))), empties(200), ending])), 'a.tar.gz');
+  equal('owners count towards the length of the list', [owners.entries.length, owners.issues], [7, [{ code: 'limit', values: { count: 7 }, level: 'warning' }]]);
+  const heirs = await openBytes(Buffer.concat([paxHead('g', paxLine('uname', 'all'), paxLine('gname', 'g'), paxLine('mtime', '1767229323.5')), tarBlock([0x61], 0, '0'), paxHead('x', paxLine('uname', 'one'), paxLine('path', 'long/b')), tarBlock([0x62], 0, '0'), paxHead('g', paxLine('gname', 'h')), tarBlock([0x63], 0, '0'), paxHead('x', paxLine('uname', '')), tarBlock([0x64], 0, '0'), ending]));
+  equal('shared and own records', heirs.entries.map((entry) => [entry.path, entry.owner, entry.modified]), [['a', 'all/g', '2026-01-01 01:02:03'], ['long/b', 'one/g', '2026-01-01 01:02:03'], ['c', 'all/h', '2026-01-01 01:02:03'], ['d', '0/h', '2026-01-01 01:02:03']]);
+  equal('a size that is no number', (await openBytes(Buffer.concat([paxHead('x', paxLine('size', '9'.repeat(200))), tarBlock([0x61], 0, '0'), ending]))).issues.map((issue) => issue.code), ['header-damaged']);
+  // The work leaves room for other work, and stops soon after it is no longer wanted.
+  const zeros = zlib.gzipSync(Buffer.alloc(200 << 20));
+  let gap = 0; let last = Date.now(); const clock = setInterval(() => { gap = Math.max(gap, Date.now() - last); last = Date.now(); }, 5);
+  equal('200 MB from a small file', (await openBytes(zeros, 'zeros.gz')).unpacked, 200 << 20);
+  clearInterval(clock);
+  equal('never long without a turn', gap < 1000 || gap, true);
+  let wanted = true; setTimeout(() => { wanted = false; }, 100); const stopping = Date.now();
+  equal('stopped partway', [await archives.open(Object.assign(new Blob([zeros]), { name: 'zeros.gz' }), { keepGoing: () => wanted }), Date.now() - stopping < 1000], [null, true]);
   equal('where deep begins', await withPaths(`${'a/'.repeat(99)}x`, `${'a/'.repeat(100)}x`), ['', 'deep-path']);
   // Names as long as a header allows must cost no more than reading them.
   const long = (text) => text.repeat(Math.floor(60000 / text.length));
@@ -716,6 +756,512 @@ await run('compare', async () => {
   equal('half a byte order mark is not one', [[0xff, 0x41], [0x41, 0xfe], [0xfe, 0x41], [0x41, 0xff], [0xef, 0xbb]].map((bytes) => compare.describeText(new Uint8Array(bytes))), [null, null, null, null, null]);
   const described = compare.describeText(new Uint8Array(Buffer.from('a\r\nb\nc')));
   equal('mixed line endings', [described.lineEnding, described.lines, described.finalNewline], ['mixed', 3, false]);
+});
+
+/* ---------- HAR ---------- */
+
+const openHar = (data, name = 'a.har') => har.open(file(typeof data === 'string' || Buffer.isBuffer(data) ? data : JSON.stringify(data), name));
+// A recording with one entry; request and response fields are added to the usual ones.
+const recording = (request = {}, response = {}, more = {}, log = {}) => ({ log: { version: '1.2', creator: { name: 'test', version: '1' }, ...log, entries: [{ startedDateTime: '2026-12-29T10:00:00.000Z', time: 10, request: { method: 'GET', url: 'https://example.com/', httpVersion: 'HTTP/2', cookies: [], headers: [], queryString: [], headersSize: -1, bodySize: 0, ...request }, response: { status: 200, statusText: 'OK', httpVersion: 'HTTP/2', cookies: [], headers: [], content: { size: 0, mimeType: 'text/plain' }, redirectURL: '', headersSize: -1, bodySize: 0, ...response }, cache: {}, timings: { send: 1, wait: 8, receive: 1 }, ...more }] } });
+const cleaned = async (data, options) => { const result = await har.clean(await openHar(data), options); return { ...result, document: JSON.parse(result.text), entry: JSON.parse(result.text).log.entries[0] }; };
+
+/* What must hold for every cleaned copy: the same shape, and every changed
+   text is the old one with parts replaced by REMOVED and nothing else. */
+const loose = (text) => { try { return decodeURIComponent(text.replace(/\+/g, ' ')); } catch { return text; } };
+function onlyRemoved(before, after, where = '') {
+  if (typeof before !== 'object' || before === null) {
+    if (before === after) return null;
+    if (typeof after !== 'string') return `${where}: ${JSON.stringify(after)}`;
+    const fits = (one, two) => { let at = 0; const parts = two.split('REMOVED'); return parts.length > 1 && one.startsWith(parts[0]) && one.endsWith(parts.at(-1)) && parts.every((part) => { const found = one.indexOf(part, at); if (found < 0) return false; at = found + part.length; return true; }); };
+    const text = (value) => (typeof value === 'number' ? String(value) : value);
+    const plain = (value) => { try { return Buffer.from(value, 'base64').toString(); } catch { return value; } };
+    return fits(text(before), after) || fits(loose(text(before)), loose(after)) || fits(plain(before), plain(after)) ? null : `${where}: ${String(before).slice(0, 200)} -> ${after.slice(0, 200)}`;
+  }
+  if (typeof after !== 'object' || after === null || Object.keys(before).join() !== Object.keys(after).join()) return `${where}: another shape`;
+  for (const key of Object.keys(before)) { const wrong = onlyRemoved(before[key], after[key], `${where}/${key}`); if (wrong) return wrong; }
+  return null;
+}
+// Whether a text holds a secret in any spelling: as it is, percent-encoded, JSON-escaped or in base64.
+function leaks(text, secret) {
+  const inside = (value) => [secret, encodeURIComponent(secret), JSON.stringify(secret).slice(1, -1)].some((form) => value.includes(form) || value.toLowerCase().includes(form.toLowerCase()));
+  if (inside(text) || inside(loose(text))) return true;
+  return JSON.stringify(JSON.parse(text), (key, value) => { if (typeof value === 'string' && value.length > 15 && /^[A-Za-z0-9+/]+=*$/.test(value) && inside(Buffer.from(value, 'base64').toString())) return `LEAK ${secret}`; return value; }).includes(`LEAK ${secret}`);
+}
+
+await run('har', async () => {
+  const big = Buffer.from('Türkçe metin').toString('base64');
+  equal('bodies to show', [{ text: 'a' }, { text: big, encoding: 'base64' }, { text: '/w==', encoding: 'base64' }, { text: '' }, null, { size: 4 }].map((body) => har.bodyOf(body)), [{ text: 'a', binary: false }, { text: 'Türkçe metin', binary: false }, { text: '', binary: true }, null, null, null]);
+  const zero = (await openHar({ log: { version: '1.2', entries: [{ startedDateTime: '2026-01-01T00:00:00Z', time: 0, request: { method: 'GET', url: 'https://a.example/', httpVersion: 'h3' }, response: { status: 200, content: { size: 0 }, bodySize: 0, headersSize: 0 } }] } })).entries[0];
+  equal('nothing is a number too, and the request names the protocol', [zero.time, zero.size, zero.transferred, zero.version], [0, 0, 0, 'h3']);
+  const PLANTED = ['SESSION-abc123def456', 'oauthcode-7f3a9b2c', 'st-5512aa99', 'csrf-99aa88bb77cc', 'hunter2-long-pass', 'other-Secret-1', 'eyJzdWIiOiIxMjM0NTY3ODkwIn0', 'rt-0011223344556677', 'AUTHCOOKIE-998877665544'];
+  for (const browser of ['chromium', 'firefox']) {
+    const source = fixture(`recorded-${browser}.har`).toString();
+    const original = JSON.parse(source);
+    const recorded = await openHar(source);
+    equal(`${browser}: the requests`, recorded.entries.map((entry) => [entry.method, entry.status, entry.path, entry.type]), [['GET', 302, '/start', 'document'], ['GET', 200, '/page', 'document'], ['GET', 200, '/a.css', 'style'], ['GET', 200, '/p.png', 'image'], ['POST', 200, '/login', 'data'], ['GET', 200, '/api/me', 'data'], ['POST', 200, '/form', 'other'], ['GET', 404, '/missing', 'other'], ['GET', 500, '/boom', 'data']]);
+    equal(`${browser}: findings`, recorded.issues, [{ level: 'danger', code: 'server-error', count: 1, values: undefined }, { level: 'warning', code: 'client-error', count: 1, values: undefined }, { level: 'info', code: 'redirect', count: 1, values: undefined }]);
+    equal(`${browser}: times`, [recorded.start, Math.round(recorded.duration * 1000)], [Date.parse(original.log.entries[0].startedDateTime), Math.round(1000 * (Math.max(...original.log.entries.map((entry) => Date.parse(entry.startedDateTime) + entry.time)) - Date.parse(original.log.entries[0].startedDateTime)))]);
+    equal(`${browser}: every planted secret is in the recording`, PLANTED.filter((secret) => !leaks(source, secret)), []);
+    equal(`${browser}: each kind counts its different values`, [recorded.secrets.distinct, recorded.secrets.bodies], [{ cookies: 3, headers: 2, urls: 3, fields: 5 }, { request: 2, response: original.log.entries.filter((entry) => entry.response.content.text).length, messages: 0 }]);
+    const copy = await har.clean(recorded);
+    equal(`${browser}: none is left in the copy`, PLANTED.filter((secret) => leaks(copy.text, secret)), []);
+    equal(`${browser}: nothing else changed`, onlyRemoved(original, JSON.parse(copy.text)), null);
+    equal(`${browser}: the recording itself is untouched`, recorded.document, original);
+    equal(`${browser}: what was counted beforehand is what was taken out`, { ...copy.places, elsewhere: 0 }, recorded.secrets.places);
+    const again = await har.clean(await openHar(copy.text));
+    equal(`${browser}: cleaning twice changes nothing more`, [again.text === copy.text, Object.values(again.places).every((count) => count === 0)], [true, true]);
+    for (const word of ['mira@example.com', 'theme=REMOVED', 'Bearer REMOVED', 'lang=tr', '"user\\":\\"mira']) equal(`${browser}: ${word} stays`, copy.text.includes(word), true);
+    const strict = JSON.parse((await har.clean(recorded, { requestBodies: true, responseBodies: true, allParams: true })).text);
+    equal(`${browser}: without bodies`, [JSON.stringify(strict).includes('mira'), JSON.stringify(strict).includes('refresh_token'), strict.log.entries.some((entry) => 'text' in entry.response.content), strict.log.entries[4].request.postData.text, strict.log.entries[1].request.url.split('?')[1]], [false, false, false, 'REMOVED', 'code=REMOVED&state=REMOVED&lang=REMOVED']);
+    const kept = await har.clean(recorded, { cookies: false, headers: false, urls: false, fields: false });
+    equal(`${browser}: nothing chosen, nothing changed`, JSON.parse(kept.text), original);
+  }
+
+  // Header by header. Each secret goes and its surroundings stay.
+  const header = async (name, value) => (await cleaned(recording({ headers: [{ name, value }] }))).entry.request.headers[0].value;
+  const J = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N';
+  for (const [name, value, wanted] of [
+    ['Authorization', 'Basic bWlyYTpwYXNz', 'Basic REMOVED'], ['authorization', 'Bearer abc', 'Bearer REMOVED'], ['Authorization', 'rawkey', 'REMOVED'], ['Proxy-Authorization', 'Digest username="mira", response="1"', 'Digest REMOVED'], ['Authorization', 'my secret words', 'REMOVED'],
+    ['Cookie', 'a=1; b="x y"; c', 'a=REMOVED; b=REMOVED; REMOVED'], ['cookie', 'token=a=b==', 'token=REMOVED'], ['Cookie', 'a=; b=2', 'a=; b=REMOVED'], ['Set-Cookie', 'id=5; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Secure\nz=9; Path=/x', 'id=REMOVED; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Secure\nz=REMOVED; Path=/x'],
+    ['X-Api-Key', 'k1', 'REMOVED'], ['x-auth-token', 'k', 'REMOVED'], ['X-CSRF-Token', 'k', 'REMOVED'], ['X-Amz-Security-Token', 'k', 'REMOVED'], ['Ocp-Apim-Subscription-Key', 'k', 'REMOVED'], ['X-Goog-IAP-JWT-Assertion', 'k', 'REMOVED'], ['X-Forwarded-Access-Token', 'k', 'REMOVED'],
+    ['X-Custom', `v=${J}; x`, 'v=REMOVED; x'], ['Sec-WebSocket-Protocol', `chat, ${J}`, 'chat, REMOVED'], ['X-Any', 'ghp_abcdefghijklmnopqrstuvwxyz0123456789', 'REMOVED'],
+    [':path', '/cb?code=123&x=1', '/cb?code=REMOVED&x=1'], ['Referer', 'https://a.example/?token=t#x', 'https://a.example/?token=REMOVED#x'], ['Location', 'done?session=1&ok=2', 'done?session=REMOVED&ok=2'], ['Refresh', '0; url=/next?key=abc', '0; url=/next?key=REMOVED'], ['Link', '<https://a.example/x?sig=1>; rel="next"', '<https://a.example/x?sig=REMOVED>; rel="next"'],
+    ['Referer', 'https://mira:pw@a.example/x', 'https://REMOVED@a.example/x'], ['Location', '/x;jsessionid=AB12?y=1', '/x;jsessionid=REMOVED?y=1'], ['Location', '/#access_token=abc&token_type=bearer', '/#access_token=REMOVED&token_type=bearer'], ['Location', 'https://a.example/#/route?token=x&tab=2', 'https://a.example/#/route?token=REMOVED&tab=2'],
+    ['Location', '/login?next=https%3A%2F%2Fb.example%2F%3Ftoken%3Dabc%26p%3D1', '/login?next=https%3A%2F%2Fb.example%2F%3Ftoken%3DREMOVED%26p%3D1'], ['Location', '/x?auth=Bearer%20abc&v=2', '/x?auth=REMOVED&v=2'], ['Location', `/x?h=Bearer%20${J}`, '/x?h=Bearer%20REMOVED'],
+    ['Accept', 'text/html,application/xml;q=0.9', 'text/html,application/xml;q=0.9'], ['Access-Control-Allow-Headers', 'authorization, x-csrf-token', 'authorization, x-csrf-token'], ['Sec-Fetch-Site', 'same-origin', 'same-origin'], ['User-Agent', 'Mozilla/5.0 (X11; Linux x86_64)', 'Mozilla/5.0 (X11; Linux x86_64)'], ['WWW-Authenticate', 'Bearer realm="x"', 'Bearer realm="x"'], ['X-RateLimit-Remaining-Tokens', '1000', '1000'],
+    ['Content-Security-Policy', "default-src 'self' https://a.example; img-src *", "default-src 'self' https://a.example; img-src *"], ['ETag', '"33a64df551425fcc55e4d42a148795d9f25f89d4"', '"33a64df551425fcc55e4d42a148795d9f25f89d4"'], ['Host', 'example.com', 'example.com'], ['Location', '/x?page=2&sort=name&q=a%20b+c', '/x?page=2&sort=name&q=a%20b+c'], ['Cookie', '=v', '=REMOVED'], ['Cookie', '', '']
+  ]) equal(`header ${name}: ${value.slice(0, 60)}`, await header(name, value), wanted);
+
+  // Bodies: the fields with secret names, in every form a body can have.
+  const body = async (text, mimeType, more = {}) => (await cleaned(recording({ method: 'POST', postData: { mimeType, text, ...more } }))).entry.request.postData.text;
+  const answer = async (text, mimeType, more = {}) => (await cleaned(recording({}, { content: { size: text.length, mimeType, text, ...more } }))).entry.response.content.text;
+  for (const [text, type, wanted] of [
+    ['{"user":"mira","password":"p\\"q\\\\","n":1}', 'application/json', '{"user":"mira","password":"REMOVED","n":1}'], ['{ "a": {"clientSecret" : "s"}, "token_type":"Bearer", "max_tokens": 5 }', 'application/json', '{ "a": {"clientSecret" : "REMOVED"}, "token_type":"Bearer", "max_tokens": 5 }'],
+    ['{"otp":123456,"count":7}', 'application/json', '{"otp":"REMOVED","count":7}'], ['{"body":"{\\"password\\":\\"x y\\",\\"a\\":\\"b\\"}"}', 'application/json', '{"body":"{\\"password\\":\\"REMOVED\\",\\"a\\":\\"b\\"}"}'], ['{"body":"{\\"password\\":\\"x\\\\\\"y\\",\\"a\\":\\"b\\"}"}', 'application/json', '{"body":"{\\"password\\":\\"REMOVED\\",\\"a\\":\\"b\\"}"}'],
+    ['{"password":"cut sho', 'application/json', '{"password":"REMOVED'], ['user=mira&password=a%26b&x=1', 'application/x-www-form-urlencoded', 'user=mira&password=REMOVED&x=1'], ['user=mira&pwd=1', '', 'user=mira&pwd=REMOVED'], ['data=%7B%22password%22%3A%22abc%22%7D', 'application/x-www-form-urlencoded', 'data=%7B%22password%22%3A%22REMOVED%22%7D'],
+    ['<login><user>mira</user><Password>x</Password></login>', 'text/xml', '<login><user>mira</user><Password>REMOVED</Password></login>'], ['<s:Token a="1">x</s:Token>', 'text/xml', '<s:Token a="1">REMOVED</s:Token>'],
+    ['--b\r\nContent-Disposition: form-data; name="password"\r\n\r\nabc\r\n--b\r\nContent-Disposition: form-data; name="x"\r\n\r\nabcd\r\n--b--\r\n', 'multipart/form-data; boundary=b', '--b\r\nContent-Disposition: form-data; name="password"\r\n\r\nREMOVED\r\n--b\r\nContent-Disposition: form-data; name="x"\r\n\r\nabcd\r\n--b--\r\n'],
+    ['{"next":"https:\\/\\/a.example\\/?token=abc&x=1"}', 'application/json', '{"next":"https:\\/\\/a.example\\/?token=REMOVED&x=1"}']
+  ]) equal(`body ${text.slice(0, 60)}`, await body(text, type), wanted);
+  for (const [text, type, wanted] of [
+    ['{"password":"Your password","tokenHint":"Token"}', 'application/json', '{"password":"Your password","tokenHint":"Token"}'], ['{"access_token":"a1b2","expires_in":3600}', 'application/json', '{"access_token":"REMOVED","expires_in":3600}'],
+    ['<input type="hidden" name="authenticity_token" value="Ab+1/x=="><input name="q" value="cats">', 'text/html', '<input type="hidden" name="authenticity_token" value="REMOVED"><input name="q" value="cats">'], ['<input name=token value=ab1>', 'text/html', '<input name=token value=REMOVED>'], ["<meta content='z9' name='csrf-token'>", 'text/html', "<meta content='REMOVED' name='csrf-token'>"],
+    ['<script>window.csrfToken = "abc123def456"; const name = "abc123def457";</script>', 'text/html', '<script>window.csrfToken = "REMOVED"; const name = "abc123def457";</script>'], ['plain words about a password: nothing', 'text/plain', 'plain words about a password: nothing']
+  ]) equal(`answer ${text.slice(0, 60)}`, await answer(text, type), wanted);
+  equal('a body in base64', Buffer.from(await answer(Buffer.from('{"token":"abc1"}').toString('base64'), 'application/json', { encoding: 'base64' }), 'base64').toString(), '{"token":"REMOVED"}');
+  equal('a picture stays as it is', await answer('iVBORw0KGgo=', 'image/png', { encoding: 'base64' }), 'iVBORw0KGgo=');
+
+  // Places no list of HAR fields names.
+  const everywhere = await cleaned(recording({ url: 'https://a.example/?token=tok-1234567890', headers: [{ name: 'Cookie', value: 'sid=c00kie-value-1234' }] }, { redirectURL: '/x?code=c1', content: { size: 1, mimeType: 'text/plain', text: 'you are c00kie-value-1234 and tok-1234567890' } },
+    { _initiator: { type: 'script', url: 'https://a.example/app.js?key=k1', stack: { callFrames: [{ url: 'https://a.example/app.js?key=k2' }] } }, _webSocketMessages: [{ type: 'send', data: '{"token":"ws1"}' }, { type: 'receive', data: 'c00kie-value-1234' }], _extra: { authorization: 'Bearer z', headers: { cookie: 'x=1' } } },
+    { pages: [{ id: 'p', title: 'https://a.example/?token=tok-1234567890', startedDateTime: '2026-12-29T10:00:00.000Z', pageTimings: {} }] }));
+  equal('titles, initiators, messages and own fields', [everywhere.document.log.pages[0].title, everywhere.entry._initiator.url, everywhere.entry._initiator.stack.callFrames[0].url, everywhere.entry._webSocketMessages.map((item) => item.data), everywhere.entry._extra, everywhere.entry.response.redirectURL, everywhere.entry.response.content.text],
+    ['https://a.example/?token=REMOVED', 'https://a.example/app.js?key=REMOVED', 'https://a.example/app.js?key=REMOVED', ['{"token":"REMOVED"}', 'REMOVED'], { authorization: 'Bearer REMOVED', headers: { cookie: 'x=REMOVED' } }, '/x?code=REMOVED', 'you are REMOVED and REMOVED']);
+  equal('counted as found elsewhere', everywhere.places.elsewhere, 3);
+  const messages = () => recording({}, {}, { _webSocketMessages: [{ type: 'send', data: 'out' }, { type: 'receive', data: 'in' }] });
+  const kept = async (options) => (await cleaned(messages(), options)).entry._webSocketMessages.map((item) => item.data);
+  equal('messages by direction', [await kept({ requestBodies: true }), await kept({ responseBodies: true }), (await openHar(messages())).secrets.bodies.messages], [['REMOVED', 'in'], ['out', 'REMOVED'], 2]);
+  const parameters = await cleaned(recording({ method: 'POST', queryString: [{ name: 'code', value: 'a b' }, { name: 'q', value: 'a+b & c' }, { name: 'n', value: 5 }], postData: { mimeType: 'multipart/form-data', params: [{ name: 'password', value: 'x' }, { name: 'file', fileName: 'a.txt', value: 'hello' }] } }));
+  equal('lists of parameters', [parameters.entry.request.queryString.map((item) => item.value), parameters.entry.request.postData.params.map((item) => item.value)], [['REMOVED', 'a+b & c', 5], ['REMOVED', 'hello']]);
+  equal('short and common values are not hunted', (await cleaned(recording({ headers: [{ name: 'Cookie', value: 'lang=en; ok=true; when=2026-12-29T10:00:00.000Z' }] }, { content: { size: 1, mimeType: 'text/plain', text: 'en true' } }))).entry.response.content.text, 'en true');
+  const elsewhere = async (name, value, text, more = {}) => (await cleaned(recording({ headers: [{ name, value }] }, { content: { size: 1, mimeType: 'text/plain', text, ...more } }))).entry.response.content.text;
+  equal('which values are looked for elsewhere', [await elsewhere('X-Token', 'undefined', 'is undefined'), await elsewhere('X-Token', 'abcdefghijklmnopqrs', 'abcdefghijklmnopqrs'), await elsewhere('X-Token', 'abcdefghijklmnopqrst', 'abcdefghijklmnopqrst'), await elsewhere('X-Token', 'abcdef7', 'abcdef7'), await elsewhere('X-Token', 'abcdefg7', 'abcdefg7'), await elsewhere('Cookie', 'a=abcdefghij7', 'abcdefghij7'), await elsewhere('Cookie', 'a=abcdefghijk7', 'abcdefghijk7'), await elsewhere('Cookie', 'a=abcdefghijkl', 'abcdefghijkl')],
+    ['is undefined', 'abcdefghijklmnopqrs', 'REMOVED', 'abcdef7', 'REMOVED', 'abcdefghij7', 'REMOVED', 'abcdefghijkl']);
+  equal('found inside a body in base64', Buffer.from(await elsewhere('X-Token', 'abcdefg7', Buffer.from('it is abcdefg7.').toString('base64'), { encoding: 'base64' }), 'base64').toString(), 'it is REMOVED.');
+  const notText = Buffer.concat([Buffer.from('{"token":"abc"}'), Buffer.from([0xff])]).toString('base64');
+  equal('base64 that is no text stays', await answer(notText, 'application/json', { encoding: 'base64' }), notText);
+  equal('dates in the file stay', (await cleaned(recording({ headers: [{ name: 'X-Token', value: '2026-12-29T10:00:00.000Z' }] }))).entry.startedDateTime, '2026-12-29T10:00:00.000Z');
+
+  // Secrets put at random into random places and spellings, always among other data.
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const word = (length, from = letters) => Array.from({ length }, () => from[below(from.length)]).join('');
+  for (let round = 0; round < 400; round += 1) {
+    const secret = `${word(3)}${word(6 + below(30), `${letters}-_.~+/=%&"\\ü`)}${below(10)}${word(2)}`;
+    const urlSafe = encodeURIComponent(secret);
+    const names = ['token', 'access_token', 'api_key', 'password', 'X-Session-Id', 'clientSecret'];
+    const name = names[below(names.length)];
+    const noise = () => word(4 + below(8));
+    const places = [
+      () => recording({ url: `https://a.example/${noise()}?a=${noise()}&${name}=${urlSafe}&b=${noise()}` }), () => recording({ headers: [{ name: 'Authorization', value: `Bearer ${secret}` }] }), () => recording({ headers: [{ name: 'X-Auth-Token', value: secret }] }),
+      () => recording({ headers: [{ name: 'cookie', value: `a=${noise()}; s=${urlSafe}` }] }), () => recording({}, { cookies: [{ name: 's', value: secret, path: '/' }] }), () => recording({ postData: { mimeType: 'application/json', text: JSON.stringify({ x: noise(), [name]: secret, y: [1] }) } }),
+      () => recording({ postData: { mimeType: 'application/x-www-form-urlencoded', text: `x=${noise()}&${name}=${urlSafe}` } }), () => recording({}, { content: { size: 1, mimeType: 'application/json', encoding: 'base64', text: Buffer.from(JSON.stringify({ [name]: secret })).toString('base64') } }), () => recording({ queryString: [{ name, value: secret }] })
+    ];
+    const document = places[below(places.length)]();
+    // The same value once more, in a body that gives no hint of it.
+    const forms = [secret, urlSafe, JSON.stringify(secret).slice(1, -1)];
+    document.log.entries.push(recording({}, { content: { size: 1, mimeType: 'text/plain', text: `${noise()} ${forms[below(3)]} ${noise()}` } }).log.entries[0]);
+    const result = await har.clean(await openHar(document));
+    equal(`round ${round}: ${secret} is gone`, [leaks(result.text, secret), onlyRemoved(document, JSON.parse(result.text))], [false, null]);
+  }
+
+  // Finding many values at once gives what replacing them one after another gives.
+  for (let round = 0; round < 300; round += 1) {
+    const some = Array.from({ length: 1 + below(12) }, () => word(8 + below(6), 'ab'));
+    let text = Array.from({ length: below(20) }, () => (below(2) ? some[below(some.length)] : word(below(9), 'abc'))).join('');
+    const ours = await har.createFinder(some)(text, () => '#');
+    const longest = [...new Set(some)].sort((a, b) => b.length - a.length);
+    let theirs = '';
+    while (text) { const found = longest.find((value) => text.startsWith(value)); theirs += found ? '#' : text[0]; text = text.slice(found ? found.length : 1); }
+    equal(`many values, round ${round}`, ours, theirs);
+  }
+
+  // Describing requests.
+  const one = async (...parts) => (await openHar(recording(...parts))).entries[0];
+  equal('time is the sum of its phases when not given', [(await one({}, {}, { time: undefined, timings: { blocked: 1, dns: -1, connect: 30, ssl: 20, send: 1, wait: 2, receive: 3 } })).time, (await one({}, {}, { time: -1, timings: {} })).time], [37, null]);
+  equal('how long the recording is', [(await openHar(recording({}, {}, { time: undefined, timings: {} }))).duration, (await openHar(recording())).duration, (await openHar(recording({}, {}, { startedDateTime: 'x' }))).duration], [0, 10, null]);
+  equal('bytes over the network', [(await one({}, { headersSize: 100, bodySize: 50 })).transferred, (await one({}, { headersSize: -1, bodySize: 50 })).transferred, (await one({}, { bodySize: -1 })).transferred, (await one({}, { bodySize: 5, _transferSize: 77 })).transferred, (await one({}, { bodySize: 5 }, { _fromCache: 'disk' })).transferred], [150, 50, null, 77, 0]);
+  equal('kinds', await Promise.all(['text/html; charset=x', 'text/css', 'application/javascript', 'image/svg+xml', 'font/woff2', 'video/mp4', 'application/vnd.api+json', 'text/plain'].map(async (mimeType) => (await one({}, { content: { mimeType } })).type)), ['document', 'style', 'script', 'image', 'font', 'media', 'data', 'other']);
+  equal('an address taken apart', (({ scheme, host, path }) => [scheme, host, path])(await one({ url: 'HTTPS://u:p@a.example:8443/x/y;z?q=/#f' })), ['https', 'a.example:8443', '/x/y;z']);
+  const issuesOf = async (...parts) => (await openHar(recording(...parts))).issues.map((issue) => issue.code);
+  equal('findings', [await issuesOf({ url: 'http://a.example/' }), await issuesOf({ url: 'http://localhost:3000/' }), await issuesOf({ url: 'http://127.0.0.1/' }), await issuesOf({}, { status: 0 }), await issuesOf({}, { status: 599 }), await issuesOf({}, { status: 499 }), await issuesOf({}, { status: 400 }), await issuesOf({}, { status: 500 }), await issuesOf({}, { status: 300 }), await issuesOf({}, { status: 299 }), await issuesOf({}, { status: 304 }), await issuesOf({}, { status: 301 }), await issuesOf({}, {}, { time: 999.9 }), await issuesOf({}, {}, { time: 1000 }), await issuesOf({}, { bodySize: 1048576 }), await issuesOf({}, { bodySize: 1048575 })],
+    [['insecure'], [], [], ['failed'], ['server-error'], ['client-error'], ['client-error'], ['server-error'], ['redirect'], [], [], ['redirect'], [], ['slow'], ['large'], []]);
+  const page = (headers, size, mimeType = 'text/html') => ({ headers, bodySize: size, content: { size, mimeType } });
+  equal('text sent without compression', [await issuesOf({}, page([], 10240)), await issuesOf({}, page([], 10239)), await issuesOf({}, page([{ name: 'Content-Encoding', value: 'br' }], 10240)), await issuesOf({}, page([], 10240, 'image/png'))], [['uncompressed'], [], [], []]);
+  const twice = recording(); twice.log.entries.push(...recording().log.entries, ...recording({ method: 'POST' }).log.entries, null, 5, {});
+  const both = await openHar(twice);
+  equal('repeated requests and entries that are none', [both.entries.length, both.issues, both.entries.map((entry) => entry.issues)], [3, [{ level: 'info', code: 'repeated', count: 1, values: undefined }, { level: 'warning', code: 'unreadable', count: 3 }], [[], ['repeated'], []]]);
+
+  const pairOf = async (...parts) => { const pair = recording(...parts); pair.log.entries.push(...recording(...parts).log.entries); return (await openHar(pair)).issues.map((issue) => issue.code); };
+  equal('what is not a repeated request', [await pairOf(), await pairOf({}, { status: 404 }), await pairOf({}, {}, { _fromCache: 'memory' }), await pairOf({ method: 'POST' }), await pairOf({ url: '' }), await pairOf({}, {}, { _resourceType: 'websocket' })], [['repeated'], ['client-error'], [], [], [], []]);
+  // What cannot be read, and what is odd but can.
+  const refused = async (data) => { try { await openHar(data); return 'opened'; } catch (error) { if (!(error instanceof har.HarError)) throw error; return error.code; } };
+  equal('refused files', [await refused(Buffer.alloc(0)), await refused('hello'), await refused('{"log":{"entries":['), await refused('{}'), await refused('[]'), await refused('{"log":{"entries":{}}}'), await refused('null'), await refused('{"log":null}'), await refused('\ufeff{"log":{"entries":[]}}'), await refused(`${'['.repeat(100)}`)], ['empty', 'not-json', 'damaged', 'not-har', 'not-har', 'not-har', 'not-har', 'not-har', 'opened', 'damaged']);
+  equal('stopped', [await har.open(file(JSON.stringify(recording())), { keepGoing: () => false })], [null]);
+  const kinds = [null, 5, 'x', true, [], {}, [null], [[]], { value: 5 }, -1, '\ud800', '__proto__'];
+  for (let round = 0; round < 3000; round += 1) {
+    // Any value in any place, with a secret elsewhere that must still go.
+    const document = recording({ headers: [{ name: 'Cookie', value: 'sid=Always-Gone-123' }], url: 'https://a.example/?q=1' }, { content: { size: 1, mimeType: 'application/json', text: '{"a":"b"}' } });
+    const spots = []; const visit = (node) => { for (const key of Object.keys(node)) { spots.push([node, key]); if (node[key] && typeof node[key] === 'object') visit(node[key]); } };
+    visit(document.log.entries[0]);
+    const targets = spots.filter(([node, key]) => !(node.name === 'Cookie') && !['headers', 'request', '0'].includes(key));
+    for (let change = 1 + below(3); change > 0; change -= 1) { const [node, key] = targets[below(targets.length)]; node[key] = kinds[below(kinds.length)]; }
+    const text = JSON.stringify(document).replace(/"__proto__"/g, () => (below(2) ? '"__proto__"' : '"x"'));
+    const result = await har.clean(await openHar(text));
+    equal(`odd value, round ${round}`, [result.text.includes('Always-Gone-123'), onlyRemoved(JSON.parse(text), JSON.parse(result.text))], [false, null]);
+  }
+  const named = await har.clean(await openHar('{"log":{"entries":[{"request":{"url":"/?token=abc","__proto__":{"token":"zzz"}}}]}}'));
+  equal('a field named __proto__', named.text.replace(/\s/g, ''), '{"log":{"entries":[{"request":{"url":"/?token=REMOVED","__proto__":{"token":"REMOVED"}}}]}}');
+
+  // Files made to hold the page: each is dealt with quickly.
+  const long = 400000;
+  for (const [name, document] of Object.entries({
+    'many quotes': recording({}, { content: { mimeType: 'application/json', text: '"\\'.repeat(long) } }), 'open strings': recording({}, { content: { mimeType: 'application/json', text: `{"token":"${'\\"a\\":'.repeat(long)}` } }), 'first letters of a token': recording({}, { content: { mimeType: 'text/plain', text: 'eyJ'.repeat(long) } }),
+    'one long value': recording({}, { content: { mimeType: 'application/json', text: JSON.stringify({ token: 'x'.repeat(2e7), y: `eyJ${'a'.repeat(2e7)}` }) } }), 'spaces': recording({}, { content: { mimeType: 'multipart/x', text: `"a"${' '.repeat(long)}"b"${' '.repeat(long)}${'\n--'.repeat(long)}` } }), 'tags': recording({}, { content: { mimeType: 'text/html', text: '<input <a:b '.repeat(long) } }),
+    'addresses': recording({ url: `https://${'@;=?#&'.repeat(long)}` }), 'addresses in addresses': recording({ url: `/?a=${encodeURIComponent('/?a='.repeat(100000))}` }), 'values alike': recording({ headers: [{ name: 'Cookie', value: Array.from({ length: 3000 }, (_, n) => `a=aaaaaaaaaaaa${'a'.repeat(n % 300)}1`).join(';') }] }, { content: { mimeType: 'text/plain', text: 'a'.repeat(300000) } }),
+    'dots': recording({}, { content: { mimeType: 'text/plain', text: `eyJaaaaaaaa.aaaaaaaa${'.a'.repeat(long)}` } })
+  })) {
+    const started = Date.now();
+    await har.clean(await openHar(document));
+    const took = Date.now() - started;
+    equal(`${name}: in time`, took < 6000 || took, true);
+    if (process.env.ANALYSIS_TIMES) console.log(name, took);
+  }
+  let nested = '{"log":{"entries":[],"x":'; nested += `${'['.repeat(200000)}${']'.repeat(200000)}}}`;
+  const deep = await openHar(nested);
+  let code = 'cleaned'; try { await har.clean(deep); } catch (error) { code = error.code; }
+  equal('nested too deep to write again', ['too-deep', 'cleaned'].includes(code), true);
+  equal('an address for a report', har.cleanAddress('https://a.example/?q=1&token=x'), 'https://a.example/?q=1&token=REMOVED');
+});
+
+/* ---------- HTTP messages ---------- */
+
+const told = (a, b) => { const result = http.compare(http.parse(a), http.parse(b)); return result.changes.map(({ part, kind, code, name, a: one, b: two }) => [part, kind, code, name, one, two].map((item) => (item === null ? '-' : item)).join('|')); };
+const realOf = (a, b) => http.compare(http.parse(a), http.parse(b)).counts.real;
+
+await run('http', async () => {
+  const kinds = (one, two) => http.compare(http.parse(one), http.parse(two)).changes.map((change) => `${change.kind} ${change.code}`);
+  equal('separators inside quoted strings', [kinds('If-Match: "1, 2", "b"', 'If-Match: "b", "1, 2"'), kinds('If-Match: "1\\", 2", "b"', 'If-Match: "b", "1\\", 2"'), kinds('If-Match: "1, 2", "b"', 'If-Match: "2, 1", "b"')].map((list) => list.join()), ['form spelling', 'form spelling', 'real changed']);
+  // Node's own HTTP parser reads the same bytes.
+  const received = [];
+  const server = createServer((request, response) => { const parts = []; request.on('data', (part) => parts.push(part)).on('end', () => { received.push({ method: request.method, target: request.url, raw: request.rawHeaders, body: Buffer.concat(parts).toString() }); response.end(); }); });
+  await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); });
+  const names = ['Accept', 'X-One', 'x-two', 'X_Three', 'Content-Language', 'Via'];
+  const values = ['a', 'a, b', 'text/html;q=0.5', '"quoted, text"', 'x: y', '', 'caf\u00e9'.normalize('NFD').replace(/[^ -~]/g, ''), '  spaced  ', '\ttab\t'];
+  const pick = (list) => list[below(list.length)];
+  for (let round = 0; round < 150; round += 1) {
+    const body = pick(['', 'hello', '{"a": 1}', 'one\r\ntwo\r\n', 'x'.repeat(below(300))]);
+    const chunked = below(3) === 0;
+    let sent = body;
+    if (chunked) { sent = ''; for (let at = 0; at < body.length;) { const length = 1 + below(40); const part = body.slice(at, at + length); sent += `${part.length.toString(16)}${below(4) ? '' : ';ext=1'}\r\n${part}\r\n`; at += length; } sent += '0\r\n\r\n'; }
+    const lines = [`${pick(['GET', 'POST', 'DELETE', 'PATCH'])} ${pick(['/', '/a/b?c=d&e', '*', '/%7Euser'])} HTTP/1.1`, 'Host: a.example', ...Array.from({ length: below(6) }, () => `${pick(names)}:${pick([' ', '', '  '])}${pick(values)}`), chunked ? 'Transfer-Encoding: chunked' : `Content-Length: ${body.length}`, 'Connection: close'];
+    const text = `${lines.join('\r\n')}\r\n\r\n${sent}`;
+    const before = received.length;
+    await new Promise((resolve) => { const socket = connect(server.address().port, '127.0.0.1', () => socket.end(text)); socket.on('close', resolve).on('error', resolve).resume(); });
+    if (received.length === before) continue;
+    const theirs = received.at(-1);
+    const ours = http.parse(text);
+    equal(`request ${round}`, [ours.method, ours.target, ours.headers.flatMap(({ name, value }) => [name, value]), ours.body, ours.notes.filter(({ code }) => code !== 'chunked')], [theirs.method, theirs.target, theirs.raw, theirs.body, []]);
+    equal(`request ${round} against itself`, http.compare(ours, http.parse(text)).changes, []);
+  }
+  server.close();
+  equal('the parser had something to compare', received.length > 130, true);
+
+  // First lines and copies without one.
+  const read = (text) => { const { kind, method, target, version, status, reason, headers, body, notes } = http.parse(text); return [kind, method ?? status, target ?? reason, version, headers.map(({ name, value }) => `${name}=${value}`).join(), body, notes.map(({ code, line, name }) => [code, line, name].filter((item) => item !== undefined && item !== 0).join(':')).join()]; };
+  equal('responses', [read('HTTP/1.1 404 Not Found\r\nA: b\r\n\r\nx'), read('HTTP/2 200\na: b'), read('http/1.0 200 ok  \n\n')], [['response', 404, 'Not Found', 'HTTP/1.1', 'A=b', 'x', ''], ['response', 200, '', 'HTTP/2', 'a=b', '', ''], ['response', 200, 'ok', 'HTTP/1.0', '', '', '']]);
+  equal('requests', [read('\n\nGET /a b HTTP/1.1\nHost: x\n'), read('GET /x\nA: b'), read('GET https://a.example/ HTTP/1.1\nHost: x')], [['request', 'GET', '/a b', 'HTTP/1.1', 'Host=x', '', 'target-space:3'], ['request', 'GET', '/x', null, 'A=b', '', ''], ['request', 'GET', 'https://a.example/', 'HTTP/1.1', 'Host=x', '', '']]);
+  equal('only headers', [read('Accept: a\nB: c'), read(':method: GET\n:path: /x?y\n:scheme: https\n:authority: a.example\naccept: b'), read(':status: 204\nserver: x')], [['headers', null, null, null, 'Accept=a,B=c', '', ''], ['request', 'GET', '/x?y', null, 'Host=a.example,accept=b', '', ''], ['response', 204, '', null, 'server=x', '', '']]);
+  equal('nothing to read', [http.parse(''), http.parse(' \n\r\n'), http.parse('just words'), http.parse('two words\nmore')], [null, null, null, null]);
+  equal('a response before the response', read('HTTP/1.1 100 Continue\n\nHTTP/1.1 200 Connection established\n\nHTTP/1.1 201 Created\nA: b\n\nx'), ['response', 201, 'Created', 'HTTP/1.1', 'A=b', 'x', 'interim:100 Continue,interim:200 Connection established']);
+  equal('switching protocols is the response itself', read('HTTP/1.1 101 Switching Protocols\n\nHTTP/1.1 200 OK\n\n')[1], 101);
+  equal('notes on the whole message have no line', http.parse('HTTP/1.1 200 OK\nTransfer-Encoding: chunked\n\n1\na\n0\n\n').notes, [{ code: 'chunked', line: 0, name: undefined }]);
+  equal('notes', [
+    'GET / HTTP/1.1', 'GET / HTTP/1.1\nHost: a\nHost: a', 'POST / HTTP/1.1\nHost: a\nContent-Length: 3\nContent-Length: 4\n\nabc', 'POST / HTTP/1.1\nHost: a\nContent-Length: 3\nTransfer-Encoding: chunked\n\nabc', 'POST / HTTP/1.1\nHost: a\nContent-Length: 9\n\nabc', 'POST / HTTP/1.1\nHost: a\nContent-Length: x\n\nabc',
+    'GET / HTTP/1.1\nHost: a\nA : b', 'GET / HTTP/1.1\nHost: a\n  more', 'GET / HTTP/1.1\nHost: a\nnonsense', 'GET / HTTP/1.1\nHost: a\nB@d: x', 'GET / HTTP/1.1\nHost: a\nA: x\u0001y', 'GET / HTTP/x\nHost: a', 'HTTP/1.1 200 OK\nA: b\n\nHTTP/1.1 404 Not Found\n\n'
+  ].map((text) => read(text)[6]), ['no-host', 'two-hosts', 'two-lengths:3, 4', 'length-and-chunked', 'length-mismatch:9 / 3', 'bad-length:x', 'name-space:3:A', 'folded:3:Host', 'no-colon:3:nonsense', 'bad-name:3:B@d', 'control:3:A', 'version:1:HTTP/x', 'more-messages:4']);
+  equal('lengths that fit one reading of the line breaks', ['a\nb', 'a\nb\n', 'a\r\nb', '\u00fc'].map((body, index) => read(`HTTP/1.1 200 OK\nContent-Length: ${[4, 3, 4, 2][index]}\n\n${body}`)[6]), ['', '', '', '']);
+  equal('chunks that do not fit are left alone', [read('HTTP/1.1 200 OK\nTransfer-Encoding: chunked\n\n5\nabc\n0\n\n')[5], read('HTTP/1.1 200 OK\nTransfer-Encoding: chunked\n\nalready joined')[5], read('HTTP/1.1 200 OK\nTransfer-Encoding: chunked\n\n2\n\u00fc\n1;x=y\na\n0\n\n')[5]], ['5\nabc\n0\n\n', 'already joined', '\u00fca']);
+
+  // The kind of each difference. A wrong "form" would hide a change; a wrong "real" would cry wolf.
+  const H = (header) => `GET / HTTP/1.1\nHost: a\n${header}`;
+  for (const [a, b, wanted] of [
+    ['X-A: 1', 'x-a: 1', ['headers|form|name-case|-|X-A|x-a']], ['X-A: 1\nX-B: 2', 'X-B: 2\nX-A: 1', ['headers|form|order|-|-|-']], ['X-A: a, b', 'X-A: a\nX-A: b', ['headers|form|joined|X-A|a, b|a\nb']], ['X-A: a\nX-A: b', 'X-A: b\nX-A: a', ['headers|real|changed|X-A|a\nb|b\na']],
+    ['X-A: a,b', 'X-A: a, b', ['headers|real|changed|X-A|a,b|a, b']], ['Vary: A,b', 'Vary: B, a', ['headers|form|spelling|Vary|A,b|B, a']], ['Cache-Control: no-cache, MAX-AGE=0', 'Cache-Control: max-age=0,no-cache', ['headers|form|spelling|Cache-Control|no-cache, MAX-AGE=0|max-age=0,no-cache']], ['Cache-Control: max-age=0', 'Cache-Control: max-age=1', ['headers|real|changed|Cache-Control|max-age=0|max-age=1']],
+    ['Via: a, b', 'Via: b, a', ['headers|real|changed|Via|a, b|b, a']], ['Accept: a/b;q=1, c/d', 'Accept: a/b; q=1,c/d', ['headers|form|spelling|Accept|a/b;q=1, c/d|a/b; q=1,c/d']], ['Accept: a/b, c/d', 'Accept: c/d, a/b', ['headers|real|changed|Accept|a/b, c/d|c/d, a/b']],
+    ['Content-Type: Text/HTML; Charset="UTF-8"', 'Content-Type: text/html;charset=utf-8', ['headers|form|spelling|Content-Type|Text/HTML; Charset="UTF-8"|text/html;charset=utf-8']], ['Content-Type: text/html', 'Content-Type: text/html;charset=utf-8', ['headers|real|changed|Content-Type|text/html|text/html;charset=utf-8']], ['Content-Type: a/b; V=X', 'Content-Type: a/b; v=x', ['headers|real|changed|Content-Type|a/b; V=X|a/b; v=x']],
+    ['ETag: W/"a"', 'ETag: "a"', ['headers|real|changed|ETag|W/"a"|"a"']], ['Authorization: Bearer a', 'Authorization: Bearer A', ['headers|real|changed|Authorization|Bearer a|Bearer A']], ['X-Request-Id: 1', 'X-Request-Id: 2', ['headers|varies|changed|X-Request-Id|1|2']], ['X-A: 1', 'X-B: 1', ['headers|real|removed|X-A|1|-', 'headers|real|added|X-B|-|1']], ['Date: 1', 'X: 1', ['headers|varies|removed|Date|1|-', 'headers|real|added|X|-|1']],
+    ['Connection: keep-alive', 'X: 1', ['headers|form|framing|Connection|keep-alive|-', 'headers|real|added|X|-|1']], ['Content-Length: 5', 'Content-Length: 6', ['headers|real|changed|Content-Length|5|6']], ['Strict-Transport-Security: max-age=1; includeSubDomains', 'Strict-Transport-Security: includesubdomains;max-age=1', ['headers|form|spelling|Strict-Transport-Security|max-age=1; includeSubDomains|includesubdomains;max-age=1']],
+    ['Cookie: a=1; b=2', 'Cookie: b=2; a=1', ['cookie|form|order|-|-|-']], ['Cookie: a=1; b=2', 'Cookie: a=1\nCookie: b=2', []], ['Cookie: a=1; b=2', 'Cookie: a=2; c=2', ['cookie|real|changed|a|1|2', 'cookie|real|removed|b|2|-', 'cookie|real|added|c|-|2']], ['Cookie: A=1', 'Cookie: a=1', ['cookie|real|removed|A|1|-', 'cookie|real|added|a|-|1']],
+    ['Set-Cookie: a=1; Path=/; Secure', 'Set-Cookie: a=1; secure; path=/', ['set-cookie|form|spelling|a|a=1; Path=/; Secure|a=1; secure; path=/']], ['Set-Cookie: a=1; Path=/A', 'Set-Cookie: a=1; Path=/a', ['set-cookie|real|attributes|a|a=1; Path=/A|a=1; Path=/a']], ['Set-Cookie: a=1', 'Set-Cookie: a=2', ['set-cookie|real|cookie-value|a|a=1|a=2']], ['Set-Cookie: a=1; Secure', 'Set-Cookie: a=2', ['set-cookie|real|changed|a|a=1; Secure|a=2']], ['Set-Cookie: a=1\nSet-Cookie: b=1', 'Set-Cookie: b=1', ['set-cookie|real|removed|a|a=1|-']], ['Set-Cookie: a=1; SameSite=Lax', 'Set-Cookie: a=1; samesite=lax', ['set-cookie|form|spelling|a|a=1; SameSite=Lax|a=1; samesite=lax']]
+  ]) {
+    equal(`${a} / ${b}`, told(H(a), H(b)), wanted);
+    const { counts } = http.compare(http.parse(H(a)), http.parse(H(b)));
+    equal(`${a} / ${b}: counts`, counts, Object.fromEntries(['real', 'varies', 'form'].map((kind) => [kind, wanted.filter((item) => item.split('|')[1] === kind).length])));
+  }
+  const L = (line) => `${line} HTTP/1.1\nHost: a.example`;
+  for (const [a, b, wanted] of [
+    ['GET /a?x=1&y=2', 'GET /a?y=2&x=1', ['query|form|order|-|-|-']], ['GET /a?x=1&x=2', 'GET /a?x=2&x=1', ['query|real|changed|x|1|2', 'query|real|changed|x|2|1']], ['GET /~a?q=%7e', 'GET /%7Ea?q=~', ['start|form|path|-|/~a|/%7Ea', 'query|form|encoding|q|%7e|~']], ['GET /a%2fb', 'GET /a/b', ['start|real|path|-|/a%2fb|/a/b']], ['GET /a%2fb', 'GET /a%2Fb', ['start|form|path|-|/a%2fb|/a%2Fb']],
+    ['GET /a?q=a+b', 'GET /a?q=a%20b', ['query|real|changed|q|a+b|a%20b']], ['GET /a', 'POST /a', ['start|real|method|-|GET|POST']], ['GET /a', 'get /a', ['start|real|method|-|GET|get']], ['GET /a?x', 'GET /a', ['query|real|removed|x||-']], ['GET http://A.example/a', 'GET /a', ['start|form|target-host|-|http://A.example/a|/a']], ['GET http://b.example/a', 'GET /a', ['start|real|target-host|-|http://b.example/a|/a']], ['GET /a#x', 'GET /a', []]
+  ]) equal(`${a} / ${b}`, told(L(a), L(b)), wanted);
+  equal('first lines of responses', [told('HTTP/1.1 200 OK\nA: b', 'HTTP/1.1 200 Fine\nA: b'), told('HTTP/1.1 200 OK\nA: b', 'HTTP/2 201 OK\nA: b'), told('HTTP/1.1 200 OK\nA: b', 'GET / HTTP/1.1\nA: b'), told('HTTP/1.1 200 OK\nA: b', 'A: b')], [['start|form|reason|-|OK|Fine'], ['start|form|version|-|HTTP/1.1|HTTP/2', 'start|real|status|-|200 OK|201 OK'], ['start|real|kind|-|response|request'], ['start|form|no-first-line|-|-|-']]);
+
+  // Bodies.
+  const B = (type, body) => `HTTP/1.1 200 OK\nContent-Type: ${type}\n\n${body}`;
+  const bodies = (type, a, b) => { const result = http.compare(http.parse(B(type, a)), http.parse(B(type, b))); return [result.body, ...result.changes.filter(({ part }) => part === 'body').map(({ kind, code, name, a: one, b: two }) => [kind, code, name, one, two].map((item) => item ?? '-').join('|'))]; };
+  equal('JSON written differently', bodies('application/json', '{"a":1.0,"b":"\\u0041"}', '{\n "b": "A", "a": 1e0 }'), ['json', 'form|json-form|-|-|-']);
+  equal('JSON values', bodies('text/plain', '{"a":1,"b":[1,2,3],"c d":null,"e":{"f":1}}', '{"a":2,"b":[0,1,3],"e":{"f":"1"},"g":true}'), ['json', 'real|changed|a|1|2', 'real|added|b[0]|-|0', 'real|removed|b[1]|2|-', 'real|removed|["c d"]|null|-', 'real|type|e.f|1|"1"', 'real|added|g|-|true']);
+  equal('numbers a program would round', bodies('application/json', '[12345678901234567890]', '[12345678901234567891]'), ['json', 'real|changed|[0]|12345678901234567890|12345678901234567891']);
+  equal('one name twice', bodies('application/json', '{"a":1,"a":2}', '{"a":2}'), ['json', 'real|repeated-keys|-|-|-']);
+  equal('forms', [bodies('application/x-www-form-urlencoded', 'a=1&b=x+y', 'b=x%20y&a=2'), bodies('application/x-www-form-urlencoded', 'a=1&b=2', 'a=1&b=2&')], [['form', 'real|changed|a|1|2', 'form|encoding|b|x+y|x%20y', 'form|order|-|-|-'], ['form', 'form|encoding|-|-|-']]);
+  equal('text', [bodies('text/plain', 'a\nb\nc', 'a\nx\nc\nd'), bodies('text/plain', 'a\r\nb', 'a\nb\n'), bodies('text/plain', 'a \nb', 'a\nc'), bodies('text/plain', '', 'x'), bodies('text/plain', 'x', '\n')], [['text', 'real|changed|2|b|x', 'real|added|4|-|d'], ['text', 'form|line-ends|-|-|-'], ['text', 'real|changed|2|b|c', 'form|line-ends|-|-|-'], ['text', 'real|body-added|-|-|x'], ['text', 'real|body-removed|-|x|-']]);
+  const parts = (boundary, value) => `--${boundary}\r\nContent-Disposition: form-data; name="a"\r\n\r\n${value}\r\n--${boundary}--\r\n`;
+  equal('parts with another boundary', [told(B('multipart/form-data; boundary=x1', parts('x1', 'v')), B('multipart/form-data; boundary="y22"', parts('y22', 'v'))), told(B('multipart/form-data; boundary=x1', parts('x1', 'v')), B('multipart/form-data; boundary=y22', parts('y22', 'w'))).slice(1)], [['headers|form|boundary|Content-Type|multipart/form-data; boundary=x1|multipart/form-data; boundary="y22"', 'body|form|boundary|-|-|-'], ['body|real|changed|4|v|w']]);
+  equal('a length that follows from the body', [told('HTTP/1.1 200 OK\nContent-Length: 1\n\na', 'HTTP/1.1 200 OK\nContent-Length: 2\n\nab')[0], told('HTTP/1.1 200 OK\nContent-Length: 1\n\na', 'HTTP/1.1 200 OK\nContent-Length: 2\n\na')[0]], ['headers|form|length-follows|Content-Length|1|2', 'headers|real|changed|Content-Length|1|2']);
+
+  // JSON: a difference is reported exactly when the parsed values differ.
+  const value = (depth) => { const kind = below(depth ? 7 : 5); return kind === 0 ? below(4) : kind === 1 ? pick(['', 'a', 'b"', '\u00fc']) : kind === 2 ? null : kind === 3 ? below(2) === 1 : kind === 4 ? below(100) / 8 : kind === 5 ? Array.from({ length: below(5) }, () => value(depth - 1)) : Object.fromEntries(Array.from({ length: below(5) }, () => [pick(['a', 'b', 'c.d', '1', '']), value(depth - 1)])); };
+  const shuffled = (item) => (Array.isArray(item) ? item.map(shuffled) : item && typeof item === 'object' ? Object.fromEntries(Object.entries(item).map(([key, inner]) => [key, shuffled(inner)]).sort(() => random() - 0.5)) : item);
+  // Follows the listed changes from the first value to the second.
+  const rebuilt = (from, changes) => {
+    const root = { value: structuredClone(from) };
+    const steps = (name) => ['value', ...[...name.matchAll(/\[(\d+)\]|\[("(?:[^"\\]|\\.)*")\]|([^.[\]]+)/g)].map((match) => (match[1] !== undefined ? Number(match[1]) : match[2] !== undefined ? JSON.parse(match[2]) : match[3]))];
+    const reach = (path) => path.slice(0, -1).reduce((node, key) => node[key], root);
+    for (const { name, b } of changes.filter(({ code, a }) => ['changed', 'type'].includes(code) && a !== null)) { const path = steps(name); reach(path)[path.at(-1)] = JSON.parse(b); }
+    return root.value;
+  };
+  for (let round = 0; round < 1500; round += 1) {
+    const from = value(3); const other = below(3) ? structuredClone(from) : value(3);
+    if (below(2) && other && typeof other === 'object' && Object.keys(other).length) other[pick(Object.keys(other))] = value(1);
+    const to = shuffled(other);
+    const [x, y] = [JSON.stringify(from, null, below(3)), JSON.stringify(to, null, below(3))];
+    if (![from, to].some((item) => item && typeof item === 'object')) continue;
+    const result = http.compare(http.parse(B('application/json', x)), http.parse(B('application/json', y)));
+    equal(`JSON ${round}: ${x} / ${y}`, result.counts.real === 0, isDeepStrictEqual(from, to));
+    // Without insertions the changes are a complete recipe.
+    if (result.changes.every(({ code }) => ['changed', 'type', 'json-form'].includes(code))) equal(`JSON ${round}: the changes lead to the second value`, isDeepStrictEqual(rebuilt(from, result.changes), to), true);
+  }
+  // Text: as few added and removed lines as GNU diff finds.
+  for (let round = 0; round < 120; round += 1) {
+    const lines = () => Array.from({ length: 1 + below(30) }, () => pick(['a', 'b', 'c', 'd', 'e']));
+    const one = lines(); const two = below(2) ? lines() : [...one]; if (below(2)) two.splice(below(two.length), below(3), ...lines().slice(0, 3));
+    if (!two.length) two.push('z');
+    writeFileSync(path.join(work, 'one'), `${one.join('\n')}\n`); writeFileSync(path.join(work, 'two'), `${two.join('\n')}\n`);
+    const theirs = program('diff', ['--minimal', path.join(work, 'one'), path.join(work, 'two')]).stdout.toString().split('\n').filter((item) => /^[<>]/.test(item)).length;
+    const { changes } = http.compare(http.parse(`A: b\n\n${one.join('\n')}`), http.parse(`A: b\n\n${two.join('\n')}`));
+    equal(`text ${round}`, changes.filter(({ kind }) => kind === 'real').reduce((sum, { a, b }) => sum + (a !== null) + (b !== null), 0), theirs);
+  }
+  // Swapping the messages swaps the sides and changes nothing else.
+  const mirror = { added: 'removed', removed: 'added', 'body-added': 'body-removed', 'body-removed': 'body-added' };
+  const sides = (one, two, turned) => http.compare(http.parse(one), http.parse(two)).changes.map(({ kind, code, a, b }) => JSON.stringify(turned ? [kind, mirror[code] || code, b, a] : [kind, code, a, b])).sort();
+  for (let round = 0; round < 600; round += 1) {
+    const some = () => Array.from({ length: 1 + below(9) }, () => pick(['a', 'b', 'c', 'd']));
+    const [one, two] = [some(), some()];
+    for (const write of [(list) => `A: b\n\n${list.join('\n')}`, (list) => B('application/json', JSON.stringify(list))]) equal(`swapped ${round}: ${one} and ${two}`, sides(write(two), write(one), true), sides(write(one), write(two), false));
+  }
+  for (const [a, b] of [[H('A: 1\nB: 2\nCookie: x=1'), H('b: 3\nCookie: x=2; y=1')], [B('application/json', '[1,2,3]'), B('text/plain', '[2,4]')]]) equal('either way round', [realOf(a, b), realOf(a, a)], [realOf(b, a), 0]);
+
+  // Any text at all: read or refused, never a crash, and never different from itself.
+  const pieces = ['GET / HTTP/1.1', 'HTTP/1.1 200 OK', '\n', '\r\n', '\n\n', ':', ' ', '\t', 'Host: a', 'Content-Length: 5', 'Transfer-Encoding: chunked', 'Cookie: a=1;;=', 'Set-Cookie: ;', 'Content-Type: multipart/x; boundary=', '5\nhello\n0\n\n', '{"a":', '[1', '\0', '\ud800', '%', '%zz', '"', ':status: 200', '\ufeff', 'Vary: ,,', 'x'];
+  for (let round = 0; round < 4000; round += 1) {
+    const make = () => Array.from({ length: below(12) }, () => pick(pieces)).join('');
+    const [a, b] = [make(), make()];
+    const [x, y] = [http.parse(a), http.parse(b)];
+    if (x) equal(`odd text ${round} against itself: ${JSON.stringify(a)}`, http.compare(x, http.parse(a)).counts, { real: 0, varies: 0, form: 0 });
+    if (x && y) equal(`odd texts ${round}: ${JSON.stringify([a, b])}`, http.compare(x, y).counts.real, http.compare(y, x).counts.real);
+  }
+  const N = 200000;
+  for (const [name, a, b] of [['spaces', `GET /${' '.repeat(N)}x HTTP/1.1\nA: ${' '.repeat(N)}x\n\n${'\n'.repeat(N)}x${' '.repeat(N)}y`, 'GET / HTTP/1.1\nA: x\n\nx'], ['nested', `a: b\n\n${'['.repeat(N)}${']'.repeat(N)}`, `a: b\n\n${'['.repeat(N)}1${']'.repeat(N)}`], ['nested and changed', `a: b\n\n${'{"a":['.repeat(700)}1${']}'.repeat(700)}`, `a: b\n\n${'{"a":['.repeat(700)}2${']}'.repeat(700)}`], ['many lines', `a: b\n\n${Array.from({ length: 5000 }, (_, i) => `l${i}`).join('\n')}`, `a: b\n\n${Array.from({ length: 4900 }, (_, i) => `k${i}`).join('\n')}`],
+    ['many arrays', `a: b\n\n${JSON.stringify(Array.from({ length: 400 }, (_, i) => Array.from({ length: 900 }, (__, j) => i * j)))}`, `a: b\n\n${JSON.stringify(Array.from({ length: 400 }, (_, i) => Array.from({ length: 900 }, (__, j) => i * j + 1)))}`], ['folded lines', `a: b\n${' c\n'.repeat(N)}`, 'a: b'], ['many headers', Array.from({ length: 50000 }, (_, i) => `h${i}: 1`).join('\n'), Array.from({ length: 50000 }, (_, i) => `h${i}: 2`).join('\n')], ['a long value', `Content-Type: x; a="${'\\"'.repeat(N)}"`, `Content-Type: x; a="${'\\"'.repeat(N - 1)}"`], ['chunks', `HTTP/1.1 200 OK\nTransfer-Encoding: chunked\n\n${'1\na\n'.repeat(N)}0\n\n`, 'a: b']]) {
+    const started = Date.now();
+    const result = http.compare(http.parse(a), http.parse(b));
+    const took = Date.now() - started;
+    equal(`${name}: in time and within the limit`, [took < 6000 || took, result.changes.length <= 3 * http.MAX_CHANGES, result.counts.real > 0], [true, true, true]);
+    if (process.env.ANALYSIS_TIMES) console.log(name, took);
+  }
+});
+
+/* ---------- Logs ---------- */
+
+const openLog = (data, options, more = {}) => logs.open(new File([data], 'a.log', { lastModified: Date.UTC(2027, 0, 9), ...more }), options);
+const everything = async (log) => { const list = []; for (let index = 0; index < log.count; index += 1) list.push(await logs.read(log, index)); return list; };
+
+await run('log', async () => {
+  // The programs that wrote these logs were given the same events.
+  const events = JSON.parse(fixture('logs.json'));
+  const LEVEL = { debug: 'debug', info: 'info', warn: 'warn', error: 'error' };
+  for (const [name, format, zone, seconds, unlike = {}] of [
+    ['python-logging', 'stamped', 'none', false], ['ruby-logger', 'stamped', 'none', false], ['go-slog-json', 'json', 'utc', false], ['go-slog-text', 'logfmt', 'utc', false], ['syslog-5424', 'syslog-5424', 'utc', false], ['syslog', 'syslog', 'none', true], ['nginx-error', 'nginx-error', 'none', true], ['apache-error', 'apache-error', 'none', false], ['access', 'access', 'utc', true, { debug: 'info' }]
+  ]) {
+    const data = fixture(`log-${name}.txt`);
+    const log = await openLog(data);
+    const entries = await everything(log);
+    equal(`${name}: every event`, entries.map(({ time, level }) => [time, level]), events.map(({ time, level }) => [seconds ? time - time % 1000 : time, unlike[level] || LEVEL[level]]));
+    equal(`${name}: format, zone and lines`, [log.formats, log.zone, log.lineCount], [{ [format]: events.length }, zone, Number(program('wc', ['-l', '-'], { input: data }).stdout.toString().trim().split(' ')[0])]);
+    equal(`${name}: the entries are the whole file`, entries.map(({ text }) => text).join('\n').concat('\n') === data.toString(), true);
+    equal(`${name}: findings`, log.issues.map((issue) => issue.code).filter((code) => code !== 'gap'), name === 'syslog' ? ['year-assumed'] : []);
+    if (name !== 'access') equal(`${name}: messages of one kind are one group`, log.groups.map((group) => group.count).sort((a, b) => a - b), Object.values(Object.groupBy(events, ({ level }) => level)).map((list) => list.length).sort((a, b) => a - b));
+    // Read in pieces of any size, the result is the same.
+    for (const chunk of [1, 7, 64, 1000]) { const again = await openLog(data, { chunk }); equal(`${name}: in pieces of ${chunk}`, [again.count, again.lineCount, sha256(again.times.slice(0, again.count)), sha256(again.offsets.slice(0, again.count)), sha256(again.lengths.slice(0, again.count)), again.groups], [log.count, log.lineCount, sha256(log.times.slice(0, log.count)), sha256(log.offsets.slice(0, log.count)), sha256(log.lengths.slice(0, log.count)), log.groups]); if (data.length > 30000 && chunk === 1) break; }
+    // Searching, against grep.
+    for (const word of ['QUEUE', '.1', 'nothing like this']) {
+      const found = [...await logs.find(log, { text: word })];
+      if (name !== 'python-logging') {
+        const theirs = program('grep', ['-n', '-i', '-F', '--', word], { input: data }).stdout.toString();
+        equal(`${name}: search for ${word}`, found.map((index) => log.lines[index]), theirs.split('\n').filter(Boolean).map((item) => Number(item.split(':')[0])));
+        equal(`${name}: saving what was found`, await (await logs.extract(log, Uint32Array.from(found))).text(), theirs.replace(/^\d+:/gm, ''));
+      } else equal(`${name}: search for ${word}`, found, entries.filter(({ text }) => text.toLowerCase().includes(word.toLowerCase())).map(({ index }) => index));
+    }
+    const some = await logs.find(log, { levels: new Set(['error', 'warn']), from: events[50].time, to: events[200].time });
+    equal(`${name}: levels and times`, [...some], entries.filter(({ level, time }) => ['error', 'warn'].includes(level) && time >= events[50].time && time < events[200].time).map(({ index }) => index));
+    const chart = logs.timeline(log);
+    equal(`${name}: the timeline holds every entry`, [chart.bins.reduce((sum, bin) => sum + bin.total, 0), chart.bins.reduce((sum, bin) => sum + bin.error, 0), chart.bins.reduce((sum, bin) => sum + bin.warn, 0), chart.bins.length <= 96, chart.bins.length > 20], [240, log.levels[5], log.levels[4], true, true]);
+  }
+
+  // One line at a time: [text, format, time, zone given, level].
+  const T = '2026-12-29T10:00:00.000Z';
+  for (const [text, format, time, zoned, level] of [
+    ['127.0.0.1 - frank [10/Oct/2000:13:55:36 -0700] "GET /apache_pb.gif HTTP/1.0" 200 2326', 'access', '2000-10-10T20:55:36.000Z', true, 'info'], ['::1 - - [29/Dec/2026:13:00:00 +0300] "\\x16\\x03" 400 -', 'access', T, true, 'warn'], ['a.example:443 1.2.3.4 - - [29/Dec/2026:10:00:00 +0000] "POST /a HTTP/2.0" 503 0 "r" "u \\" a"', 'access', T, true, 'error'],
+    ['2026-12-29 10:00:00,000 WARN x', 'stamped', T, false, 'warn'], ['2026-12-29T13:00:00+03:00 x', 'stamped', T, true, 'none'], ['2026-12-29 05:00:00 -0500 [crit] x', 'stamped', T, true, 'fatal'], ['[2026-12-29 10:00:00] local.ERROR: x', 'stamped', T, false, 'none'], ['[2026-12-29 10:00] INFO x', 'stamped', T, false, 'info'], ['2026-12-29T10:00:00Z stderr F [error] x', 'stamped', T, true, 'error'],
+    ['29-Dec-2026 10:00:00.000 SEVERE [main] x', 'stamped', T, false, 'error'], ['[29-Dec-2026 10:00:00 UTC] PHP Warning:  x', 'stamped', T, true, 'warn'], ['[29-Dec-2026 10:00:00 Europe/Paris] PHP Fatal error:  x', 'stamped', T, false, 'error'], ['Tue Dec 29 10:00:00 2026 x', 'stamped', T, false, 'none'], ['Tue Dec 29 10:00:00 UTC 2026 x', 'stamped', T, true, 'none'], ['1798538400 x', 'stamped', T, true, 'none'], ['1798538400.123456 x', 'stamped', '2026-12-29T10:00:00.123Z', true, 'none'], ['[1798538400789] x', 'stamped', '2026-12-29T10:00:00.789Z', true, 'none'],
+    ['E1229 10:00:00.000001 1 file.go:12] x', 'klog', '2000-12-29T10:00:00.000Z', false, 'error'], ['12-29 10:00:00.000  123  456 W Tag: x', 'logcat', '2000-12-29T10:00:00.000Z', false, 'warn'], ['Dec  9 01:02:03 host sshd[12]: error: x', 'syslog', '2000-12-09T01:02:03.000Z', false, 'error'], ['<34>1 2026-12-29T10:00:00Z h su - ID47 - x', 'syslog-5424', T, true, 'fatal'], ['<165>1 - - - - - - x', 'syslog-5424', null, false, 'info'],
+    ['{"level":"warn","time":"2026-12-29T10:00:00Z","msg":"x"}', 'json', T, true, 'warn'], ['{"level":50,"time":1798538400000,"msg":"x"}', 'json', T, true, 'error'], ['{"@timestamp":"2026-12-29T10:00:00Z","log":{"level":"ERROR"},"message":"x"}', 'json', T, true, 'error'], ['{"log":"[warn] x\\n","stream":"stderr","time":"2026-12-29T10:00:00.000000001Z"}', 'json', T, true, 'warn'], ['{"__REALTIME_TIMESTAMP":"1798538400000000","PRIORITY":"3","MESSAGE":"x"}', 'json', T, true, 'error'], ['{"ts":1798538400.5,"level":"dpanic","msg":"x"}', 'json', '2026-12-29T10:00:00.500Z', true, 'fatal'], ['{"a":1}', 'json', null, false, 'none'],
+    ['ts=2026-12-29T10:00:00Z lvl=eror msg="a \\"b\\""', 'logfmt', T, true, 'error'], ['level=info msg=x', 'logfmt', null, false, 'info'], ['ERROR: x', 'leveled', null, false, 'error'], ['[warning] x', 'leveled', null, false, 'warn'], ['WARNING:root:x', 'leveled', null, false, 'warn'], ['10:00:00 ERROR x', 'clock', null, false, 'error'], ['2026-12-29 13:00:00+03 x', 'stamped', T, true, 'none'], ['{"time":"29/Dec/2026:13:30:00 +0330","status":200}', 'json', T, true, 'none'],
+    ...[[10, 'trace'], [20, 'debug'], [30, 'info'], [40, 'warn'], [50, 'error'], [60, 'fatal'], [7, 'debug'], [4, 'warn'], [0, 'fatal'], [9, 'none']].map(([number, level]) => [`{"level":${number}}`, 'json', null, false, level])
+  ]) { const got = logs.parseLine(text); equal(text, got && [got.format, Number.isNaN(got.time) ? null : new Date(got.time).toISOString(), !got.naive && !Number.isNaN(got.time), logs.LEVELS[got.level]], [format, time, zoned, level]); }
+  equal('messages', ['{"message":{"message":"in"}}', '{"err":{"code":5}}', 'level=info msg="a b"', '1.1.1.1 - - [29/Dec/2026:10:00:00 +0000] "GET /a?b HTTP/1.1" 200 1', 'I, [2026-12-29T10:00:00.1 #12]  INFO -- : hi', '2026-12-29 10:00:00 - app - INFO - hi', '<34>1 - h su - ID [a b="]"][c] \ufeffhi'].map((text) => logs.parseLine(text).message), ['in', '{"code":5}', 'a b', 'GET /a', 'INFO -- : hi', 'app - INFO - hi', 'su: hi']);
+  equal('every month', ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map((name) => new Date(logs.parseLine(`${name} 28 10:00:00 h a: x`).time).getUTCMonth()), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  equal('lines of no known form', ['hello world', 'error handling was added', '2026-02-30 10:00:00 x', '2026-13-01 10:00:00 x', '2026-12-29 24:00:00 x', '{"a":', '[1,2]', '{}x', '<999>x', 'a=1', '12345', 'Error', '  at foo (bar.js:1)', '1.2.3.4 - - [99/Dec/2026:10:00:00 +0000] "GET / HTTP/1.1" 200 1', '<34>1 x', 'level=info', ...['2026-00-10 10:00:00', '2026-12-00 10:00:00', '2026-12-32 10:00:00', '2026-12-29 10:60:00', '2026-12-29 10:00:61', '{"time":99999999}'].slice(0, 5).map((time) => `${time} x`)].map((text) => logs.parseLine(text)), Array(21).fill(null));
+  equal('words that only look like a level', ['2026-12-29 10:00:00 no error here', '2026-12-29 10:00:00 INFO saw an ERROR page', '2026-12-29 10:00:00 MY_ERROR x', '2026-12-29 10:00:00 INFORMER x'].map((text) => logs.LEVELS[logs.parseLine(text).level]), ['none', 'info', 'none', 'none']);
+  equal('a time without a fraction is exact', ['2026-12-29T10:00:00Z INFO x', '2026-12-29T10:00:00.25Z INFO x', '{"time":"2026-12-29T10:00:00Z","msg":"x"}'].map((text) => logs.parseLine(text).time - Date.UTC(2026, 11, 29, 10)), [0, 250, 0]);
+  equal('the highest priority of syslog', ['<191>Dec 29 10:00:00 h a: x', '<192>Dec 29 10:00:00 h a: x'].map((text) => logs.parseLine(text)?.format ?? null), ['syslog', null]);
+  const several = await openLog('INFO: one 1\nWARN: two\nINFO: one 2\nINFO: one 3\n'); const largest = several.groups.findIndex((item) => item.count === 3);
+  equal('one message with other filters', [Array.from(await logs.find(several, { group: largest })), Array.from(await logs.find(several, { group: largest, text: '2' })), Array.from(await logs.find(several, { group: largest, levels: new Set(['warn']) }))], [[0, 2, 3], [2], []]);
+  equal('a log read to its end says so', several.complete, true);
+  equal('what changes in a message', ['user 12 logged in from 10.0.0.1:55', 'id 3f2504e0-4f89-11d3-9a0c-0305e82c3301 at 0xFF', 'hash deadbeef12 and facade', 'took 1.5ms,  2  tries', ' x '].map(logs.template), ['user <*> logged in from <*>', 'id <*> at <*>', 'hash <*> and facade', 'took <*>ms, <*> tries', 'x']);
+
+  // Lines and entries.
+  const shape = async (text, options, more) => { const log = await openLog(text, options, more); return [(await everything(log)).map((entry) => [entry.line, entry.level, entry.text]), log.issues.map((issue) => issue.code)]; };
+  equal('lines that belong to the entry above', await shape('start\n2026-12-29 10:00:00 ERROR x\nTraceback:\n  File\n\nKeyError\n2026-12-29 10:00:01 INFO y\n\n'), [[[1, 'none', 'start'], [2, 'error', '2026-12-29 10:00:00 ERROR x\nTraceback:\n  File\n\nKeyError'], [7, 'info', '2026-12-29 10:00:01 INFO y']], ['unknown-lines']]);
+  equal('in a web log an odd line stands alone', await shape('1.1.1.1 - - [29/Dec/2026:10:00:00 +0000] "GET / HTTP/1.1" 200 1\nodd\n  more'), [[[1, 'info', '1.1.1.1 - - [29/Dec/2026:10:00:00 +0000] "GET / HTTP/1.1" 200 1'], [2, 'none', 'odd\n  more']], ['unknown-lines']]);
+  equal('plain text', await shape('a\r\nb\n\nc'), [[[1, 'none', 'a'], [2, 'none', 'b'], [4, 'none', 'c']], []]);
+  equal('odd bytes', (await shape(Buffer.concat([Buffer.from('ERROR: a\n\0\0\0ERROR: b\nERROR: \x1b]0;title\x07\nERROR: \x1b[31mred\x1b[0m\nERROR: '), Buffer.from([0xff, 10])])))[1], ['zero-bytes', 'terminal', 'invalid-text']);
+  equal('how many odd lines', (await openLog('ERROR: \0\nERROR: \0\nERROR: \x1b[2J\nERROR: \ufffd\nERROR: \x1b]0;\nodd\n'.replace('odd', '\todd\nERROR: \0'))).issues, [{ level: 'warning', code: 'zero-bytes', count: 3 }, { level: 'warning', code: 'terminal', count: 2 }, { level: 'info', code: 'invalid-text', count: 1 }]);
+  equal('worst first', (await openLog(`odd\n${Array.from({ length: 30 }, (_, m) => `2026-12-29 10:${10 + m}:00 INFO \0\n`).join('')}${'2026-12-29 11:00:00 ERROR x\n'.repeat(12)}`)).issues.map((issue) => issue.level), ['danger', 'warning', 'info']);
+  equal('a byte order mark before a time', (await shape('\ufeff2026-12-29 10:00:00 ERROR x'))[0], [[1, 'error', '2026-12-29 10:00:00 ERROR x']]);
+  const crowd = await openLog(Array.from({ length: 20050 }, (_, n) => `ERROR: ${[...String(n)].map((digit) => 'abcdefghij'[digit]).join('')}\n`).join(''));
+  equal('more kinds of messages than are kept', [crowd.groups.length, crowd.groups[20000].text, crowd.groups[20000].count, crowd.groups[19999].count], [20001, null, 50, 1]);
+  equal('colours do not hide a level', (await shape('\x1b[2m2026-12-29T10:00:00Z\x1b[0m \x1b[31mERROR\x1b[0m x'))[0][0][1], 'error');
+  equal('zones given and not', (await shape('2026-12-29 10:00:00 a\n2026-12-29T10:00:00Z b'))[1], ['mixed-zones']);
+  equal('time going back', (await openLog('2026-12-29 10:00:05 a\n2026-12-29 10:00:03 b\n2026-12-29 10:00:02.500 c\n2026-12-29 10:00:01 d')).issues, [{ level: 'info', code: 'backwards', count: 2 }]);
+  equal('numbers too small for a time', [99999999, 100000000].map((time) => Number.isNaN(logs.parseLine(`{"time":${time}}`).time)), [true, false]);
+
+  // Years that were not written.
+  const years = async (text, changed) => { const log = await openLog(text, {}, { lastModified: Date.parse(changed) }); return Array.from(log.times.slice(0, log.count), (time) => new Date(time).toISOString().slice(0, 10)); };
+  equal('the year of the file', await years('Mar  1 10:00:00 h a: x\nMar  2 10:00:00 h a: x', '2027-03-02T10:00:01Z'), ['2027-03-01', '2027-03-02']);
+  equal('the year before', await years('Dec 30 10:00:00 h a: x', '2027-01-02T00:00:00Z'), ['2026-12-30']);
+  equal('over two New Years', await years('Nov 30 10:00:00 h a: x\nJan  2 10:00:00 h a: x\nJun  1 10:00:00 h a: x\nDec 31 10:00:00 h a: x\nJan  1 10:00:00 h a: x', '2027-01-02T00:00:00Z'), ['2025-11-30', '2026-01-02', '2026-06-01', '2026-12-31', '2027-01-01']);
+  equal('one late line from December', await years('Dec 31 10:00:00 h a: x\nJan  1 00:00:00 h a: x\nDec 31 23:59:59 h a: x\nJan  1 00:00:01 h a: x', '2027-01-02T00:00:00Z'), ['2026-12-31', '2027-01-01', '2026-12-31', '2027-01-01']);
+  equal('29 February', await years('Feb 28 10:00:00 h a: x\nFeb 29 10:00:00 h a: x\nMar  1 10:00:00 h a: x', '2028-03-02T00:00:00Z'), ['2028-02-28', '2028-02-29', '2028-03-01']);
+
+  // Findings.
+  const minute = (m, s, words) => `2026-12-29 10:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} ${words}\n`;
+  const steady = Array.from({ length: 60 }, (_, m) => minute(m, 0, 'INFO tick')).join('');
+  equal('errors at once', (await openLog(steady + Array.from({ length: 10 }, (_, s) => `2026-12-29 11:00:0${s} ERROR x${'abcdefghij'[s]}\n`).join(''))).issues, [{ level: 'danger', code: 'error-burst', values: { count: 10, time: Date.UTC(2026, 11, 29, 11) } }]);
+  const quiet = (count) => openLog(`${steady.split('\n').slice(0, 4).join('\n')}\n${Array.from({ length: count }, (_, n) => `2026-12-29 10:04:${10 + n} ERROR ${'abcdefghijklmnop'[n]}\n`).join('')}`);
+  equal('few errors, or few minutes, are no burst', [(await quiet(9)).issues, (await quiet(10)).issues.length, (await quiet(10)).peak], [[], 1, { time: Date.UTC(2026, 11, 29, 10, 4), count: 10 }]);
+  equal('a silence', (await openLog(`${steady}2026-12-29 21:00:00 INFO tock\n`)).issues, [{ level: 'warning', code: 'gap', values: { from: Date.UTC(2026, 11, 29, 10, 59), length: 36060000 } }]);
+  equal('one message above all', (await openLog(Array.from({ length: 100 }, (_, n) => (n < 51 ? `ERROR: disk ${n} full\n` : `ERROR: ${'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'[n - 51]}\n`)).join(''))).issues, [{ level: 'info', code: 'repeated', count: 51, values: { text: 'ERROR: disk <*> full' } }]);
+  equal('only the first entries', await (async () => { const log = await openLog('ERROR: a\nERROR: b\nERROR: c\n', { limit: 2 }); return [log.count, log.complete, log.issues.map((issue) => issue.code)]; })(), [2, false, ['limit']]);
+
+  // Other ways a log is stored.
+  const text = fixture('log-access.txt');
+  const plain = await openLog(text);
+  const same = async (data) => { const log = await openLog(data); return [log.count, sha256(log.times.slice(0, log.count)), log.issues.map((issue) => issue.code)]; };
+  const wanted = [240, sha256(plain.times.slice(0, 240)), []];
+  equal('gzip, in one or two members', [await same(zlib.gzipSync(text)), await same(Buffer.concat([zlib.gzipSync(text.subarray(0, 5000)), zlib.gzipSync(text.subarray(5000))]))], [wanted, wanted]);
+  equal('UTF-16 and a byte order mark', [await same(Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(text.toString(), 'utf16le')])), await same(Buffer.concat([Buffer.from([0xfe, 0xff]), Buffer.from(text.toString(), 'utf16le').swap16()])), await same(Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), text]))], [wanted, wanted, wanted]);
+  const cut = await openLog(zlib.gzipSync(text).subarray(0, 3000));
+  equal('a cut gzip file', [cut.count > 20 && cut.count < 240, cut.issues.map((issue) => issue.code)], [true, ['gzip-damaged', 'unknown-lines']]);
+  const refused = async (data) => { try { await openLog(data); return 'opened'; } catch (error) { if (!(error instanceof logs.LogError)) throw error; return error.code; } };
+  equal('refused files', [await refused(''), await refused('\n \n\r\n'), await refused(zlib.gzipSync('')), await refused(Buffer.from([0x1f, 0x8b, 8, 0, 1])), await refused(fixture('infozip.zip')), await refused(fixture('plain.tar.gz')), await refused(fixture('gnu.tar')), await refused(Buffer.from(randomBytes(5000))), await refused(zlib.gzipSync(Buffer.from(randomBytes(5000))))], ['empty', 'empty', 'empty', 'gzip-damaged', 'archive', 'archive', 'archive', 'not-text', 'not-text']);
+  equal('stopped', [await openLog(text, { keepGoing: () => false }), await logs.find(plain, { text: 'x' }, { keepGoing: () => false }) !== undefined], [null, true]);
+
+  for (const data of [text, zlib.gzipSync(text)]) {
+    const parts = [];
+    await openLog(data, { chunk: 5000, onProgress: (part) => parts.push(part) });
+    equal('progress grows to one', [parts.length > 3, parts.every((part, index) => part >= 0 && part <= 1 && (!index || part >= parts[index - 1])), parts.at(-1)], [true, true, 1]);
+    equal('stopped at any moment', await Promise.all([0, 1, 2, 3].map((times) => { let left = times; return openLog(data, { chunk: 5000, keepGoing: () => (left -= 1) >= 0 }); })), [null, null, null, null]);
+  }
+
+  // Text that is not ASCII: places are bytes, not characters.
+  for (let round = 0; round < 60; round += 1) {
+    const list = Array.from({ length: 1 + below(40) }, (_, n) => `2026-12-29 10:00:${String(n % 60).padStart(2, '0')} INFO ${Array.from({ length: below(12) }, () => ['a', 'ş', '€', '😀', '\ufffd', ' '][below(6)]).join('')}|`);
+    const log = await openLog(list.join('\n'), { chunk: 1 + below(200) });
+    equal(`letters of several bytes, round ${round}`, (await everything(log)).map((entry) => entry.text), list);
+  }
+  const giant = `2026-12-29 10:00:00 ERROR ${'x'.repeat(3000000)}\n2026-12-29 10:00:01 INFO y\n`;
+  for (const chunk of [100000, 4194304]) { const log = await openLog(giant, { chunk }); equal(`a line of three megabytes, chunk ${chunk}`, [log.count, log.lengths[0], (await logs.read(log, 0)).cut, (await logs.read(log, 1)).text, log.issues.map((issue) => issue.code)], [2, 3000026, true, '2026-12-29 10:00:01 INFO y', ['long-lines']]); }
+
+  // Damaged logs: every byte still belongs where it was.
+  for (let round = 0; round < 400; round += 1) {
+    const names = ['access', 'syslog', 'go-slog-json', 'python-logging', 'syslog-5424', 'go-slog-text'];
+    const data = Buffer.from(fixture(`log-${names[round % names.length]}.txt`).subarray(0, 3000 + below(4000)));
+    for (let hit = below(60); hit > 0; hit -= 1) data[below(data.length)] = pickByte();
+    const log = await openLog(data, { chunk: 100 + below(5000) });
+    const entries = log.count;
+    let ordered = true; let covered = 0;
+    for (let index = 0; index < entries; index += 1) { if (index && log.offsets[index] < log.offsets[index - 1] + log.lengths[index - 1]) ordered = false; covered += log.lengths[index]; }
+    const blank = data.length - covered;
+    equal(`damaged log ${round}`, [ordered, blank >= 0 && blank <= data.filter((byte) => byte === 10 || byte === 13 || byte === 32 || byte === 9).length, log.groups.reduce((sum, group) => sum + group.count, 0), log.levels.reduce((sum, count) => sum + count, 0), log.lineCount], [true, true, entries, entries, data.toString('latin1').split('\n').length - (data.at(-1) === 10 ? 1 : 0)]);
+  }
+  function pickByte() { const byte = [10, 34, 91, 93, 32, 92, 0x1b, 0xff, 123, 45][below(12)]; return byte ?? 33 + below(90); }
+
+  // Lines made to hold the page.
+  const N = 260000;
+  for (const [name, one] of Object.entries({ spaces: `${' '.repeat(N)}x`, brackets: '['.repeat(N), 'an open quote': `1.1.1.1 - - [29/Dec/2026:10:00:00 +0000] "${'\\"'.repeat(N / 2)}`, pairs: 'a=b '.repeat(N / 4), 'open pairs': `a="${'\\"a="'.repeat(N / 6)}`, letters: 'a'.repeat(N), hex: 'abcdef'.repeat(N / 6), dashes: `<34>1 ${'- '.repeat(N / 2)}`, data: `<34>1 - - - - - [${'a="]" '.repeat(N / 6)}`, escapes: '\x1b['.repeat(N / 2), json: `{"a":${'['.repeat(N)}`, digits: '1'.repeat(N) })) {
+    const started = Date.now();
+    await openLog(`${one}\n`.repeat(12));
+    const took = Date.now() - started;
+    equal(`${name}: in time`, took < 3000 || took, true);
+    if (process.env.ANALYSIS_TIMES) console.log(name, took);
+  }
+  const started = Date.now();
+  const large = await openLog(Buffer.concat(Array.from({ length: 700 }, () => text)));
+  const took = Date.now() - started;
+  if (process.env.ANALYSIS_TIMES) console.log('large', took, large.count);
+  equal('a large log', [large.count, large.levels, took < 20000 || took], [168000, plain.levels.map((count) => count * 700), true]);
+  let stops = 0;
+  equal('stopped while reading', await logs.open(new File([Buffer.concat(Array.from({ length: 300 }, () => text))], 'a.log'), { keepGoing: () => (stops += 1) < 3 }), null);
 });
 
 rmSync(work, { recursive: true, force: true });

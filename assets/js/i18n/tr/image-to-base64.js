@@ -7,6 +7,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Preview": "Önizle",
     "Reader": "Okuyucu",
     "Please select an image file": "Lütfen bir görüntü dosyası seçin",
+    "Info": "Bilgi",
     "Drop": "Damla"
   }))
 });

@@ -4,6 +4,7 @@
 
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
-    "Decimal": "Ondalık"
+    "Decimal": "Ondalık",
+    "Other": "Diğer"
   }))
 });

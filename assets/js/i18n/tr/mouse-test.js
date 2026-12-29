@@ -8,6 +8,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "From": "Başlangıç",
     "Digits": "Basamak sayısı",
     ".mov": ".mov",
+    "Info": "Bilgi",
     "Report": "Rapor",
     "per second": "saniyede",
     "cells": "hücre",

@@ -1,0 +1,1202 @@
+[
+{
+"time": 1798666207677,
+"level": "info",
+"text": "request 47019 finished"
+},
+{
+"time": 1798666208413,
+"level": "debug",
+"text": "cache lookup for key user:92966 took 7 ms"
+},
+{
+"time": 1798666209040,
+"level": "debug",
+"text": "cache lookup for key user:88460 took 19 ms"
+},
+{
+"time": 1798673409768,
+"level": "error",
+"text": "cannot reach 10.0.46.7:5432 (attempt 7)"
+},
+{
+"time": 1798680610200,
+"level": "warn",
+"text": "queue holds 70614 jobs"
+},
+{
+"time": 1798681510276,
+"level": "warn",
+"text": "queue holds 79646 jobs"
+},
+{
+"time": 1798681571729,
+"level": "debug",
+"text": "cache lookup for key user:72755 took 114 ms"
+},
+{
+"time": 1798681572381,
+"level": "warn",
+"text": "queue holds 14436 jobs"
+},
+{
+"time": 1798681574269,
+"level": "error",
+"text": "cannot reach 10.0.202.5:5432 (attempt 5)"
+},
+{
+"time": 1798681574693,
+"level": "error",
+"text": "cannot reach 10.0.67.2:5432 (attempt 2)"
+},
+{
+"time": 1798688775353,
+"level": "warn",
+"text": "queue holds 17969 jobs"
+},
+{
+"time": 1798688837115,
+"level": "debug",
+"text": "cache lookup for key user:336 took 42 ms"
+},
+{
+"time": 1798696037659,
+"level": "info",
+"text": "request 86490 finished"
+},
+{
+"time": 1798696038271,
+"level": "debug",
+"text": "cache lookup for key user:39160 took 33 ms"
+},
+{
+"time": 1798696043884,
+"level": "error",
+"text": "cannot reach 10.0.98.2:5432 (attempt 2)"
+},
+{
+"time": 1798696944091,
+"level": "debug",
+"text": "cache lookup for key user:81832 took 196 ms"
+},
+{
+"time": 1798696944831,
+"level": "info",
+"text": "request 84626 finished"
+},
+{
+"time": 1798696950041,
+"level": "info",
+"text": "request 82562 finished"
+},
+{
+"time": 1798696950720,
+"level": "debug",
+"text": "cache lookup for key user:13863 took 170 ms"
+},
+{
+"time": 1798697850978,
+"level": "debug",
+"text": "cache lookup for key user:23038 took 128 ms"
+},
+{
+"time": 1798697912390,
+"level": "error",
+"text": "cannot reach 10.0.35.6:5432 (attempt 6)"
+},
+{
+"time": 1798697973809,
+"level": "info",
+"text": "request 31657 finished"
+},
+{
+"time": 1798705174282,
+"level": "error",
+"text": "cannot reach 10.0.221.4:5432 (attempt 4)"
+},
+{
+"time": 1798712375121,
+"level": "info",
+"text": "request 68319 finished"
+},
+{
+"time": 1798719576042,
+"level": "error",
+"text": "cannot reach 10.0.249.1:5432 (attempt 1)"
+},
+{
+"time": 1798720476742,
+"level": "debug",
+"text": "cache lookup for key user:79723 took 40 ms"
+},
+{
+"time": 1798727677076,
+"level": "debug",
+"text": "cache lookup for key user:18711 took 117 ms"
+},
+{
+"time": 1798727682575,
+"level": "error",
+"text": "cannot reach 10.0.230.3:5432 (attempt 3)"
+},
+{
+"time": 1798727683424,
+"level": "info",
+"text": "request 27552 finished"
+},
+{
+"time": 1798727688449,
+"level": "error",
+"text": "cannot reach 10.0.41.4:5432 (attempt 4)"
+},
+{
+"time": 1798728588738,
+"level": "debug",
+"text": "cache lookup for key user:87688 took 224 ms"
+},
+{
+"time": 1798728650552,
+"level": "warn",
+"text": "queue holds 43032 jobs"
+},
+{
+"time": 1798728711565,
+"level": "debug",
+"text": "cache lookup for key user:93779 took 21 ms"
+},
+{
+"time": 1798729611948,
+"level": "error",
+"text": "cannot reach 10.0.247.4:5432 (attempt 4)"
+},
+{
+"time": 1798729612937,
+"level": "debug",
+"text": "cache lookup for key user:57920 took 10 ms"
+},
+{
+"time": 1798729618541,
+"level": "debug",
+"text": "cache lookup for key user:52881 took 137 ms"
+},
+{
+"time": 1798730518719,
+"level": "error",
+"text": "cannot reach 10.0.89.3:5432 (attempt 3)"
+},
+{
+"time": 1798730518850,
+"level": "error",
+"text": "cannot reach 10.0.113.8:5432 (attempt 8)"
+},
+{
+"time": 1798730580074,
+"level": "debug",
+"text": "cache lookup for key user:15722 took 205 ms"
+},
+{
+"time": 1798730580784,
+"level": "debug",
+"text": "cache lookup for key user:76261 took 85 ms"
+},
+{
+"time": 1798730641920,
+"level": "info",
+"text": "request 53966 finished"
+},
+{
+"time": 1798730643072,
+"level": "warn",
+"text": "queue holds 5705 jobs"
+},
+{
+"time": 1798730644799,
+"level": "warn",
+"text": "queue holds 88642 jobs"
+},
+{
+"time": 1798730644934,
+"level": "info",
+"text": "request 71211 finished"
+},
+{
+"time": 1798730645234,
+"level": "debug",
+"text": "cache lookup for key user:65192 took 157 ms"
+},
+{
+"time": 1798730645335,
+"level": "error",
+"text": "cannot reach 10.0.150.3:5432 (attempt 3)"
+},
+{
+"time": 1798737845663,
+"level": "error",
+"text": "cannot reach 10.0.2.6:5432 (attempt 6)"
+},
+{
+"time": 1798738746057,
+"level": "info",
+"text": "request 38977 finished"
+},
+{
+"time": 1798738746785,
+"level": "error",
+"text": "cannot reach 10.0.180.7:5432 (attempt 7)"
+},
+{
+"time": 1798738746909,
+"level": "debug",
+"text": "cache lookup for key user:2125 took 75 ms"
+},
+{
+"time": 1798745947533,
+"level": "debug",
+"text": "cache lookup for key user:16306 took 83 ms"
+},
+{
+"time": 1798746008625,
+"level": "debug",
+"text": "cache lookup for key user:24082 took 57 ms"
+},
+{
+"time": 1798746013731,
+"level": "error",
+"text": "cannot reach 10.0.53.7:5432 (attempt 7)"
+},
+{
+"time": 1798746014452,
+"level": "error",
+"text": "cannot reach 10.0.81.7:5432 (attempt 7)"
+},
+{
+"time": 1798746915205,
+"level": "debug",
+"text": "cache lookup for key user:46615 took 39 ms"
+},
+{
+"time": 1798746976336,
+"level": "info",
+"text": "request 2372 finished"
+},
+{
+"time": 1798754177044,
+"level": "info",
+"text": "request 36997 finished"
+},
+{
+"time": 1798754177474,
+"level": "warn",
+"text": "queue holds 45433 jobs"
+},
+{
+"time": 1798754178217,
+"level": "debug",
+"text": "cache lookup for key user:68810 took 48 ms"
+},
+{
+"time": 1798761379146,
+"level": "debug",
+"text": "cache lookup for key user:99211 took 18 ms"
+},
+{
+"time": 1798761440879,
+"level": "error",
+"text": "cannot reach 10.0.33.4:5432 (attempt 4)"
+},
+{
+"time": 1798768641072,
+"level": "info",
+"text": "request 74912 finished"
+},
+{
+"time": 1798775842002,
+"level": "info",
+"text": "request 82959 finished"
+},
+{
+"time": 1798775843255,
+"level": "debug",
+"text": "cache lookup for key user:67886 took 93 ms"
+},
+{
+"time": 1798775844188,
+"level": "debug",
+"text": "cache lookup for key user:72650 took 224 ms"
+},
+{
+"time": 1798775850082,
+"level": "debug",
+"text": "cache lookup for key user:58100 took 96 ms"
+},
+{
+"time": 1798775855143,
+"level": "debug",
+"text": "cache lookup for key user:54737 took 161 ms"
+},
+{
+"time": 1798775855375,
+"level": "warn",
+"text": "queue holds 64222 jobs"
+},
+{
+"time": 1798775855557,
+"level": "info",
+"text": "request 93619 finished"
+},
+{
+"time": 1798775855615,
+"level": "error",
+"text": "cannot reach 10.0.50.7:5432 (attempt 7)"
+},
+{
+"time": 1798776756168,
+"level": "warn",
+"text": "queue holds 87873 jobs"
+},
+{
+"time": 1798776757986,
+"level": "info",
+"text": "request 53689 finished"
+},
+{
+"time": 1798776763109,
+"level": "warn",
+"text": "queue holds 77273 jobs"
+},
+{
+"time": 1798776763261,
+"level": "info",
+"text": "request 77307 finished"
+},
+{
+"time": 1798776824496,
+"level": "debug",
+"text": "cache lookup for key user:10020 took 41 ms"
+},
+{
+"time": 1798776824773,
+"level": "info",
+"text": "request 18457 finished"
+},
+{
+"time": 1798776826297,
+"level": "debug",
+"text": "cache lookup for key user:8411 took 2 ms"
+},
+{
+"time": 1798777727088,
+"level": "info",
+"text": "request 26078 finished"
+},
+{
+"time": 1798777728470,
+"level": "info",
+"text": "request 58647 finished"
+},
+{
+"time": 1798777789629,
+"level": "debug",
+"text": "cache lookup for key user:59937 took 35 ms"
+},
+{
+"time": 1798777790555,
+"level": "debug",
+"text": "cache lookup for key user:34153 took 142 ms"
+},
+{
+"time": 1798777790729,
+"level": "debug",
+"text": "cache lookup for key user:25280 took 20 ms"
+},
+{
+"time": 1798777791637,
+"level": "debug",
+"text": "cache lookup for key user:94345 took 13 ms"
+},
+{
+"time": 1798777792249,
+"level": "error",
+"text": "cannot reach 10.0.112.5:5432 (attempt 5)"
+},
+{
+"time": 1798777797270,
+"level": "error",
+"text": "cannot reach 10.0.226.5:5432 (attempt 5)"
+},
+{
+"time": 1798784997366,
+"level": "error",
+"text": "cannot reach 10.0.44.5:5432 (attempt 5)"
+},
+{
+"time": 1798784998281,
+"level": "error",
+"text": "cannot reach 10.0.105.7:5432 (attempt 7)"
+},
+{
+"time": 1798784998656,
+"level": "info",
+"text": "request 57613 finished"
+},
+{
+"time": 1798785899485,
+"level": "error",
+"text": "cannot reach 10.0.199.6:5432 (attempt 6)"
+},
+{
+"time": 1798785960837,
+"level": "debug",
+"text": "cache lookup for key user:39874 took 195 ms"
+},
+{
+"time": 1798785961154,
+"level": "debug",
+"text": "cache lookup for key user:27908 took 18 ms"
+},
+{
+"time": 1798785962560,
+"level": "warn",
+"text": "queue holds 89594 jobs"
+},
+{
+"time": 1798785968311,
+"level": "debug",
+"text": "cache lookup for key user:95938 took 182 ms"
+},
+{
+"time": 1798785970033,
+"level": "info",
+"text": "request 92648 finished"
+},
+{
+"time": 1798786031249,
+"level": "info",
+"text": "request 2289 finished"
+},
+{
+"time": 1798786036868,
+"level": "error",
+"text": "cannot reach 10.0.157.5:5432 (attempt 5)"
+},
+{
+"time": 1798786098255,
+"level": "info",
+"text": "request 48892 finished"
+},
+{
+"time": 1798786103725,
+"level": "warn",
+"text": "queue holds 357 jobs"
+},
+{
+"time": 1798787004453,
+"level": "debug",
+"text": "cache lookup for key user:5090 took 31 ms"
+},
+{
+"time": 1798787009660,
+"level": "error",
+"text": "cannot reach 10.0.69.5:5432 (attempt 5)"
+},
+{
+"time": 1798787910284,
+"level": "debug",
+"text": "cache lookup for key user:74140 took 20 ms"
+},
+{
+"time": 1798787910924,
+"level": "error",
+"text": "cannot reach 10.0.134.7:5432 (attempt 7)"
+},
+{
+"time": 1798787910982,
+"level": "debug",
+"text": "cache lookup for key user:36816 took 185 ms"
+},
+{
+"time": 1798787972812,
+"level": "info",
+"text": "request 74112 finished"
+},
+{
+"time": 1798787978525,
+"level": "error",
+"text": "cannot reach 10.0.28.2:5432 (attempt 2)"
+},
+{
+"time": 1798788039969,
+"level": "warn",
+"text": "queue holds 44591 jobs"
+},
+{
+"time": 1798795240603,
+"level": "error",
+"text": "cannot reach 10.0.49.1:5432 (attempt 1)"
+},
+{
+"time": 1798795242219,
+"level": "warn",
+"text": "queue holds 45276 jobs"
+},
+{
+"time": 1798796142893,
+"level": "error",
+"text": "cannot reach 10.0.135.5:5432 (attempt 5)"
+},
+{
+"time": 1798796143089,
+"level": "warn",
+"text": "queue holds 44903 jobs"
+},
+{
+"time": 1798803343940,
+"level": "warn",
+"text": "queue holds 45835 jobs"
+},
+{
+"time": 1798804244629,
+"level": "debug",
+"text": "cache lookup for key user:43435 took 218 ms"
+},
+{
+"time": 1798804306078,
+"level": "info",
+"text": "request 72162 finished"
+},
+{
+"time": 1798804367744,
+"level": "error",
+"text": "cannot reach 10.0.34.7:5432 (attempt 7)"
+},
+{
+"time": 1798804368593,
+"level": "debug",
+"text": "cache lookup for key user:53968 took 156 ms"
+},
+{
+"time": 1798804374416,
+"level": "error",
+"text": "cannot reach 10.0.100.5:5432 (attempt 5)"
+},
+{
+"time": 1798804374543,
+"level": "error",
+"text": "cannot reach 10.0.130.6:5432 (attempt 6)"
+},
+{
+"time": 1798804379951,
+"level": "warn",
+"text": "queue holds 52608 jobs"
+},
+{
+"time": 1798804380420,
+"level": "info",
+"text": "request 14280 finished"
+},
+{
+"time": 1798804381383,
+"level": "warn",
+"text": "queue holds 77402 jobs"
+},
+{
+"time": 1798804387332,
+"level": "info",
+"text": "request 48275 finished"
+},
+{
+"time": 1798804448391,
+"level": "info",
+"text": "request 76594 finished"
+},
+{
+"time": 1798804453653,
+"level": "debug",
+"text": "cache lookup for key user:95776 took 232 ms"
+},
+{
+"time": 1798805354176,
+"level": "warn",
+"text": "queue holds 95813 jobs"
+},
+{
+"time": 1798805415327,
+"level": "info",
+"text": "request 31674 finished"
+},
+{
+"time": 1798805476977,
+"level": "warn",
+"text": "queue holds 85917 jobs"
+},
+{
+"time": 1798812677754,
+"level": "info",
+"text": "request 18104 finished"
+},
+{
+"time": 1798813578697,
+"level": "debug",
+"text": "cache lookup for key user:96012 took 186 ms"
+},
+{
+"time": 1798813579757,
+"level": "info",
+"text": "request 86189 finished"
+},
+{
+"time": 1798813580165,
+"level": "error",
+"text": "cannot reach 10.0.208.2:5432 (attempt 2)"
+},
+{
+"time": 1798813641893,
+"level": "warn",
+"text": "queue holds 97561 jobs"
+},
+{
+"time": 1798813647409,
+"level": "error",
+"text": "cannot reach 10.0.87.3:5432 (attempt 3)"
+},
+{
+"time": 1798814547601,
+"level": "error",
+"text": "cannot reach 10.0.97.4:5432 (attempt 4)"
+},
+{
+"time": 1798814552662,
+"level": "error",
+"text": "cannot reach 10.0.148.2:5432 (attempt 2)"
+},
+{
+"time": 1798814557865,
+"level": "warn",
+"text": "queue holds 5431 jobs"
+},
+{
+"time": 1798814619514,
+"level": "info",
+"text": "request 98722 finished"
+},
+{
+"time": 1798814625391,
+"level": "info",
+"text": "request 97651 finished"
+},
+{
+"time": 1798814626672,
+"level": "warn",
+"text": "queue holds 46510 jobs"
+},
+{
+"time": 1798821826980,
+"level": "warn",
+"text": "queue holds 16538 jobs"
+},
+{
+"time": 1798821827891,
+"level": "debug",
+"text": "cache lookup for key user:60716 took 205 ms"
+},
+{
+"time": 1798821828359,
+"level": "debug",
+"text": "cache lookup for key user:13858 took 33 ms"
+},
+{
+"time": 1798821833836,
+"level": "info",
+"text": "request 4401 finished"
+},
+{
+"time": 1798821835425,
+"level": "warn",
+"text": "queue holds 18916 jobs"
+},
+{
+"time": 1798821836180,
+"level": "info",
+"text": "request 94143 finished"
+},
+{
+"time": 1798821837797,
+"level": "warn",
+"text": "queue holds 54623 jobs"
+},
+{
+"time": 1798829038091,
+"level": "error",
+"text": "cannot reach 10.0.194.5:5432 (attempt 5)"
+},
+{
+"time": 1798829938290,
+"level": "debug",
+"text": "cache lookup for key user:21664 took 122 ms"
+},
+{
+"time": 1798829939471,
+"level": "info",
+"text": "request 37544 finished"
+},
+{
+"time": 1798830839481,
+"level": "warn",
+"text": "queue holds 6529 jobs"
+},
+{
+"time": 1798830900743,
+"level": "error",
+"text": "cannot reach 10.0.168.3:5432 (attempt 3)"
+},
+{
+"time": 1798830961817,
+"level": "info",
+"text": "request 14356 finished"
+},
+{
+"time": 1798830962189,
+"level": "error",
+"text": "cannot reach 10.0.61.6:5432 (attempt 6)"
+},
+{
+"time": 1798830962489,
+"level": "info",
+"text": "request 99009 finished"
+},
+{
+"time": 1798830963926,
+"level": "info",
+"text": "request 91143 finished"
+},
+{
+"time": 1798830965589,
+"level": "debug",
+"text": "cache lookup for key user:35125 took 218 ms"
+},
+{
+"time": 1798830967258,
+"level": "error",
+"text": "cannot reach 10.0.74.8:5432 (attempt 8)"
+},
+{
+"time": 1798831867502,
+"level": "debug",
+"text": "cache lookup for key user:67703 took 182 ms"
+},
+{
+"time": 1798831928975,
+"level": "error",
+"text": "cannot reach 10.0.113.2:5432 (attempt 2)"
+},
+{
+"time": 1798831934728,
+"level": "info",
+"text": "request 60839 finished"
+},
+{
+"time": 1798831940343,
+"level": "info",
+"text": "request 29952 finished"
+},
+{
+"time": 1798832840425,
+"level": "warn",
+"text": "queue holds 41614 jobs"
+},
+{
+"time": 1798833741297,
+"level": "debug",
+"text": "cache lookup for key user:17932 took 47 ms"
+},
+{
+"time": 1798833741894,
+"level": "error",
+"text": "cannot reach 10.0.114.3:5432 (attempt 3)"
+},
+{
+"time": 1798833743460,
+"level": "error",
+"text": "cannot reach 10.0.248.1:5432 (attempt 1)"
+},
+{
+"time": 1798834644006,
+"level": "info",
+"text": "request 74274 finished"
+},
+{
+"time": 1798834644055,
+"level": "warn",
+"text": "queue holds 10265 jobs"
+},
+{
+"time": 1798841844268,
+"level": "error",
+"text": "cannot reach 10.0.187.4:5432 (attempt 4)"
+},
+{
+"time": 1798841905876,
+"level": "warn",
+"text": "queue holds 42101 jobs"
+},
+{
+"time": 1798841906175,
+"level": "info",
+"text": "request 24916 finished"
+},
+{
+"time": 1798849106430,
+"level": "debug",
+"text": "cache lookup for key user:91210 took 20 ms"
+},
+{
+"time": 1798849106687,
+"level": "error",
+"text": "cannot reach 10.0.80.1:5432 (attempt 1)"
+},
+{
+"time": 1798849111986,
+"level": "info",
+"text": "request 41512 finished"
+},
+{
+"time": 1798850012055,
+"level": "info",
+"text": "request 54925 finished"
+},
+{
+"time": 1798850912856,
+"level": "warn",
+"text": "queue holds 72089 jobs"
+},
+{
+"time": 1798851813101,
+"level": "debug",
+"text": "cache lookup for key user:24122 took 199 ms"
+},
+{
+"time": 1798851813589,
+"level": "error",
+"text": "cannot reach 10.0.112.6:5432 (attempt 6)"
+},
+{
+"time": 1798851813633,
+"level": "warn",
+"text": "queue holds 19191 jobs"
+},
+{
+"time": 1798852713890,
+"level": "info",
+"text": "request 66583 finished"
+},
+{
+"time": 1798852719487,
+"level": "debug",
+"text": "cache lookup for key user:82809 took 126 ms"
+},
+{
+"time": 1798859920041,
+"level": "info",
+"text": "request 88639 finished"
+},
+{
+"time": 1798859921881,
+"level": "error",
+"text": "cannot reach 10.0.233.6:5432 (attempt 6)"
+},
+{
+"time": 1798867122009,
+"level": "info",
+"text": "request 26261 finished"
+},
+{
+"time": 1798867122399,
+"level": "debug",
+"text": "cache lookup for key user:41834 took 40 ms"
+},
+{
+"time": 1798867123227,
+"level": "warn",
+"text": "queue holds 59805 jobs"
+},
+{
+"time": 1798867128553,
+"level": "warn",
+"text": "queue holds 83636 jobs"
+},
+{
+"time": 1798874329123,
+"level": "info",
+"text": "request 31730 finished"
+},
+{
+"time": 1798874330637,
+"level": "warn",
+"text": "queue holds 2338 jobs"
+},
+{
+"time": 1798874391805,
+"level": "debug",
+"text": "cache lookup for key user:4959 took 81 ms"
+},
+{
+"time": 1798874396879,
+"level": "info",
+"text": "request 62045 finished"
+},
+{
+"time": 1798874397029,
+"level": "warn",
+"text": "queue holds 38921 jobs"
+},
+{
+"time": 1798874398667,
+"level": "error",
+"text": "cannot reach 10.0.121.1:5432 (attempt 1)"
+},
+{
+"time": 1798881598690,
+"level": "error",
+"text": "cannot reach 10.0.58.6:5432 (attempt 6)"
+},
+{
+"time": 1798882498715,
+"level": "error",
+"text": "cannot reach 10.0.170.7:5432 (attempt 7)"
+},
+{
+"time": 1798882560432,
+"level": "info",
+"text": "request 28837 finished"
+},
+{
+"time": 1798882621741,
+"level": "warn",
+"text": "queue holds 59900 jobs"
+},
+{
+"time": 1798882622189,
+"level": "info",
+"text": "request 43700 finished"
+},
+{
+"time": 1798882622598,
+"level": "info",
+"text": "request 97950 finished"
+},
+{
+"time": 1798882684525,
+"level": "info",
+"text": "request 99269 finished"
+},
+{
+"time": 1798882685522,
+"level": "error",
+"text": "cannot reach 10.0.6.4:5432 (attempt 4)"
+},
+{
+"time": 1798882686211,
+"level": "error",
+"text": "cannot reach 10.0.24.3:5432 (attempt 3)"
+},
+{
+"time": 1798882691807,
+"level": "debug",
+"text": "cache lookup for key user:62860 took 35 ms"
+},
+{
+"time": 1798882696934,
+"level": "error",
+"text": "cannot reach 10.0.245.5:5432 (attempt 5)"
+},
+{
+"time": 1798882758581,
+"level": "warn",
+"text": "queue holds 81440 jobs"
+},
+{
+"time": 1798882819911,
+"level": "error",
+"text": "cannot reach 10.0.38.2:5432 (attempt 2)"
+},
+{
+"time": 1798890020334,
+"level": "warn",
+"text": "queue holds 21749 jobs"
+},
+{
+"time": 1798890020465,
+"level": "error",
+"text": "cannot reach 10.0.112.1:5432 (attempt 1)"
+},
+{
+"time": 1798890020650,
+"level": "info",
+"text": "request 44736 finished"
+},
+{
+"time": 1798890025829,
+"level": "info",
+"text": "request 42522 finished"
+},
+{
+"time": 1798890026314,
+"level": "warn",
+"text": "queue holds 99442 jobs"
+},
+{
+"time": 1798897227160,
+"level": "debug",
+"text": "cache lookup for key user:2998 took 165 ms"
+},
+{
+"time": 1798897228830,
+"level": "info",
+"text": "request 96001 finished"
+},
+{
+"time": 1798897234009,
+"level": "warn",
+"text": "queue holds 3023 jobs"
+},
+{
+"time": 1798904434981,
+"level": "info",
+"text": "request 31799 finished"
+},
+{
+"time": 1798904435065,
+"level": "warn",
+"text": "queue holds 10850 jobs"
+},
+{
+"time": 1798911635733,
+"level": "warn",
+"text": "queue holds 6403 jobs"
+},
+{
+"time": 1798911635901,
+"level": "debug",
+"text": "cache lookup for key user:34496 took 79 ms"
+},
+{
+"time": 1798912536416,
+"level": "warn",
+"text": "queue holds 13081 jobs"
+},
+{
+"time": 1798912597491,
+"level": "info",
+"text": "request 73410 finished"
+},
+{
+"time": 1798912598533,
+"level": "info",
+"text": "request 33139 finished"
+},
+{
+"time": 1798912600076,
+"level": "info",
+"text": "request 86570 finished"
+},
+{
+"time": 1798912661428,
+"level": "error",
+"text": "cannot reach 10.0.0.7:5432 (attempt 7)"
+},
+{
+"time": 1798912722676,
+"level": "info",
+"text": "request 26384 finished"
+},
+{
+"time": 1798912784474,
+"level": "info",
+"text": "request 25585 finished"
+},
+{
+"time": 1798912784951,
+"level": "error",
+"text": "cannot reach 10.0.61.5:5432 (attempt 5)"
+},
+{
+"time": 1798912785794,
+"level": "info",
+"text": "request 10337 finished"
+},
+{
+"time": 1798919986754,
+"level": "info",
+"text": "request 91696 finished"
+},
+{
+"time": 1798919987751,
+"level": "error",
+"text": "cannot reach 10.0.94.2:5432 (attempt 2)"
+},
+{
+"time": 1798919988672,
+"level": "debug",
+"text": "cache lookup for key user:22908 took 62 ms"
+},
+{
+"time": 1798919994039,
+"level": "error",
+"text": "cannot reach 10.0.184.3:5432 (attempt 3)"
+},
+{
+"time": 1798919994195,
+"level": "warn",
+"text": "queue holds 77470 jobs"
+},
+{
+"time": 1798919994222,
+"level": "error",
+"text": "cannot reach 10.0.196.8:5432 (attempt 8)"
+},
+{
+"time": 1798919994328,
+"level": "warn",
+"text": "queue holds 41023 jobs"
+},
+{
+"time": 1798919995322,
+"level": "debug",
+"text": "cache lookup for key user:90716 took 203 ms"
+},
+{
+"time": 1798920895354,
+"level": "info",
+"text": "request 45439 finished"
+},
+{
+"time": 1798921795707,
+"level": "info",
+"text": "request 12081 finished"
+},
+{
+"time": 1798921796631,
+"level": "warn",
+"text": "queue holds 62807 jobs"
+},
+{
+"time": 1798921798434,
+"level": "error",
+"text": "cannot reach 10.0.159.8:5432 (attempt 8)"
+},
+{
+"time": 1798928999237,
+"level": "warn",
+"text": "queue holds 72544 jobs"
+},
+{
+"time": 1798936199316,
+"level": "error",
+"text": "cannot reach 10.0.234.7:5432 (attempt 7)"
+},
+{
+"time": 1798936261068,
+"level": "error",
+"text": "cannot reach 10.0.52.5:5432 (attempt 5)"
+}
+]

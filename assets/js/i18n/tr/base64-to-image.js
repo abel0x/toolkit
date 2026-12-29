@@ -7,6 +7,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Preview": "Önizle",
     "Invalid Base64 image data": "Geçersiz Base64 görüntü verisi",
     "image/png": "resim/png",
+    "Info": "Bilgi",
     "Detect": "Algıla"
   }))
 });

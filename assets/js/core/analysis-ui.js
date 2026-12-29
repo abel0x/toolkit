@@ -58,7 +58,8 @@
   function saveName(path, fallback = 'file') {
     // eslint-disable-next-line no-control-regex
     const name = path.split(/[\\/]/).filter(Boolean).pop()?.replace(/[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff<>:"|?*]/g, '_').replace(/^\.+/, '').trim();
-    return name || fallback;
+    // The ending says what the file is, so a very long name is cut before it.
+    return (name?.length > 200 ? `${name.slice(0, 150)}${name.slice(-50)}` : name) || fallback;
   }
 
   // Text with control and direction characters shown as \u202E and the like,
@@ -66,5 +67,9 @@
   // eslint-disable-next-line no-control-regex
   const visible = (text) => text.replace(/[\x00-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, (character) => `\\u${character.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')}`);
 
-  window.ToolkitAnalysisUi = Object.freeze({ lang, number, size, hex, create, dropZone, readouts, findings, save, saveName, visible });
+  /* The same, short enough to show: a file can hold a name of millions of characters, and drawing
+     it would hold the page. Both ends stay, as the end of a name says what kind of file it is. */
+  const brief = (text, most = 300) => (text.length <= most ? visible(text) : `${visible(text.slice(0, most - 100).replace(/[\ud800-\udbff]$/, ''))}…${visible(text.slice(-100).replace(/^[\udc00-\udfff]/, ''))}`);
+
+  window.ToolkitAnalysisUi = Object.freeze({ lang, number, size, hex, create, dropZone, readouts, findings, save, saveName, visible, brief });
 }());

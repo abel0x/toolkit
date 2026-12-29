@@ -1296,5 +1296,29 @@
       "title": "Archive Inspector | Toolkit",
       "description": "Inspect a ZIP, TAR, GZ, TAR.GZ, JAR, APK, DOCX or EPUB file in your browser before you unpack it: list its contents with sizes, dates and permissions, check every entry against its checksum, and get warned about Zip Slip paths, links that lead outside, hidden or overlapping entries, ZIP bombs and disguised programs. Nothing is uploaded."
     }
+  },
+  "tools/har-inspector.html": {
+    "title": "HAR İnceleyici | Toolkit",
+    "description": "Tarayıcınızın geliştirici araçlarından aldığınız HAR dosyasını açın; her isteği durumu, boyutu ve süresiyle görün. Başarısız, yavaş, yinelenen ve sıkıştırılmamış istekleri bulun, kaydın hangi çerezleri, anahtarları ve parolaları taşıdığını görün ve bunların çıkarıldığı bir kopya indirin. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "HAR Inspector | Toolkit",
+      "description": "Open a HAR file from your browser's developer tools and see every request with its status, size and timing. Find failed, slow, repeated and uncompressed requests, see which cookies, tokens and passwords the recording holds, and download a copy without them. Nothing is uploaded."
+    }
+  },
+  "tools/http-message-diff.html": {
+    "title": "HTTP Mesajı Karşılaştırma | Toolkit",
+    "description": "İki HTTP isteğini ya da yanıtını yapıştırın, gerçekte neyin farklı olduğunu görün. Başlıklar, çerezler ve adres parametreleri anlamına göre, JSON gövdeleri alan alan, formlar parametre parametre, metinler satır satır karşılaştırılır. Sıra, harf ve biçim farkları gerçek değişikliklerden ayrılır, mesajlardaki hatalar gösterilir. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "HTTP Message Diff | Toolkit",
+      "description": "Paste two HTTP requests or responses and see what really differs. Headers, cookies and address parameters are compared by meaning, JSON bodies field by field, forms by parameter and text line by line. Another order, case or format is told apart from real changes, and mistakes in the messages are pointed out. Nothing is uploaded."
+    }
+  },
+  "tools/log-inspector.html": {
+    "title": "Log İnceleyici | Toolkit",
+    "description": "Apache, Nginx, syslog, JSON ya da uygulama logunu boyutu ne olursa olsun tarayıcınızda açın. Seviyeye, zamana ve metne göre süzün, yinelenen mesajları birlikte sayılmış görün, hata yığılmalarını ve sessiz araları zaman çizgisinde bulun, yalnızca gereken kayıtları indirin. Gzip dosyaları da açılır, hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Log Inspector | Toolkit",
+      "description": "Open an Apache, Nginx, syslog, JSON or application log of any size in your browser. Filter it by level, time and text, see repeated messages counted together, find bursts of errors and silent gaps on a timeline, and download just the entries you need. Gzip files open too, and nothing is uploaded."
+    }
   }
 }

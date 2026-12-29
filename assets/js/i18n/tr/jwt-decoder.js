@@ -14,6 +14,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Copy Signature": "İmzayı Kopyala",
     "not verified": "doğrulanmadı",
     "Length:": "Uzunluk:",
+    "Info": "Bilgi",
     "Issued": "Verilme",
     "Subject": "Konu",
     "just now": "az önce",

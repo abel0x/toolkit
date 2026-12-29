@@ -1,0 +1,642 @@
+/* Toolkit: assets/js/core/har.js
+   window.ToolkitHar: reads HAR files (the network recordings browsers export),
+   describes their requests, finds the cookies, keys and passwords in them and
+   makes a copy without those. Findings are codes; the page has the words.
+
+   Cleaning works on every part of the document, not only on the fields the HAR
+   format names: browsers repeat addresses in page titles, in ":path" headers
+   and in fields of their own. A value removed in one place is then looked for
+   in the whole file, bodies included, and removed there too. */
+(function initHar() {
+  'use strict';
+
+  const MAX_BYTES = 256 * 1024 * 1024;
+  const REMOVED = 'REMOVED';
+  const SLOW = 1000;
+  const LARGE = 1024 * 1024;
+  const TURN = 50;
+
+  class HarError extends Error {
+    constructor(code) { super(code); this.name = 'HarError'; this.code = code; }
+  }
+
+  const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+  const list = (value) => (Array.isArray(value) ? value : []);
+  const string = (value) => (typeof value === 'string' ? value : typeof value === 'number' ? String(value) : '');
+  // Gives the browser a turn. A timer would run once a second in a tab in the background; a message does not wait.
+  const pause = () => new Promise((resume) => { const { port1, port2 } = new MessageChannel(); port1.onmessage = () => { port1.close(); resume(); }; port2.postMessage(null); });
+
+  /* ---------- Which names and values are secret ---------- */
+
+  // Compared without case and punctuation: client_secret, Client-Secret and clientSecret are one name.
+  const squeeze = (name) => name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '').replace(/\d+$/, '');
+  const PART = /password|passwd|passphrase|passcode|secret|apikey|accesskey|privatekey|token|jwt|credential|sessid|sessionid|csrf|xsrf|signature|authorization/;
+  // Names that only speak about a secret: token_type, tokenUrl, passwordResetEnabled, max_tokens.
+  const ABOUT = /(?:type|count|limit|url|uri|endpoint|enabled|length|expiry|expires|expiresin|expiresat|required|policy|(?:max|min|total|prompt|completion|input|output|remaining|limit|reset|used|cached)tokens)$/;
+  const WHOLE = new Set(['auth', 'authkey', 'pwd', 'pass', 'otp', 'totp', 'sid', 'sig', 'session', 'sess', 'hmac', 'cvv', 'cvc', 'pin', 'bearer', 'subscriptionkey', 'ocpapimsubscriptionkey', 'samlresponse', 'samlrequest', 'assertion', 'clientassertion', 'codeverifier', 'cardnumber', 'dpop', 'authenticationinfo', 'proxyauthenticationinfo', 'cookie', 'setcookie', 'verificationcode']);
+  // In an address these short names carry keys: ?code= and ?state= of a sign-in, ?key= of an API, ?ticket= of CAS.
+  const IN_ADDRESS = new Set(['code', 'state', 'key', 'ticket', 'nonce', 'policy', 'keypairid', 'relaystate', 'authcode', 'loginhint', 'idtokenhint']);
+
+  function secretName(name, inAddress = false) {
+    if (name.length > 200) return false;
+    const plain = squeeze(name);
+    if (WHOLE.has(plain) || (inAddress && IN_ADDRESS.has(plain))) return true;
+    return PART.test(plain) && !ABOUT.test(plain);
+  }
+
+  /* Values that are keys whatever they are called. A JSON Web Token starts only where a word starts
+     or after a percent-encoded character, so that a long row of its first letters is read once. "{8}x*" stands for "{8,}", which
+     overflows the browser's stack on values of many megabytes. */
+  const KEY_FORMS = /(?:(?<![\w-])|(?<=%[0-9A-Fa-f]{2}))(?:eyJ[\w-]{8}[\w-]*\.[\w-]{8}[\w-]*(?:\.[\w-]*){0,3}|gh[oprsu]_[A-Za-z0-9]{30}\w*|github_pat_\w{30}\w*|glpat-[\w-]{18}[\w-]*|[rs]k_(?:live|test)_[A-Za-z0-9]{16}\w*|sk-[\w-]{20}[\w-]*|xox[abeoprs]-[\w-]{10}[\w-]*|(?:AKIA|ASIA)[0-9A-Z]{16}(?![0-9A-Z])|AIza[\w-]{35}|ya29\.[\w-]{20}[\w-]*|npm_[A-Za-z0-9]{36}|SG\.[\w-]{16}[\w-]*\.[\w-]{16}[\w-]*)/g;
+  const SCHEME = /^(Basic|Bearer|Digest|Negotiate|NTLM|Token|ApiKey|Key|DPoP|HOBA|Mutual|OAuth|AWS4-HMAC-SHA256|SCRAM-SHA-256|Hawk|GoogleLogin)(\s+)(?=\S)/i;
+
+  /* ---------- Taking secrets out of text ---------- */
+
+  // A lone surrogate, which JSON may hold, has no percent-encoding.
+  const encode = (text) => encodeURIComponent(text.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '\uFFFD'));
+  const decode = (text) => { try { return decodeURIComponent(text.replace(/\+/g, ' ')); } catch { return text; } };
+
+  // The remover: note(kind, value) records a value and gives what stands in its place.
+  function createRemover(options) {
+    const places = { cookies: 0, headers: 0, urls: 0, fields: 0, bodies: 0, elsewhere: 0 };
+    const values = new Map(); // value -> kind
+    const distinct = { cookies: new Set(), headers: new Set(), urls: new Set(), fields: new Set() };
+    const drop = () => { places.bodies += 1; return REMOVED; };
+    const note = (kind, value) => {
+      if (value === '' || value === REMOVED) return value;
+      places[kind] += 1;
+      if (!values.has(value)) values.set(value, kind);
+      distinct[kind].add(value);
+      return REMOVED;
+    };
+
+    const keyForms = (text, kind) => (text.length < 16 ? text : text.replace(KEY_FORMS, (value) => note(kind, value)));
+
+    // name=value&name=value, of an address or a form. In JSON and HTML the separator may be written \u0026 or &amp;.
+    function pairs(text, kind, inAddress, depth) {
+      return text.split(/(&amp;|\\u0026|&)/).map((pair, index) => {
+        if (index % 2) return pair;
+        const at = pair.indexOf('=');
+        if (at < 0) return keyForms(pair, kind);
+        const name = pair.slice(0, at);
+        const value = pair.slice(at + 1);
+        if ((inAddress && options.allParams) || secretName(decode(name), inAddress)) return `${name}=${note(kind, value)}`;
+        // A key may follow a percent-encoded character, as in Bearer%20eyJ….
+        const plain = decode(value);
+        const cleaned = keyForms(plain, kind);
+        if (cleaned !== plain) return `${name}=${encode(cleaned)}`;
+        // An address inside an address, such as ?next=https%3A%2F%2F…%3Ftoken%3D…, or JSON inside a form.
+        if (depth < 3) {
+          const inner = /[?#]/.test(plain) ? address(plain, kind, depth + 1) : !inAddress && /^\s*[{[]/.test(plain) ? bodyText(plain, 'application/json') : plain;
+          if (inner !== plain) return `${name}=${encode(inner)}`;
+        }
+        return pair;
+      }).join('');
+    }
+
+    function address(text, kind = 'urls', depth = 0) {
+      const hashAt = text.indexOf('#');
+      let rest = hashAt < 0 ? text : text.slice(0, hashAt);
+      let fragment = hashAt < 0 ? null : text.slice(hashAt + 1);
+      const queryAt = rest.indexOf('?');
+      let query = queryAt < 0 ? null : rest.slice(queryAt + 1);
+      if (queryAt >= 0) rest = rest.slice(0, queryAt);
+      // user:password@host
+      rest = rest.replace(/^([a-z][a-z0-9+.-]*:\/\/)([^/]*)@/i, (_, start, user) => `${start}${note(kind, user)}@`);
+      rest = rest.replace(/;([^=;/]*)=([^;/]*)/g, (whole, name, value) => (secretName(decode(name)) ? `;${name}=${note(kind, value)}` : whole));
+      rest = keyForms(rest, kind);
+      if (query !== null) query = pairs(query, kind, true, depth);
+      if (fragment !== null) {
+        // #access_token=… and #/route?token=…
+        const inner = fragment.indexOf('?');
+        fragment = inner < 0 ? pairs(fragment, kind, true, depth) : `${keyForms(fragment.slice(0, inner), kind)}?${pairs(fragment.slice(inner + 1), kind, true, depth)}`;
+      }
+      return `${rest}${query === null ? '' : `?${query}`}${fragment === null ? '' : `#${fragment}`}`;
+    }
+
+    // Fields and headers whose whole value is an address, which may be relative: callback?code=….
+    const ADDRESS_NAMES = new Set(['url', 'uri', 'path', 'location', 'contentlocation', 'referer', 'referrer', 'redirecturl', 'xoriginalurl', 'xoriginaluri', 'xforwardeduri', 'xrewriteurl', 'title']);
+
+    // Text that may be or hold addresses, such as a header value or a page title.
+    function addresses(text, name = '') {
+      if (!/[?#@;=.]/.test(text)) return text;
+      if (!/\s/.test(text) && (ADDRESS_NAMES.has(squeeze(name)) || /^\/(?!\*)/.test(text))) return address(text);
+      let out = text.replace(/\b(?:https?|wss?|ftp):\/\/[^\s"'<>]+/gi, (found) => address(found));
+      if (/^refresh$/i.test(name)) out = out.replace(/(\burl=["']?)([^\s"']+)/i, (_, start, target) => `${start}${address(target)}`);
+      return keyForms(out, 'urls');
+    }
+
+    const cookiePair = (pair) => {
+      const at = pair.indexOf('=');
+      const name = at < 0 ? '' : pair.slice(0, at + 1);
+      const value = at < 0 ? pair : pair.slice(at + 1);
+      const lead = value.match(/^\s*/)[0];
+      return `${name}${lead}${note('cookies', value.slice(lead.length).trimEnd())}`;
+    };
+
+    function header(name, value) {
+      const plain = name.toLowerCase();
+      if (plain === 'cookie' || plain === 'cookie2') return options.cookies ? value.split(';').map((pair) => (pair.trim() ? cookiePair(pair) : pair)).join(';') : value;
+      // Browsers join repeated Set-Cookie headers with line breaks.
+      if (plain === 'set-cookie' || plain === 'set-cookie2') return options.cookies ? value.split('\n').map((line) => { const [first, ...attributes] = line.split(';'); return [first.trim() ? cookiePair(first) : first, ...attributes].join(';'); }).join('\n') : value;
+      let text = value;
+      if (options.headers) {
+        if (secretName(name) && !/^(?:access-control-|sec-fetch-|content-security-policy)/.test(plain)) {
+          const scheme = text.match(SCHEME);
+          return scheme ? `${scheme[0]}${note('headers', text.slice(scheme[0].length))}` : note('headers', text);
+        }
+        text = keyForms(text, 'headers');
+      }
+      return options.urls ? addresses(text, name) : text;
+    }
+
+    /* Bodies: the values of fields with secret names, and keys known by their form. */
+
+    const NUMBERS = /^(?:otp|totp|pin|cvv|cvc|pwd|pass|cardnumber|passcode|password|verificationcode)$/;
+    // csrfToken: '…' and token = "…" in scripts.
+    const SCRIPT_FIELD = /(\b([\w$]{2,60})\s*[:=]\s*(["']))([^"'\\\s]{12}[^"'\\\s]*)(?=\3)/g;
+    // A page's own words, such as "password": "Your password", are not a password.
+    const label = (value, side) => side === 'response' && (/\s/.test(value) || !/\d/.test(value)) && value.length < 24;
+    const XML_FIELD = /(<(?:[\w.-]{1,60}:)?([\w.-]{1,100})(?:\s[^<>]*)?>)([^<>]+)(?=<\/)/g;
+    const HTML_TAG = /<(?:input|meta)\b[^<>]*>/gi;
+    const attribute = (tag, wanted) => tag.match(new RegExp(`\\s${wanted}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, 'i'));
+
+    const digits = /-?\d[\d.eE+-]*/y;
+    const space = (text, from) => { let at = from; while (at < text.length && /\s/.test(text[at])) at += 1; return at; };
+
+    /* "password": "…" in JSON, by hand: a pattern would overflow on long values.
+       With inner, the same inside a JSON text that is itself a string, where quotes
+       are written \" and a quote within a value \\\". */
+    function jsonFields(text, inner, side) {
+      const mark = inner ? '\\"' : '"';
+      // Where the string that starts at "from" ends, or -1.
+      const closing = (from, limit) => {
+        for (let at = text.indexOf('"', from); at >= 0 && at <= limit; at = text.indexOf('"', at + 1)) {
+          let slashes = 0;
+          while (at - slashes - 1 >= from && text[at - slashes - 1] === '\\') slashes += 1;
+          if (inner ? slashes % 4 === 1 : slashes % 2 === 0) return inner ? at - 1 : at;
+          if (inner && slashes % 2 === 0) return -1;
+        }
+        return -1;
+      };
+      const parts = [];
+      let done = 0;
+      const change = (from, to, value) => { parts.push(text.slice(done, from), value); done = to; };
+      for (let at = text.indexOf(mark); at >= 0;) {
+        const start = at + mark.length;
+        const end = closing(start, start + 101);
+        let next = start;
+        const colon = end > start ? space(text, end + mark.length) : -1;
+        if (colon >= 0 && text[colon] === ':') {
+          const name = text.slice(start, end);
+          const place = space(text, colon + 1);
+          if (text.startsWith(mark, place)) {
+            const from = place + mark.length;
+            const stop = closing(from, Infinity);
+            const to = stop < 0 ? text.length : stop;
+            const value = text.slice(from, to);
+            if (value && secretName(name) && !label(value, side)) change(from, to, note('fields', value));
+            next = to + mark.length;
+          } else if (!inner && NUMBERS.test(squeeze(name))) {
+            digits.lastIndex = place;
+            const number = digits.exec(text);
+            if (number) { change(place, place + number[0].length, `"${note('fields', number[0])}"`); next = place + number[0].length; }
+          }
+        }
+        at = next > text.length ? -1 : text.indexOf(mark, next);
+      }
+      return done ? parts.join('') + text.slice(done) : text;
+    }
+
+    function multipart(text) {
+      return text.split(/(?=^--)/m).map((part) => {
+        const end = part.search(/\r?\n\r?\n/);
+        if (end < 0) return part;
+        const name = part.slice(0, end).match(/^content-disposition:[^\n]*?\bname="([^"\n]*)"/im);
+        if (!name || !secretName(name[1])) return part;
+        const start = end + part.slice(end).match(/^\r?\n\r?\n/)[0].length;
+        const stop = part.trimEnd().length;
+        return stop > start ? `${part.slice(0, start)}${note('fields', part.slice(start, stop))}${part.slice(stop)}` : part;
+      }).join('');
+    }
+
+    // A body that cannot be looked through is taken out whole.
+    function bodyText(text, mime, side) {
+      try { return searchBody(text, mime, side); } catch { return note('fields', text); }
+    }
+
+    function searchBody(text, mime, side = 'request') {
+      if (/form-urlencoded/i.test(mime) || (!/[\s"<{]/.test(text) && /^[^=&]+=/.test(text))) return pairs(text, 'fields', false, 0);
+      let out = text;
+      if (/multipart\//i.test(mime)) out = multipart(out);
+      if (out.includes('"')) {
+        out = jsonFields(out, false, side);
+        if (out.includes('\\"')) out = jsonFields(out, true, side);
+      }
+      if (out.includes('<')) {
+        out = out.replace(XML_FIELD, (whole, start, name, value) => (value.trim() && secretName(name) && !label(value, side) ? `${start}${note('fields', value)}` : whole));
+        out = out.replace(HTML_TAG, (tag) => {
+          const name = attribute(tag, 'name');
+          const value = attribute(tag, /^<i/i.test(tag) ? 'value' : 'content');
+          const content = value && (value[1] ?? value[2] ?? value[3]);
+          if (!name || !content || !secretName(name[1] ?? name[2] ?? name[3])) return tag;
+          const at = value.index + value[0].lastIndexOf(content);
+          return `${tag.slice(0, at)}${note('fields', content)}${tag.slice(at + content.length)}`;
+        });
+      }
+      out = out.replace(SCRIPT_FIELD, (whole, start, name, quote, value) => (/\d/.test(value) && /[a-z]/i.test(value) && secretName(name) ? `${start}${note('fields', value)}` : whole));
+      out = out.replace(/\b(?:https?|wss?):(?:\/\/|\\\/\\\/)[^\s"'<>]+/gi, (found) => (found.includes('=') || found.includes('@') ? address(found, 'fields') : found));
+      return keyForms(out, 'fields');
+    }
+
+    return { places, values, distinct, note, drop, header, address, addresses, bodyText };
+  }
+
+  /* ---------- Base64 bodies ---------- */
+
+  const TEXT_TYPE = /^(?:text\/|application\/(?:[\w.+-]*(?:json|xml|javascript|ecmascript|graphql|x-www-form-urlencoded|yaml)))|\+(?:json|xml)\b/i;
+  function fromBase64(text) {
+    try {
+      const binary = atob(text);
+      const bytes = new Uint8Array(binary.length);
+      for (let at = 0; at < bytes.length; at += 1) bytes[at] = binary.charCodeAt(at);
+      return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
+    } catch { return null; }
+  }
+  function toBase64(text) {
+    const bytes = new TextEncoder().encode(text);
+    let binary = '';
+    for (let at = 0; at < bytes.length; at += 0x8000) binary += String.fromCharCode(...bytes.subarray(at, at + 0x8000));
+    return btoa(binary);
+  }
+
+  /* ---------- Walking the document ---------- */
+
+  const BODY_OF = { request: 'requestBodies', response: 'responseBodies' };
+
+  const ROWS = [[/headers$/i, 'headers'], [/cookies$/i, 'cookies'], [/^querystring$/i, 'query'], [/^params$/i, 'params'], [/websocketmessages$/i, 'messages']];
+
+  // Visits every string of the document once. With write, the document is changed in place.
+  async function sweep(root, options, remover, { write, keepGoing }) {
+    // [node, inside a request or a response, a field already dealt with, the same for the items of a list]
+    const waiting = [[root, 'request', null, null]];
+    let turn = Date.now();
+    let steps = 0;
+    // Only what was cleaned is written, so a value of an unexpected type stays as it was.
+    const put = (holder, key, before, after) => { if (write && before !== after) holder[key] = after; };
+    while (waiting.length) {
+      const [node, side, done, itemDone] = waiting.pop();
+      if ((steps += 1) % 64 === 0 && Date.now() - turn > TURN) {
+        await pause();
+        if (!keepGoing()) return false;
+        turn = Date.now();
+      }
+      for (const key of Object.keys(node)) {
+        if (key === done) continue;
+        const value = node[key];
+        const here = key === 'request' || key === 'response' ? key : side;
+        if (Array.isArray(value)) {
+          const kind = (ROWS.find(([name]) => name.test(key)) || [])[1];
+          if (kind) for (const item of value) if (isObject(item)) row(kind, item, here);
+          waiting.push([value, here, null, kind ? (kind === 'messages' ? 'data' : 'value') : null]);
+        } else if (isObject(value)) {
+          const holdsBody = key === 'postData' || key === 'content';
+          if (holdsBody) body(value, key === 'postData' ? 'request' : 'response');
+          waiting.push([value, here, holdsBody ? 'text' : itemDone, null]);
+        } else if (typeof value === 'string') put(node, key, value, plainField(key, value));
+      }
+    }
+    return true;
+
+    function row(kind, item, side) {
+      if (kind === 'messages') { message(item); return; }
+      if (!('value' in item)) return;
+      const text = string(item.value);
+      const name = string(item.name);
+      let after = text;
+      if (kind === 'headers') after = remover.header(name, text);
+      else if (kind === 'cookies') after = options.cookies ? remover.note('cookies', text) : text;
+      else if (kind === 'query') after = options.urls ? queryValue(name, text) : text;
+      else if (options.requestBodies) after = text && remover.drop();
+      else if (options.fields) after = secretName(name) ? remover.note('fields', text) : remover.bodyText(text, 'text/plain', side);
+      put(item, 'value', text, after);
+    }
+
+    function queryValue(name, text) {
+      const encoded = encode(text);
+      const cleaned = remover.address(`?${encode(name)}=${encoded}`);
+      const value = cleaned.slice(cleaned.indexOf('=') + 1);
+      if (value === encoded) return text;
+      return decode(value);
+    }
+
+    function plainField(key, value) {
+      if (/^(?:set-)?cookie$/i.test(key) || secretName(key)) return remover.header(key, value);
+      return options.urls ? remover.addresses(value, key) : value;
+    }
+
+    function message(item) {
+      if (typeof item.data !== 'string' || !item.data) return;
+      const side = item.type === 'receive' ? 'response' : 'request';
+      put(item, 'data', item.data, options[BODY_OF[side]] ? remover.drop() : options.fields ? remover.bodyText(item.data, 'text/plain', side) : item.data);
+    }
+
+    function body(holder, side) {
+      if (typeof holder.text !== 'string' || holder.text === '') return;
+      if (options[BODY_OF[side]]) {
+        remover.drop();
+        if (!write) return;
+        if (side === 'response') { delete holder.text; delete holder.encoding; holder.comment = 'Body removed'; } else holder.text = REMOVED;
+        return;
+      }
+      if (!options.fields) return;
+      const mime = string(holder.mimeType);
+      if (holder.encoding === 'base64') {
+        const text = TEXT_TYPE.test(mime) ? fromBase64(holder.text) : null;
+        if (text === null) return;
+        const cleaned = remover.bodyText(text, mime, side);
+        if (cleaned !== text) put(holder, 'text', holder.text, toBase64(cleaned));
+      } else put(holder, 'text', holder.text, remover.bodyText(holder.text, mime, side));
+    }
+  }
+
+  /* ---------- The same value elsewhere ---------- */
+
+  // Only values long and mixed enough that finding them again is no accident.
+  const COMMON = /^(?:undefined|password|required|optional|disabled|passwords|anonymous|localhost|function)$/i;
+  function worthFinding(value, kind) {
+    if (COMMON.test(value) || /^\d{4}-\d\d-\d\d|^\w{3}, \d\d/.test(value)) return false;
+    const mixed = /\d/.test(value) && /\p{L}/u.test(value);
+    return kind === 'fields' ? value.length >= 8 : kind === 'headers' ? value.length >= 8 && (mixed || value.length >= 20) : value.length >= 12 && mixed;
+  }
+
+  /* Finds any of many values in a text in one pass, the longest where several
+     fit. A rolling hash of eight characters picks the places to look at; there
+     the values with that start, in order, are searched by halves. Values that
+     begin with one another know the longest one inside them, so that thousands
+     of similar values cost little more than one. */
+  function createFinder(values) {
+    const WIDTH = 8;
+    const FACTOR = 31;
+    const flags = new Uint8Array(1 << 16);
+    const starts = new Map(); // first eight characters -> { list, inner, longest }
+    let power = 1;
+    for (let n = 1; n < WIDTH; n += 1) power = Math.imul(power, FACTOR);
+    const slot = (hash) => (hash ^ (hash >>> 16)) & 0xffff;
+    for (const value of [...new Set(values)].filter((item) => item.length >= WIDTH).sort((a, b) => (a < b ? -1 : 1))) {
+      let hash = 0;
+      for (let at = 0; at < WIDTH; at += 1) hash = (Math.imul(hash, FACTOR) + value.charCodeAt(at)) | 0;
+      flags[slot(hash)] = 1;
+      const start = value.slice(0, WIDTH);
+      if (!starts.has(start)) starts.set(start, { list: [], inner: [], longest: 0 });
+      const group = starts.get(start);
+      // In order, a value comes right after those it begins with and their other followers.
+      let inner = group.list.length - 1;
+      while (inner >= 0 && !value.startsWith(group.list[inner])) inner = group.inner[inner];
+      group.list.push(value);
+      group.inner.push(inner);
+      group.longest = Math.max(group.longest, value.length);
+    }
+
+    function valueAt(text, from) {
+      const group = starts.get(text.slice(from, from + WIDTH));
+      if (!group) return null;
+      const here = text.slice(from, from + group.longest);
+      let low = 0;
+      let high = group.list.length;
+      while (low < high) { const middle = (low + high) >> 1; if (group.list[middle] <= here) low = middle + 1; else high = middle; }
+      if (!low) return null;
+      const near = group.list[low - 1];
+      let same = 0;
+      while (same < near.length && near.charCodeAt(same) === here.charCodeAt(same)) same += 1;
+      let index = low - 1;
+      while (index >= 0 && group.list[index].length > same) index = group.inner[index];
+      return index < 0 ? null : group.list[index];
+    }
+
+    // breathe() is awaited now and then, and stops the work when it gives false.
+    return async function replace(text, stand, breathe = null) {
+      if (text.length < WIDTH || !starts.size) return text;
+      const parts = [];
+      let done = 0;
+      let hash = 0;
+      let looked = 0;
+      for (let at = 0; at < WIDTH - 1; at += 1) hash = (Math.imul(hash, FACTOR) + text.charCodeAt(at)) | 0;
+      for (let end = WIDTH - 1; end < text.length; end += 1) {
+        hash = (Math.imul(hash, FACTOR) + text.charCodeAt(end)) | 0;
+        const from = end - WIDTH + 1;
+        if (flags[slot(hash)] && from >= done) {
+          const found = valueAt(text, from);
+          if (found) { parts.push(text.slice(done, from), stand(found)); done = from + found.length; }
+          looked += 1;
+          if (looked > 2000) { looked = 0; if (breathe && !(await breathe())) return null; }
+        }
+        hash = (hash - Math.imul(text.charCodeAt(from), power)) | 0;
+      }
+      return done ? parts.join('') + text.slice(done) : text;
+    };
+  }
+
+  // The ways a value may be written elsewhere: as it is, percent-encoded or decoded, or inside JSON.
+  function spellings(values) {
+    const all = new Set();
+    for (const [value, kind] of values) {
+      if (!worthFinding(value, kind)) continue;
+      const plain = decode(value);
+      const unescaped = value.replace(/\\(["\\/])/g, '$1');
+      for (const form of [value, plain, unescaped, encode(plain), encode(unescaped), JSON.stringify(plain).slice(1, -1), unescaped.replace(/\//g, '\\/')]) if (form.length >= 8 && form !== REMOVED) all.add(form);
+    }
+    return [...all];
+  }
+
+  // Fields that programs read by their exact words are left alone.
+  const STRUCTURE = new Set(['startedDateTime', 'mimeType', 'httpVersion', 'method', 'encoding', 'expires', 'version', 'name', 'id', 'pageref']);
+
+  async function removeElsewhere(root, remover, { keepGoing }) {
+    const replace = createFinder(spellings(remover.values));
+    const stand = () => { remover.places.elsewhere += 1; return REMOVED; };
+    let turn = Date.now();
+    const breathe = async () => {
+      if (Date.now() - turn <= TURN) return true;
+      await pause();
+      turn = Date.now();
+      return keepGoing();
+    };
+    const waiting = [root];
+    while (waiting.length) {
+      const node = waiting.pop();
+      for (const key of Object.keys(node)) {
+        const value = node[key];
+        if (value !== null && typeof value === 'object') { waiting.push(value); continue; }
+        if (typeof value !== 'string' || value.length < 8 || STRUCTURE.has(key)) continue;
+        const packed = key === 'text' && node.encoding === 'base64';
+        const text = packed ? fromBase64(value) : value;
+        if (text === null) continue;
+        const cleaned = await replace(text, stand, breathe);
+        if (cleaned === null || !(await breathe())) return false;
+        if (cleaned !== text) node[key] = packed ? toBase64(cleaned) : cleaned;
+      }
+    }
+    return true;
+  }
+
+  /* ---------- Reading ---------- */
+
+  function parse(text) {
+    let document;
+    try { document = JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text); } catch (error) {
+      const failure = new HarError(/^\s*[{[]/.test(text) ? 'damaged' : 'not-json');
+      failure.cause = error;
+      throw failure;
+    }
+    if (!isObject(document) || !isObject(document.log) || !Array.isArray(document.log.entries)) throw new HarError('not-har');
+    return document;
+  }
+
+  const finite = (value) => (typeof value === 'number' && Number.isFinite(value) ? value : null);
+  const positive = (value) => (finite(value) !== null && value >= 0 ? value : null);
+  const PHASES = ['blocked', 'dns', 'connect', 'ssl', 'send', 'wait', 'receive'];
+
+  const headerValue = (headers, name) => { const found = list(headers).find((item) => isObject(item) && string(item.name).toLowerCase() === name); return found ? string(found.value) : null; };
+
+  function typeOf(mime, path, resource) {
+    const plain = mime.toLowerCase().split(';')[0].trim();
+    if (/websocket/i.test(resource)) return 'socket';
+    if (/html/.test(plain)) return 'document';
+    if (/css/.test(plain)) return 'style';
+    if (/javascript|ecmascript/.test(plain)) return 'script';
+    if (/^image\//.test(plain)) return 'image';
+    if (/^font\/|font-|opentype|truetype/.test(plain)) return 'font';
+    if (/^(?:audio|video)\//.test(plain)) return 'media';
+    if (/json|xml|graphql|protobuf|grpc/.test(plain)) return 'data';
+    if (!plain && /\.(?:woff2?|ttf|otf)$/i.test(path)) return 'font';
+    return 'other';
+  }
+
+  function describeEntry(entry, index) {
+    const request = isObject(entry.request) ? entry.request : {};
+    const response = isObject(entry.response) ? entry.response : {};
+    const content = isObject(response.content) ? response.content : {};
+    const url = string(request.url);
+    const parts = url.match(/^([a-z][a-z0-9+.-]*):\/\/(?:[^/?#]*@)?([^/?#]*)([^?#]*)/i);
+    const timings = {};
+    const given = isObject(entry.timings) ? entry.timings : {};
+    for (const phase of PHASES) timings[phase] = positive(given[phase]);
+    // The TLS handshake is part of "connect", so it is not added again.
+    const sum = PHASES.reduce((total, phase) => total + (phase === 'ssl' ? 0 : timings[phase] || 0), 0);
+    const time = positive(entry.time) ?? (sum || null);
+    const start = Date.parse(string(entry.startedDateTime));
+    const status = positive(response.status) ?? 0;
+    const cached = Boolean(entry._fromCache);
+    const headersSize = positive(response.headersSize);
+    const bodySize = positive(response.bodySize);
+    const transferred = cached ? 0 : positive(response._transferSize) ?? (bodySize === null ? null : bodySize + (headersSize || 0));
+    const mime = string(content.mimeType) || headerValue(response.headers, 'content-type') || '';
+    const path = parts ? parts[3] || '/' : url;
+    const error = string(response._error) || string(entry._error) || string(response._failureText);
+    return {
+      index, method: string(request.method) || '?', url, scheme: parts ? parts[1].toLowerCase() : '', host: parts ? parts[2] : '', path, status, statusText: string(response.statusText), version: string(response.httpVersion) || string(request.httpVersion),
+      mime, type: typeOf(mime, path, string(entry._resourceType)), start: Number.isNaN(start) ? null : start, time, timings, transferred, size: positive(content.size), encoding: headerValue(response.headers, 'content-encoding') || '',
+      cached, error, address: string(entry.serverIPAddress), redirect: string(response.redirectURL) || (status >= 300 && status < 400 ? headerValue(response.headers, 'location') || '' : ''), issues: []
+    };
+  }
+
+  const LOCAL = /^(?:localhost|127\.\d+\.\d+\.\d+|\[::1\]|.*\.localhost)(?::\d+)?$/i;
+  const COMPRESSIBLE = new Set(['document', 'style', 'script', 'data']);
+
+  function review(entries, document) {
+    const issues = [];
+    const add = (level, code, found, values) => {
+      if (!found.length) return;
+      for (const entry of found) entry.issues.push(code);
+      issues.push({ level, code, count: found.length, values });
+    };
+    const only = (test) => entries.filter(test);
+    add('danger', 'server-error', only((entry) => entry.status >= 500));
+    add('warning', 'failed', only((entry) => entry.status === 0 && !entry.cached));
+    add('warning', 'client-error', only((entry) => entry.status >= 400 && entry.status < 500));
+    add('warning', 'insecure', only((entry) => ['http', 'ws'].includes(entry.scheme) && !LOCAL.test(entry.host)));
+    add('warning', 'slow', only((entry) => entry.time !== null && entry.time >= SLOW && entry.type !== 'socket'));
+    add('warning', 'large', only((entry) => (entry.transferred ?? entry.size ?? 0) >= LARGE));
+    add('info', 'uncompressed', only((entry) => COMPRESSIBLE.has(entry.type) && !entry.encoding && !entry.cached && entry.status === 200 && (entry.size || 0) >= 10240 && (entry.transferred === null || entry.transferred >= entry.size)));
+    add('info', 'redirect', only((entry) => entry.status >= 300 && entry.status < 400 && entry.status !== 304));
+    const seen = new Map();
+    add('info', 'repeated', only((entry) => {
+      if (entry.method !== 'GET' || entry.status !== 200 || entry.cached || entry.type === 'socket' || !entry.url) return false;
+      const before = seen.has(entry.url);
+      seen.set(entry.url, true);
+      return before;
+    }));
+    const damaged = list(document.log.entries).length - entries.length;
+    if (damaged) issues.push({ level: 'warning', code: 'unreadable', count: damaged });
+    return issues;
+  }
+
+  const DEFAULTS = Object.freeze({ cookies: true, headers: true, urls: true, fields: true, allParams: false, requestBodies: false, responseBodies: false });
+
+  // What the recording holds that should not be passed on, counted without changing anything.
+  async function findSecrets(document, keepGoing) {
+    const remover = createRemover(DEFAULTS);
+    if (!(await sweep(document, DEFAULTS, remover, { write: false, keepGoing }))) return null;
+    const bodies = { request: 0, response: 0, messages: 0 };
+    for (const entry of document.log.entries) {
+      if (!isObject(entry)) continue;
+      const post = isObject(entry.request) && isObject(entry.request.postData) ? entry.request.postData : {};
+      if (string(post.text) || list(post.params).length) bodies.request += 1;
+      if (isObject(entry.response) && isObject(entry.response.content) && string(entry.response.content.text)) bodies.response += 1;
+      bodies.messages += list(entry._webSocketMessages).length;
+    }
+    const distinct = Object.fromEntries(Object.entries(remover.distinct).map(([kind, found]) => [kind, found.size]));
+    return { places: remover.places, distinct, bodies };
+  }
+
+  // Resolves to the described recording, or to null when keepGoing() says to stop.
+  async function open(file, { keepGoing = () => true } = {}) {
+    if (!file.size) throw new HarError('empty');
+    if (file.size > MAX_BYTES) throw new HarError('too-large');
+    const text = await file.text();
+    if (!keepGoing()) return null;
+    const document = parse(text);
+    const { log } = document;
+    const entries = [];
+    log.entries.forEach((entry, index) => { if (isObject(entry) && isObject(entry.request)) entries.push(describeEntry(entry, index)); });
+    const secrets = await findSecrets(document, keepGoing);
+    if (!secrets) return null;
+    const starts = entries.filter((entry) => entry.start !== null);
+    const first = starts.reduce((least, entry) => Math.min(least, entry.start), Infinity);
+    const last = starts.reduce((most, entry) => Math.max(most, entry.start + (entry.time || 0)), -Infinity);
+    const known = entries.filter((entry) => entry.transferred !== null);
+    const program = (value) => (isObject(value) ? [string(value.name), string(value.version)].filter(Boolean).join(' ') : '');
+    return {
+      document, entries, issues: review(entries, document), secrets, version: string(log.version), creator: program(log.creator), browser: program(log.browser), pages: list(log.pages).length,
+      start: starts.length ? first : null, duration: starts.length ? last - first : null, hosts: new Set(entries.map((entry) => entry.host).filter(Boolean)).size,
+      transferred: known.reduce((total, entry) => total + entry.transferred, 0), transferKnown: known.length === entries.length
+    };
+  }
+
+  // A cleaned copy as text, with how much was taken out of where. The recording itself stays as it is.
+  async function clean(har, options = {}, { keepGoing = () => true } = {}) {
+    const chosen = { ...DEFAULTS, ...options };
+    const remover = createRemover(chosen);
+    let copy;
+    try { copy = JSON.parse(JSON.stringify(har.document)); } catch { throw new HarError('too-deep'); }
+    if (!(await sweep(copy, chosen, remover, { write: true, keepGoing }))) return null;
+    if (!(await removeElsewhere(copy, remover, { keepGoing }))) return null;
+    let text;
+    try { text = JSON.stringify(copy, null, 2); } catch { throw new HarError('too-deep'); }
+    return { text, places: remover.places };
+  }
+
+  // The text of a body: { text, binary }; null when the recording holds none.
+  function bodyOf(holder) {
+    if (!isObject(holder) || !string(holder.text)) return null;
+    if (holder.encoding !== 'base64') return { text: string(holder.text), binary: false };
+    const text = fromBase64(string(holder.text));
+    return text === null ? { text: '', binary: true } : { text, binary: false };
+  }
+
+  // One address without its keys, for reports.
+  const cleanAddress = (url) => createRemover(DEFAULTS).address(url);
+
+  window.ToolkitHar = Object.freeze({ open, clean, cleanAddress, bodyOf, secretName, createFinder, HarError, DEFAULTS, REMOVED, PHASES, SLOW, LARGE });
+}());

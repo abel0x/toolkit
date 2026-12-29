@@ -11,6 +11,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "✕ Invalid JSON": "✕ Geçersiz JSON",
     "JSON is valid ✓": "JSON geçerli ✓",
     "Please enter JSON to process": "İşlemek için JSON girin",
+    "Levels": "Seviyeler",
     "Show more": "Daha fazla göster",
     "Level": "Seviye",
     "Expand all": "Tümünü aç"

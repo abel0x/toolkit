@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { createHash, createHmac, generateKeyPairSync, sign, constants } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { gzipSync, deflateRawSync, crc32 } from 'node:zlib';
 import { withFirefox } from './browser-session.mjs';
 
 // JWTs signed here with Node's own crypto, so the decoder's verification is
@@ -55,6 +56,29 @@ const VIDEO_EXPECTED = readFileSync(new URL('./fixtures/video/expected.json', im
 
 // Archives made by other programs or built to mislead (tests/fixtures/analysis/make.py).
 const analysisFixture = (name) => readFileSync(new URL(`./fixtures/analysis/${name}`, import.meta.url)).toString('base64');
+// Small files that once froze the page: each holds very much of something.
+const HOSTILE = (() => {
+  const block = (name, size, kind) => {
+    const bytes = Buffer.alloc(512);
+    bytes.write(name, 0, 'latin1'); bytes.write('0000644\x000000000\x000000000\0', 100, 'latin1');
+    bytes.write(`${size.toString(8).padStart(11, '0')}\x0000000000000\0        ${kind}`, 124, 'latin1'); bytes.write('ustar\x0000', 257, 'latin1');
+    bytes.write(`${bytes.reduce((total, byte) => total + byte, 0).toString(8).padStart(6, '0')}\0 `, 148, 'latin1');
+    return bytes;
+  };
+  const pax = (kind, key, value) => { const rest = ` ${key}=${value}\n`; let total = rest.length + 1; while (String(total).length + rest.length !== total) total += 1; const data = Buffer.from(`${total}${rest}`); return Buffer.concat([block('pax', data.length, kind), data, Buffer.alloc((512 - (data.length % 512)) % 512)]); };
+  const files = (count) => Array.from({ length: count }, (_, n) => block(`f${n}`, 0, '0'));
+  const tape = (...parts) => gzipSync(Buffer.concat([...parts, Buffer.alloc(1024)])).toString('base64');
+  // One ZIP entry of 256 MB of zeros, written by hand: Node has no ZIP writer.
+  const zeros = Buffer.alloc(256 << 20); const packed = deflateRawSync(zeros); const sum = crc32(zeros);
+  const numbers = Buffer.alloc(26); numbers.writeUInt16LE(20, 0); numbers.writeUInt16LE(8, 4); numbers.writeUInt32LE(0x21, 8); numbers.writeUInt32LE(sum, 10); numbers.writeUInt32LE(packed.length, 14); numbers.writeUInt32LE(zeros.length, 18); numbers.writeUInt16LE(5, 22);
+  const name = Buffer.from('z.bin'); const local = Buffer.concat([Buffer.from('PK\x03\x04', 'latin1'), numbers, name, packed]);
+  const central = Buffer.concat([Buffer.from('PK\x01\x02\x14\0', 'latin1'), numbers, Buffer.alloc(14), name]);
+  const end = Buffer.alloc(22); end.write('PK\x05\x06', 'latin1'); end.writeUInt16LE(1, 8); end.writeUInt16LE(1, 10); end.writeUInt32LE(central.length, 12); end.writeUInt32LE(local.length, 16);
+  return {
+    'owner.tar.gz': tape(pax('g', 'uname', 'u'.repeat(4194304)), ...files(200)), 'name.tar.gz': tape(pax('x', 'path', `${'n'.repeat(16000000)}.txt`), ...files(1)),
+    'zeros.gz': gzipSync(zeros).toString('base64'), 'zeros.zip': Buffer.concat([local, central, end]).toString('base64')
+  };
+})();
 // What every Analysis page test needs: files from bytes, a way to choose them, and what a click saves or copies.
 const ANALYSIS = `
     const bytesOf = (base64) => Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
@@ -66,7 +90,9 @@ const ANALYSIS = `
     window.copyToClipboard = (value) => { copied.push(value); };
     // While broken, no file can be read, as when it was deleted after being chosen; slow holds back the first read only.
     const readBlob = Blob.prototype.arrayBuffer; let broken = false; let slow = 0;
-    Blob.prototype.arrayBuffer = async function arrayBuffer() { if (slow) { const time = slow; slow = 0; await wait(time); } if (broken) throw new DOMException('gone', 'NotFoundError'); return readBlob.call(this); };
+    const readText = Blob.prototype.text; const hold = async () => { if (slow) { const time = slow; slow = 0; await wait(time); } if (broken) throw new DOMException('gone', 'NotFoundError'); };
+    Blob.prototype.arrayBuffer = async function arrayBuffer() { await hold(); return readBlob.call(this); };
+    Blob.prototype.text = async function text() { await hold(); return readText.call(this); };
     const stats = (list) => [...$(list).querySelectorAll('.dt-stat')].map((item) => item.querySelector('dt').textContent + '=' + item.querySelector('dd').textContent);
     const stat = (list, label) => [...$(list).querySelectorAll('.dt-stat')].find((item) => item.querySelector('dt').textContent === label)?.querySelector('dd').textContent;
 `;
@@ -3801,7 +3827,15 @@ await withFirefox(async (page) => {
     await open('names.zip', window.ToolkitZip.zip(['\\u{1F468}\\u200D\\u{1F469}.png', 'index.html.js', 'x'].map((name) => ({ name, data: new Uint8Array(1) }))));
     add('ordinary names are notes, not alarms', [found().map((item) => item.split(':')[0]), $('#aiClean').hidden, rows().map((cells) => cells[0])], [['info Names with joining characters (U+200C, U+200D)', 'info Scripts with a second ending, such as index.html.js or data.csv.js'], false, ['\\u{1F468}\\\\u200D\\u{1F469}.pngjoining characters', 'index.html.jsscript file', 'x']]);
     const started = performance.now(); await open('deep.tar.gz'); const took = performance.now() - started;
-    add('a very deep path', [found(), $('#aiClean').hidden, rows()[0][0].length > 128000, took < 4000 || took], [['warning Paths more than 100 folders deep: 1. Ordinary archives have none, and many programs fail or hang on them.'], true, true, true]);
+    add('a very deep path', [found(), $('#aiClean').hidden, rows()[0][0].length < 400 && JSON.parse((click('#aiCopy'), copied.at(-1))).entries[0].path.length > 128000, took < 4000 || took], [['warning Paths more than 100 folders deep: 1. Ordinary archives have none, and many programs fail or hang on them.'], true, true, true]);
+    // The page has to answer while it works: the longest time without a turn, up to and with the drawing of the result.
+    const hostile = ${JSON.stringify(HOSTILE)};
+    const watched = async (work) => { let longest = 0; let last = performance.now(); const look = () => { const now = performance.now(); longest = Math.max(longest, now - last); last = now; }; const clock = setInterval(look, 10); await work(); await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 20))); look(); clearInterval(clock); return longest < 1500 || Math.round(longest); };
+    const alive = {}; const shownThen = {};
+    for (const name of Object.keys(hostile)) { const bytes = bytesOf(hostile[name]); alive[name] = await watched(() => open(name, bytes)); shownThen[name] = [found().map((line) => line.split(/[:.]/)[0].replace(/1,0[0-9][0-9]/, 'about 1,000')), rows().length, Math.max(...rows().flat().map((cell) => cell.length)) < 500]; if (name === 'name.tar.gz') { click('#aiCopy'); shownThen.report = JSON.parse(copied.at(-1)).entries[0].path.length; shownThen.ends = rows()[0][0].slice(-20); } }
+    add('hostile files never hold the page', alive, { 'owner.tar.gz': true, 'name.tar.gz': true, 'zeros.gz': true, 'zeros.zip': true });
+    add('what is said about them', shownThen, { 'owner.tar.gz': [['warning Only the first 7 entries are listed'], 7, true], 'name.tar.gz': [['warning Names longer than 255 characters'], 1, true], report: 16000004, ends: 'nnnn.txtvery long name'.slice(-20), 'zeros.gz': [['warning The contents are about 1,000 times larger than the archive'], 1, true], 'zeros.zip': [['warning The contents are about 1,000 times larger than the archive'], 1, true] });
+    add('nor does checking', await watched(async () => { click('#aiCheck'); await until(() => /match/.test(text('#aiProgress'))); }), true); add('and it is sound', text('#aiProgress'), 'Entries that match their checksum: 1 of 1.');
     await open('hidden.zip'); add('hidden entry', found()[0], 'danger A file that the archive\\'s list leaves out: hidden.txt, at 0x2F. Most programs will not show it.');
     await open('mismatch.zip'); add('two names', rows()[0][0], { includes: 'its own header says: b.txt' });
     await open('bad-crc.zip'); click('#aiCheck'); await until(() => /match/.test(text('#aiProgress'))); add('damage is named', [text('#aiProgress'), rows().map((cells) => cells[8]), [...document.querySelectorAll('#aiBody tr')].map((row) => row.cells[8].className)], ['Entries that match their checksum: 1 of 2. Damaged: 1.', ['Matches', 'Wrong checksum'], ['an-nowrap an-good', 'an-nowrap an-bad']]);
@@ -3827,6 +3861,175 @@ await withFirefox(async (page) => {
     await open('photo.png', bytesOf('iVBORw0KGgoAAAANSUhEUg==')); add('not an archive', [text('#aiError'), $('#aiResult').hidden], [{}, true].map((item, i) => (i ? item : 'This is not an archive this tool can read. It opens ZIP, TAR, gzip and TAR.GZ files, and files built on ZIP such as JAR, APK, DOCX and EPUB.')));
     await open('a.7z', bytesOf('N3q8ryccAAQAAAAA')); add('7z is named', text('#aiError'), 'This is a 7-Zip file. This tool does not open that format; it reads ZIP, TAR, gzip and TAR.GZ.');
     click('#aiSample'); await until(() => /sample/.test(text('#aiSource'))); add('sample has findings', [found().length, $('#aiError').hidden], [3, true]);
+    return results;`);
+
+  await check('har-inspector', `${ANALYSIS}
+    const recorded = ${JSON.stringify(Object.fromEntries(['chromium', 'firefox'].map((name) => [name, analysisFixture(`recorded-${name}.har`)])))};
+    const PLANTED = ['SESSION-abc123def456', 'oauthcode-7f3a9b2c', 'st-5512aa99', 'csrf-99aa88bb77cc', 'hunter2-long-pass', 'other-Secret-1', 'eyJzdWIiOiIxMjM0NTY3ODkwIn0', 'rt-0011223344556677', 'AUTHCOOKIE-998877665544'];
+    const open = async (name, content) => { choose('#hiFile', new File([content], name)); await wait(40); await until(() => /Loaded/.test(text('#hiStatus')) || !$('#hiError').hidden); };
+    const list = (selector) => [...document.querySelectorAll(selector + ' li')].map((item) => item.className.split('--')[1] + ' ' + item.querySelector('.an-finding__text').textContent);
+    const rows = () => [...document.querySelectorAll('#hiBody tr')].map((row) => [...row.cells].map((node) => node.textContent));
+    const clean = async () => { const before = saved.length; click('#hiSave'); await until(() => (saved.length > before && !$('#hiSave').disabled) || !$('#hiError').hidden); return saved.length > before ? saved.at(-1).blob.text() : null; };
+    const results = []; const add = (...item) => results.push(item);
+    for (const browser of ['chromium', 'firefox']) {
+      const source = new TextDecoder().decode(bytesOf(recorded[browser]));
+      await open(browser + '.har', source);
+      add(browser + ' requests', rows().map((cells) => [cells[0], cells[1], cells[2], cells[4]]), [['1', 'GET', '302', 'Page'], ['2', 'GET', '200', 'Page'], ['3', 'GET', '200', 'Style'], ['4', 'GET', '200', 'Image'], ['5', 'POST', '200', 'Data'], ['6', 'GET', '200', 'Data'], ['7', 'POST', '200', 'Other'], ['8', 'GET', '404', 'Other'], ['9', 'GET', '500', 'Other']].map((row, i) => (i === 8 ? row.slice(0, 3).concat(rows()[8][4]) : row)));
+      add(browser + ' findings', list('#hiFindings'), ['danger Requests the server failed on (status 500 and above): 1.', 'warning Requests the server refused (status 400 to 499): 1.', 'info Redirects: 1. Each one costs another round trip.']);
+      add(browser + ' secrets', list('#hiSecrets').slice(0, 4).map((line) => line.replace(/^(.*?): \\d+, different ones: (\\d+)\\..*/, '$1 $2')), ['danger Cookie values found 3', 'danger Sign-in data and keys found in headers 2', 'danger Keys found in addresses 3', 'danger Passwords and keys found in bodies 5']);
+      add(browser + ' notes are honest', [$('#hiNoSecrets').hidden, $('#hiClean').hidden, list('#hiSecrets').length], [true, true, 5]);
+      const copy = await clean();
+      add(browser + ' cleaned copy', [saved.at(-1).name, saved.at(-1).blob.type, PLANTED.filter((secret) => copy.includes(secret)), PLANTED.filter((secret) => !source.includes(secret)), JSON.parse(copy).log.entries.length], [browser + '-cleaned.har', 'application/json', [], [], 9]);
+      add(browser + ' says what is left', list('#hiRemoved').map((line) => line.split(' ')[0] + ' ' + line.includes('still holds bodies')), ['info false', 'warning true']);
+      click('#hiCopy'); const report = JSON.parse(copied.at(-1));
+      add(browser + ' report holds no secret', [PLANTED.filter((secret) => copied.at(-1).includes(secret)), report.requests.length, report.requests[1].url.replace(/:\\d+/, ''), report.secrets], [[], 9, 'http://127.0.0.1/page?code=REMOVED&state=REMOVED&lang=tr', { cookies: 3, headers: 2, urls: 3, fields: 5 }]);
+    }
+    set('#hiCookies', false, 'change'); add('changing a choice clears the old answer', list('#hiRemoved'), []);
+    const kept = await clean(); add('cookies stay when asked, and it is said', [kept.includes('sid=SESSION-abc123def456'), kept.includes('hunter2-long-pass'), list('#hiRemoved').some((line) => line.startsWith('danger') && line.includes('not chosen'))], [true, false, true]);
+    set('#hiCookies', true, 'change'); set('#hiRequestBodies', true, 'change'); set('#hiResponseBodies', true, 'change');
+    const bare = JSON.parse(await clean()).log.entries; add('whole bodies', [bare.filter((entry) => entry.response.content.text && entry.response.content.text !== 'REMOVED').length, bare.filter((entry) => entry.request.postData?.text && entry.request.postData.text !== 'REMOVED').length, list('#hiRemoved').map((line) => line.split(' ')[0])], [0, 0, ['info']]);
+    set('#hiAllParams', true, 'change'); add('all parameters', JSON.parse(await clean()).log.entries[1].request.url.replace(/:\\d+/, ''), 'http://127.0.0.1/page?code=REMOVED&state=REMOVED&lang=REMOVED');
+    for (const id of ['#hiAllParams', '#hiRequestBodies', '#hiResponseBodies']) set(id, false, 'change');
+    document.querySelectorAll('#hiBody button')[4].click();
+    add('one request', [text('#hiDetailsTitle'), document.activeElement.id, stat('#hiDetailStats', 'Method'), stat('#hiDetailStats', 'Status'), text('#hiDetailParts').includes('"password":"hunter2-long-pass"'), text('#hiDetailParts').includes('"refresh_token":"rt-0011223344556677"'), [...document.querySelectorAll('#hiDetailParts h3')].map((node) => node.textContent), document.querySelector('#hiBody .an-row--current').cells[0].textContent], ['Request 5', 'hiDetailsTitle', 'POST', '200 OK', true, true, ['Request headers', 'Request body', 'Response headers', 'Response body'], '5']);
+
+    const entry = (n, more = {}) => ({ startedDateTime: new Date(Date.UTC(2026, 0, 1, 0, 0, n)).toISOString(), time: more.time ?? 100, request: { method: more.method || 'GET', url: more.url || 'https://a.example/item/' + n, httpVersion: 'h2', headers: more.headers || [], queryString: [], cookies: [], headersSize: 10, bodySize: 0 }, response: { status: more.status ?? 200, statusText: more.statusText || '', httpVersion: 'h2', headers: [], cookies: [], content: { size: more.size ?? 10, mimeType: more.mime || 'image/png', ...(more.text === undefined ? {} : { text: more.text }), ...(more.encoding ? { encoding: more.encoding } : {}) }, redirectURL: '', headersSize: 0, bodySize: more.size ?? 10 }, cache: {}, timings: { send: 1, wait: 98, receive: 1 } });
+    const har = (entries, more = {}) => JSON.stringify({ log: { version: '1.2', creator: { name: 'test', version: '1' }, entries, ...more } });
+    await open('quiet.har', har([entry(0), entry(1)]));
+    add('nothing found is not called proof', [$('#hiNoSecrets').hidden, text('#hiNoSecrets'), $('#hiClean').hidden, list('#hiSecrets'), $('#hiDetails').hidden, stat('#hiStats', 'Duration')], [false, 'The checks found no cookies, keys or passwords. That does not prove there are none.', false, [], true, '1,100 ms']);
+    await open('none.har', har([])); add('no requests', [$('#hiEmpty').hidden, $('#hiTools').hidden, $('#hiTableWrap').hidden, stat('#hiStats', 'Requests')], [false, true, true, '0']);
+    const evil = '<img src=x onerror=window.hacked=1>'; const bidi = String.fromCharCode(0x202E);
+    await open('evil.har', har([entry(0, { url: 'https://a.example/' + evil + bidi, method: evil, statusText: evil, mime: evil, text: evil + bidi, headers: [{ name: evil, value: evil }, null, 5] })], { creator: { name: evil, version: '' } }));
+    document.querySelector('#hiBody button').click(); await wait(50);
+    add('hostile text stays text', [window.hacked, document.querySelectorAll('#hiResult img').length, document.querySelector('#hiDetailParts pre').textContent, text('#hiBody').includes(bidi)], [undefined, 0, evil + '\\u202E', false].map((item, i) => (i === 2 ? evil + String.fromCharCode(92) + 'u202E' : item)));
+    await open('body.har', har([entry(0, { text: 'x'.repeat(25000), mime: 'text/plain' }), entry(1, { text: 'iVBORw0KGgo=', encoding: 'base64' }), entry(2, { text: btoa('plain words'), encoding: 'base64', mime: 'text/plain' })]));
+    const bodies = []; for (const index of [0, 1, 2]) { document.querySelectorAll('#hiBody button')[index].click(); bodies.push([document.querySelector('#hiDetailParts pre')?.textContent.length ?? null, text('#hiDetailParts').slice(-46)]); }
+    add('long, binary and packed bodies', [bodies[0][0], bodies[0][1], bodies[1], bodies[2][0]], [20000, 'Only the first 20,000 characters are shown.'.padStart(46, 'x'), [null, 'Response bodyThis body is not text.'], 11]);
+
+    await open('crowd.har', har(Array.from({ length: 450 }, (_, n) => entry(n, { size: n === 7 ? 5000000 : 1000 + n, time: n === 300 ? 4000 : 50, status: n === 449 ? 503 : 200, mime: n % 2 ? 'image/png' : 'text/css' }))));
+    const part = () => [text('#hiCount'), rows().length, $('#hiMore').hidden]; const steps = [part()]; click('#hiMore'); steps.push(part()); click('#hiMore'); steps.push(part());
+    add('requests in parts', steps, [['200 of 450 requests shown', 200, false], ['400 of 450 requests shown', 400, false], ['450 of 450 requests shown', 450, true]]);
+    set('#hiSort', 'time', 'change'); const slowest = rows()[0][0]; set('#hiSort', 'size', 'change'); const largest = rows().slice(0, 2).map((cells) => cells[0]); set('#hiSort', 'order', 'change');
+    add('sorted', [slowest, largest, rows()[0][0]], ['301', ['8', '450'], '1']);
+    set('#hiFlagged', true, 'change'); add('only with findings', rows().map((cells) => cells[0]), ['8', '301', '450']);
+    set('#hiFlagged', false, 'change'); set('#hiType', 'style', 'change'); set('#hiFilter', 'ITEM/44'); add('kind and address together', rows().map((cells) => cells[0]), ['45', '441', '443', '445', '447', '449']);
+    set('#hiFilter', 'nowhere'); add('no match', part(), ['0 of 450 requests shown', 0, true]);
+    click('#hiDownload'); add('the report holds every request, filtered or not', [saved.at(-1).name, JSON.parse(await saved.at(-1).blob.text()).requests.length], ['crowd.har-requests.json', 450]);
+
+    const cells = har([entry(0, { time: 2500, status: 404 }), { ...entry(2, { status: 503, statusText: 'Down' }), time: 7.25 }, { ...entry(5, { status: 0 }), startedDateTime: 'never', time: null }, { ...entry(8), time: 2000, _fromCache: 'disk' }, entry(4, { url: 'https://b.example/' + 'p'.repeat(400), size: -1 })]);
+    await open('cells.har', cells); const bar = (index) => { const style = document.querySelectorAll('#hiBody tr')[index].querySelector('.an-when__bar')?.style; return style ? [style.getPropertyValue('left').includes('100% - 2px'), /([\\d.]+)%\\)?$/.exec(style.getPropertyValue('left'))?.[1], style.getPropertyValue('width')] : null; };
+    add('the time bars', [bar(0), bar(1), bar(2), bar(3), bar(4)], [[true, '0', '25%'], [true, '20', '0.0725%'], null, [true, '80', '20%'], [true, '40', '1%']]);
+    add('cells of odd requests', rows().map((row) => [row[2], row[5], row[6], row[7]]), [['404', '10 Bytes', '2,500 ms', '+0 ms'], ['503', '10 Bytes', '7.3 ms', '+2,000 ms'], ['none', '10 Bytes', '100 ms', '-'], ['200', 'from cache', '2,000 ms', '+8,000 ms'], ['200', '-', '100 ms', '+4,000 ms']]);
+    add('colours of the status', [...document.querySelectorAll('#hiBody tr')].map((row) => row.cells[2].className), ['an-number an-warn', 'an-number an-bad', 'an-number an-bad', 'an-number', 'an-number']);
+    add('a long path is cut', [rows()[4][3], document.querySelector('#hiBody tr:nth-child(2)').cells[2].title], ['/' + 'p'.repeat(199) + '…' + 'p'.repeat(100) + 'b.example', 'Down']);
+    add('sums say when they are incomplete', [stat('#hiStats', 'Transferred').slice(0, 9), stat('#hiStats', 'Duration'), stat('#hiStats', 'Servers')], ['at least ', '10 s', '2']);
+    click('#hiCopy'); add('the report of odd requests', JSON.parse(copied.at(-1)).requests.map((item) => [item.status, item.timeMs, item.startMs, item.contentType, item.contentBytes, item.transferredBytes === undefined, item.findings]), [[404, 2500, 0, 'image/png', 10, false, ['client-error', 'slow']], [503, 7.25, 2000, 'image/png', 10, false, ['server-error']], [0, 100, null, 'image/png', 10, false, ['failed']], [200, 2000, 8000, 'image/png', 10, false, ['slow']], [200, 100, 4000, 'image/png', null, true, null]]);
+    add('its head', (({ name, creator, browser, started, durationMs }) => [name, creator, browser, started, durationMs])(JSON.parse(copied.at(-1))), ['cells.har', 'test 1', undefined, '2026-01-01T00:00:00.000Z', 10000]);
+    await open('timeless.har', har([{ ...entry(0, { status: 302, headers: [{ name: 'X-Empty' }, { name: 'X-Zero', value: 0 }] }), startedDateTime: '', serverIPAddress: '192.0.2.7' }].map((item) => ({ ...item, response: { ...item.response, redirectURL: '/next' } })))); document.querySelector('#hiBody button').click();
+    add('no times, a redirect and its server', [stats('#hiStats').map((line) => line.split('=')[0]), stat('#hiDetailStats', 'Server address'), stat('#hiDetailStats', 'Leads to'), [...document.querySelectorAll('#hiDetailParts tbody tr')].map((row) => [...row.cells].map((cell) => cell.textContent)), [...document.querySelectorAll('#hiDetailStats .dt-stat')].map((item) => item.className.trim()).filter((name) => name !== 'dt-stat').length], [['Requests', 'Servers', 'Transferred', 'Made by'], '192.0.2.7', '/next', [['X-Empty', ''], ['X-Zero', '0']], 2]);
+    const files = saved.length; click('#hiSave'); click('#hiSave'); await until(() => !$('#hiSave').disabled); await wait(80); add('two clicks save one copy', [saved.length - files, text('#hiCleaning')], [1, '']);
+    click('#hiSave'); add('while the copy is made', [$('#hiSave').disabled, text('#hiCleaning')], [true, 'Making the copy…']); await open('next.har', har([entry(0)])); await wait(80); add('a new file stops the copy of the old one', [saved.length - files, list('#hiRemoved'), $('#hiSave').disabled], [1, [], false]);
+    document.querySelector('#hiBody button').click(); window.dispatchEvent(new Event('toolkit:languagechange')); add('a language change keeps the view', [$('#hiDetails').hidden, $('#hiResult').hidden, rows().length], [false, false, 1]);
+    const refused = {}; for (const [name, content] of [['empty', ''], ['cut', har([entry(0)]).slice(0, -9)], ['other', '{"a":1}'], ['text', 'hello'], ['list', '[]']]) { await open(name, content); refused[name] = [text('#hiError').split(/[.:]/)[0], $('#hiResult').hidden, text('#hiStatus')]; }
+    add('files that are no recording', refused, { empty: ['This file is empty', true, ''], cut: ['This file is damaged or incomplete', true, ''], other: ['This is JSON, but not a HAR recording', true, ''], text: ['This is not a HAR file', true, ''], list: ['This is JSON, but not a HAR recording', true, ''] });
+    broken = true; await open('gone.har', har([entry(0)])); add('gone', [text('#hiError'), $('#hiResult').hidden], ['This file could not be read. It may have been moved or changed; choose it again.', true]); broken = false;
+    slow = 400; choose('#hiFile', new File([har([entry(0), entry(1), entry(2)])], 'slow.har')); await wait(60); await open('quick.har', har([entry(0)])); await wait(600);
+    add('the last file chosen wins', [text('#hiSource').split(' ')[0], rows().length], ['quick.har', 1]);
+    click('#hiSample'); await until(() => /sample/.test(text('#hiSource'))); const sampled = await clean();
+    add('the sample shows each kind of finding', list('#hiFindings').map((line) => line.replace(/\\. .*/, '.')), ['danger Requests the server failed on (status 500 and above): 1.', 'warning Requests the server refused (status 400 to 499): 1.', 'warning Requests that took a second or longer: 2.', 'warning Answers of 1 MB or more: 1.', 'info Text answers sent without compression: 1.']);
+    add('sample', [rows().length, list('#hiSecrets').length, $('#hiError').hidden, /a1b2c3d4|not-a-real|eyJ/.test(sampled)], [8, 5, true, false]);
+    return results;`);
+  await check('http-message-diff', `${ANALYSIS}
+    const NL = String.fromCharCode(10);
+    const run = (a, b) => { $('#hdA').value = a; $('#hdB').value = b; click('#hdCompare'); };
+    const rows = () => [...document.querySelectorAll('#hdBody tr')].map((row) => [...row.cells].map((node) => [...node.childNodes].map((part) => part.textContent).join(' ')));
+    const notes = () => [...document.querySelectorAll('#hdNoteList li')].map((item) => item.className.split('--')[1] + ' ' + item.querySelector('.an-finding__text').textContent);
+    const shown = (name) => set('input[name="hdShow"][value="' + name + '"]', true, 'change');
+    const results = []; const add = (...item) => results.push(item);
+    click('#hdCompare'); add('nothing pasted', [text('#hdError'), $('#hdResult').hidden], ['Paste a message into both fields.', true]);
+    click('#hdSample');
+    add('sample', [text('#hdVerdict'), stats('#hdStats'), $('#hdNotes').hidden, text('#hdCount')], ['The messages differ. Real differences: 3.', ['First message=200 OK', 'Second message=200', 'Real differences=3', 'Fields that change every time=1', 'Same meaning, written another way=6', 'Bodies=Compared as JSON'], true, '10 of 10 differences shown']);
+    add('real ones first', rows().slice(0, 4), [['Real difference', 'Set-Cookie session', 'Other cookie attributes', 'session=abc; Path=/; HttpOnly; Secure', 'session=abc; path=/; httponly'], ['Real difference', 'Body user.id', 'Another type of value', '42', '"42"'], ['Real difference', 'Body user.roles[1]', 'Only in the second message', '-', '"admin"'], ['Changes every time', 'Header Date', 'Different value', 'Thu, 15 Jan 2026 09:30:00 GMT', 'Thu, 15 Jan 2026 09:31:12 GMT']]);
+    shown('real'); add('only real ones', [rows().length, text('#hdCount')], [3, '3 of 3 differences shown']);
+    click('#hdSwap'); add('swapped', [rows().length, rows()[2].slice(2), text('#hdVerdict')], [3, ['Only in the first message', '"admin"', '-'], 'The messages differ. Real differences: 3.']);
+    click('#hdCopy'); const report = JSON.parse(copied.at(-1)); add('report', [report.counts, report.first.version, report.second.status, report.differences.length, report.differences.filter((item) => item.weight === 'real').map((item) => item.name)], [{ real: 3, varies: 1, form: 6 }, 'HTTP/2', 200, 10, ['session', 'user.id', 'user.roles[1]']]);
+    click('#hdDownload'); add('saved report', [saved.at(-1).name, await saved.at(-1).blob.text() === copied.at(-1)], ['http-differences.json', true]);
+    shown('all');
+    run('GET /a?x=1&y=2 HTTP/1.1' + NL + 'Host: a.example' + NL + 'Accept: */*', 'GET /a?y=2&x=1 HTTP/1.1' + NL + 'accept: */*' + NL + 'host: a.example'); add('same meaning', [text('#hdVerdict'), $('#hdVerdict').className, rows().every((cells) => cells[0] === 'Same meaning')], ['No real differences: the messages mean the same.', 'an-verdict an-verdict--same', true]);
+    const same = 'HTTP/1.1 204 No Content' + NL + 'X-A: 1'; run(same, same); add('identical', [text('#hdVerdict'), $('#hdDifferences').hidden, rows().length], ['The messages are the same.', true, 0]);
+    run('GET / HTTP/1.1' + NL + 'Host: a' + NL + 'Content-Length: 3' + NL + 'Transfer-Encoding: chunked', 'HTTP/1.1 200 OK'); add('request and response, with a smuggling sign', [rows()[0][2], notes().some((note) => note.startsWith('danger First message') && note.includes('request smuggling'))], ['One is a request, the other a response', true]);
+    run('X-A: 1' + NL + 'no colon here' + NL + 'nor here', 'X-A: 2'); add('notes name their line and are grouped', notes(), ['danger First message, line 2: A header line without a colon was skipped: no colon here The same on further lines: 1.']);
+    const evil = '<img src=x onerror=window.hacked=1>'; run('X-A: ' + evil + NL + evil + ': 1', 'X-A: b'); await wait(50); add('hostile text stays text', [window.hacked, document.querySelectorAll('#hdResult img').length, rows().some((cells) => cells[3] === evil)], [undefined, 0, true]);
+    const many = (value) => 'HTTP/1.1 200 OK' + NL + NL + JSON.stringify(Array.from({ length: 450 }, (_, n) => value + n)); run(many('a'), many('b')); const steps = [[rows().length, text('#hdCount'), $('#hdMore').hidden]]; click('#hdMore'); click('#hdMore'); steps.push([rows().length, text('#hdCount'), $('#hdMore').hidden]);
+    add('differences in parts', steps, [[200, '200 of 450 differences shown', false], [450, '450 of 450 differences shown', true]]);
+    run('HTTP/1.1 200 OK' + NL + NL + 'one' + NL + 'two', 'HTTP/1.1 200 OK' + NL + NL + 'one' + NL + 'TWO'); add('text by line', rows(), [['Real difference', 'Body, line 2', 'Different value', 'two', 'TWO']]);
+    add('results are on show', [$('#hdResult').hidden, $('#hdDifferences').hidden, $('#hdMore').hidden, $('#hdTableWrap').hidden, $('#hdError').hidden], [false, false, true, false, true]);
+    run('X-A: ' + 'v'.repeat(2500), 'X-A: ' + 'v'.repeat(2000)); add('long values are cut', rows()[0].slice(3).map((cell) => cell.length), [2001, 2000]); add('only headers', stats('#hdStats').slice(0, 2), ['First message=Only headers', 'Second message=Only headers']);
+    run('GET /' + 'q'.repeat(400) + ' HTTP/1.1' + NL + 'Host: a', 'HTTP/1.1 200 OK' + NL + 'X-B: 1' + NL + 'X-B 2'); add('long first line, note of the second message', [stat('#hdStats', 'First message').length, notes().map((note) => note.slice(0, 31))], [301, ['danger Second message, line 3: ']]);
+    click('#hdCopy'); const second = JSON.parse(copied.at(-1)); add('problems in the report', [second.first.problems, second.second.problems, second.first.method, second.second.reason, 'reason' in second.first], [[], [{ code: 'no-colon', line: 3, detail: 'X-B 2' }], 'GET', 'OK', false]);
+    run('HTTP/1.1 200 OK' + NL + 'Date: a', 'HTTP/1.1 200 OK' + NL + 'Date: b'); add('only a changing field', [text('#hdVerdict'), $('#hdDifferences').hidden, rows()], ['No real differences: the messages mean the same.', false, [['Changes every time', 'Header Date', 'Different value', 'a', 'b']]]);
+    shown('real'); add('then nothing real to list', [rows().length, $('#hdTableWrap').hidden, text('#hdCount')], [0, true, '0 of 0 differences shown']); shown('all');
+    window.dispatchEvent(new Event('toolkit:languagechange')); add('a language change keeps the result', [$('#hdResult').hidden, rows().length], [false, 1]);
+    run('HTTP/1.1 200 OK', 'just words'); add('not a message', [text('#hdError').slice(0, 41), $('#hdResult').hidden], ['The second text is not an HTTP message: i', true]);
+    run('just words', 'HTTP/1.1 200 OK'); add('nor the first', text('#hdError').slice(0, 40), 'The first text is not an HTTP message: i');
+    const before = copied.length; click('#hdCopy'); add('nothing to copy then', copied.length, before);
+    return results;`);
+  await check('log-inspector', `${ANALYSIS}
+    const NL = String.fromCharCode(10);
+    const logs = ${JSON.stringify(Object.fromEntries(['access', 'syslog', 'go-slog-json', 'python-logging'].map((name) => [name, analysisFixture(`log-${name}.txt`)])))};
+    const open = async (name, content, options) => { choose('#liFile', new File([content], name, options)); await wait(20); await until(() => /Loaded/.test(text('#liStatus')) || !$('#liError').hidden); await settled(); };
+    const settled = async () => { await wait(60); await until(() => !/Searching/.test(text('#liFiltered'))); await wait(60); };
+    const list = () => [...document.querySelectorAll('#liFindings li')].map((item) => item.className.split('--')[1] + ' ' + item.querySelector('.an-finding__text').textContent);
+    const rows = (body = '#liBody') => [...document.querySelectorAll(body + ' tr')].map((row) => [...row.cells].map((node) => node.textContent));
+    const level = (name) => $('#liLevels input[value="' + name + '"]');
+    const results = []; const add = (...item) => results.push(item);
+    const at = (seconds) => new Date(Date.UTC(2026, 0, 1, 0, 0, seconds)).toISOString();
+    click('#liSample'); await until(() => /Loaded/.test(text('#liStatus'))); await settled();
+    add('sample', stats('#liStats'), ['Entries=300', 'Lines=302', 'Log format=Lines with a time', 'Errors=26 (8.7%)', 'Warnings=9', 'First time=2026-01-15 09:00:00 UTC', 'Last time=2026-01-15 10:59:30 UTC', 'Duration=2 h 0 min', 'Time zone=Given, shown in UTC']);
+    add('sample findings', list().map((line) => line.slice(0, 40)), ['danger Many errors at once: 26 in the minute', 'info One message makes up more than half o'].map((line) => line.slice(0, 40)));
+    add('messages', rows('#liGroups').map((cells) => cells.slice(0, 3)), [['240', 'Info', 'INFO request <*> finished in <*> ms'], ['26', 'Error', 'ERROR cannot reach database at <*>, attempt <*>'], ['24', 'Debug', 'DEBUG cache holds <*> items'], ['9', 'Warning', 'WARN queue is long: <*> jobs waiting'], ['1', 'Info', 'INFO database is back']]);
+    for (const name of ['debug', 'info', 'warn']) level(name).checked = false; $('#liLevels').dispatchEvent(new Event('change')); await settled();
+    add('one level', [text('#liFiltered'), rows().length, new Set(rows().map((cells) => cells[2])).size, rows().at(-1)[3].split(NL).length], ['26 of 300 entries match', 26, 1, 3]);
+    click('#liSave'); await until(() => saved.length); const errorsSaved = (await saved.at(-1).blob.text()).trim().split(NL);
+    add('saved entries keep their stack trace', [saved.at(-1).name, errorsSaved.length, errorsSaved.filter((line) => line.includes('ERROR')).length, errorsSaved.at(-1).trim()], ['sample-filtered.log', 28, 26, 'at retry (db.js:88)']);
+    click('#liReset'); await settled(); add('cleared', [text('#liFiltered'), text('#liCount'), [...document.querySelectorAll('#liLevels input')].every((box) => box.checked)], ['', '100 of 300 log entries shown', true]);
+    $('#liBars').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })); add('the chosen bar is marked', [...$('#liBars').children].map((column, index) => (column.classList.contains('an-bar--current') ? index : -1)).filter((index) => index >= 0), [1]); add('parts of a bar', [...$('#liBars').children[12].children].map((part) => [part.className, part.style.getPropertyValue('height')]), [['an-bar__error', '64.6667%'], ['an-bar__warn', '2.48718%'], ['an-bar__other', '29.8462%']]);
+    set('#liText', 'DATABASE'); $('#liText').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); await settled(); add('text in any case', text('#liFiltered'), '27 of 300 entries match');
+    click('#liReset'); await settled(); document.querySelectorAll('#liGroups button')[3].click(); await settled(); add('one message', [text('#liFiltered'), document.querySelectorAll('#liGroups button')[3].getAttribute('aria-pressed')], ['9 of 300 entries match', 'true']);
+    document.querySelectorAll('#liGroups button')[3].click(); await settled(); add('and back', text('#liCount'), '100 of 300 log entries shown');
+    const total = [...document.querySelectorAll('#liBars > *')].length; const key = (name) => $('#liBars').dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
+    add('bars', [total, $('#liChart').hidden], [24, false]); key('End'); key('ArrowLeft'); add('a bar named by the keyboard', text('#liBar'), '2026-01-15 10:50:00 to 2026-01-15 10:54:59. Entries: 11, errors: 0, warnings: 0');
+    key('Home'); key('ArrowLeft'); add('no bar before the first', text('#liBar').slice(0, 19), '2026-01-15 09:00:00');
+    const bar = $('#liBars').children[12]; const box = bar.getBoundingClientRect(); $('#liBars').dispatchEvent(new PointerEvent('pointermove', { clientX: box.left + box.width / 2, bubbles: true })); add('a bar under the pointer', text('#liBar'), '2026-01-15 10:00:00 to 2026-01-15 10:04:59. Entries: 39, errors: 26, warnings: 1');
+    key('Enter'); await settled(); add('a chosen bar filters', [text('#liFiltered'), rows()[0][1], rows().at(-1)[1], value('#liFrom').slice(0, 16), value('#liTo')], ['39 of 300 entries match', '2026-01-15 10:00:00.000', '2026-01-15 10:04:30.000', '2026-01-15T10:00', '2026-01-15T10:04:59']);
+    click('#liCopy'); const report = JSON.parse(copied.at(-1)); add('summary', [report.entries, report.matching, report.levels.error, report.first, report.findings[0].code, report.messages[1].count, report.timeZone], [300, 39, 26, '2026-01-15T09:00:00.000Z', 'error-burst', 26, 'utc']);
+    click('#liDownload'); add('saved summary', [saved.at(-1).name, await saved.at(-1).blob.text() === copied.at(-1)], ['sample.log-summary.json', true]);
+
+    await open('access.log', bytesOf(logs.access)); const source = new TextDecoder().decode(bytesOf(logs.access)).trim().split(NL); const statuses = source.map((line) => Number(/" (\\d{3}) /.exec(line)?.[1]));
+    add('a web log', [stat('#liStats', 'Entries'), stat('#liStats', 'Log format'), stat('#liStats', 'Errors').split(' ')[0], stat('#liStats', 'Warnings'), value('#liFrom'), rows().length, rows()[0][3]], [String(source.length), 'Web server access log', String(statuses.filter((status) => status >= 500).length), String(statuses.filter((status) => status >= 400 && status < 500).length), '', Math.min(100, source.length), source[0]]);
+    await open('sys', bytesOf(logs.syslog), { lastModified: Date.UTC(2026, 11, 30) }); add('no year in the times', [stat('#liStats', 'Time zone'), list().some((line) => line.includes('The year 2026 was taken')), / UTC/.test(stat('#liStats', 'First time'))], ['Not given', true, false]);
+    await open('slog.json', bytesOf(logs['go-slog-json'])); add('JSON lines', stat('#liStats', 'Log format'), 'JSON lines');
+    const packed = await new Response(new Blob([bytesOf(logs.access)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer(); await open('access.log.gz', packed); add('packed with gzip', [stat('#liStats', 'Entries'), rows()[0][3]], [String(source.length), source[0]]);
+    const evil = '<img src=x onerror=window.hacked=1>'; await open('evil.log', at(0) + ' ERROR ' + evil + String.fromCharCode(27) + '[2J' + String.fromCharCode(0x202E)); add('hostile text stays text', [window.hacked, document.querySelectorAll('#liResult img').length, rows()[0][3].endsWith(evil + String.fromCharCode(92) + 'u001B[2J' + String.fromCharCode(92) + 'u202E'), list().some((line) => line.startsWith('warning Lines with terminal commands'))], [undefined, 0, true, true]);
+    const long = Array.from({ length: 250 }, (_, n) => at(n) + ' INFO kind' + String.fromCharCode(97 + (n % 20)) + ' event').join(NL); await open('long.log', long); const part = () => [text('#liCount'), rows().length, $('#liMore').hidden]; const steps = [part()]; click('#liMore'); await settled(); click('#liMore'); await settled(); steps.push(part());
+    add('entries in parts', steps, [['100 of 250 log entries shown', 100, false], ['250 of 250 log entries shown', 250, true]]); const groups = [rows('#liGroups').length, $('#liMoreGroups').hidden]; click('#liMoreGroups'); add('messages in parts', [groups, rows('#liGroups').length, $('#liMoreGroups').hidden], [[10, false], 20, true]);
+    const mixed = [at(0) + ' INFO start', at(1) + ' WARN low', at(2) + ' FATAL stop', '{"time":"' + at(3) + '","level":"error","msg":"json"}', at(200000) + ' INFO ' + 'w'.repeat(5000)].join(NL); await open('mixed.log', mixed);
+    add('several formats, most frequent first', [stat('#liStats', 'Log format'), stat('#liStats', 'Duration'), stat('#liStats', 'Errors')], ['Lines with a time (80%), JSON lines (20%)', '2.3 days', '2 (40%)']);
+    add('colours of the levels', [...document.querySelectorAll('#liBody tr')].map((row) => [row.cells[2].textContent, row.cells[2].className]), [['Info', 'an-nowrap'], ['Warning', 'an-nowrap an-warn'], ['Fatal', 'an-nowrap an-bad'], ['Error', 'an-nowrap an-bad'], ['Info', 'an-nowrap']]);
+    add('a long entry is cut', [rows()[4][3].length, rows()[4][3].endsWith('w…')], [4001, true]);
+    level('info').checked = false; $('#liLevels').dispatchEvent(new Event('change')); await settled(); window.dispatchEvent(new Event('toolkit:languagechange')); await settled(); add('a language change keeps the filter', [text('#liFiltered'), level('info').checked, level('warn').checked, rows().length], ['3 of 5 entries match', false, true, 3]);
+    await open('short.log', [at(0) + ' INFO a', at(42) + ' INFO b'].join(NL)); add('seconds', stat('#liStats', 'Duration'), '42 s'); const last = $('#liBars').lastElementChild.getBoundingClientRect(); $('#liBars').dispatchEvent(new MouseEvent('click', { clientX: last.left + last.width / 2, bubbles: true, detail: 1 })); await settled(); add('a click on a bar', [text('#liFiltered'), rows()[0][3].slice(-6)], ['1 of 2 entries match', 'INFO b']);
+    await open('zones.log', ['2026-01-01 00:00:00 INFO a', '2026-01-01T00:05:00Z INFO b', '2026-01-01 00:09:00 INFO c'].join(NL)); add('mixed zones', [stat('#liStats', 'Time zone'), stat('#liStats', 'Duration'), list().some((line) => line.startsWith('warning Some times have a time zone'))], ['Given in some entries', '9 min', true]);
+    await open('long.log', long);
+    set('#liFrom', '2026-01-01T00:01:00'); set('#liTo', '2026-01-01T00:01:09'); click('#liApply'); await settled(); add('both ends of a time belong to it', [text('#liFiltered'), rows()[0][1].slice(11, 19), rows().at(-1)[1].slice(11, 19)], ['10 of 250 entries match', '00:01:00', '00:01:09']);
+    set('#liTo', '2025-01-01T00:00:00'); click('#liApply'); await settled(); add('nothing matches', [text('#liFiltered'), $('#liTableWrap').hidden, $('#liSave').disabled, $('#liChart').hidden], ['0 of 250 entries match', true, true, true]);
+    click('#liReset'); await settled(); broken = true; set('#liText', 'kind'); click('#liApply'); await until(() => !$('#liError').hidden); add('gone while searching', [text('#liError'), text('#liFiltered')], ['This file could not be read. It may have been moved or changed; choose it again.', '']);
+    const count = saved.length; $('#liSave').disabled = false; click('#liSave'); await wait(100); add('nothing saved from a missing file', saved.length, count);
+    await open('gone.log', long); add('gone before opening', [text('#liError'), $('#liResult').hidden], ['This file could not be read. It may have been moved or changed; choose it again.', true]); broken = false;
+    const refused = {}; for (const [name, content] of [['empty', ''], ['picture', bytesOf('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJ')], ['zip', window.ToolkitZip.zip([{ name: 'a.log', data: new Uint8Array(5) }])]]) { await open(name, content); refused[name] = [text('#liError').split(/[.:]/)[0], $('#liResult').hidden]; }
+    add('files that are no log', refused, { empty: ['This file has no entries', true], picture: ['This is not a text file, so it cannot be read as a log', true], zip: ['This is an archive', true] });
+    slow = 400; choose('#liFile', new File([long], 'slow.log')); await wait(50); await open('quick.log', at(0) + ' INFO only'); await wait(600); add('the last file chosen wins', [text('#liSource').split(' ')[0], rows().length], ['quick.log', 1]);
+    await open('plain.txt', 'one' + NL + 'two' + NL); add('no times', [$('#liChart').hidden, stats('#liStats').length, rows().map((cells) => cells.slice(1))], [true, 5, [['-', '-', 'one'], ['-', '-', 'two']]]);
     return results;`);
 
   // Generators: verify invariants rather than exact values.

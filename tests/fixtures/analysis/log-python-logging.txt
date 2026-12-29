@@ -1,0 +1,345 @@
+2026-12-30 21:30:07,677 - app.db - INFO - request 47019 finished
+2026-12-30 21:30:08,413 - app.db - DEBUG - cache lookup for key user:92966 took 7 ms
+2026-12-30 21:30:09,040 - app.db - DEBUG - cache lookup for key user:88460 took 19 ms
+2026-12-30 23:30:09,768 - app.db - ERROR - cannot reach 10.0.46.7:5432 (attempt 7)
+Traceback (most recent call last):
+  File "/srv/app.py", line 60, in python_logging
+    raise ConnectionError('refused\n2 more tries')
+ConnectionError: refused
+2 more tries
+2026-12-31 01:30:10,200 - app.db - WARNING - queue holds 70614 jobs
+2026-12-31 01:45:10,276 - app.db - WARNING - queue holds 79646 jobs
+2026-12-31 01:46:11,729 - app.db - DEBUG - cache lookup for key user:72755 took 114 ms
+2026-12-31 01:46:12,381 - app.db - WARNING - queue holds 14436 jobs
+2026-12-31 01:46:14,269 - app.db - ERROR - cannot reach 10.0.202.5:5432 (attempt 5)
+2026-12-31 01:46:14,693 - app.db - ERROR - cannot reach 10.0.67.2:5432 (attempt 2)
+Traceback (most recent call last):
+  File "/srv/app.py", line 60, in python_logging
+    raise ConnectionError('refused\n2 more tries')
+ConnectionError: refused
+2 more tries
+2026-12-31 03:46:15,353 - app.db - WARNING - queue holds 17969 jobs
+2026-12-31 03:47:17,115 - app.db - DEBUG - cache lookup for key user:336 took 42 ms
+2026-12-31 05:47:17,659 - app.db - INFO - request 86490 finished
+2026-12-31 05:47:18,271 - app.db - DEBUG - cache lookup for key user:39160 took 33 ms
+2026-12-31 05:47:23,884 - app.db - ERROR - cannot reach 10.0.98.2:5432 (attempt 2)
+2026-12-31 06:02:24,091 - app.db - DEBUG - cache lookup for key user:81832 took 196 ms
+2026-12-31 06:02:24,831 - app.db - INFO - request 84626 finished
+2026-12-31 06:02:30,041 - app.db - INFO - request 82562 finished
+2026-12-31 06:02:30,720 - app.db - DEBUG - cache lookup for key user:13863 took 170 ms
+2026-12-31 06:17:30,978 - app.db - DEBUG - cache lookup for key user:23038 took 128 ms
+2026-12-31 06:18:32,390 - app.db - ERROR - cannot reach 10.0.35.6:5432 (attempt 6)
+2026-12-31 06:19:33,809 - app.db - INFO - request 31657 finished
+2026-12-31 08:19:34,282 - app.db - ERROR - cannot reach 10.0.221.4:5432 (attempt 4)
+2026-12-31 10:19:35,121 - app.db - INFO - request 68319 finished
+2026-12-31 12:19:36,042 - app.db - ERROR - cannot reach 10.0.249.1:5432 (attempt 1)
+Traceback (most recent call last):
+  File "/srv/app.py", line 60, in python_logging
+    raise ConnectionError('refused\n2 more tries')
+ConnectionError: refused
+2 more tries
+2026-12-31 12:34:36,742 - app.db - DEBUG - cache lookup for key user:79723 took 40 ms
+2026-12-31 14:34:37,076 - app.db - DEBUG - cache lookup for key user:18711 took 117 ms
+2026-12-31 14:34:42,575 - app.db - ERROR - cannot reach 10.0.230.3:5432 (attempt 3)
+Traceback (most recent call last):
+  File "/srv/app.py", line 60, in python_logging
+    raise ConnectionError('refused\n2 more tries')
+ConnectionError: refused
+2 more tries
+2026-12-31 14:34:43,424 - app.db - INFO - request 27552 finished
+2026-12-31 14:34:48,449 - app.db - ERROR - cannot reach 10.0.41.4:5432 (attempt 4)
+2026-12-31 14:49:48,738 - app.db - DEBUG - cache lookup for key user:87688 took 224 ms
+2026-12-31 14:50:50,552 - app.db - WARNING - queue holds 43032 jobs
+2026-12-31 14:51:51,565 - app.db - DEBUG - cache lookup for key user:93779 took 21 ms
+2026-12-31 15:06:51,948 - app.db - ERROR - cannot reach 10.0.247.4:5432 (attempt 4)
+Traceback (most recent call last):
+  File "/srv/app.py", line 60, in python_logging
+    raise ConnectionError('refused\n2 more tries')
+ConnectionError: refused
+2 more tries
+2026-12-31 15:06:52,937 - app.db - DEBUG - cache lookup for key user:57920 took 10 ms
+2026-12-31 15:06:58,541 - app.db - DEBUG - cache lookup for key user:52881 took 137 ms
+2026-12-31 15:21:58,719 - app.db - ERROR - cannot reach 10.0.89.3:5432 (attempt 3)
+Traceback (most recent call last):
+  File "/srv/app.py", line 60, in python_logging
+    raise ConnectionError('refused\n2 more tries')
+ConnectionError: refused
+2 more tries
+2026-12-31 15:21:58,850 - app.db - ERROR - cannot reach 10.0.113.8:5432 (attempt 8)
+2026-12-31 15:23:00,074 - app.db - DEBUG - cache lookup for key user:15722 took 205 ms
+2026-12-31 15:23:00,784 - app.db - DEBUG - cache lookup for key user:76261 took 85 ms
+2026-12-31 15:24:01,920 - app.db - INFO - request 53966 finished
+2026-12-31 15:24:03,072 - app.db - WARNING - queue holds 5705 jobs
+2026-12-31 15:24:04,799 - app.db - WARNING - queue holds 88642 jobs
+2026-12-31 15:24:04,934 - app.db - INFO - request 71211 finished
+2026-12-31 15:24:05,234 - app.db - DEBUG - cache lookup for key user:65192 took 157 ms
+2026-12-31 15:24:05,335 - app.db - ERROR - cannot reach 10.0.150.3:5432 (attempt 3)
+Traceback (most recent call last):
+  File "/srv/app.py", line 60, in python_logging
+    raise ConnectionError('refused\n2 more tries')
+ConnectionError: refused
+2 more tries
+2026-12-31 17:24:05,663 - app.db - ERROR - cannot reach 10.0.2.6:5432 (attempt 6)
+2026-12-31 17:39:06,057 - app.db - INFO - request 38977 finished
+2026-12-31 17:39:06,785 - app.db - ERROR - cannot reach 10.0.180.7:5432 (attempt 7)
+Traceback (most recent call last):
+  File "/srv/app.py", line 60, in python_logging
+    raise ConnectionError('refused\n2 more tries')
+ConnectionError: refused
+2 more tries
+2026-12-31 17:39:06,909 - app.db - DEBUG - cache lookup for key user:2125 took 75 ms
+2026-12-31 19:39:07,533 - app.db - DEBUG - cache lookup for key user:16306 took 83 ms
+2026-12-31 19:40:08,625 - app.db - DEBUG - cache lookup for key user:24082 took 57 ms
+2026-12-31 19:40:13,731 - app.db - ERROR - cannot reach 10.0.53.7:5432 (attempt 7)
+2026-12-31 19:40:14,452 - app.db - ERROR - cannot reach 10.0.81.7:5432 (attempt 7)
+2026-12-31 19:55:15,205 - app.db - DEBUG - cache lookup for key user:46615 took 39 ms
+2026-12-31 19:56:16,336 - app.db - INFO - request 2372 finished
+2026-12-31 21:56:17,044 - app.db - INFO - request 36997 finished
+2026-12-31 21:56:17,474 - app.db - WARNING - queue holds 45433 jobs
+2026-12-31 21:56:18,217 - app.db - DEBUG - cache lookup for key user:68810 took 48 ms
+2026-12-31 23:56:19,146 - app.db - DEBUG - cache lookup for key user:99211 took 18 ms
+2026-12-31 23:57:20,879 - app.db - ERROR - cannot reach 10.0.33.4:5432 (attempt 4)
+Traceback (most recent call last):
+  File "/srv/app.py", line 60, in python_logging
+    raise ConnectionError('refused\n2 more tries')
+ConnectionError: refused
+2 more tries
+2027-01-01 01:57:21,072 - app.db - INFO - request 74912 finished
+2027-01-01 03:57:22,002 - app.db - INFO - request 82959 finished
+2027-01-01 03:57:23,255 - app.db - DEBUG - cache lookup for key user:67886 took 93 ms
+2027-01-01 03:57:24,188 - app.db - DEBUG - cache lookup for key user:72650 took 224 ms
+2027-01-01 03:57:30,082 - app.db - DEBUG - cache lookup for key user:58100 took 96 ms
+2027-01-01 03:57:35,143 - app.db - DEBUG - cache lookup for key user:54737 took 161 ms
+2027-01-01 03:57:35,375 - app.db - WARNING - queue holds 64222 jobs
+2027-01-01 03:57:35,557 - app.db - INFO - request 93619 finished
+2027-01-01 03:57:35,615 - app.db - ERROR - cannot reach 10.0.50.7:5432 (attempt 7)
+Traceback (most recent call last):
+  File "/srv/app.py", line 60, in python_logging
+    raise ConnectionError('refused\n2 more tries')
+ConnectionError: refused
+2 more tries
+2027-01-01 04:12:36,168 - app.db - WARNING - queue holds 87873 jobs
+2027-01-01 04:12:37,986 - app.db - INFO - request 53689 finished
+2027-01-01 04:12:43,109 - app.db - WARNING - queue holds 77273 jobs
+2027-01-01 04:12:43,261 - app.db - INFO - request 77307 finished
+2027-01-01 04:13:44,496 - app.db - DEBUG - cache lookup for key user:10020 took 41 ms
+2027-01-01 04:13:44,773 - app.db - INFO - request 18457 finished
+2027-01-01 04:13:46,297 - app.db - DEBUG - cache lookup for key user:8411 took 2 ms
+2027-01-01 04:28:47,088 - app.db - INFO - request 26078 finished
+2027-01-01 04:28:48,470 - app.db - INFO - request 58647 finished
+2027-01-01 04:29:49,629 - app.db - DEBUG - cache lookup for key user:59937 took 35 ms
+2027-01-01 04:29:50,555 - app.db - DEBUG - cache lookup for key user:34153 took 142 ms
+2027-01-01 04:29:50,729 - app.db - DEBUG - cache lookup for key user:25280 took 20 ms
+2027-01-01 04:29:51,637 - app.db - DEBUG - cache lookup for key user:94345 took 13 ms
+2027-01-01 04:29:52,249 - app.db - ERROR - cannot reach 10.0.112.5:5432 (attempt 5)
+2027-01-01 04:29:57,270 - app.db - ERROR - cannot reach 10.0.226.5:5432 (attempt 5)
+Traceback (most recent call last):
+  File "/srv/app.py", line 60, in python_logging
+    raise ConnectionError('refused\n2 more tries')
+ConnectionError: refused
+2 more tries
+2027-01-01 06:29:57,366 - app.db - ERROR - cannot reach 10.0.44.5:5432 (attempt 5)
+2027-01-01 06:29:58,281 - app.db - ERROR - cannot reach 10.0.105.7:5432 (attempt 7)
+2027-01-01 06:29:58,656 - app.db - INFO - request 57613 finished
+2027-01-01 06:44:59,485 - app.db - ERROR - cannot reach 10.0.199.6:5432 (attempt 6)
+2027-01-01 06:46:00,837 - app.db - DEBUG - cache lookup for key user:39874 took 195 ms
+2027-01-01 06:46:01,154 - app.db - DEBUG - cache lookup for key user:27908 took 18 ms
+2027-01-01 06:46:02,560 - app.db - WARNING - queue holds 89594 jobs
+2027-01-01 06:46:08,311 - app.db - DEBUG - cache lookup for key user:95938 took 182 ms
+2027-01-01 06:46:10,033 - app.db - INFO - request 92648 finished
+2027-01-01 06:47:11,249 - app.db - INFO - request 2289 finished
+2027-01-01 06:47:16,868 - app.db - ERROR - cannot reach 10.0.157.5:5432 (attempt 5)
+2027-01-01 06:48:18,255 - app.db - INFO - request 48892 finished
+2027-01-01 06:48:23,725 - app.db - WARNING - queue holds 357 jobs
+2027-01-01 07:03:24,453 - app.db - DEBUG - cache lookup for key user:5090 took 31 ms
+2027-01-01 07:03:29,660 - app.db - ERROR - cannot reach 10.0.69.5:5432 (attempt 5)
+Traceback (most recent call last):
+  File "/srv/app.py", line 60, in python_logging
+    raise ConnectionError('refused\n2 more tries')
+ConnectionError: refused
+2 more tries
+2027-01-01 07:18:30,284 - app.db - DEBUG - cache lookup for key user:74140 took 20 ms
+2027-01-01 07:18:30,924 - app.db - ERROR - cannot reach 10.0.134.7:5432 (attempt 7)
+2027-01-01 07:18:30,982 - app.db - DEBUG - cache lookup for key user:36816 took 185 ms
+2027-01-01 07:19:32,812 - app.db - INFO - request 74112 finished
+2027-01-01 07:19:38,525 - app.db - ERROR - cannot reach 10.0.28.2:5432 (attempt 2)
+2027-01-01 07:20:39,969 - app.db - WARNING - queue holds 44591 jobs
+2027-01-01 09:20:40,603 - app.db - ERROR - cannot reach 10.0.49.1:5432 (attempt 1)
+2027-01-01 09:20:42,219 - app.db - WARNING - queue holds 45276 jobs
+2027-01-01 09:35:42,893 - app.db - ERROR - cannot reach 10.0.135.5:5432 (attempt 5)
+Traceback (most recent call last):
+  File "/srv/app.py", line 60, in python_logging
+    raise ConnectionError('refused\n2 more tries')
+ConnectionError: refused
+2 more tries
+2027-01-01 09:35:43,089 - app.db - WARNING - queue holds 44903 jobs
+2027-01-01 11:35:43,940 - app.db - WARNING - queue holds 45835 jobs
+2027-01-01 11:50:44,629 - app.db - DEBUG - cache lookup for key user:43435 took 218 ms
+2027-01-01 11:51:46,078 - app.db - INFO - request 72162 finished
+2027-01-01 11:52:47,744 - app.db - ERROR - cannot reach 10.0.34.7:5432 (attempt 7)
+2027-01-01 11:52:48,593 - app.db - DEBUG - cache lookup for key user:53968 took 156 ms
+2027-01-01 11:52:54,416 - app.db - ERROR - cannot reach 10.0.100.5:5432 (attempt 5)
+2027-01-01 11:52:54,543 - app.db - ERROR - cannot reach 10.0.130.6:5432 (attempt 6)
+2027-01-01 11:52:59,951 - app.db - WARNING - queue holds 52608 jobs
+2027-01-01 11:53:00,420 - app.db - INFO - request 14280 finished
+2027-01-01 11:53:01,383 - app.db - WARNING - queue holds 77402 jobs
+2027-01-01 11:53:07,332 - app.db - INFO - request 48275 finished
+2027-01-01 11:54:08,391 - app.db - INFO - request 76594 finished
+2027-01-01 11:54:13,653 - app.db - DEBUG - cache lookup for key user:95776 took 232 ms
+2027-01-01 12:09:14,176 - app.db - WARNING - queue holds 95813 jobs
+2027-01-01 12:10:15,327 - app.db - INFO - request 31674 finished
+2027-01-01 12:11:16,977 - app.db - WARNING - queue holds 85917 jobs
+2027-01-01 14:11:17,754 - app.db - INFO - request 18104 finished
+2027-01-01 14:26:18,697 - app.db - DEBUG - cache lookup for key user:96012 took 186 ms
+2027-01-01 14:26:19,757 - app.db - INFO - request 86189 finished
+2027-01-01 14:26:20,165 - app.db - ERROR - cannot reach 10.0.208.2:5432 (attempt 2)
+Traceback (most recent call last):
+  File "/srv/app.py", line 60, in python_logging
+    raise ConnectionError('refused\n2 more tries')
+ConnectionError: refused
+2 more tries
+2027-01-01 14:27:21,893 - app.db - WARNING - queue holds 97561 jobs
+2027-01-01 14:27:27,409 - app.db - ERROR - cannot reach 10.0.87.3:5432 (attempt 3)
+2027-01-01 14:42:27,601 - app.db - ERROR - cannot reach 10.0.97.4:5432 (attempt 4)
+Traceback (most recent call last):
+  File "/srv/app.py", line 60, in python_logging
+    raise ConnectionError('refused\n2 more tries')
+ConnectionError: refused
+2 more tries
+2027-01-01 14:42:32,662 - app.db - ERROR - cannot reach 10.0.148.2:5432 (attempt 2)
+2027-01-01 14:42:37,865 - app.db - WARNING - queue holds 5431 jobs
+2027-01-01 14:43:39,514 - app.db - INFO - request 98722 finished
+2027-01-01 14:43:45,391 - app.db - INFO - request 97651 finished
+2027-01-01 14:43:46,672 - app.db - WARNING - queue holds 46510 jobs
+2027-01-01 16:43:46,980 - app.db - WARNING - queue holds 16538 jobs
+2027-01-01 16:43:47,891 - app.db - DEBUG - cache lookup for key user:60716 took 205 ms
+2027-01-01 16:43:48,359 - app.db - DEBUG - cache lookup for key user:13858 took 33 ms
+2027-01-01 16:43:53,836 - app.db - INFO - request 4401 finished
+2027-01-01 16:43:55,425 - app.db - WARNING - queue holds 18916 jobs
+2027-01-01 16:43:56,180 - app.db - INFO - request 94143 finished
+2027-01-01 16:43:57,797 - app.db - WARNING - queue holds 54623 jobs
+2027-01-01 18:43:58,091 - app.db - ERROR - cannot reach 10.0.194.5:5432 (attempt 5)
+2027-01-01 18:58:58,290 - app.db - DEBUG - cache lookup for key user:21664 took 122 ms
+2027-01-01 18:58:59,471 - app.db - INFO - request 37544 finished
+2027-01-01 19:13:59,481 - app.db - WARNING - queue holds 6529 jobs
+2027-01-01 19:15:00,743 - app.db - ERROR - cannot reach 10.0.168.3:5432 (attempt 3)
+2027-01-01 19:16:01,817 - app.db - INFO - request 14356 finished
+2027-01-01 19:16:02,189 - app.db - ERROR - cannot reach 10.0.61.6:5432 (attempt 6)
+2027-01-01 19:16:02,489 - app.db - INFO - request 99009 finished
+2027-01-01 19:16:03,926 - app.db - INFO - request 91143 finished
+2027-01-01 19:16:05,589 - app.db - DEBUG - cache lookup for key user:35125 took 218 ms
+2027-01-01 19:16:07,258 - app.db - ERROR - cannot reach 10.0.74.8:5432 (attempt 8)
+2027-01-01 19:31:07,502 - app.db - DEBUG - cache lookup for key user:67703 took 182 ms
+2027-01-01 19:32:08,975 - app.db - ERROR - cannot reach 10.0.113.2:5432 (attempt 2)
+2027-01-01 19:32:14,728 - app.db - INFO - request 60839 finished
+2027-01-01 19:32:20,343 - app.db - INFO - request 29952 finished
+2027-01-01 19:47:20,425 - app.db - WARNING - queue holds 41614 jobs
+2027-01-01 20:02:21,297 - app.db - DEBUG - cache lookup for key user:17932 took 47 ms
+2027-01-01 20:02:21,894 - app.db - ERROR - cannot reach 10.0.114.3:5432 (attempt 3)
+Traceback (most recent call last):
+  File "/srv/app.py", line 60, in python_logging
+    raise ConnectionError('refused\n2 more tries')
+ConnectionError: refused
+2 more tries
+2027-01-01 20:02:23,460 - app.db - ERROR - cannot reach 10.0.248.1:5432 (attempt 1)
+2027-01-01 20:17:24,006 - app.db - INFO - request 74274 finished
+2027-01-01 20:17:24,055 - app.db - WARNING - queue holds 10265 jobs
+2027-01-01 22:17:24,268 - app.db - ERROR - cannot reach 10.0.187.4:5432 (attempt 4)
+2027-01-01 22:18:25,876 - app.db - WARNING - queue holds 42101 jobs
+2027-01-01 22:18:26,175 - app.db - INFO - request 24916 finished
+2027-01-02 00:18:26,430 - app.db - DEBUG - cache lookup for key user:91210 took 20 ms
+2027-01-02 00:18:26,687 - app.db - ERROR - cannot reach 10.0.80.1:5432 (attempt 1)
+2027-01-02 00:18:31,986 - app.db - INFO - request 41512 finished
+2027-01-02 00:33:32,055 - app.db - INFO - request 54925 finished
+2027-01-02 00:48:32,856 - app.db - WARNING - queue holds 72089 jobs
+2027-01-02 01:03:33,101 - app.db - DEBUG - cache lookup for key user:24122 took 199 ms
+2027-01-02 01:03:33,589 - app.db - ERROR - cannot reach 10.0.112.6:5432 (attempt 6)
+2027-01-02 01:03:33,633 - app.db - WARNING - queue holds 19191 jobs
+2027-01-02 01:18:33,890 - app.db - INFO - request 66583 finished
+2027-01-02 01:18:39,487 - app.db - DEBUG - cache lookup for key user:82809 took 126 ms
+2027-01-02 03:18:40,041 - app.db - INFO - request 88639 finished
+2027-01-02 03:18:41,881 - app.db - ERROR - cannot reach 10.0.233.6:5432 (attempt 6)
+Traceback (most recent call last):
+  File "/srv/app.py", line 60, in python_logging
+    raise ConnectionError('refused\n2 more tries')
+ConnectionError: refused
+2 more tries
+2027-01-02 05:18:42,009 - app.db - INFO - request 26261 finished
+2027-01-02 05:18:42,399 - app.db - DEBUG - cache lookup for key user:41834 took 40 ms
+2027-01-02 05:18:43,227 - app.db - WARNING - queue holds 59805 jobs
+2027-01-02 05:18:48,553 - app.db - WARNING - queue holds 83636 jobs
+2027-01-02 07:18:49,123 - app.db - INFO - request 31730 finished
+2027-01-02 07:18:50,637 - app.db - WARNING - queue holds 2338 jobs
+2027-01-02 07:19:51,805 - app.db - DEBUG - cache lookup for key user:4959 took 81 ms
+2027-01-02 07:19:56,879 - app.db - INFO - request 62045 finished
+2027-01-02 07:19:57,029 - app.db - WARNING - queue holds 38921 jobs
+2027-01-02 07:19:58,667 - app.db - ERROR - cannot reach 10.0.121.1:5432 (attempt 1)
+2027-01-02 09:19:58,690 - app.db - ERROR - cannot reach 10.0.58.6:5432 (attempt 6)
+2027-01-02 09:34:58,715 - app.db - ERROR - cannot reach 10.0.170.7:5432 (attempt 7)
+Traceback (most recent call last):
+  File "/srv/app.py", line 60, in python_logging
+    raise ConnectionError('refused\n2 more tries')
+ConnectionError: refused
+2 more tries
+2027-01-02 09:36:00,432 - app.db - INFO - request 28837 finished
+2027-01-02 09:37:01,741 - app.db - WARNING - queue holds 59900 jobs
+2027-01-02 09:37:02,189 - app.db - INFO - request 43700 finished
+2027-01-02 09:37:02,598 - app.db - INFO - request 97950 finished
+2027-01-02 09:38:04,525 - app.db - INFO - request 99269 finished
+2027-01-02 09:38:05,522 - app.db - ERROR - cannot reach 10.0.6.4:5432 (attempt 4)
+Traceback (most recent call last):
+  File "/srv/app.py", line 60, in python_logging
+    raise ConnectionError('refused\n2 more tries')
+ConnectionError: refused
+2 more tries
+2027-01-02 09:38:06,211 - app.db - ERROR - cannot reach 10.0.24.3:5432 (attempt 3)
+2027-01-02 09:38:11,807 - app.db - DEBUG - cache lookup for key user:62860 took 35 ms
+2027-01-02 09:38:16,934 - app.db - ERROR - cannot reach 10.0.245.5:5432 (attempt 5)
+Traceback (most recent call last):
+  File "/srv/app.py", line 60, in python_logging
+    raise ConnectionError('refused\n2 more tries')
+ConnectionError: refused
+2 more tries
+2027-01-02 09:39:18,581 - app.db - WARNING - queue holds 81440 jobs
+2027-01-02 09:40:19,911 - app.db - ERROR - cannot reach 10.0.38.2:5432 (attempt 2)
+2027-01-02 11:40:20,334 - app.db - WARNING - queue holds 21749 jobs
+2027-01-02 11:40:20,465 - app.db - ERROR - cannot reach 10.0.112.1:5432 (attempt 1)
+2027-01-02 11:40:20,650 - app.db - INFO - request 44736 finished
+2027-01-02 11:40:25,829 - app.db - INFO - request 42522 finished
+2027-01-02 11:40:26,314 - app.db - WARNING - queue holds 99442 jobs
+2027-01-02 13:40:27,160 - app.db - DEBUG - cache lookup for key user:2998 took 165 ms
+2027-01-02 13:40:28,830 - app.db - INFO - request 96001 finished
+2027-01-02 13:40:34,009 - app.db - WARNING - queue holds 3023 jobs
+2027-01-02 15:40:34,981 - app.db - INFO - request 31799 finished
+2027-01-02 15:40:35,065 - app.db - WARNING - queue holds 10850 jobs
+2027-01-02 17:40:35,733 - app.db - WARNING - queue holds 6403 jobs
+2027-01-02 17:40:35,901 - app.db - DEBUG - cache lookup for key user:34496 took 79 ms
+2027-01-02 17:55:36,416 - app.db - WARNING - queue holds 13081 jobs
+2027-01-02 17:56:37,491 - app.db - INFO - request 73410 finished
+2027-01-02 17:56:38,533 - app.db - INFO - request 33139 finished
+2027-01-02 17:56:40,076 - app.db - INFO - request 86570 finished
+2027-01-02 17:57:41,428 - app.db - ERROR - cannot reach 10.0.0.7:5432 (attempt 7)
+2027-01-02 17:58:42,676 - app.db - INFO - request 26384 finished
+2027-01-02 17:59:44,474 - app.db - INFO - request 25585 finished
+2027-01-02 17:59:44,951 - app.db - ERROR - cannot reach 10.0.61.5:5432 (attempt 5)
+2027-01-02 17:59:45,794 - app.db - INFO - request 10337 finished
+2027-01-02 19:59:46,754 - app.db - INFO - request 91696 finished
+2027-01-02 19:59:47,751 - app.db - ERROR - cannot reach 10.0.94.2:5432 (attempt 2)
+2027-01-02 19:59:48,672 - app.db - DEBUG - cache lookup for key user:22908 took 62 ms
+2027-01-02 19:59:54,039 - app.db - ERROR - cannot reach 10.0.184.3:5432 (attempt 3)
+Traceback (most recent call last):
+  File "/srv/app.py", line 60, in python_logging
+    raise ConnectionError('refused\n2 more tries')
+ConnectionError: refused
+2 more tries
+2027-01-02 19:59:54,195 - app.db - WARNING - queue holds 77470 jobs
+2027-01-02 19:59:54,222 - app.db - ERROR - cannot reach 10.0.196.8:5432 (attempt 8)
+2027-01-02 19:59:54,328 - app.db - WARNING - queue holds 41023 jobs
+2027-01-02 19:59:55,322 - app.db - DEBUG - cache lookup for key user:90716 took 203 ms
+2027-01-02 20:14:55,354 - app.db - INFO - request 45439 finished
+2027-01-02 20:29:55,707 - app.db - INFO - request 12081 finished
+2027-01-02 20:29:56,631 - app.db - WARNING - queue holds 62807 jobs
+2027-01-02 20:29:58,434 - app.db - ERROR - cannot reach 10.0.159.8:5432 (attempt 8)
+2027-01-02 22:29:59,237 - app.db - WARNING - queue holds 72544 jobs
+2027-01-03 00:29:59,316 - app.db - ERROR - cannot reach 10.0.234.7:5432 (attempt 7)
+2027-01-03 00:31:01,068 - app.db - ERROR - cannot reach 10.0.52.5:5432 (attempt 5)

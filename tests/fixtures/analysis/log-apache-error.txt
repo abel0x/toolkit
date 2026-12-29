@@ -1,0 +1,240 @@
+[Wed Dec 30 21:30:07.677000 2026] [core:info] [pid 41:tid 7] [client 10.0.0.1:4000] request 47019 finished
+[Wed Dec 30 21:30:08.413000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4001] cache lookup for key user:92966 took 7 ms
+[Wed Dec 30 21:30:09.040000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4002] cache lookup for key user:88460 took 19 ms
+[Wed Dec 30 23:30:09.768000 2026] [core:error] [pid 41:tid 7] [client 10.0.0.1:4003] cannot reach 10.0.46.7:5432 (attempt 7)
+[Thu Dec 31 01:30:10.200000 2026] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4004] queue holds 70614 jobs
+[Thu Dec 31 01:45:10.276000 2026] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4005] queue holds 79646 jobs
+[Thu Dec 31 01:46:11.729000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4006] cache lookup for key user:72755 took 114 ms
+[Thu Dec 31 01:46:12.381000 2026] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4007] queue holds 14436 jobs
+[Thu Dec 31 01:46:14.269000 2026] [core:error] [pid 41:tid 7] [client 10.0.0.1:4008] cannot reach 10.0.202.5:5432 (attempt 5)
+[Thu Dec 31 01:46:14.693000 2026] [core:error] [pid 41:tid 7] [client 10.0.0.1:4009] cannot reach 10.0.67.2:5432 (attempt 2)
+[Thu Dec 31 03:46:15.353000 2026] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4010] queue holds 17969 jobs
+[Thu Dec 31 03:47:17.115000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4011] cache lookup for key user:336 took 42 ms
+[Thu Dec 31 05:47:17.659000 2026] [core:info] [pid 41:tid 7] [client 10.0.0.1:4012] request 86490 finished
+[Thu Dec 31 05:47:18.271000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4013] cache lookup for key user:39160 took 33 ms
+[Thu Dec 31 05:47:23.884000 2026] [core:error] [pid 41:tid 7] [client 10.0.0.1:4014] cannot reach 10.0.98.2:5432 (attempt 2)
+[Thu Dec 31 06:02:24.091000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4015] cache lookup for key user:81832 took 196 ms
+[Thu Dec 31 06:02:24.831000 2026] [core:info] [pid 41:tid 7] [client 10.0.0.1:4016] request 84626 finished
+[Thu Dec 31 06:02:30.041000 2026] [core:info] [pid 41:tid 7] [client 10.0.0.1:4017] request 82562 finished
+[Thu Dec 31 06:02:30.720000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4018] cache lookup for key user:13863 took 170 ms
+[Thu Dec 31 06:17:30.978000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4019] cache lookup for key user:23038 took 128 ms
+[Thu Dec 31 06:18:32.390000 2026] [core:error] [pid 41:tid 7] [client 10.0.0.1:4020] cannot reach 10.0.35.6:5432 (attempt 6)
+[Thu Dec 31 06:19:33.809000 2026] [core:info] [pid 41:tid 7] [client 10.0.0.1:4021] request 31657 finished
+[Thu Dec 31 08:19:34.282000 2026] [core:error] [pid 41:tid 7] [client 10.0.0.1:4022] cannot reach 10.0.221.4:5432 (attempt 4)
+[Thu Dec 31 10:19:35.121000 2026] [core:info] [pid 41:tid 7] [client 10.0.0.1:4023] request 68319 finished
+[Thu Dec 31 12:19:36.042000 2026] [core:error] [pid 41:tid 7] [client 10.0.0.1:4024] cannot reach 10.0.249.1:5432 (attempt 1)
+[Thu Dec 31 12:34:36.742000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4025] cache lookup for key user:79723 took 40 ms
+[Thu Dec 31 14:34:37.076000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4026] cache lookup for key user:18711 took 117 ms
+[Thu Dec 31 14:34:42.575000 2026] [core:error] [pid 41:tid 7] [client 10.0.0.1:4027] cannot reach 10.0.230.3:5432 (attempt 3)
+[Thu Dec 31 14:34:43.424000 2026] [core:info] [pid 41:tid 7] [client 10.0.0.1:4028] request 27552 finished
+[Thu Dec 31 14:34:48.449000 2026] [core:error] [pid 41:tid 7] [client 10.0.0.1:4029] cannot reach 10.0.41.4:5432 (attempt 4)
+[Thu Dec 31 14:49:48.738000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4030] cache lookup for key user:87688 took 224 ms
+[Thu Dec 31 14:50:50.552000 2026] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4031] queue holds 43032 jobs
+[Thu Dec 31 14:51:51.565000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4032] cache lookup for key user:93779 took 21 ms
+[Thu Dec 31 15:06:51.948000 2026] [core:error] [pid 41:tid 7] [client 10.0.0.1:4033] cannot reach 10.0.247.4:5432 (attempt 4)
+[Thu Dec 31 15:06:52.937000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4034] cache lookup for key user:57920 took 10 ms
+[Thu Dec 31 15:06:58.541000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4035] cache lookup for key user:52881 took 137 ms
+[Thu Dec 31 15:21:58.719000 2026] [core:error] [pid 41:tid 7] [client 10.0.0.1:4036] cannot reach 10.0.89.3:5432 (attempt 3)
+[Thu Dec 31 15:21:58.850000 2026] [core:error] [pid 41:tid 7] [client 10.0.0.1:4037] cannot reach 10.0.113.8:5432 (attempt 8)
+[Thu Dec 31 15:23:00.074000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4038] cache lookup for key user:15722 took 205 ms
+[Thu Dec 31 15:23:00.784000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4039] cache lookup for key user:76261 took 85 ms
+[Thu Dec 31 15:24:01.920000 2026] [core:info] [pid 41:tid 7] [client 10.0.0.1:4040] request 53966 finished
+[Thu Dec 31 15:24:03.072000 2026] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4041] queue holds 5705 jobs
+[Thu Dec 31 15:24:04.799000 2026] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4042] queue holds 88642 jobs
+[Thu Dec 31 15:24:04.934000 2026] [core:info] [pid 41:tid 7] [client 10.0.0.1:4043] request 71211 finished
+[Thu Dec 31 15:24:05.234000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4044] cache lookup for key user:65192 took 157 ms
+[Thu Dec 31 15:24:05.335000 2026] [core:error] [pid 41:tid 7] [client 10.0.0.1:4045] cannot reach 10.0.150.3:5432 (attempt 3)
+[Thu Dec 31 17:24:05.663000 2026] [core:error] [pid 41:tid 7] [client 10.0.0.1:4046] cannot reach 10.0.2.6:5432 (attempt 6)
+[Thu Dec 31 17:39:06.057000 2026] [core:info] [pid 41:tid 7] [client 10.0.0.1:4047] request 38977 finished
+[Thu Dec 31 17:39:06.785000 2026] [core:error] [pid 41:tid 7] [client 10.0.0.1:4048] cannot reach 10.0.180.7:5432 (attempt 7)
+[Thu Dec 31 17:39:06.909000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4049] cache lookup for key user:2125 took 75 ms
+[Thu Dec 31 19:39:07.533000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4050] cache lookup for key user:16306 took 83 ms
+[Thu Dec 31 19:40:08.625000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4051] cache lookup for key user:24082 took 57 ms
+[Thu Dec 31 19:40:13.731000 2026] [core:error] [pid 41:tid 7] [client 10.0.0.1:4052] cannot reach 10.0.53.7:5432 (attempt 7)
+[Thu Dec 31 19:40:14.452000 2026] [core:error] [pid 41:tid 7] [client 10.0.0.1:4053] cannot reach 10.0.81.7:5432 (attempt 7)
+[Thu Dec 31 19:55:15.205000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4054] cache lookup for key user:46615 took 39 ms
+[Thu Dec 31 19:56:16.336000 2026] [core:info] [pid 41:tid 7] [client 10.0.0.1:4055] request 2372 finished
+[Thu Dec 31 21:56:17.044000 2026] [core:info] [pid 41:tid 7] [client 10.0.0.1:4056] request 36997 finished
+[Thu Dec 31 21:56:17.474000 2026] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4057] queue holds 45433 jobs
+[Thu Dec 31 21:56:18.217000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4058] cache lookup for key user:68810 took 48 ms
+[Thu Dec 31 23:56:19.146000 2026] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4059] cache lookup for key user:99211 took 18 ms
+[Thu Dec 31 23:57:20.879000 2026] [core:error] [pid 41:tid 7] [client 10.0.0.1:4060] cannot reach 10.0.33.4:5432 (attempt 4)
+[Fri Jan 01 01:57:21.072000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4061] request 74912 finished
+[Fri Jan 01 03:57:22.002000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4062] request 82959 finished
+[Fri Jan 01 03:57:23.255000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4063] cache lookup for key user:67886 took 93 ms
+[Fri Jan 01 03:57:24.188000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4064] cache lookup for key user:72650 took 224 ms
+[Fri Jan 01 03:57:30.082000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4065] cache lookup for key user:58100 took 96 ms
+[Fri Jan 01 03:57:35.143000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4066] cache lookup for key user:54737 took 161 ms
+[Fri Jan 01 03:57:35.375000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4067] queue holds 64222 jobs
+[Fri Jan 01 03:57:35.557000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4068] request 93619 finished
+[Fri Jan 01 03:57:35.615000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4069] cannot reach 10.0.50.7:5432 (attempt 7)
+[Fri Jan 01 04:12:36.168000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4070] queue holds 87873 jobs
+[Fri Jan 01 04:12:37.986000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4071] request 53689 finished
+[Fri Jan 01 04:12:43.109000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4072] queue holds 77273 jobs
+[Fri Jan 01 04:12:43.261000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4073] request 77307 finished
+[Fri Jan 01 04:13:44.496000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4074] cache lookup for key user:10020 took 41 ms
+[Fri Jan 01 04:13:44.773000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4075] request 18457 finished
+[Fri Jan 01 04:13:46.297000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4076] cache lookup for key user:8411 took 2 ms
+[Fri Jan 01 04:28:47.088000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4077] request 26078 finished
+[Fri Jan 01 04:28:48.470000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4078] request 58647 finished
+[Fri Jan 01 04:29:49.629000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4079] cache lookup for key user:59937 took 35 ms
+[Fri Jan 01 04:29:50.555000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4080] cache lookup for key user:34153 took 142 ms
+[Fri Jan 01 04:29:50.729000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4081] cache lookup for key user:25280 took 20 ms
+[Fri Jan 01 04:29:51.637000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4082] cache lookup for key user:94345 took 13 ms
+[Fri Jan 01 04:29:52.249000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4083] cannot reach 10.0.112.5:5432 (attempt 5)
+[Fri Jan 01 04:29:57.270000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4084] cannot reach 10.0.226.5:5432 (attempt 5)
+[Fri Jan 01 06:29:57.366000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4085] cannot reach 10.0.44.5:5432 (attempt 5)
+[Fri Jan 01 06:29:58.281000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4086] cannot reach 10.0.105.7:5432 (attempt 7)
+[Fri Jan 01 06:29:58.656000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4087] request 57613 finished
+[Fri Jan 01 06:44:59.485000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4088] cannot reach 10.0.199.6:5432 (attempt 6)
+[Fri Jan 01 06:46:00.837000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4089] cache lookup for key user:39874 took 195 ms
+[Fri Jan 01 06:46:01.154000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4090] cache lookup for key user:27908 took 18 ms
+[Fri Jan 01 06:46:02.560000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4091] queue holds 89594 jobs
+[Fri Jan 01 06:46:08.311000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4092] cache lookup for key user:95938 took 182 ms
+[Fri Jan 01 06:46:10.033000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4093] request 92648 finished
+[Fri Jan 01 06:47:11.249000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4094] request 2289 finished
+[Fri Jan 01 06:47:16.868000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4095] cannot reach 10.0.157.5:5432 (attempt 5)
+[Fri Jan 01 06:48:18.255000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4096] request 48892 finished
+[Fri Jan 01 06:48:23.725000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4097] queue holds 357 jobs
+[Fri Jan 01 07:03:24.453000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4098] cache lookup for key user:5090 took 31 ms
+[Fri Jan 01 07:03:29.660000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4099] cannot reach 10.0.69.5:5432 (attempt 5)
+[Fri Jan 01 07:18:30.284000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4100] cache lookup for key user:74140 took 20 ms
+[Fri Jan 01 07:18:30.924000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4101] cannot reach 10.0.134.7:5432 (attempt 7)
+[Fri Jan 01 07:18:30.982000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4102] cache lookup for key user:36816 took 185 ms
+[Fri Jan 01 07:19:32.812000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4103] request 74112 finished
+[Fri Jan 01 07:19:38.525000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4104] cannot reach 10.0.28.2:5432 (attempt 2)
+[Fri Jan 01 07:20:39.969000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4105] queue holds 44591 jobs
+[Fri Jan 01 09:20:40.603000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4106] cannot reach 10.0.49.1:5432 (attempt 1)
+[Fri Jan 01 09:20:42.219000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4107] queue holds 45276 jobs
+[Fri Jan 01 09:35:42.893000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4108] cannot reach 10.0.135.5:5432 (attempt 5)
+[Fri Jan 01 09:35:43.089000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4109] queue holds 44903 jobs
+[Fri Jan 01 11:35:43.940000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4110] queue holds 45835 jobs
+[Fri Jan 01 11:50:44.629000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4111] cache lookup for key user:43435 took 218 ms
+[Fri Jan 01 11:51:46.078000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4112] request 72162 finished
+[Fri Jan 01 11:52:47.744000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4113] cannot reach 10.0.34.7:5432 (attempt 7)
+[Fri Jan 01 11:52:48.593000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4114] cache lookup for key user:53968 took 156 ms
+[Fri Jan 01 11:52:54.416000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4115] cannot reach 10.0.100.5:5432 (attempt 5)
+[Fri Jan 01 11:52:54.543000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4116] cannot reach 10.0.130.6:5432 (attempt 6)
+[Fri Jan 01 11:52:59.951000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4117] queue holds 52608 jobs
+[Fri Jan 01 11:53:00.420000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4118] request 14280 finished
+[Fri Jan 01 11:53:01.383000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4119] queue holds 77402 jobs
+[Fri Jan 01 11:53:07.332000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4120] request 48275 finished
+[Fri Jan 01 11:54:08.391000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4121] request 76594 finished
+[Fri Jan 01 11:54:13.653000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4122] cache lookup for key user:95776 took 232 ms
+[Fri Jan 01 12:09:14.176000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4123] queue holds 95813 jobs
+[Fri Jan 01 12:10:15.327000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4124] request 31674 finished
+[Fri Jan 01 12:11:16.977000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4125] queue holds 85917 jobs
+[Fri Jan 01 14:11:17.754000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4126] request 18104 finished
+[Fri Jan 01 14:26:18.697000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4127] cache lookup for key user:96012 took 186 ms
+[Fri Jan 01 14:26:19.757000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4128] request 86189 finished
+[Fri Jan 01 14:26:20.165000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4129] cannot reach 10.0.208.2:5432 (attempt 2)
+[Fri Jan 01 14:27:21.893000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4130] queue holds 97561 jobs
+[Fri Jan 01 14:27:27.409000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4131] cannot reach 10.0.87.3:5432 (attempt 3)
+[Fri Jan 01 14:42:27.601000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4132] cannot reach 10.0.97.4:5432 (attempt 4)
+[Fri Jan 01 14:42:32.662000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4133] cannot reach 10.0.148.2:5432 (attempt 2)
+[Fri Jan 01 14:42:37.865000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4134] queue holds 5431 jobs
+[Fri Jan 01 14:43:39.514000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4135] request 98722 finished
+[Fri Jan 01 14:43:45.391000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4136] request 97651 finished
+[Fri Jan 01 14:43:46.672000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4137] queue holds 46510 jobs
+[Fri Jan 01 16:43:46.980000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4138] queue holds 16538 jobs
+[Fri Jan 01 16:43:47.891000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4139] cache lookup for key user:60716 took 205 ms
+[Fri Jan 01 16:43:48.359000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4140] cache lookup for key user:13858 took 33 ms
+[Fri Jan 01 16:43:53.836000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4141] request 4401 finished
+[Fri Jan 01 16:43:55.425000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4142] queue holds 18916 jobs
+[Fri Jan 01 16:43:56.180000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4143] request 94143 finished
+[Fri Jan 01 16:43:57.797000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4144] queue holds 54623 jobs
+[Fri Jan 01 18:43:58.091000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4145] cannot reach 10.0.194.5:5432 (attempt 5)
+[Fri Jan 01 18:58:58.290000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4146] cache lookup for key user:21664 took 122 ms
+[Fri Jan 01 18:58:59.471000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4147] request 37544 finished
+[Fri Jan 01 19:13:59.481000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4148] queue holds 6529 jobs
+[Fri Jan 01 19:15:00.743000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4149] cannot reach 10.0.168.3:5432 (attempt 3)
+[Fri Jan 01 19:16:01.817000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4150] request 14356 finished
+[Fri Jan 01 19:16:02.189000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4151] cannot reach 10.0.61.6:5432 (attempt 6)
+[Fri Jan 01 19:16:02.489000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4152] request 99009 finished
+[Fri Jan 01 19:16:03.926000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4153] request 91143 finished
+[Fri Jan 01 19:16:05.589000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4154] cache lookup for key user:35125 took 218 ms
+[Fri Jan 01 19:16:07.258000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4155] cannot reach 10.0.74.8:5432 (attempt 8)
+[Fri Jan 01 19:31:07.502000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4156] cache lookup for key user:67703 took 182 ms
+[Fri Jan 01 19:32:08.975000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4157] cannot reach 10.0.113.2:5432 (attempt 2)
+[Fri Jan 01 19:32:14.728000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4158] request 60839 finished
+[Fri Jan 01 19:32:20.343000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4159] request 29952 finished
+[Fri Jan 01 19:47:20.425000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4160] queue holds 41614 jobs
+[Fri Jan 01 20:02:21.297000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4161] cache lookup for key user:17932 took 47 ms
+[Fri Jan 01 20:02:21.894000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4162] cannot reach 10.0.114.3:5432 (attempt 3)
+[Fri Jan 01 20:02:23.460000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4163] cannot reach 10.0.248.1:5432 (attempt 1)
+[Fri Jan 01 20:17:24.006000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4164] request 74274 finished
+[Fri Jan 01 20:17:24.055000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4165] queue holds 10265 jobs
+[Fri Jan 01 22:17:24.268000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4166] cannot reach 10.0.187.4:5432 (attempt 4)
+[Fri Jan 01 22:18:25.876000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4167] queue holds 42101 jobs
+[Fri Jan 01 22:18:26.175000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4168] request 24916 finished
+[Sat Jan 02 00:18:26.430000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4169] cache lookup for key user:91210 took 20 ms
+[Sat Jan 02 00:18:26.687000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4170] cannot reach 10.0.80.1:5432 (attempt 1)
+[Sat Jan 02 00:18:31.986000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4171] request 41512 finished
+[Sat Jan 02 00:33:32.055000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4172] request 54925 finished
+[Sat Jan 02 00:48:32.856000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4173] queue holds 72089 jobs
+[Sat Jan 02 01:03:33.101000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4174] cache lookup for key user:24122 took 199 ms
+[Sat Jan 02 01:03:33.589000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4175] cannot reach 10.0.112.6:5432 (attempt 6)
+[Sat Jan 02 01:03:33.633000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4176] queue holds 19191 jobs
+[Sat Jan 02 01:18:33.890000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4177] request 66583 finished
+[Sat Jan 02 01:18:39.487000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4178] cache lookup for key user:82809 took 126 ms
+[Sat Jan 02 03:18:40.041000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4179] request 88639 finished
+[Sat Jan 02 03:18:41.881000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4180] cannot reach 10.0.233.6:5432 (attempt 6)
+[Sat Jan 02 05:18:42.009000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4181] request 26261 finished
+[Sat Jan 02 05:18:42.399000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4182] cache lookup for key user:41834 took 40 ms
+[Sat Jan 02 05:18:43.227000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4183] queue holds 59805 jobs
+[Sat Jan 02 05:18:48.553000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4184] queue holds 83636 jobs
+[Sat Jan 02 07:18:49.123000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4185] request 31730 finished
+[Sat Jan 02 07:18:50.637000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4186] queue holds 2338 jobs
+[Sat Jan 02 07:19:51.805000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4187] cache lookup for key user:4959 took 81 ms
+[Sat Jan 02 07:19:56.879000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4188] request 62045 finished
+[Sat Jan 02 07:19:57.029000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4189] queue holds 38921 jobs
+[Sat Jan 02 07:19:58.667000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4190] cannot reach 10.0.121.1:5432 (attempt 1)
+[Sat Jan 02 09:19:58.690000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4191] cannot reach 10.0.58.6:5432 (attempt 6)
+[Sat Jan 02 09:34:58.715000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4192] cannot reach 10.0.170.7:5432 (attempt 7)
+[Sat Jan 02 09:36:00.432000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4193] request 28837 finished
+[Sat Jan 02 09:37:01.741000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4194] queue holds 59900 jobs
+[Sat Jan 02 09:37:02.189000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4195] request 43700 finished
+[Sat Jan 02 09:37:02.598000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4196] request 97950 finished
+[Sat Jan 02 09:38:04.525000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4197] request 99269 finished
+[Sat Jan 02 09:38:05.522000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4198] cannot reach 10.0.6.4:5432 (attempt 4)
+[Sat Jan 02 09:38:06.211000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4199] cannot reach 10.0.24.3:5432 (attempt 3)
+[Sat Jan 02 09:38:11.807000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4200] cache lookup for key user:62860 took 35 ms
+[Sat Jan 02 09:38:16.934000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4201] cannot reach 10.0.245.5:5432 (attempt 5)
+[Sat Jan 02 09:39:18.581000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4202] queue holds 81440 jobs
+[Sat Jan 02 09:40:19.911000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4203] cannot reach 10.0.38.2:5432 (attempt 2)
+[Sat Jan 02 11:40:20.334000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4204] queue holds 21749 jobs
+[Sat Jan 02 11:40:20.465000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4205] cannot reach 10.0.112.1:5432 (attempt 1)
+[Sat Jan 02 11:40:20.650000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4206] request 44736 finished
+[Sat Jan 02 11:40:25.829000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4207] request 42522 finished
+[Sat Jan 02 11:40:26.314000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4208] queue holds 99442 jobs
+[Sat Jan 02 13:40:27.160000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4209] cache lookup for key user:2998 took 165 ms
+[Sat Jan 02 13:40:28.830000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4210] request 96001 finished
+[Sat Jan 02 13:40:34.009000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4211] queue holds 3023 jobs
+[Sat Jan 02 15:40:34.981000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4212] request 31799 finished
+[Sat Jan 02 15:40:35.065000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4213] queue holds 10850 jobs
+[Sat Jan 02 17:40:35.733000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4214] queue holds 6403 jobs
+[Sat Jan 02 17:40:35.901000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4215] cache lookup for key user:34496 took 79 ms
+[Sat Jan 02 17:55:36.416000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4216] queue holds 13081 jobs
+[Sat Jan 02 17:56:37.491000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4217] request 73410 finished
+[Sat Jan 02 17:56:38.533000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4218] request 33139 finished
+[Sat Jan 02 17:56:40.076000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4219] request 86570 finished
+[Sat Jan 02 17:57:41.428000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4220] cannot reach 10.0.0.7:5432 (attempt 7)
+[Sat Jan 02 17:58:42.676000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4221] request 26384 finished
+[Sat Jan 02 17:59:44.474000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4222] request 25585 finished
+[Sat Jan 02 17:59:44.951000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4223] cannot reach 10.0.61.5:5432 (attempt 5)
+[Sat Jan 02 17:59:45.794000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4224] request 10337 finished
+[Sat Jan 02 19:59:46.754000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4225] request 91696 finished
+[Sat Jan 02 19:59:47.751000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4226] cannot reach 10.0.94.2:5432 (attempt 2)
+[Sat Jan 02 19:59:48.672000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4227] cache lookup for key user:22908 took 62 ms
+[Sat Jan 02 19:59:54.039000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4228] cannot reach 10.0.184.3:5432 (attempt 3)
+[Sat Jan 02 19:59:54.195000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4229] queue holds 77470 jobs
+[Sat Jan 02 19:59:54.222000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4230] cannot reach 10.0.196.8:5432 (attempt 8)
+[Sat Jan 02 19:59:54.328000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4231] queue holds 41023 jobs
+[Sat Jan 02 19:59:55.322000 2027] [core:debug] [pid 41:tid 7] [client 10.0.0.1:4232] cache lookup for key user:90716 took 203 ms
+[Sat Jan 02 20:14:55.354000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4233] request 45439 finished
+[Sat Jan 02 20:29:55.707000 2027] [core:info] [pid 41:tid 7] [client 10.0.0.1:4234] request 12081 finished
+[Sat Jan 02 20:29:56.631000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4235] queue holds 62807 jobs
+[Sat Jan 02 20:29:58.434000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4236] cannot reach 10.0.159.8:5432 (attempt 8)
+[Sat Jan 02 22:29:59.237000 2027] [core:warn] [pid 41:tid 7] [client 10.0.0.1:4237] queue holds 72544 jobs
+[Sun Jan 03 00:29:59.316000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4238] cannot reach 10.0.234.7:5432 (attempt 7)
+[Sun Jan 03 00:31:01.068000 2027] [core:error] [pid 41:tid 7] [client 10.0.0.1:4239] cannot reach 10.0.52.5:5432 (attempt 5)

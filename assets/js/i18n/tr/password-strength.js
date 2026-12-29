@@ -20,6 +20,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Very Strong": "Çok güçlü",
     "Looks good!": "İyi görünüyor!",
     "Hide": "Gizle",
+    "repeated": "yinelenen",
     "Strength": "Güç",
     "at least": "en az",
     "this device": "bu cihaz",

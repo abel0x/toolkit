@@ -781,6 +781,7 @@
         const rows = parseCsv($('#csvViewerInput').value); if (!rows.length) return toast('Enter CSV data.', 'error');
         const table = document.createElement('table'); table.className = 'expansion-table';
         rows.forEach((row, index) => { const tr = document.createElement('tr'); row.forEach((cell) => { const cellEl = document.createElement(index ? 'td' : 'th'); cellEl.textContent = cell; tr.appendChild(cellEl); }); table.appendChild(tr); });
+        table.dataset.i18nSkip = ''; // the cells are data, not words of the page
         $('#csvViewerResult').replaceChildren(table);
       });
     });

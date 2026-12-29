@@ -1,0 +1,240 @@
+<14>Dec 30 21:30:07 host app[41]: request 47019 finished
+<15>Dec 30 21:30:08 host app[41]: cache lookup for key user:92966 took 7 ms
+<15>Dec 30 21:30:09 host app[41]: cache lookup for key user:88460 took 19 ms
+<11>Dec 30 23:30:09 host app[41]: cannot reach 10.0.46.7:5432 (attempt 7)
+<12>Dec 31 01:30:10 host app[41]: queue holds 70614 jobs
+<12>Dec 31 01:45:10 host app[41]: queue holds 79646 jobs
+<15>Dec 31 01:46:11 host app[41]: cache lookup for key user:72755 took 114 ms
+<12>Dec 31 01:46:12 host app[41]: queue holds 14436 jobs
+<11>Dec 31 01:46:14 host app[41]: cannot reach 10.0.202.5:5432 (attempt 5)
+<11>Dec 31 01:46:14 host app[41]: cannot reach 10.0.67.2:5432 (attempt 2)
+<12>Dec 31 03:46:15 host app[41]: queue holds 17969 jobs
+<15>Dec 31 03:47:17 host app[41]: cache lookup for key user:336 took 42 ms
+<14>Dec 31 05:47:17 host app[41]: request 86490 finished
+<15>Dec 31 05:47:18 host app[41]: cache lookup for key user:39160 took 33 ms
+<11>Dec 31 05:47:23 host app[41]: cannot reach 10.0.98.2:5432 (attempt 2)
+<15>Dec 31 06:02:24 host app[41]: cache lookup for key user:81832 took 196 ms
+<14>Dec 31 06:02:24 host app[41]: request 84626 finished
+<14>Dec 31 06:02:30 host app[41]: request 82562 finished
+<15>Dec 31 06:02:30 host app[41]: cache lookup for key user:13863 took 170 ms
+<15>Dec 31 06:17:30 host app[41]: cache lookup for key user:23038 took 128 ms
+<11>Dec 31 06:18:32 host app[41]: cannot reach 10.0.35.6:5432 (attempt 6)
+<14>Dec 31 06:19:33 host app[41]: request 31657 finished
+<11>Dec 31 08:19:34 host app[41]: cannot reach 10.0.221.4:5432 (attempt 4)
+<14>Dec 31 10:19:35 host app[41]: request 68319 finished
+<11>Dec 31 12:19:36 host app[41]: cannot reach 10.0.249.1:5432 (attempt 1)
+<15>Dec 31 12:34:36 host app[41]: cache lookup for key user:79723 took 40 ms
+<15>Dec 31 14:34:37 host app[41]: cache lookup for key user:18711 took 117 ms
+<11>Dec 31 14:34:42 host app[41]: cannot reach 10.0.230.3:5432 (attempt 3)
+<14>Dec 31 14:34:43 host app[41]: request 27552 finished
+<11>Dec 31 14:34:48 host app[41]: cannot reach 10.0.41.4:5432 (attempt 4)
+<15>Dec 31 14:49:48 host app[41]: cache lookup for key user:87688 took 224 ms
+<12>Dec 31 14:50:50 host app[41]: queue holds 43032 jobs
+<15>Dec 31 14:51:51 host app[41]: cache lookup for key user:93779 took 21 ms
+<11>Dec 31 15:06:51 host app[41]: cannot reach 10.0.247.4:5432 (attempt 4)
+<15>Dec 31 15:06:52 host app[41]: cache lookup for key user:57920 took 10 ms
+<15>Dec 31 15:06:58 host app[41]: cache lookup for key user:52881 took 137 ms
+<11>Dec 31 15:21:58 host app[41]: cannot reach 10.0.89.3:5432 (attempt 3)
+<11>Dec 31 15:21:58 host app[41]: cannot reach 10.0.113.8:5432 (attempt 8)
+<15>Dec 31 15:23:00 host app[41]: cache lookup for key user:15722 took 205 ms
+<15>Dec 31 15:23:00 host app[41]: cache lookup for key user:76261 took 85 ms
+<14>Dec 31 15:24:01 host app[41]: request 53966 finished
+<12>Dec 31 15:24:03 host app[41]: queue holds 5705 jobs
+<12>Dec 31 15:24:04 host app[41]: queue holds 88642 jobs
+<14>Dec 31 15:24:04 host app[41]: request 71211 finished
+<15>Dec 31 15:24:05 host app[41]: cache lookup for key user:65192 took 157 ms
+<11>Dec 31 15:24:05 host app[41]: cannot reach 10.0.150.3:5432 (attempt 3)
+<11>Dec 31 17:24:05 host app[41]: cannot reach 10.0.2.6:5432 (attempt 6)
+<14>Dec 31 17:39:06 host app[41]: request 38977 finished
+<11>Dec 31 17:39:06 host app[41]: cannot reach 10.0.180.7:5432 (attempt 7)
+<15>Dec 31 17:39:06 host app[41]: cache lookup for key user:2125 took 75 ms
+<15>Dec 31 19:39:07 host app[41]: cache lookup for key user:16306 took 83 ms
+<15>Dec 31 19:40:08 host app[41]: cache lookup for key user:24082 took 57 ms
+<11>Dec 31 19:40:13 host app[41]: cannot reach 10.0.53.7:5432 (attempt 7)
+<11>Dec 31 19:40:14 host app[41]: cannot reach 10.0.81.7:5432 (attempt 7)
+<15>Dec 31 19:55:15 host app[41]: cache lookup for key user:46615 took 39 ms
+<14>Dec 31 19:56:16 host app[41]: request 2372 finished
+<14>Dec 31 21:56:17 host app[41]: request 36997 finished
+<12>Dec 31 21:56:17 host app[41]: queue holds 45433 jobs
+<15>Dec 31 21:56:18 host app[41]: cache lookup for key user:68810 took 48 ms
+<15>Dec 31 23:56:19 host app[41]: cache lookup for key user:99211 took 18 ms
+<11>Dec 31 23:57:20 host app[41]: cannot reach 10.0.33.4:5432 (attempt 4)
+<14>Jan  1 01:57:21 host app[41]: request 74912 finished
+<14>Jan  1 03:57:22 host app[41]: request 82959 finished
+<15>Jan  1 03:57:23 host app[41]: cache lookup for key user:67886 took 93 ms
+<15>Jan  1 03:57:24 host app[41]: cache lookup for key user:72650 took 224 ms
+<15>Jan  1 03:57:30 host app[41]: cache lookup for key user:58100 took 96 ms
+<15>Jan  1 03:57:35 host app[41]: cache lookup for key user:54737 took 161 ms
+<12>Jan  1 03:57:35 host app[41]: queue holds 64222 jobs
+<14>Jan  1 03:57:35 host app[41]: request 93619 finished
+<11>Jan  1 03:57:35 host app[41]: cannot reach 10.0.50.7:5432 (attempt 7)
+<12>Jan  1 04:12:36 host app[41]: queue holds 87873 jobs
+<14>Jan  1 04:12:37 host app[41]: request 53689 finished
+<12>Jan  1 04:12:43 host app[41]: queue holds 77273 jobs
+<14>Jan  1 04:12:43 host app[41]: request 77307 finished
+<15>Jan  1 04:13:44 host app[41]: cache lookup for key user:10020 took 41 ms
+<14>Jan  1 04:13:44 host app[41]: request 18457 finished
+<15>Jan  1 04:13:46 host app[41]: cache lookup for key user:8411 took 2 ms
+<14>Jan  1 04:28:47 host app[41]: request 26078 finished
+<14>Jan  1 04:28:48 host app[41]: request 58647 finished
+<15>Jan  1 04:29:49 host app[41]: cache lookup for key user:59937 took 35 ms
+<15>Jan  1 04:29:50 host app[41]: cache lookup for key user:34153 took 142 ms
+<15>Jan  1 04:29:50 host app[41]: cache lookup for key user:25280 took 20 ms
+<15>Jan  1 04:29:51 host app[41]: cache lookup for key user:94345 took 13 ms
+<11>Jan  1 04:29:52 host app[41]: cannot reach 10.0.112.5:5432 (attempt 5)
+<11>Jan  1 04:29:57 host app[41]: cannot reach 10.0.226.5:5432 (attempt 5)
+<11>Jan  1 06:29:57 host app[41]: cannot reach 10.0.44.5:5432 (attempt 5)
+<11>Jan  1 06:29:58 host app[41]: cannot reach 10.0.105.7:5432 (attempt 7)
+<14>Jan  1 06:29:58 host app[41]: request 57613 finished
+<11>Jan  1 06:44:59 host app[41]: cannot reach 10.0.199.6:5432 (attempt 6)
+<15>Jan  1 06:46:00 host app[41]: cache lookup for key user:39874 took 195 ms
+<15>Jan  1 06:46:01 host app[41]: cache lookup for key user:27908 took 18 ms
+<12>Jan  1 06:46:02 host app[41]: queue holds 89594 jobs
+<15>Jan  1 06:46:08 host app[41]: cache lookup for key user:95938 took 182 ms
+<14>Jan  1 06:46:10 host app[41]: request 92648 finished
+<14>Jan  1 06:47:11 host app[41]: request 2289 finished
+<11>Jan  1 06:47:16 host app[41]: cannot reach 10.0.157.5:5432 (attempt 5)
+<14>Jan  1 06:48:18 host app[41]: request 48892 finished
+<12>Jan  1 06:48:23 host app[41]: queue holds 357 jobs
+<15>Jan  1 07:03:24 host app[41]: cache lookup for key user:5090 took 31 ms
+<11>Jan  1 07:03:29 host app[41]: cannot reach 10.0.69.5:5432 (attempt 5)
+<15>Jan  1 07:18:30 host app[41]: cache lookup for key user:74140 took 20 ms
+<11>Jan  1 07:18:30 host app[41]: cannot reach 10.0.134.7:5432 (attempt 7)
+<15>Jan  1 07:18:30 host app[41]: cache lookup for key user:36816 took 185 ms
+<14>Jan  1 07:19:32 host app[41]: request 74112 finished
+<11>Jan  1 07:19:38 host app[41]: cannot reach 10.0.28.2:5432 (attempt 2)
+<12>Jan  1 07:20:39 host app[41]: queue holds 44591 jobs
+<11>Jan  1 09:20:40 host app[41]: cannot reach 10.0.49.1:5432 (attempt 1)
+<12>Jan  1 09:20:42 host app[41]: queue holds 45276 jobs
+<11>Jan  1 09:35:42 host app[41]: cannot reach 10.0.135.5:5432 (attempt 5)
+<12>Jan  1 09:35:43 host app[41]: queue holds 44903 jobs
+<12>Jan  1 11:35:43 host app[41]: queue holds 45835 jobs
+<15>Jan  1 11:50:44 host app[41]: cache lookup for key user:43435 took 218 ms
+<14>Jan  1 11:51:46 host app[41]: request 72162 finished
+<11>Jan  1 11:52:47 host app[41]: cannot reach 10.0.34.7:5432 (attempt 7)
+<15>Jan  1 11:52:48 host app[41]: cache lookup for key user:53968 took 156 ms
+<11>Jan  1 11:52:54 host app[41]: cannot reach 10.0.100.5:5432 (attempt 5)
+<11>Jan  1 11:52:54 host app[41]: cannot reach 10.0.130.6:5432 (attempt 6)
+<12>Jan  1 11:52:59 host app[41]: queue holds 52608 jobs
+<14>Jan  1 11:53:00 host app[41]: request 14280 finished
+<12>Jan  1 11:53:01 host app[41]: queue holds 77402 jobs
+<14>Jan  1 11:53:07 host app[41]: request 48275 finished
+<14>Jan  1 11:54:08 host app[41]: request 76594 finished
+<15>Jan  1 11:54:13 host app[41]: cache lookup for key user:95776 took 232 ms
+<12>Jan  1 12:09:14 host app[41]: queue holds 95813 jobs
+<14>Jan  1 12:10:15 host app[41]: request 31674 finished
+<12>Jan  1 12:11:16 host app[41]: queue holds 85917 jobs
+<14>Jan  1 14:11:17 host app[41]: request 18104 finished
+<15>Jan  1 14:26:18 host app[41]: cache lookup for key user:96012 took 186 ms
+<14>Jan  1 14:26:19 host app[41]: request 86189 finished
+<11>Jan  1 14:26:20 host app[41]: cannot reach 10.0.208.2:5432 (attempt 2)
+<12>Jan  1 14:27:21 host app[41]: queue holds 97561 jobs
+<11>Jan  1 14:27:27 host app[41]: cannot reach 10.0.87.3:5432 (attempt 3)
+<11>Jan  1 14:42:27 host app[41]: cannot reach 10.0.97.4:5432 (attempt 4)
+<11>Jan  1 14:42:32 host app[41]: cannot reach 10.0.148.2:5432 (attempt 2)
+<12>Jan  1 14:42:37 host app[41]: queue holds 5431 jobs
+<14>Jan  1 14:43:39 host app[41]: request 98722 finished
+<14>Jan  1 14:43:45 host app[41]: request 97651 finished
+<12>Jan  1 14:43:46 host app[41]: queue holds 46510 jobs
+<12>Jan  1 16:43:46 host app[41]: queue holds 16538 jobs
+<15>Jan  1 16:43:47 host app[41]: cache lookup for key user:60716 took 205 ms
+<15>Jan  1 16:43:48 host app[41]: cache lookup for key user:13858 took 33 ms
+<14>Jan  1 16:43:53 host app[41]: request 4401 finished
+<12>Jan  1 16:43:55 host app[41]: queue holds 18916 jobs
+<14>Jan  1 16:43:56 host app[41]: request 94143 finished
+<12>Jan  1 16:43:57 host app[41]: queue holds 54623 jobs
+<11>Jan  1 18:43:58 host app[41]: cannot reach 10.0.194.5:5432 (attempt 5)
+<15>Jan  1 18:58:58 host app[41]: cache lookup for key user:21664 took 122 ms
+<14>Jan  1 18:58:59 host app[41]: request 37544 finished
+<12>Jan  1 19:13:59 host app[41]: queue holds 6529 jobs
+<11>Jan  1 19:15:00 host app[41]: cannot reach 10.0.168.3:5432 (attempt 3)
+<14>Jan  1 19:16:01 host app[41]: request 14356 finished
+<11>Jan  1 19:16:02 host app[41]: cannot reach 10.0.61.6:5432 (attempt 6)
+<14>Jan  1 19:16:02 host app[41]: request 99009 finished
+<14>Jan  1 19:16:03 host app[41]: request 91143 finished
+<15>Jan  1 19:16:05 host app[41]: cache lookup for key user:35125 took 218 ms
+<11>Jan  1 19:16:07 host app[41]: cannot reach 10.0.74.8:5432 (attempt 8)
+<15>Jan  1 19:31:07 host app[41]: cache lookup for key user:67703 took 182 ms
+<11>Jan  1 19:32:08 host app[41]: cannot reach 10.0.113.2:5432 (attempt 2)
+<14>Jan  1 19:32:14 host app[41]: request 60839 finished
+<14>Jan  1 19:32:20 host app[41]: request 29952 finished
+<12>Jan  1 19:47:20 host app[41]: queue holds 41614 jobs
+<15>Jan  1 20:02:21 host app[41]: cache lookup for key user:17932 took 47 ms
+<11>Jan  1 20:02:21 host app[41]: cannot reach 10.0.114.3:5432 (attempt 3)
+<11>Jan  1 20:02:23 host app[41]: cannot reach 10.0.248.1:5432 (attempt 1)
+<14>Jan  1 20:17:24 host app[41]: request 74274 finished
+<12>Jan  1 20:17:24 host app[41]: queue holds 10265 jobs
+<11>Jan  1 22:17:24 host app[41]: cannot reach 10.0.187.4:5432 (attempt 4)
+<12>Jan  1 22:18:25 host app[41]: queue holds 42101 jobs
+<14>Jan  1 22:18:26 host app[41]: request 24916 finished
+<15>Jan  2 00:18:26 host app[41]: cache lookup for key user:91210 took 20 ms
+<11>Jan  2 00:18:26 host app[41]: cannot reach 10.0.80.1:5432 (attempt 1)
+<14>Jan  2 00:18:31 host app[41]: request 41512 finished
+<14>Jan  2 00:33:32 host app[41]: request 54925 finished
+<12>Jan  2 00:48:32 host app[41]: queue holds 72089 jobs
+<15>Jan  2 01:03:33 host app[41]: cache lookup for key user:24122 took 199 ms
+<11>Jan  2 01:03:33 host app[41]: cannot reach 10.0.112.6:5432 (attempt 6)
+<12>Jan  2 01:03:33 host app[41]: queue holds 19191 jobs
+<14>Jan  2 01:18:33 host app[41]: request 66583 finished
+<15>Jan  2 01:18:39 host app[41]: cache lookup for key user:82809 took 126 ms
+<14>Jan  2 03:18:40 host app[41]: request 88639 finished
+<11>Jan  2 03:18:41 host app[41]: cannot reach 10.0.233.6:5432 (attempt 6)
+<14>Jan  2 05:18:42 host app[41]: request 26261 finished
+<15>Jan  2 05:18:42 host app[41]: cache lookup for key user:41834 took 40 ms
+<12>Jan  2 05:18:43 host app[41]: queue holds 59805 jobs
+<12>Jan  2 05:18:48 host app[41]: queue holds 83636 jobs
+<14>Jan  2 07:18:49 host app[41]: request 31730 finished
+<12>Jan  2 07:18:50 host app[41]: queue holds 2338 jobs
+<15>Jan  2 07:19:51 host app[41]: cache lookup for key user:4959 took 81 ms
+<14>Jan  2 07:19:56 host app[41]: request 62045 finished
+<12>Jan  2 07:19:57 host app[41]: queue holds 38921 jobs
+<11>Jan  2 07:19:58 host app[41]: cannot reach 10.0.121.1:5432 (attempt 1)
+<11>Jan  2 09:19:58 host app[41]: cannot reach 10.0.58.6:5432 (attempt 6)
+<11>Jan  2 09:34:58 host app[41]: cannot reach 10.0.170.7:5432 (attempt 7)
+<14>Jan  2 09:36:00 host app[41]: request 28837 finished
+<12>Jan  2 09:37:01 host app[41]: queue holds 59900 jobs
+<14>Jan  2 09:37:02 host app[41]: request 43700 finished
+<14>Jan  2 09:37:02 host app[41]: request 97950 finished
+<14>Jan  2 09:38:04 host app[41]: request 99269 finished
+<11>Jan  2 09:38:05 host app[41]: cannot reach 10.0.6.4:5432 (attempt 4)
+<11>Jan  2 09:38:06 host app[41]: cannot reach 10.0.24.3:5432 (attempt 3)
+<15>Jan  2 09:38:11 host app[41]: cache lookup for key user:62860 took 35 ms
+<11>Jan  2 09:38:16 host app[41]: cannot reach 10.0.245.5:5432 (attempt 5)
+<12>Jan  2 09:39:18 host app[41]: queue holds 81440 jobs
+<11>Jan  2 09:40:19 host app[41]: cannot reach 10.0.38.2:5432 (attempt 2)
+<12>Jan  2 11:40:20 host app[41]: queue holds 21749 jobs
+<11>Jan  2 11:40:20 host app[41]: cannot reach 10.0.112.1:5432 (attempt 1)
+<14>Jan  2 11:40:20 host app[41]: request 44736 finished
+<14>Jan  2 11:40:25 host app[41]: request 42522 finished
+<12>Jan  2 11:40:26 host app[41]: queue holds 99442 jobs
+<15>Jan  2 13:40:27 host app[41]: cache lookup for key user:2998 took 165 ms
+<14>Jan  2 13:40:28 host app[41]: request 96001 finished
+<12>Jan  2 13:40:34 host app[41]: queue holds 3023 jobs
+<14>Jan  2 15:40:34 host app[41]: request 31799 finished
+<12>Jan  2 15:40:35 host app[41]: queue holds 10850 jobs
+<12>Jan  2 17:40:35 host app[41]: queue holds 6403 jobs
+<15>Jan  2 17:40:35 host app[41]: cache lookup for key user:34496 took 79 ms
+<12>Jan  2 17:55:36 host app[41]: queue holds 13081 jobs
+<14>Jan  2 17:56:37 host app[41]: request 73410 finished
+<14>Jan  2 17:56:38 host app[41]: request 33139 finished
+<14>Jan  2 17:56:40 host app[41]: request 86570 finished
+<11>Jan  2 17:57:41 host app[41]: cannot reach 10.0.0.7:5432 (attempt 7)
+<14>Jan  2 17:58:42 host app[41]: request 26384 finished
+<14>Jan  2 17:59:44 host app[41]: request 25585 finished
+<11>Jan  2 17:59:44 host app[41]: cannot reach 10.0.61.5:5432 (attempt 5)
+<14>Jan  2 17:59:45 host app[41]: request 10337 finished
+<14>Jan  2 19:59:46 host app[41]: request 91696 finished
+<11>Jan  2 19:59:47 host app[41]: cannot reach 10.0.94.2:5432 (attempt 2)
+<15>Jan  2 19:59:48 host app[41]: cache lookup for key user:22908 took 62 ms
+<11>Jan  2 19:59:54 host app[41]: cannot reach 10.0.184.3:5432 (attempt 3)
+<12>Jan  2 19:59:54 host app[41]: queue holds 77470 jobs
+<11>Jan  2 19:59:54 host app[41]: cannot reach 10.0.196.8:5432 (attempt 8)
+<12>Jan  2 19:59:54 host app[41]: queue holds 41023 jobs
+<15>Jan  2 19:59:55 host app[41]: cache lookup for key user:90716 took 203 ms
+<14>Jan  2 20:14:55 host app[41]: request 45439 finished
+<14>Jan  2 20:29:55 host app[41]: request 12081 finished
+<12>Jan  2 20:29:56 host app[41]: queue holds 62807 jobs
+<11>Jan  2 20:29:58 host app[41]: cannot reach 10.0.159.8:5432 (attempt 8)
+<12>Jan  2 22:29:59 host app[41]: queue holds 72544 jobs
+<11>Jan  3 00:29:59 host app[41]: cannot reach 10.0.234.7:5432 (attempt 7)
+<11>Jan  3 00:31:01 host app[41]: cannot reach 10.0.52.5:5432 (attempt 5)

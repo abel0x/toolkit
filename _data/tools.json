@@ -1514,6 +1514,40 @@
       "added": "1.25.0"
     },
     {
+      "slug": "har-inspector",
+      "name": "HAR Inspector",
+      "cat": "analysis",
+      "desc": "Open a HAR network recording, find slow and failed requests, and save a copy without cookies, keys and passwords.",
+      "meta": "Open a HAR file from your browser's developer tools and see every request with its status, size and timing. Find failed, slow, repeated and uncompressed requests, see which cookies, tokens and passwords the recording holds, and download a copy without them. Nothing is uploaded.",
+      "tags": ["har", "har viewer", "har analyzer", "http archive", "network log", "waterfall", "devtools", "har sanitizer", "remove cookies", "redact tokens", "slow requests"],
+      "related": ["http-message-diff", "log-inspector", "http-header-analyzer", "curl-converter"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 5v14\"/><path d=\"M4 7h7M8 12h8M13 17h7\"/></svg>",
+      "added": "1.26.0"
+    },
+    {
+      "slug": "http-message-diff",
+      "name": "HTTP Message Diff",
+      "cat": "analysis",
+      "desc": "Compare two HTTP requests or responses by meaning, and tell real differences from another order, case or format.",
+      "meta": "Paste two HTTP requests or responses and see what really differs. Headers, cookies and address parameters are compared by meaning, JSON bodies field by field, forms by parameter and text line by line. Another order, case or format is told apart from real changes, and mistakes in the messages are pointed out. Nothing is uploaded.",
+      "tags": ["http diff", "compare http requests", "compare http responses", "header diff", "api response diff", "request comparison", "cookies", "json body", "http/2"],
+      "related": ["har-inspector", "json-diff", "text-diff", "http-header-analyzer"],
+      "io": {"inputs": {"#hdA": ".txt,.http,text/plain", "#hdB": ".txt,.http,text/plain"}},
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 5h8v6H3zM13 13h8v6h-8z\"/><path d=\"M15 6h4a1 1 0 0 1 1 1v2M9 18H5a1 1 0 0 1-1-1v-2\"/></svg>",
+      "added": "1.26.0"
+    },
+    {
+      "slug": "log-inspector",
+      "name": "Log Inspector",
+      "cat": "analysis",
+      "desc": "Read large log files: filter by level, time and text, count repeated messages and see errors over time.",
+      "meta": "Open an Apache, Nginx, syslog, JSON or application log of any size in your browser. Filter it by level, time and text, see repeated messages counted together, find bursts of errors and silent gaps on a timeline, and download just the entries you need. Gzip files open too, and nothing is uploaded.",
+      "tags": ["log viewer", "log analyzer", "access log", "nginx log", "apache log", "syslog", "json log", "error log", "log filter", "large log file", "gzip"],
+      "related": ["har-inspector", "json-formatter", "timestamp", "regex-tester"],
+      "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 3h14v18H5z\"/><path d=\"M8.5 7.5h7M8.5 11h4\"/><path d=\"M8.5 17v-2M12 17v-4M15.5 17v-1\"/></svg>",
+      "added": "1.26.0"
+    },
+    {
       "slug": "aes-gcm",
       "name": "AES-GCM Encryptor",
       "cat": "security",

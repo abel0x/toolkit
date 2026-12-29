@@ -9,6 +9,8 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Reader": "Okuyucu",
     ".php": ".php",
     "User-Agent": "User-Agent",
+    "Cookie": "Çerez",
+    "Fatal": "Ölümcül",
     "Copy as": "Kopyalama biçimi",
     "backslash": "ters eğik çizgi",
     "Saving": "Kaydediliyor",

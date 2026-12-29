@@ -1,0 +1,240 @@
+I, [2026-12-30T21:30:07.677000 #49559]  INFO -- : request 47019 finished
+D, [2026-12-30T21:30:08.413000 #49559] DEBUG -- : cache lookup for key user:92966 took 7 ms
+D, [2026-12-30T21:30:09.040000 #49559] DEBUG -- : cache lookup for key user:88460 took 19 ms
+E, [2026-12-30T23:30:09.768000 #49559] ERROR -- : cannot reach 10.0.46.7:5432 (attempt 7)
+W, [2026-12-31T01:30:10.200000 #49559]  WARN -- : queue holds 70614 jobs
+W, [2026-12-31T01:45:10.276000 #49559]  WARN -- : queue holds 79646 jobs
+D, [2026-12-31T01:46:11.729000 #49559] DEBUG -- : cache lookup for key user:72755 took 114 ms
+W, [2026-12-31T01:46:12.381000 #49559]  WARN -- : queue holds 14436 jobs
+E, [2026-12-31T01:46:14.269000 #49559] ERROR -- : cannot reach 10.0.202.5:5432 (attempt 5)
+E, [2026-12-31T01:46:14.693000 #49559] ERROR -- : cannot reach 10.0.67.2:5432 (attempt 2)
+W, [2026-12-31T03:46:15.353000 #49559]  WARN -- : queue holds 17969 jobs
+D, [2026-12-31T03:47:17.115000 #49559] DEBUG -- : cache lookup for key user:336 took 42 ms
+I, [2026-12-31T05:47:17.659000 #49559]  INFO -- : request 86490 finished
+D, [2026-12-31T05:47:18.271000 #49559] DEBUG -- : cache lookup for key user:39160 took 33 ms
+E, [2026-12-31T05:47:23.884000 #49559] ERROR -- : cannot reach 10.0.98.2:5432 (attempt 2)
+D, [2026-12-31T06:02:24.091000 #49559] DEBUG -- : cache lookup for key user:81832 took 196 ms
+I, [2026-12-31T06:02:24.831000 #49559]  INFO -- : request 84626 finished
+I, [2026-12-31T06:02:30.041000 #49559]  INFO -- : request 82562 finished
+D, [2026-12-31T06:02:30.720000 #49559] DEBUG -- : cache lookup for key user:13863 took 170 ms
+D, [2026-12-31T06:17:30.978000 #49559] DEBUG -- : cache lookup for key user:23038 took 128 ms
+E, [2026-12-31T06:18:32.390000 #49559] ERROR -- : cannot reach 10.0.35.6:5432 (attempt 6)
+I, [2026-12-31T06:19:33.809000 #49559]  INFO -- : request 31657 finished
+E, [2026-12-31T08:19:34.282000 #49559] ERROR -- : cannot reach 10.0.221.4:5432 (attempt 4)
+I, [2026-12-31T10:19:35.121000 #49559]  INFO -- : request 68319 finished
+E, [2026-12-31T12:19:36.042000 #49559] ERROR -- : cannot reach 10.0.249.1:5432 (attempt 1)
+D, [2026-12-31T12:34:36.742000 #49559] DEBUG -- : cache lookup for key user:79723 took 40 ms
+D, [2026-12-31T14:34:37.076000 #49559] DEBUG -- : cache lookup for key user:18711 took 117 ms
+E, [2026-12-31T14:34:42.575000 #49559] ERROR -- : cannot reach 10.0.230.3:5432 (attempt 3)
+I, [2026-12-31T14:34:43.424000 #49559]  INFO -- : request 27552 finished
+E, [2026-12-31T14:34:48.449000 #49559] ERROR -- : cannot reach 10.0.41.4:5432 (attempt 4)
+D, [2026-12-31T14:49:48.738000 #49559] DEBUG -- : cache lookup for key user:87688 took 224 ms
+W, [2026-12-31T14:50:50.552000 #49559]  WARN -- : queue holds 43032 jobs
+D, [2026-12-31T14:51:51.565000 #49559] DEBUG -- : cache lookup for key user:93779 took 21 ms
+E, [2026-12-31T15:06:51.948000 #49559] ERROR -- : cannot reach 10.0.247.4:5432 (attempt 4)
+D, [2026-12-31T15:06:52.937000 #49559] DEBUG -- : cache lookup for key user:57920 took 10 ms
+D, [2026-12-31T15:06:58.541000 #49559] DEBUG -- : cache lookup for key user:52881 took 137 ms
+E, [2026-12-31T15:21:58.719000 #49559] ERROR -- : cannot reach 10.0.89.3:5432 (attempt 3)
+E, [2026-12-31T15:21:58.850000 #49559] ERROR -- : cannot reach 10.0.113.8:5432 (attempt 8)
+D, [2026-12-31T15:23:00.074000 #49559] DEBUG -- : cache lookup for key user:15722 took 205 ms
+D, [2026-12-31T15:23:00.784000 #49559] DEBUG -- : cache lookup for key user:76261 took 85 ms
+I, [2026-12-31T15:24:01.920000 #49559]  INFO -- : request 53966 finished
+W, [2026-12-31T15:24:03.072000 #49559]  WARN -- : queue holds 5705 jobs
+W, [2026-12-31T15:24:04.799000 #49559]  WARN -- : queue holds 88642 jobs
+I, [2026-12-31T15:24:04.934000 #49559]  INFO -- : request 71211 finished
+D, [2026-12-31T15:24:05.234000 #49559] DEBUG -- : cache lookup for key user:65192 took 157 ms
+E, [2026-12-31T15:24:05.335000 #49559] ERROR -- : cannot reach 10.0.150.3:5432 (attempt 3)
+E, [2026-12-31T17:24:05.663000 #49559] ERROR -- : cannot reach 10.0.2.6:5432 (attempt 6)
+I, [2026-12-31T17:39:06.057000 #49559]  INFO -- : request 38977 finished
+E, [2026-12-31T17:39:06.785000 #49559] ERROR -- : cannot reach 10.0.180.7:5432 (attempt 7)
+D, [2026-12-31T17:39:06.909000 #49559] DEBUG -- : cache lookup for key user:2125 took 75 ms
+D, [2026-12-31T19:39:07.533000 #49559] DEBUG -- : cache lookup for key user:16306 took 83 ms
+D, [2026-12-31T19:40:08.625000 #49559] DEBUG -- : cache lookup for key user:24082 took 57 ms
+E, [2026-12-31T19:40:13.731000 #49559] ERROR -- : cannot reach 10.0.53.7:5432 (attempt 7)
+E, [2026-12-31T19:40:14.452000 #49559] ERROR -- : cannot reach 10.0.81.7:5432 (attempt 7)
+D, [2026-12-31T19:55:15.205000 #49559] DEBUG -- : cache lookup for key user:46615 took 39 ms
+I, [2026-12-31T19:56:16.336000 #49559]  INFO -- : request 2372 finished
+I, [2026-12-31T21:56:17.044000 #49559]  INFO -- : request 36997 finished
+W, [2026-12-31T21:56:17.474000 #49559]  WARN -- : queue holds 45433 jobs
+D, [2026-12-31T21:56:18.217000 #49559] DEBUG -- : cache lookup for key user:68810 took 48 ms
+D, [2026-12-31T23:56:19.146000 #49559] DEBUG -- : cache lookup for key user:99211 took 18 ms
+E, [2026-12-31T23:57:20.879000 #49559] ERROR -- : cannot reach 10.0.33.4:5432 (attempt 4)
+I, [2027-01-01T01:57:21.072000 #49559]  INFO -- : request 74912 finished
+I, [2027-01-01T03:57:22.002000 #49559]  INFO -- : request 82959 finished
+D, [2027-01-01T03:57:23.255000 #49559] DEBUG -- : cache lookup for key user:67886 took 93 ms
+D, [2027-01-01T03:57:24.188000 #49559] DEBUG -- : cache lookup for key user:72650 took 224 ms
+D, [2027-01-01T03:57:30.082000 #49559] DEBUG -- : cache lookup for key user:58100 took 96 ms
+D, [2027-01-01T03:57:35.143000 #49559] DEBUG -- : cache lookup for key user:54737 took 161 ms
+W, [2027-01-01T03:57:35.375000 #49559]  WARN -- : queue holds 64222 jobs
+I, [2027-01-01T03:57:35.557000 #49559]  INFO -- : request 93619 finished
+E, [2027-01-01T03:57:35.615000 #49559] ERROR -- : cannot reach 10.0.50.7:5432 (attempt 7)
+W, [2027-01-01T04:12:36.168000 #49559]  WARN -- : queue holds 87873 jobs
+I, [2027-01-01T04:12:37.986000 #49559]  INFO -- : request 53689 finished
+W, [2027-01-01T04:12:43.109000 #49559]  WARN -- : queue holds 77273 jobs
+I, [2027-01-01T04:12:43.261000 #49559]  INFO -- : request 77307 finished
+D, [2027-01-01T04:13:44.496000 #49559] DEBUG -- : cache lookup for key user:10020 took 41 ms
+I, [2027-01-01T04:13:44.773000 #49559]  INFO -- : request 18457 finished
+D, [2027-01-01T04:13:46.297000 #49559] DEBUG -- : cache lookup for key user:8411 took 2 ms
+I, [2027-01-01T04:28:47.088000 #49559]  INFO -- : request 26078 finished
+I, [2027-01-01T04:28:48.470000 #49559]  INFO -- : request 58647 finished
+D, [2027-01-01T04:29:49.629000 #49559] DEBUG -- : cache lookup for key user:59937 took 35 ms
+D, [2027-01-01T04:29:50.555000 #49559] DEBUG -- : cache lookup for key user:34153 took 142 ms
+D, [2027-01-01T04:29:50.729000 #49559] DEBUG -- : cache lookup for key user:25280 took 20 ms
+D, [2027-01-01T04:29:51.637000 #49559] DEBUG -- : cache lookup for key user:94345 took 13 ms
+E, [2027-01-01T04:29:52.249000 #49559] ERROR -- : cannot reach 10.0.112.5:5432 (attempt 5)
+E, [2027-01-01T04:29:57.270000 #49559] ERROR -- : cannot reach 10.0.226.5:5432 (attempt 5)
+E, [2027-01-01T06:29:57.366000 #49559] ERROR -- : cannot reach 10.0.44.5:5432 (attempt 5)
+E, [2027-01-01T06:29:58.281000 #49559] ERROR -- : cannot reach 10.0.105.7:5432 (attempt 7)
+I, [2027-01-01T06:29:58.656000 #49559]  INFO -- : request 57613 finished
+E, [2027-01-01T06:44:59.485000 #49559] ERROR -- : cannot reach 10.0.199.6:5432 (attempt 6)
+D, [2027-01-01T06:46:00.837000 #49559] DEBUG -- : cache lookup for key user:39874 took 195 ms
+D, [2027-01-01T06:46:01.154000 #49559] DEBUG -- : cache lookup for key user:27908 took 18 ms
+W, [2027-01-01T06:46:02.560000 #49559]  WARN -- : queue holds 89594 jobs
+D, [2027-01-01T06:46:08.311000 #49559] DEBUG -- : cache lookup for key user:95938 took 182 ms
+I, [2027-01-01T06:46:10.033000 #49559]  INFO -- : request 92648 finished
+I, [2027-01-01T06:47:11.249000 #49559]  INFO -- : request 2289 finished
+E, [2027-01-01T06:47:16.868000 #49559] ERROR -- : cannot reach 10.0.157.5:5432 (attempt 5)
+I, [2027-01-01T06:48:18.255000 #49559]  INFO -- : request 48892 finished
+W, [2027-01-01T06:48:23.725000 #49559]  WARN -- : queue holds 357 jobs
+D, [2027-01-01T07:03:24.453000 #49559] DEBUG -- : cache lookup for key user:5090 took 31 ms
+E, [2027-01-01T07:03:29.660000 #49559] ERROR -- : cannot reach 10.0.69.5:5432 (attempt 5)
+D, [2027-01-01T07:18:30.284000 #49559] DEBUG -- : cache lookup for key user:74140 took 20 ms
+E, [2027-01-01T07:18:30.924000 #49559] ERROR -- : cannot reach 10.0.134.7:5432 (attempt 7)
+D, [2027-01-01T07:18:30.982000 #49559] DEBUG -- : cache lookup for key user:36816 took 185 ms
+I, [2027-01-01T07:19:32.812000 #49559]  INFO -- : request 74112 finished
+E, [2027-01-01T07:19:38.525000 #49559] ERROR -- : cannot reach 10.0.28.2:5432 (attempt 2)
+W, [2027-01-01T07:20:39.969000 #49559]  WARN -- : queue holds 44591 jobs
+E, [2027-01-01T09:20:40.603000 #49559] ERROR -- : cannot reach 10.0.49.1:5432 (attempt 1)
+W, [2027-01-01T09:20:42.219000 #49559]  WARN -- : queue holds 45276 jobs
+E, [2027-01-01T09:35:42.893000 #49559] ERROR -- : cannot reach 10.0.135.5:5432 (attempt 5)
+W, [2027-01-01T09:35:43.089000 #49559]  WARN -- : queue holds 44903 jobs
+W, [2027-01-01T11:35:43.940000 #49559]  WARN -- : queue holds 45835 jobs
+D, [2027-01-01T11:50:44.629000 #49559] DEBUG -- : cache lookup for key user:43435 took 218 ms
+I, [2027-01-01T11:51:46.078000 #49559]  INFO -- : request 72162 finished
+E, [2027-01-01T11:52:47.744000 #49559] ERROR -- : cannot reach 10.0.34.7:5432 (attempt 7)
+D, [2027-01-01T11:52:48.593000 #49559] DEBUG -- : cache lookup for key user:53968 took 156 ms
+E, [2027-01-01T11:52:54.416000 #49559] ERROR -- : cannot reach 10.0.100.5:5432 (attempt 5)
+E, [2027-01-01T11:52:54.543000 #49559] ERROR -- : cannot reach 10.0.130.6:5432 (attempt 6)
+W, [2027-01-01T11:52:59.951000 #49559]  WARN -- : queue holds 52608 jobs
+I, [2027-01-01T11:53:00.420000 #49559]  INFO -- : request 14280 finished
+W, [2027-01-01T11:53:01.383000 #49559]  WARN -- : queue holds 77402 jobs
+I, [2027-01-01T11:53:07.332000 #49559]  INFO -- : request 48275 finished
+I, [2027-01-01T11:54:08.391000 #49559]  INFO -- : request 76594 finished
+D, [2027-01-01T11:54:13.653000 #49559] DEBUG -- : cache lookup for key user:95776 took 232 ms
+W, [2027-01-01T12:09:14.176000 #49559]  WARN -- : queue holds 95813 jobs
+I, [2027-01-01T12:10:15.327000 #49559]  INFO -- : request 31674 finished
+W, [2027-01-01T12:11:16.977000 #49559]  WARN -- : queue holds 85917 jobs
+I, [2027-01-01T14:11:17.754000 #49559]  INFO -- : request 18104 finished
+D, [2027-01-01T14:26:18.697000 #49559] DEBUG -- : cache lookup for key user:96012 took 186 ms
+I, [2027-01-01T14:26:19.757000 #49559]  INFO -- : request 86189 finished
+E, [2027-01-01T14:26:20.165000 #49559] ERROR -- : cannot reach 10.0.208.2:5432 (attempt 2)
+W, [2027-01-01T14:27:21.893000 #49559]  WARN -- : queue holds 97561 jobs
+E, [2027-01-01T14:27:27.409000 #49559] ERROR -- : cannot reach 10.0.87.3:5432 (attempt 3)
+E, [2027-01-01T14:42:27.601000 #49559] ERROR -- : cannot reach 10.0.97.4:5432 (attempt 4)
+E, [2027-01-01T14:42:32.662000 #49559] ERROR -- : cannot reach 10.0.148.2:5432 (attempt 2)
+W, [2027-01-01T14:42:37.865000 #49559]  WARN -- : queue holds 5431 jobs
+I, [2027-01-01T14:43:39.514000 #49559]  INFO -- : request 98722 finished
+I, [2027-01-01T14:43:45.391000 #49559]  INFO -- : request 97651 finished
+W, [2027-01-01T14:43:46.672000 #49559]  WARN -- : queue holds 46510 jobs
+W, [2027-01-01T16:43:46.980000 #49559]  WARN -- : queue holds 16538 jobs
+D, [2027-01-01T16:43:47.891000 #49559] DEBUG -- : cache lookup for key user:60716 took 205 ms
+D, [2027-01-01T16:43:48.359000 #49559] DEBUG -- : cache lookup for key user:13858 took 33 ms
+I, [2027-01-01T16:43:53.836000 #49559]  INFO -- : request 4401 finished
+W, [2027-01-01T16:43:55.425000 #49559]  WARN -- : queue holds 18916 jobs
+I, [2027-01-01T16:43:56.180000 #49559]  INFO -- : request 94143 finished
+W, [2027-01-01T16:43:57.797000 #49559]  WARN -- : queue holds 54623 jobs
+E, [2027-01-01T18:43:58.091000 #49559] ERROR -- : cannot reach 10.0.194.5:5432 (attempt 5)
+D, [2027-01-01T18:58:58.290000 #49559] DEBUG -- : cache lookup for key user:21664 took 122 ms
+I, [2027-01-01T18:58:59.471000 #49559]  INFO -- : request 37544 finished
+W, [2027-01-01T19:13:59.481000 #49559]  WARN -- : queue holds 6529 jobs
+E, [2027-01-01T19:15:00.743000 #49559] ERROR -- : cannot reach 10.0.168.3:5432 (attempt 3)
+I, [2027-01-01T19:16:01.817000 #49559]  INFO -- : request 14356 finished
+E, [2027-01-01T19:16:02.189000 #49559] ERROR -- : cannot reach 10.0.61.6:5432 (attempt 6)
+I, [2027-01-01T19:16:02.489000 #49559]  INFO -- : request 99009 finished
+I, [2027-01-01T19:16:03.926000 #49559]  INFO -- : request 91143 finished
+D, [2027-01-01T19:16:05.589000 #49559] DEBUG -- : cache lookup for key user:35125 took 218 ms
+E, [2027-01-01T19:16:07.258000 #49559] ERROR -- : cannot reach 10.0.74.8:5432 (attempt 8)
+D, [2027-01-01T19:31:07.502000 #49559] DEBUG -- : cache lookup for key user:67703 took 182 ms
+E, [2027-01-01T19:32:08.975000 #49559] ERROR -- : cannot reach 10.0.113.2:5432 (attempt 2)
+I, [2027-01-01T19:32:14.728000 #49559]  INFO -- : request 60839 finished
+I, [2027-01-01T19:32:20.343000 #49559]  INFO -- : request 29952 finished
+W, [2027-01-01T19:47:20.425000 #49559]  WARN -- : queue holds 41614 jobs
+D, [2027-01-01T20:02:21.297000 #49559] DEBUG -- : cache lookup for key user:17932 took 47 ms
+E, [2027-01-01T20:02:21.894000 #49559] ERROR -- : cannot reach 10.0.114.3:5432 (attempt 3)
+E, [2027-01-01T20:02:23.460000 #49559] ERROR -- : cannot reach 10.0.248.1:5432 (attempt 1)
+I, [2027-01-01T20:17:24.006000 #49559]  INFO -- : request 74274 finished
+W, [2027-01-01T20:17:24.055000 #49559]  WARN -- : queue holds 10265 jobs
+E, [2027-01-01T22:17:24.268000 #49559] ERROR -- : cannot reach 10.0.187.4:5432 (attempt 4)
+W, [2027-01-01T22:18:25.876000 #49559]  WARN -- : queue holds 42101 jobs
+I, [2027-01-01T22:18:26.175000 #49559]  INFO -- : request 24916 finished
+D, [2027-01-02T00:18:26.430000 #49559] DEBUG -- : cache lookup for key user:91210 took 20 ms
+E, [2027-01-02T00:18:26.687000 #49559] ERROR -- : cannot reach 10.0.80.1:5432 (attempt 1)
+I, [2027-01-02T00:18:31.986000 #49559]  INFO -- : request 41512 finished
+I, [2027-01-02T00:33:32.055000 #49559]  INFO -- : request 54925 finished
+W, [2027-01-02T00:48:32.856000 #49559]  WARN -- : queue holds 72089 jobs
+D, [2027-01-02T01:03:33.101000 #49559] DEBUG -- : cache lookup for key user:24122 took 199 ms
+E, [2027-01-02T01:03:33.589000 #49559] ERROR -- : cannot reach 10.0.112.6:5432 (attempt 6)
+W, [2027-01-02T01:03:33.633000 #49559]  WARN -- : queue holds 19191 jobs
+I, [2027-01-02T01:18:33.890000 #49559]  INFO -- : request 66583 finished
+D, [2027-01-02T01:18:39.487000 #49559] DEBUG -- : cache lookup for key user:82809 took 126 ms
+I, [2027-01-02T03:18:40.041000 #49559]  INFO -- : request 88639 finished
+E, [2027-01-02T03:18:41.881000 #49559] ERROR -- : cannot reach 10.0.233.6:5432 (attempt 6)
+I, [2027-01-02T05:18:42.009000 #49559]  INFO -- : request 26261 finished
+D, [2027-01-02T05:18:42.399000 #49559] DEBUG -- : cache lookup for key user:41834 took 40 ms
+W, [2027-01-02T05:18:43.227000 #49559]  WARN -- : queue holds 59805 jobs
+W, [2027-01-02T05:18:48.553000 #49559]  WARN -- : queue holds 83636 jobs
+I, [2027-01-02T07:18:49.123000 #49559]  INFO -- : request 31730 finished
+W, [2027-01-02T07:18:50.637000 #49559]  WARN -- : queue holds 2338 jobs
+D, [2027-01-02T07:19:51.805000 #49559] DEBUG -- : cache lookup for key user:4959 took 81 ms
+I, [2027-01-02T07:19:56.879000 #49559]  INFO -- : request 62045 finished
+W, [2027-01-02T07:19:57.029000 #49559]  WARN -- : queue holds 38921 jobs
+E, [2027-01-02T07:19:58.667000 #49559] ERROR -- : cannot reach 10.0.121.1:5432 (attempt 1)
+E, [2027-01-02T09:19:58.690000 #49559] ERROR -- : cannot reach 10.0.58.6:5432 (attempt 6)
+E, [2027-01-02T09:34:58.715000 #49559] ERROR -- : cannot reach 10.0.170.7:5432 (attempt 7)
+I, [2027-01-02T09:36:00.432000 #49559]  INFO -- : request 28837 finished
+W, [2027-01-02T09:37:01.741000 #49559]  WARN -- : queue holds 59900 jobs
+I, [2027-01-02T09:37:02.189000 #49559]  INFO -- : request 43700 finished
+I, [2027-01-02T09:37:02.598000 #49559]  INFO -- : request 97950 finished
+I, [2027-01-02T09:38:04.525000 #49559]  INFO -- : request 99269 finished
+E, [2027-01-02T09:38:05.522000 #49559] ERROR -- : cannot reach 10.0.6.4:5432 (attempt 4)
+E, [2027-01-02T09:38:06.211000 #49559] ERROR -- : cannot reach 10.0.24.3:5432 (attempt 3)
+D, [2027-01-02T09:38:11.807000 #49559] DEBUG -- : cache lookup for key user:62860 took 35 ms
+E, [2027-01-02T09:38:16.934000 #49559] ERROR -- : cannot reach 10.0.245.5:5432 (attempt 5)
+W, [2027-01-02T09:39:18.581000 #49559]  WARN -- : queue holds 81440 jobs
+E, [2027-01-02T09:40:19.911000 #49559] ERROR -- : cannot reach 10.0.38.2:5432 (attempt 2)
+W, [2027-01-02T11:40:20.334000 #49559]  WARN -- : queue holds 21749 jobs
+E, [2027-01-02T11:40:20.465000 #49559] ERROR -- : cannot reach 10.0.112.1:5432 (attempt 1)
+I, [2027-01-02T11:40:20.650000 #49559]  INFO -- : request 44736 finished
+I, [2027-01-02T11:40:25.829000 #49559]  INFO -- : request 42522 finished
+W, [2027-01-02T11:40:26.314000 #49559]  WARN -- : queue holds 99442 jobs
+D, [2027-01-02T13:40:27.160000 #49559] DEBUG -- : cache lookup for key user:2998 took 165 ms
+I, [2027-01-02T13:40:28.830000 #49559]  INFO -- : request 96001 finished
+W, [2027-01-02T13:40:34.009000 #49559]  WARN -- : queue holds 3023 jobs
+I, [2027-01-02T15:40:34.981000 #49559]  INFO -- : request 31799 finished
+W, [2027-01-02T15:40:35.065000 #49559]  WARN -- : queue holds 10850 jobs
+W, [2027-01-02T17:40:35.733000 #49559]  WARN -- : queue holds 6403 jobs
+D, [2027-01-02T17:40:35.901000 #49559] DEBUG -- : cache lookup for key user:34496 took 79 ms
+W, [2027-01-02T17:55:36.416000 #49559]  WARN -- : queue holds 13081 jobs
+I, [2027-01-02T17:56:37.491000 #49559]  INFO -- : request 73410 finished
+I, [2027-01-02T17:56:38.533000 #49559]  INFO -- : request 33139 finished
+I, [2027-01-02T17:56:40.076000 #49559]  INFO -- : request 86570 finished
+E, [2027-01-02T17:57:41.428000 #49559] ERROR -- : cannot reach 10.0.0.7:5432 (attempt 7)
+I, [2027-01-02T17:58:42.676000 #49559]  INFO -- : request 26384 finished
+I, [2027-01-02T17:59:44.474000 #49559]  INFO -- : request 25585 finished
+E, [2027-01-02T17:59:44.951000 #49559] ERROR -- : cannot reach 10.0.61.5:5432 (attempt 5)
+I, [2027-01-02T17:59:45.794000 #49559]  INFO -- : request 10337 finished
+I, [2027-01-02T19:59:46.754000 #49559]  INFO -- : request 91696 finished
+E, [2027-01-02T19:59:47.751000 #49559] ERROR -- : cannot reach 10.0.94.2:5432 (attempt 2)
+D, [2027-01-02T19:59:48.672000 #49559] DEBUG -- : cache lookup for key user:22908 took 62 ms
+E, [2027-01-02T19:59:54.039000 #49559] ERROR -- : cannot reach 10.0.184.3:5432 (attempt 3)
+W, [2027-01-02T19:59:54.195000 #49559]  WARN -- : queue holds 77470 jobs
+E, [2027-01-02T19:59:54.222000 #49559] ERROR -- : cannot reach 10.0.196.8:5432 (attempt 8)
+W, [2027-01-02T19:59:54.328000 #49559]  WARN -- : queue holds 41023 jobs
+D, [2027-01-02T19:59:55.322000 #49559] DEBUG -- : cache lookup for key user:90716 took 203 ms
+I, [2027-01-02T20:14:55.354000 #49559]  INFO -- : request 45439 finished
+I, [2027-01-02T20:29:55.707000 #49559]  INFO -- : request 12081 finished
+W, [2027-01-02T20:29:56.631000 #49559]  WARN -- : queue holds 62807 jobs
+E, [2027-01-02T20:29:58.434000 #49559] ERROR -- : cannot reach 10.0.159.8:5432 (attempt 8)
+W, [2027-01-02T22:29:59.237000 #49559]  WARN -- : queue holds 72544 jobs
+E, [2027-01-03T00:29:59.316000 #49559] ERROR -- : cannot reach 10.0.234.7:5432 (attempt 7)
+E, [2027-01-03T00:31:01.068000 #49559] ERROR -- : cannot reach 10.0.52.5:5432 (attempt 5)

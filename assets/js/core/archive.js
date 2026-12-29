@@ -23,6 +23,16 @@
   /* A gzip file may unpack to a thousand times its size: reading stops here. */
   const MAX_UNPACKED = 8 * 1024 ** 3;
 
+  // Gives the browser a turn. A timer would run once a second in a tab in the background; a message does not wait.
+  const pause = () => new Promise((resume) => { const { port1, port2 } = new MessageChannel(); port1.onmessage = () => { port1.close(); resume(); }; port2.postMessage(null); });
+  /* Long work calls this often: it lets the page live every 50 ms, whatever the file makes of the
+     work, and gives false when the work is no longer wanted. */
+  let turn = 0;
+  const createTurns = (keepGoing) => async () => {
+    if (Date.now() - turn > 50) { await pause(); turn = Date.now(); }
+    return keepGoing();
+  };
+
   const u16 = (bytes, at) => bytes[at] | (bytes[at + 1] << 8);
   const u32 = (bytes, at) => (u16(bytes, at) | (u16(bytes, at + 2) << 16)) >>> 0;
   const u64 = (bytes, at) => u32(bytes, at + 4) * 4294967296 + u32(bytes, at);
@@ -84,10 +94,13 @@
   // Joiners (U+200C, U+200D) belong in Persian or Indic words and in emoji; between Latin letters they only hide.
   const HIDDEN_CHARACTER = /[\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]|[\p{Script=Latin}\d][\u200c\u200d]+(?=[\p{Script=Latin}\d])/u;
   const JOINER = /[\u200c\u200d]/;
+  const UNSEEN = /\p{Default_Ignorable_Code_Point}+/gu;
   // eslint-disable-next-line no-control-regex
   const CONTROL_CHARACTER = /[\x00-\x1f\x7f-\x9f]/;
   // Ordinary trees stay far below this, and many programs fail far above it.
   const DEEP = 100;
+  // The longest name Windows, macOS and the usual file systems of Linux store.
+  const LONG_NAME = 255;
 
   function pathIssues(path) {
     const issues = [];
@@ -98,9 +111,12 @@
     else if (JOINER.test(path)) issues.push('joiner');
     const parts = path.split(/[\\/]/).filter(Boolean);
     const name = parts.at(-1) || '';
-    if (SCRIPT_SUFFIX.test(name) && !PADDED_EXTENSION.test(name)) issues.push('script-suffix');
-    else if (DOUBLE_EXTENSION.test(name) || PADDED_EXTENSION.test(name)) issues.push('disguised-program');
+    // An ending is what is left of it without the characters nobody sees.
+    const seen = name.replace(UNSEEN, '');
+    if (SCRIPT_SUFFIX.test(seen) && !PADDED_EXTENSION.test(seen) && seen === name) issues.push('script-suffix');
+    else if (SCRIPT_SUFFIX.test(seen) || DOUBLE_EXTENSION.test(seen) || PADDED_EXTENSION.test(seen)) issues.push('disguised-program');
     if (parts.length > DEEP) issues.push('deep-path');
+    if (parts.some((part) => part.length > LONG_NAME)) issues.push('long-name');
     if (path.split('/').some((part) => part && part !== '.' && part !== '..' && WINDOWS_NAME.test(part)) && !/^[a-z]:/i.test(path)) issues.push('windows-name');
     if (path.includes('\\')) issues.push('backslash');
     return issues;
@@ -108,7 +124,7 @@
 
   const LEVELS = {
     danger: ['path-traversal', 'absolute-path', 'link-outside', 'through-link', 'overlap', 'header-mismatch', 'ambiguous-end', 'hidden-entry', 'disguised-program', 'hidden-character'],
-    warning: ['duplicate', 'control-character', 'case-collision', 'deep-path', 'high-ratio', 'device', 'special-mode', 'outside-file', 'prefix-data', 'trailing-data', 'gap-data', 'count-mismatch', 'directory-size', 'header-damaged', 'no-end', 'truncated', 'gzip-checksum', 'gzip-size', 'gzip-corrupt', 'limit', 'unpacked-limit'],
+    warning: ['duplicate', 'control-character', 'case-collision', 'deep-path', 'long-name', 'high-ratio', 'device', 'special-mode', 'outside-file', 'prefix-data', 'trailing-data', 'gap-data', 'count-mismatch', 'directory-size', 'header-damaged', 'no-end', 'truncated', 'gzip-checksum', 'gzip-size', 'gzip-corrupt', 'limit', 'unpacked-limit'],
     info: ['encrypted', 'script-suffix', 'joiner', 'windows-name', 'backslash', 'nested-archive', 'unsupported-method', 'signing-block', 'updated', 'members']
   };
   const LEVEL_OF = Object.fromEntries(Object.entries(LEVELS).flatMap(([level, codes]) => codes.map((code) => [code, level])));
@@ -145,13 +161,9 @@
     const keys = [];
     const bundles = new Set();
     let unpacked = 0;
-    let turn = Date.now();
+    const turns = createTurns(keepGoing);
     for (const [index, entry] of entries.entries()) {
-      if (Date.now() - turn > 50) {
-        await new Promise((resume) => { setTimeout(resume); });
-        if (!keepGoing()) return null;
-        turn = Date.now();
-      }
+      if (!(await turns())) return null;
       const add = (code) => { if (!entry.issues.includes(code)) entry.issues.push(code); };
       pathIssues(entry.path).forEach(add);
       unpacked += entry.size || 0;
@@ -160,7 +172,8 @@
         const key = parts.join('/');
         keys.push({ key, index });
         // A macOS program is a folder: name the first entry of each one that is disguised.
-        const bundle = /\.app(?:\/|$)/i.test(key) ? parts.findIndex((part) => /\.app$/i.test(part) && DOUBLE_EXTENSION.test(part)) : -1;
+        const seen = key.replace(UNSEEN, '');
+        const bundle = /\.app(?:\/|$)/i.test(seen) ? parts.findIndex((part) => { const own = part.replace(UNSEEN, ''); return /\.app$/i.test(own) && DOUBLE_EXTENSION.test(own); }) : -1;
         if (bundle >= 0) {
           const folder = parts.slice(0, bundle + 1).join('/');
           if (!bundles.has(folder)) add('disguised-program');
@@ -312,6 +325,7 @@
       if (start.length === 4 && (u32(start, 0) === 0x04034b50 || u32(start, 0) === 0x08074b50)) throw new ArchiveError('zip-incomplete');
       return null;
     }
+    const turns = createTurns(keepGoing);
     const record = records[0];
     if (record.disk !== 0 || record.directoryDisk !== 0) throw new ArchiveError('zip-split');
     const archive = { format: 'zip', name: 'ZIP', size: source.size, entries: [], issues: [], comment: zipText(record.comment) };
@@ -323,6 +337,7 @@
     const directory = (await source.read(record.start, record.boundary - record.start)).slice();
     let at = 0;
     while (at + 46 <= directory.length && u32(directory, at) === 0x02014b50) {
+      if (!(await turns())) return null;
       if (archive.entries.length >= MAX_ENTRIES) { archive.issues.push({ code: 'limit', values: { count: MAX_ENTRIES } }); break; }
       const nameLength = u16(directory, at + 28);
       const extraLength = u16(directory, at + 30);
@@ -362,7 +377,8 @@
     let previousEnd = 0;
     let first = true;
     for (let index = 0; index < inOrder.length; index += 1) {
-      if (index % 256 === 0) { if (!keepGoing()) return null; onProgress(index / inOrder.length); }
+      if (!(await turns())) return null;
+      if (index % 256 === 0) onProgress(index / inOrder.length);
       const entry = inOrder[index];
       const header = await near.read(entry.offset, 30);
       if (entry.offset >= record.start || header.length < 30 || u32(header, 0) !== 0x04034b50) { entry.issues.push('header-damaged'); continue; }
@@ -420,6 +436,7 @@
     }
 
     for (const entry of archive.entries) {
+      if (!(await turns())) return null;
       if (!entry.encrypted && entry.type !== 'directory' && ![0, 8].includes(entry.methodId)) entry.issues.push('unsupported-method');
       // A link's target is the entry's content.
       if (entry.type === 'symlink' && !entry.encrypted && entry.size <= 4096 && entry.dataOffset !== undefined && [0, 8].includes(entry.methodId)) {
@@ -461,8 +478,9 @@
     try {
       const end = Math.min(entry.dataOffset + entry.packed, source.size);
       const stream = entry.methodId === 8 ? inflate(source.read, entry.dataOffset, end, state) : storedParts(source, entry.dataOffset, entry.packed);
+      const turns = createTurns(keepGoing);
       for await (const part of stream) {
-        if (!keepGoing()) return { status: null };
+        if (!(await turns())) return { status: null };
         size += part.length;
         // More than was promised: no need to unpack a bomb to know it is wrong.
         if (size > entry.size) return { status: 'size', size };
@@ -565,10 +583,12 @@
   /* Every member of a gzip file in turn, as one stream. report gathers what was
      found: the first header, the number of members, and a problem's code. */
   async function* gunzip(source, report, { keepGoing = () => true, onProgress = () => {}, limit = MAX_UNPACKED } = {}) {
+    const turns = createTurns(keepGoing);
     let offset = 0;
     report.members = 0;
     report.unpacked = 0;
     while (offset < source.size) {
+      if (!(await turns())) { report.stopped = true; return; }
       const header = await gzipHeader(source, offset);
       if (!header) {
         // Zeros after the last member are padding, as gzip itself accepts.
@@ -584,7 +604,7 @@
       let size = 0;
       try {
         for await (const part of inflate(source.read, header.dataOffset, source.size, state)) {
-          if (!keepGoing()) { report.stopped = true; return; }
+          if (!(await turns())) { report.stopped = true; return; }
           crc = crc32(part, crc);
           size += part.length;
           report.unpacked += part.length;
@@ -635,10 +655,18 @@
   const isZero = (block) => block.every((byte) => byte === 0);
   const isTarHeader = (block) => block.length === 512 && !isZero(block) && tarChecksum(block);
 
-  // pax records: "length key=value\n", the length counting itself.
-  function paxRecords(bytes) {
+  /* pax records: "length key=value\n", the length counting itself. A header may
+     hold millions of them, or one of many megabytes, that the reader has to
+     look at again for every entry, so only these are kept. */
+  const PAX_TEXT = ['path', 'linkpath', 'uname', 'gname', 'uid', 'gid', 'GNU.sparse.name'];
+  const PAX_NUMBERS = ['mtime', 'size', 'GNU.sparse.realsize', 'GNU.sparse.size'];
+  const PAX_KEYS = new Map([...PAX_TEXT, ...PAX_NUMBERS].map((key) => [key, PAX_NUMBERS.includes(key)]));
+  // null when a record is damaged, undefined when stopped.
+  async function paxRecords(bytes, turns) {
     const records = {};
+    let count = 0;
     for (let at = 0; at < bytes.length;) {
+      if ((count += 1) % 1024 === 0 && !(await turns())) return undefined;
       const space = bytes.indexOf(32, at);
       if (space < 0) return bytes.subarray(at).every((byte) => byte === 0) ? records : null;
       const length = Number(tarText(bytes.subarray(at, space)));
@@ -646,7 +674,10 @@
       const record = bytes.subarray(space + 1, at + length - 1);
       const equals = record.indexOf(61);
       if (equals < 0) return null;
-      records[tarText(record.subarray(0, equals))] = utf8(record.subarray(equals + 1)) ?? tarText(record.subarray(equals + 1));
+      const key = equals < 32 ? tarText(record.subarray(0, equals)) : '';
+      const value = record.subarray(equals + 1);
+      // No number is this long; what is not one is dealt with where it is used.
+      if (PAX_KEYS.has(key)) records[key] = PAX_KEYS.get(key) && value.length > 100 ? 'too long' : utf8(value) ?? tarText(value);
       at += length;
     }
     return records;
@@ -661,11 +692,11 @@
     let longName = null;
     let longLink = null;
     let ended = false;
-    let seen = 0;
     let names = 0;
+    const turns = createTurns(keepGoing);
     const text = (bytes) => tarText(bytes);
     while (!ended) {
-      if ((seen += 1) % 256 === 0) { await null; if (!keepGoing()) return null; }
+      if (!(await turns())) return null;
       const offset = stream.position;
       const block = (await stream.read(512)).slice();
       if (!block.length) { archive.issues.push({ code: 'no-end' }); break; }
@@ -685,7 +716,8 @@
         if (type === 0x4c) longName = text(data);
         else if (type === 0x4b) longLink = text(data);
         else {
-          const records = paxRecords(data);
+          const records = await paxRecords(data, turns);
+          if (records === undefined) return null;
           if (!records) { archive.issues.push({ code: 'header-damaged', values: { offset } }); break; }
           if (type === 0x67) shared = { ...shared, ...records };
           else own = records;
@@ -699,7 +731,10 @@
       const shortName = text(block.subarray(0, 100));
       const path = pax['GNU.sparse.name'] || pax.path || longName || (prefix ? `${prefix}/${shortName}` : shortName);
       const link = pax.linkpath || longLink || text(block.subarray(157, 257));
-      names += path.length + link.length;
+      const user = pax.uname || text(block.subarray(265, 297)) || pax.uid || tarNumber(block.subarray(108, 116));
+      const group = pax.gname || text(block.subarray(297, 329)) || pax.gid || tarNumber(block.subarray(116, 124));
+      const owner = `${user}/${group}`;
+      names += path.length + link.length + owner.length;
       if (archive.entries.length >= MAX_ENTRIES || names > MAX_NAMES) { archive.issues.push({ code: 'limit', values: { count: archive.entries.length } }); return archive; }
       const modified = pax.mtime === undefined ? tarNumber(block.subarray(136, 148)) : Number(pax.mtime);
       let length = pax.size === undefined ? size : Number(pax.size);
@@ -711,9 +746,7 @@
       // whatever their size field says.
       if (type >= 49 && type <= 54) length = 0;
       const entry = { path, type: kind, size: length, packed: length, method: null, modified: Number.isFinite(modified) ? unixDate(modified) : null, utc: true, mode: tarNumber(block.subarray(100, 108)) & 0o7777, offset, issues: [] };
-      const user = pax.uname || text(block.subarray(265, 297)) || pax.uid || tarNumber(block.subarray(108, 116));
-      const group = pax.gname || text(block.subarray(297, 329)) || pax.gid || tarNumber(block.subarray(116, 124));
-      entry.owner = `${user}/${group}`;
+      entry.owner = owner;
       if (kind === 'symlink' || kind === 'hardlink') entry.link = link;
       if (type === 83) {
         // Old GNU sparse files: the real size, then maps in further blocks.
@@ -746,7 +779,7 @@
       for (;;) {
         const rest = await stream.read(65536);
         if (!rest.length) break;
-        if (!keepGoing()) return null;
+        if (!(await turns())) return null;
         const place = rest.findIndex((byte) => byte !== 0);
         if (place >= 0) {
           const offset = stream.position - rest.length + place;
@@ -763,6 +796,7 @@
     const report = {};
     const parts = gunzip(source, report, options);
     const first = await parts.next();
+    if (report.stopped) return null;
     if (!report.members) throw new ArchiveError('gzip-damaged');
     const head = first.done ? new Uint8Array(0) : first.value;
     if (first.done && report.problem) throw new ArchiveError(report.problem === 'truncated' ? 'gzip-truncated' : 'gzip-damaged');
@@ -837,9 +871,10 @@
     const stream = archive.format === 'tar' ? fileStream(archive.source) : partStream(gunzip(archive.source, {}, { keepGoing }));
     await stream.skip(entry.dataOffset);
     let left = entry.packed;
+    const turns = createTurns(keepGoing);
     while (left) {
       const part = await stream.read(Math.min(left, 1048576));
-      if (!keepGoing()) return { status: null };
+      if (!(await turns())) return { status: null };
       if (!part.length) return { status: 'truncated', size: entry.packed - left };
       if (keep) parts.push(part.slice());
       left -= part.length;
@@ -847,5 +882,5 @@
     return { status: 'no-checksum', size: entry.size, parts };
   }
 
-  window.ToolkitArchive = Object.freeze({ open, unpack, modeText, pathIssues, ArchiveError });
+  window.ToolkitArchive = Object.freeze({ open, unpack, gunzip, isTarHeader, modeText, pathIssues, ArchiveError });
 }());
