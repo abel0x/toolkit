@@ -2,6 +2,39 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.26.0] - 2026-12-29
+
+Three new tools in the Analysis category: HAR Inspector, HTTP Message Diff and Log Inspector.
+
+### Added
+
+- **HAR Inspector** (tool 160) opens the network recordings that the developer tools of Chrome, Edge, Firefox and Safari export.
+  - Every request with its status, kind, size, duration and place in time, filtered by address, kind or findings, and sorted by duration or size. A chosen request shows its timings, headers and bodies.
+  - It points out requests that failed, were refused, were slow, large, unencrypted or repeated, and text sent without compression.
+  - It counts the cookies, sign-in headers, keys and passwords in the recording and saves a copy without them. Names stay and values are replaced by the word REMOVED; a value removed in one place is also removed wherever else it appears. All address parameters and whole bodies can be left out too, and the page says what personal data a copy may still hold.
+- **HTTP Message Diff** (tool 161) compares two requests or two responses by what they mean.
+  - Header names in another case, lists in another order, cookies, address parameters and JSON written another way count as the same meaning, fields such as `Date` as changing every time, and everything else as a real difference. Nothing is hidden: each difference is listed with its weight.
+  - JSON bodies are compared field by field with exact numbers, forms by parameter, multipart bodies part by part and other text line by line.
+  - It names mistakes in the messages, such as a wrong `Content-Length`, a missing `Host` and the header combinations used for request smuggling.
+- **Log Inspector** (tool 162) reads logs of up to five million entries in parts, also packed with gzip.
+  - It recognises Apache and Nginx logs, syslog, JSON lines, logfmt, Kubernetes and Android logs, and any log whose lines start with a time or a level. Stack traces stay with their entry.
+  - Entries can be filtered by level, time and text, and saved. Messages that differ only in numbers, addresses and identifiers are counted together.
+  - A chart shows errors, warnings and other entries over time, and a chosen bar shows its entries. Bursts of errors, silent gaps, clocks that go back and hidden terminal commands are pointed out.
+
+### Fixed
+
+- **CSV Viewer**: on the Turkish page, cells such as `Name` or `Status` were shown translated. The table now shows the data as it is.
+- **Archive Inspector**: an invisible joining character next to the last dot or at the end of a name (`invoice.pdf`, U+200D, `.exe`) hid a disguised program, which was then reported only as a note since 1.25.1. Endings are now read without the characters nobody sees.
+- **Archive Inspector**: small files made on purpose no longer freeze the page. Hundreds of thousands of shared TAR records, an owner name of megabytes, a name of millions of characters and a gzip or ZIP file that unpacks to a gigabyte held it for 3 to 36 seconds or longer; now it keeps answering while it works, and another file can be chosen meanwhile. Owner names count towards the limit on the length of the list.
+- **Archive Inspector**: names longer than 255 characters are pointed out. Very long texts are shown with their beginning and end, and stay whole in the JSON report.
+
+### Tests
+
+- `tests/analysis-vectors.mjs` has three new groups with more than 12,000 checks. Recordings exported by Chromium and Firefox hold planted secrets, none of which may be left in the cleaned copy while nothing else may change; HTTP messages are compared with Node's HTTP parser and line differences with GNU `diff`; logs written by Python, Go and Ruby, and others in the documented formats of Apache, Nginx and syslog, are read back event by event and searched against `grep` and `wc`. Thousands of inputs are damaged at random, and very long ones have to be read within a time limit.
+- `tests/tool-vectors.mjs` checks the three pages in Firefox and Chromium, `tests/audit-regressions.mjs` their Turkish pages and the narrowest phone, and the axe audit each with its results on show. Faults were put into the engines and pages on purpose, and checks were added for the ones that went unnoticed.
+- The hostile archives are opened in the browser too, where the longest time the page goes without answering is measured. These checks fail on the code of 1.25.1.
+- In Firefox the browser tests now wait for the Turkish page an English address leads to, as they already did in Chromium. On a busy computer they could look at it half loaded.
+
 ## [1.25.1] - 2026-12-29
 
 Fixes for the Archive Inspector: a small archive could freeze the page, harmless names were called dangerous, and some disguised programs went unnoticed. JSON errors on the Turkish pages read properly in Chrome again.
@@ -1482,6 +1515,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.26.0]: https://github.com/abel0x/toolkit/compare/v1.25.1...v1.26.0
 [1.25.1]: https://github.com/abel0x/toolkit/compare/v1.25.0...v1.25.1
 [1.25.0]: https://github.com/abel0x/toolkit/compare/v1.24.0...v1.25.0
 [1.24.0]: https://github.com/abel0x/toolkit/compare/v1.23.0...v1.24.0

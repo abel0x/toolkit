@@ -4,10 +4,10 @@
 
 # Toolkit
 
-### 159 developer utilities that run entirely in your browser.
+### 162 developer utilities that run entirely in your browser.
 
 [![Live site](https://img.shields.io/badge/Live%20site-abel0x.github.io%2Ftoolkit-262626?style=flat-square&logo=github)](https://abel0x.github.io/toolkit/)
-[![Tools](https://img.shields.io/badge/Tools-159-262626?style=flat-square)](https://abel0x.github.io/toolkit/#tools-hub)
+[![Tools](https://img.shields.io/badge/Tools-162-262626?style=flat-square)](https://abel0x.github.io/toolkit/#tools-hub)
 [![License](https://img.shields.io/badge/License-Apache--2.0-262626?style=flat-square)](LICENSE)
 [![Runtime](https://img.shields.io/badge/Runtime-Static%20%2B%20offline-262626?style=flat-square)](#privacy-and-offline)
 
@@ -34,7 +34,7 @@ Toolkit is a static collection of developer utilities for the everyday work that
 
 ## Tool catalogue
 
-The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable catalogue of all 159 tools. The current distribution is:
+The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable catalogue of all 162 tools. The current distribution is:
 
 | Area | Tools | Examples |
 | --- | ---: | --- |
@@ -48,19 +48,19 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Converters | 9 | Timestamp, time zones by country, date duration, bytes, number bases |
 | Web Utilities | 13 | Browser and device info, URL, meta tags, CSP, cURL builder and converter, HTTP headers, sitemap |
 | Media | 28 | Image conversion, redaction, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, screen recording, audio trimming, lossless video trimming, video inspection, video to MP4 without re-encoding, video to GIF, video frames, webcam, microphone, screen, touch screen and speaker tests |
-| Analysis | 3 | Any file as bytes, two files compared byte by byte, what is inside a ZIP, TAR or gzip file and what is wrong with it |
+| Analysis | 6 | Any file as bytes, two files compared byte by byte, what is inside a ZIP, TAR or gzip file and what is wrong with it, HAR recordings read and cleaned of cookies and keys, HTTP messages compared by meaning, large logs |
 
-### Latest release: 1.25.1
+### Latest release: 1.26.0
+
+Three new tools in the **Analysis** category. **HAR Inspector** opens the network recordings browsers export, points out failed, slow and repeated requests, shows which cookies, keys and passwords the recording holds and saves a copy without them. **HTTP Message Diff** compares two requests or responses by meaning and tells real differences from another order, case or format. **Log Inspector** reads Apache, Nginx, syslog, JSON and application logs of up to five million entries, counts repeated messages together and shows errors over time. The **Archive Inspector** again finds disguised programs whose ending is hidden by an invisible character, and small files made to freeze the page no longer do (162 tools).
+
+### 1.25.1
 
 Fixes for the **Archive Inspector**. A file of a few hundred bytes with an extremely deep path could freeze the page, and so could names tens of thousands of characters long; both now open at once, and very deep paths get a warning. Emoji and Persian names and scripts such as `index.html.js` are no longer called dangerous, while programs disguised with endings such as `.sh`, `.desktop`, `.appimage`, `.app` or `.docm` are now found. On the Turkish pages, Chrome no longer shows JSON errors twice.
 
 ### 1.25.0
 
 New category: **Analysis**, with **Binary Inspector** (hex view, values, search, strings and entropy of any file), **File Comparison** (byte by byte, or aligned to find insertions) and **Archive Inspector** (what is in a ZIP, TAR or gzip file, with dangerous paths, disguised programs and damage pointed out) (159 tools).
-
-### 1.24.0
-
-New: **Video Inspector**, which shows the codecs, codec strings, frame rate, keyframes, rotation and languages inside a video, and **Video to MP4**, which turns WebM, MKV, MOV and screen recordings into a plain MP4 without re-encoding. The Video Trimmer can now keep the sound alone (156 tools).
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 
@@ -185,7 +185,7 @@ node tests/site-audit.mjs
 # Check word-list schemas, references, normalisation, and payload budgets.
 node tests/words-audit.mjs
 
-# Check the engines of the Analysis tools (DEFLATE, archives, strings, file types, comparisons) against zlib, zipfile, tarfile, strings and cmp, on sound, damaged and misleading files.
+# Check the engines of the Analysis tools (DEFLATE, archives, strings, file types, comparisons, HAR recordings, HTTP messages, logs) against zlib, zipfile, tarfile, strings, cmp, diff, grep, Node's HTTP parser and recordings and logs other programs made, on sound, damaged and misleading files.
 node tests/analysis-vectors.mjs
 
 # Repeat literal-preservation, nested conversion and invalid-input regressions.
@@ -201,7 +201,7 @@ CHROMIUM_BINARY=/absolute/path/to/chrome node tests/typing-regressions.mjs
 # Guard audit fixes: Turkish İ search and folding, palette copy, Markdown parsing, Base64 image, checksum ordering, blob cleanup, CSP-safe copy buttons, and keyboard access to the QR Reader drop zone.
 node tests/audit-regressions.mjs
 
-# Check the output of 114 tools against independently computed known answers (hashes and MD5, bcrypt under every prefix, JWT signatures Node signed with HS/RS/PS/ES/EdDSA keys, UUID v7, OKLCH, passphrases, a QR code shown to the camera, text diffs, JSON trees, regex replacement, Markdown as HTML, encodings, conversions, XML, SQL, videos converted and cut, compared packet by packet with ffprobe …).
+# Check the output of 117 tools against independently computed known answers (hashes and MD5, bcrypt under every prefix, JWT signatures Node signed with HS/RS/PS/ES/EdDSA keys, UUID v7, OKLCH, passphrases, a QR code shown to the camera, text diffs, JSON trees, regex replacement, Markdown as HTML, encodings, conversions, XML, SQL, videos converted and cut, compared packet by packet with ffprobe …).
 node tests/tool-vectors.mjs
 
 # Optional: smoke-test every page in WebKit (Safari's engine). Needs Playwright, which is test-only and never a site dependency; CI runs it in .github/workflows/webkit.yml.
@@ -224,7 +224,7 @@ node tests/accessibility-audit.mjs
 npm install --no-save --no-package-lock axe-core@4.14.0
 node tests/axe-audit.mjs
 
-# Smoke-test all 159 tool pages and the licence and privacy pages in Firefox across desktop and mobile layouts, in English and Turkish, including aligned headers, breadcrumbs and related-tools rows, file and copy buttons that stay out of side-by-side layouts, the language menu, English pages free of Turkish dictionaries, accessible control names, example starters that each produce a result, and the Ctrl+Enter run shortcut.
+# Smoke-test all 162 tool pages and the licence and privacy pages in Firefox across desktop and mobile layouts, in English and Turkish, including aligned headers, breadcrumbs and related-tools rows, file and copy buttons that stay out of side-by-side layouts, the language menu, English pages free of Turkish dictionaries, accessible control names, example starters that each produce a result, and the Ctrl+Enter run shortcut.
 node tests/tool-pages-e2e.mjs
 
 # Check that every page applies the stored theme before it paints, and that the header button switches, remembers and names it across reloads, tool, Turkish and 404 pages and other tabs.
@@ -246,7 +246,7 @@ node tests/qr-generator-e2e.mjs
 node tests/offline-e2e.mjs
 ```
 
-The browser checks start and stop their own local server and require a current Firefox installation and an audio server such as PipeWire or PulseAudio (Firefox runs Web Audio only with an audio device; CI starts PulseAudio, whose null sink stands in for one); the axe audit also needs the pinned `axe-core` package installed as shown above. The QR suite also needs `zbarimg` and `rsvg-convert` (Debian/Ubuntu: `zbar-tools` and `librsvg2-bin`), and the analysis suite `strings`, `cmp` and GNU `tar` (`binutils`, `diffutils` and `tar`); for the QR suite, set `TOOLKIT_SKIP_EXTERNAL_DECODERS=1` to run it without them. The offline suite installs the real service worker under `/toolkit/`, serves a pretend next release to check the "new version is ready" notice, takes its server down, then verifies cached tools, Turkish pages (an unvisited one falls back to its English twin), word lists, vendor assets, the licence page, cache isolation, and the 404 fallback. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full contributor workflow.
+The browser checks start and stop their own local server and require a current Firefox installation and an audio server such as PipeWire or PulseAudio (Firefox runs Web Audio only with an audio device; CI starts PulseAudio, whose null sink stands in for one); the axe audit also needs the pinned `axe-core` package installed as shown above. The QR suite also needs `zbarimg` and `rsvg-convert` (Debian/Ubuntu: `zbar-tools` and `librsvg2-bin`), and the analysis suite `strings`, `cmp`, `diff`, `grep` and GNU `tar` (`binutils`, `diffutils`, `grep` and `tar`); for the QR suite, set `TOOLKIT_SKIP_EXTERNAL_DECODERS=1` to run it without them. The offline suite installs the real service worker under `/toolkit/`, serves a pretend next release to check the "new version is ready" notice, takes its server down, then verifies cached tools, Turkish pages (an unvisited one falls back to its English twin), word lists, vendor assets, the licence page, cache isolation, and the 404 fallback. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full contributor workflow.
 
 ## Project layout
 
@@ -254,7 +254,7 @@ The browser checks start and stop their own local server and require a current F
 toolkit/
   index.html                    # Hub, filters, and tool catalogue
   404.html                      # Page-not-found page (English and Turkish)
-  tools/                        # 159 individual static tool pages
+  tools/                        # 162 individual static tool pages
   license/ · privacy/           # Licence and privacy pages
   tr/                           # Turkish copies of every page (generated)
   words/                        # Reusable bilingual word-list data
