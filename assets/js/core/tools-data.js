@@ -1275,5 +1275,23 @@ const TOOLS_DATA = [
     desc: 'Read large log files: filter by level, time and text, count repeated messages and see errors over time.',
     tags: ['log viewer', 'log analyzer', 'access log', 'nginx log', 'apache log', 'syslog', 'json log', 'error log', 'log filter', 'large log file', 'gzip'],
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5z"/><path d="M8.5 7.5h7M8.5 11h4"/><path d="M8.5 17v-2M12 17v-4M15.5 17v-1"/></svg>',
+  },
+  {
+    name: 'Sensitive Data Scanner',
+    slug: 'sensitive-data-scanner',
+    cat: 'analysis',
+    catLabel: 'Analysis',
+    desc: 'Find passwords, keys and personal data in a text or file, and save a copy without them.',
+    tags: ['secret scanner', 'pii', 'redact', 'anonymize', 'api key', 'password finder', 'data masking', 'gdpr', 'credit card', 'iban', 'token leak', 'sanitize log'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9.5h8"/><path d="M8 14h4" stroke-width="3.2"/></svg>',
+  },
+  {
+    name: 'IOC Extractor',
+    slug: 'ioc-extractor',
+    cat: 'analysis',
+    catLabel: 'Analysis',
+    desc: 'Take addresses, domains, hashes, files and CVE numbers out of a threat report, and hand them on as CSV, JSON or STIX.',
+    tags: ['ioc', 'indicators of compromise', 'defang', 'refang', 'threat intelligence', 'stix', 'extract ip', 'extract domains', 'extract hashes', 'cve', 'mitre att&ck', 'phishing'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/><circle cx="12" cy="12" r="1"/></svg>',
   },  // TOOLS:END
 ];

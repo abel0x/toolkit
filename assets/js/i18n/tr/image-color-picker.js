@@ -10,6 +10,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Digits": "Basamak sayısı",
     "image/png": "resim/png",
     ".mov": ".mov",
+    "Choose": "Seçim",
     "JPEG": "JPEG",
     "WebP": "WebP",
     "Pixels": "Piksel",

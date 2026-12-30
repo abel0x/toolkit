@@ -8,6 +8,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Downloaded!": "İndirildi!",
     "Editor": "Editör",
     "video": "video",
+    "Choose": "Seçim",
     "Video": "Video",
     "Tracks": "İzler",
     "Left out, as an MP4 file cannot hold it: {{codecs}}.": "MP4 dosyası taşıyamadığı için dışarıda bırakıldı: {{codecs}}.",

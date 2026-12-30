@@ -2165,6 +2165,7 @@ html.st-open, html.st-open body { overflow: hidden; }
 .an-options legend { padding: 0 0.35rem; font-size: 0.8rem; color: var(--text-secondary); }
 .an-levels { display: contents; }
 .an-findings--spaced { margin-top: 1rem; }
+.an-gap { margin-top: 1rem; }
 .an-words { min-width: 9rem; }
 #hdBody .an-text { min-width: 10rem; }
 .an-address { min-width: 11rem; max-width: 30rem; font-family: var(--font-mono); font-variant-ligatures: none; color: var(--text-primary); overflow-wrap: anywhere; }

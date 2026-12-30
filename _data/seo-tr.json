@@ -1320,5 +1320,21 @@
       "title": "Log Inspector | Toolkit",
       "description": "Open an Apache, Nginx, syslog, JSON or application log of any size in your browser. Filter it by level, time and text, see repeated messages counted together, find bursts of errors and silent gaps on a timeline, and download just the entries you need. Gzip files open too, and nothing is uploaded."
     }
+  },
+  "tools/sensitive-data-scanner.html": {
+    "title": "Hassas Veri Tarayıcı | Toolkit",
+    "description": "Bir logu, ayar dosyasını ya da herhangi bir metni paylaşmadan önce parola, erişim anahtarı, özel anahtar, token, e-posta adresi, telefon, ödeme kartı, IBAN ve kimlik numarası için tarayın. Her birinin neden bulunduğunu görün, neyin çıkarılacağını seçin ve temiz kopyayı indirin. Hiçbir şey yüklenmez.",
+    "source": {
+      "title": "Sensitive Data Scanner | Toolkit",
+      "description": "Check a log, a settings file or any text for passwords, access keys, private keys, tokens, email addresses, phone numbers, payment cards, IBANs and national numbers before you share it. See why each one was found, choose what to take out, and download a copy without them. Nothing is uploaded."
+    }
+  },
+  "tools/ioc-extractor.html": {
+    "title": "IOC Çıkarıcı | Toolkit",
+    "description": "Tehdit raporundan, oltalama e-postasından ya da logdan tehlike göstergelerini çıkarın: web adresleri, alan adları, IP adresleri, özetler, dosya yolları, kayıt defteri anahtarları, CVE ve ATT&CK numaraları. hxxps ve evil[.]com gibi yazımları okur ve yazar, istemediklerinizi dışarıda bırakır, CSV, JSON ve STIX 2.1 verir.",
+    "source": {
+      "title": "IOC Extractor | Toolkit",
+      "description": "Extract indicators of compromise from a threat report, a phishing mail or a log: web addresses, domains, IP addresses, hashes, file paths, registry keys, CVE and ATT&CK numbers. Reads and writes defanged addresses such as hxxps and evil[.]com, leaves out what you name, and exports CSV, JSON and STIX 2.1. Nothing is uploaded."
+    }
   }
 }

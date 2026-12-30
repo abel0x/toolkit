@@ -11,6 +11,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Editor": "Editör",
     "video": "video",
     "player": "oyuncu",
+    "Choose": "Seçim",
     "Sound": "Ses",
     "Video": "Video",
     "Only the sound is kept, so the part starts where you chose or a few hundredths of a second before.": "Yalnızca ses korunuyor, bu yüzden bölüm seçtiğiniz yerde ya da saniyenin birkaç yüzde biri önce başlar.",

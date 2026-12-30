@@ -9,7 +9,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Digits": "Basamak sayısı",
     ".csv": ".csv",
     ".pdf": ".pdf",
-    "Names longer than 255 characters: {{count}}. Most systems cannot store them. They are shown shortened here and whole in the JSON report.": "255 karakterden uzun adlar: {{count}}. Çoğu sistem bunları saklayamaz. Burada kısaltılarak, JSON raporunda tam olarak gösterilirler.",
+    "Names longer than 255 characters or bytes: {{count}}. Linux counts bytes, and letters outside English take two to four. Most systems cannot store such names. They are shown shortened here and whole in the JSON report.": "255 karakterden ya da bayttan uzun adlar: {{count}}. Linux baytları sayar ve İngilizce dışındaki harfler iki ile dört bayt tutar. Çoğu sistem bu adları saklayamaz. Burada kısaltılarak, JSON raporunda tam olarak gösterilirler.",
     "very long name": "çok uzun ad",
     "Scripts": "Betikler",
     "What": "Ne",

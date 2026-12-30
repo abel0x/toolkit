@@ -43,7 +43,7 @@
     'control-character': 'Names with control characters: {{count}}.',
     'case-collision': 'Names that differ from another only in upper and lower case: {{count}}. On Windows and macOS one replaces the other.',
     'deep-path': 'Paths more than 100 folders deep: {{count}}. Ordinary archives have none, and many programs fail or hang on them.',
-    'long-name': 'Names longer than 255 characters: {{count}}. Most systems cannot store them. They are shown shortened here and whole in the JSON report.',
+    'long-name': 'Names longer than 255 characters or bytes: {{count}}. Linux counts bytes, and letters outside English take two to four. Most systems cannot store such names. They are shown shortened here and whole in the JSON report.',
     'high-ratio': 'The contents are {{ratio}} times larger than the archive. Make sure there is room before unpacking: ZIP bombs look like this.',
     device: 'Device files: {{count}}. An ordinary archive has no reason to hold them.',
     'special-mode': 'Files with the setuid or setgid bit: {{count}}. Unpacked as root, they run with their owner\'s rights.',

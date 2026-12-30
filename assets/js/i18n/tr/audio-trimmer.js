@@ -13,6 +13,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     ".mov": ".mov",
     "video": "video",
     "player": "oyuncu",
+    "Choose": "Seçim",
     "First": "İlk",
     "Info": "Bilgi",
     "Offset": "Konum",

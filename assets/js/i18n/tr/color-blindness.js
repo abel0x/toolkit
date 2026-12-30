@@ -9,6 +9,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "image/png": "resim/png",
     ".mov": ".mov",
     "Download PNG": "PNG'yi indir",
+    "Choose": "Seçim",
     "Colours": "Renkler",
     "JPEG": "JPEG",
     "WebP": "WebP",

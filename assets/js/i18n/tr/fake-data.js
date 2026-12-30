@@ -10,6 +10,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Male": "Erkek",
     "Female": "Kadın",
     "male": "erkek",
+    "reserved for examples": "örnekler için ayrılmış",
     "at least": "en az",
     "White": "Beyaz",
     "Soft": "Yumuşak",

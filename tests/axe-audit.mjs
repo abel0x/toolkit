@@ -176,6 +176,8 @@ async function inspect(page) {
     }, '#hiDetails:not([hidden]) .an-body', 'a recording with one request open'],
     ['tools/http-message-diff.html', 1280, 900, () => { document.querySelector('#hdSample').click(); return true; }, '#hdBody tr', 'two messages compared'],
     ['tools/log-inspector.html', 1280, 900, () => { document.querySelector('#liSample').click(); return true; }, '#liBody tr', 'a log with its chart'],
+    ['tools/sensitive-data-scanner.html', 1280, 900, () => { document.querySelector('#sdSample').click(); return true; }, '#sdBody tr', 'a text with secrets'],
+    ['tools/ioc-extractor.html', 1280, 900, () => { document.querySelector('#icSample').click(); return true; }, '#icBody tr', 'a report with its indicators'],
     ...['success', 'error'].map((type) => ['tools/random-token.html', 390, 844, new Function(`
       // On a long page a toast can float over a light button; put it there.
       const button = document.querySelector('main .btn--primary, main .btn-primary');
@@ -208,5 +210,5 @@ function report() {
       + (process.env.AXE_DETAIL ? `\n    ${violation.detail.join('\n    ')}` : ''));
     throw new Error(`axe-core found ${violations.length} violations:\n${lines.join('\n')}`);
   }
-  console.log(`axe audit passed: ${audits} page states (${englishPages.length} English and ${turkishPages.length} Turkish pages on desktop, the English pages on a phone and in the Midnight theme, the tool finder, the recently used tabs in both languages, the shortcut help, both kinds of toast and twelve tool results, in both themes) with no WCAG 2.2 A/AA or best-practice violations.`);
+  console.log(`axe audit passed: ${audits} page states (${englishPages.length} English and ${turkishPages.length} Turkish pages on desktop, the English pages on a phone and in the Midnight theme, the tool finder, the recently used tabs in both languages, the shortcut help, both kinds of toast and fourteen tool results, in both themes) with no WCAG 2.2 A/AA or best-practice violations.`);
 }

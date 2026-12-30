@@ -12,6 +12,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Digits": "Basamak sayısı",
     "Found": "Bulundu",
     ".bin": ".bin",
+    "Choose": "Seçim",
     "Log format": "Log biçimi",
     "{{shown}} of {{total}} log entries shown": "{{total}} kayıttan {{shown}} tanesi gösteriliyor",
     "What": "Ne",

@@ -28,12 +28,11 @@
 
   /* ---------- Which names and values are secret ---------- */
 
-  // Compared without case and punctuation: client_secret, Client-Secret and clientSecret are one name.
-  const squeeze = (name) => name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '').replace(/\d+$/, '');
-  const PART = /password|passwd|passphrase|passcode|secret|apikey|accesskey|privatekey|token|jwt|credential|sessid|sessionid|csrf|xsrf|signature|authorization/;
+  const { squeeze, kindOf, isCode, isLabel, inPaths } = window.ToolkitSecretNames;
+  const PART = /jwt|csrf|xsrf|signature|authorization/;
   // Names that only speak about a secret: token_type, tokenUrl, passwordResetEnabled, max_tokens.
-  const ABOUT = /(?:type|count|limit|url|uri|endpoint|enabled|length|expiry|expires|expiresin|expiresat|required|policy|(?:max|min|total|prompt|completion|input|output|remaining|limit|reset|used|cached)tokens)$/;
-  const WHOLE = new Set(['auth', 'authkey', 'pwd', 'pass', 'otp', 'totp', 'sid', 'sig', 'session', 'sess', 'hmac', 'cvv', 'cvc', 'pin', 'bearer', 'subscriptionkey', 'ocpapimsubscriptionkey', 'samlresponse', 'samlrequest', 'assertion', 'clientassertion', 'codeverifier', 'cardnumber', 'dpop', 'authenticationinfo', 'proxyauthenticationinfo', 'cookie', 'setcookie', 'verificationcode']);
+  const ABOUT = /(?:type|count|limit|url|uri|endpoint|enabled|disabled|length|size|expiry|expires|expiresin|expiresat|required|policy|hint|label|placeholder|strength|algorithm|format|version|(?:max|min|total|prompt|completion|input|output|remaining|limit|reset|used|cached)tokens)$/;
+  const WHOLE = new Set(['session', 'sess', 'pass', 'samlresponse', 'samlrequest', 'assertion', 'clientassertion', 'cardnumber', 'dpop', 'authenticationinfo', 'proxyauthenticationinfo', 'cookie', 'setcookie', 'idtokenhint']);
   // In an address these short names carry keys: ?code= and ?state= of a sign-in, ?key= of an API, ?ticket= of CAS.
   const IN_ADDRESS = new Set(['code', 'state', 'key', 'ticket', 'nonce', 'policy', 'keypairid', 'relaystate', 'authcode', 'loginhint', 'idtokenhint']);
 
@@ -41,7 +40,14 @@
     if (name.length > 200) return false;
     const plain = squeeze(name);
     if (WHOLE.has(plain) || (inAddress && IN_ADDRESS.has(plain))) return true;
-    return PART.test(plain) && !ABOUT.test(plain);
+    return !ABOUT.test(plain) && (kindOf(plain) !== null || PART.test(plain));
+  }
+  // Headers say it in more ways: X-Auth, X-Session, and every X-…-Key that is not the name of a stored thing.
+  const PLAIN_KEY = /(?:^|-)(?:cache|idempotency|surrogate|sort|partition|primary|public|routing|dedupe?|object)-key$/;
+  function secretHeader(name) {
+    const plain = name.toLowerCase();
+    if (/^(?:access-control-|sec-|content-security-policy)/.test(plain)) return false;
+    return secretName(name) || secretName(plain.replace(/^x-/, '')) || /^(?:x-)?authentication$/.test(plain) || (/^x-(?:.*-)?key$/.test(plain) && !PLAIN_KEY.test(plain));
   }
 
   /* Values that are keys whatever they are called. A JSON Web Token starts only where a word starts
@@ -54,6 +60,8 @@
 
   // A lone surrogate, which JSON may hold, has no percent-encoding.
   const encode = (text) => encodeURIComponent(text.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '\uFFFD'));
+  // A name in a form may also be written in an older encoding: contrase%F1a, and %FEifre in Turkish.
+  const decodeName = (text) => { try { return decodeURIComponent(text.replace(/\+/g, ' ')); } catch { return text.replace(/%([0-9a-f]{2})/gi, (_, code) => String.fromCharCode(parseInt(code, 16))).replace(/[þÞ]/g, 's').replace(/[ýÝ]/g, 'i'); } };
   const decode = (text) => { try { return decodeURIComponent(text.replace(/\+/g, ' ')); } catch { return text; } };
 
   // The remover: note(kind, value) records a value and gives what stands in its place.
@@ -70,7 +78,7 @@
       return REMOVED;
     };
 
-    const keyForms = (text, kind) => (text.length < 16 ? text : text.replace(KEY_FORMS, (value) => note(kind, value)));
+    const keyForms = (text, kind) => (text.length < 16 ? text : inPaths(text.replace(KEY_FORMS, (value) => note(kind, value)), (value) => note(kind, value)));
 
     // name=value&name=value, of an address or a form. In JSON and HTML the separator may be written \u0026 or &amp;.
     function pairs(text, kind, inAddress, depth) {
@@ -80,7 +88,7 @@
         if (at < 0) return keyForms(pair, kind);
         const name = pair.slice(0, at);
         const value = pair.slice(at + 1);
-        if ((inAddress && options.allParams) || secretName(decode(name), inAddress)) return `${name}=${note(kind, value)}`;
+        if ((inAddress && options.allParams) || secretName(decodeName(name), inAddress)) return `${name}=${note(kind, value)}`;
         // A key may follow a percent-encoded character, as in Bearer%20eyJ….
         const plain = decode(value);
         const cleaned = keyForms(plain, kind);
@@ -103,7 +111,7 @@
       if (queryAt >= 0) rest = rest.slice(0, queryAt);
       // user:password@host
       rest = rest.replace(/^([a-z][a-z0-9+.-]*:\/\/)([^/]*)@/i, (_, start, user) => `${start}${note(kind, user)}@`);
-      rest = rest.replace(/;([^=;/]*)=([^;/]*)/g, (whole, name, value) => (secretName(decode(name)) ? `;${name}=${note(kind, value)}` : whole));
+      rest = rest.replace(/;([^=;/]*)=([^;/]*)/g, (whole, name, value) => (secretName(decodeName(name)) ? `;${name}=${note(kind, value)}` : whole));
       rest = keyForms(rest, kind);
       if (query !== null) query = pairs(query, kind, true, depth);
       if (fragment !== null) {
@@ -141,7 +149,7 @@
       if (plain === 'set-cookie' || plain === 'set-cookie2') return options.cookies ? value.split('\n').map((line) => { const [first, ...attributes] = line.split(';'); return [first.trim() ? cookiePair(first) : first, ...attributes].join(';'); }).join('\n') : value;
       let text = value;
       if (options.headers) {
-        if (secretName(name) && !/^(?:access-control-|sec-fetch-|content-security-policy)/.test(plain)) {
+        if (secretHeader(name)) {
           const scheme = text.match(SCHEME);
           return scheme ? `${scheme[0]}${note('headers', text.slice(scheme[0].length))}` : note('headers', text);
         }
@@ -152,12 +160,16 @@
 
     /* Bodies: the values of fields with secret names, and keys known by their form. */
 
-    const NUMBERS = /^(?:otp|totp|pin|cvv|cvc|pwd|pass|cardnumber|passcode|password|verificationcode)$/;
+    const isNumber = (name) => { const plain = squeeze(name); return /^(?:otp|totp|cvv|cvc|cardnumber)$/.test(plain) || isCode(plain) || (kindOf(plain) === 'password' && !ABOUT.test(plain)); };
+    // A name in JSON may be written with \\u015f for ş, and in JSON within JSON with \\\\u015f.
+    const fieldName = (name) => (name.includes('\\') ? name.replace(/\\+u([0-9a-f]{4})/gi, (_, code) => String.fromCharCode(parseInt(code, 16))) : name);
     // csrfToken: '…' and token = "…" in scripts.
-    const SCRIPT_FIELD = /(\b([\w$]{2,60})\s*[:=]\s*(["']))([^"'\\\s]{12}[^"'\\\s]*)(?=\3)/g;
-    // A page's own words, such as "password": "Your password", are not a password.
-    const label = (value, side) => side === 'response' && (/\s/.test(value) || !/\d/.test(value)) && value.length < 24;
-    const XML_FIELD = /(<(?:[\w.-]{1,60}:)?([\w.-]{1,100})(?:\s[^<>]*)?>)([^<>]+)(?=<\/)/g;
+    const SCRIPT_FIELD = /((?<![\p{L}\p{N}_$])([\p{L}\p{N}_$]{2,60})\s*[:=]\s*(["']))([^"'\\\s]{12}[^"'\\\s]*)(?=\3)/gu;
+    /* What an answer says beside such a name without giving it away: "password": "Your password" of a page's
+       own words, "credentials": "include" and "token": "token" in settings and scripts, and the texts of a
+       translation, where the name is a sentence: "Enter a password first": "…". */
+    const label = (name, value, side) => side === 'response' && (/^(?:true|false|null|none|undefined|include|omit|same-origin)$/i.test(value) || (!/\d/.test(value) && squeeze(value) === squeeze(name)) || (/\S\s+\S+\s+\S/.test(name) && /\s/.test(value) && !/\d/.test(value)) || (kindOf(squeeze(name)) === 'password' && isLabel(value)));
+    const XML_FIELD = /(<(?:[\w.-]{1,60}:)?([\p{L}\p{N}_.-]{1,100})(?:\s[^<>]*)?>)([^<>]+)(?=<\/)/gu;
     const HTML_TAG = /<(?:input|meta)\b[^<>]*>/gi;
     const attribute = (tag, wanted) => tag.match(new RegExp(`\\s${wanted}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, 'i'));
 
@@ -188,16 +200,31 @@
         let next = start;
         const colon = end > start ? space(text, end + mark.length) : -1;
         if (colon >= 0 && text[colon] === ':') {
-          const name = text.slice(start, end);
+          const name = fieldName(text.slice(start, end));
           const place = space(text, colon + 1);
           if (text.startsWith(mark, place)) {
             const from = place + mark.length;
             const stop = closing(from, Infinity);
             const to = stop < 0 ? text.length : stop;
             const value = text.slice(from, to);
-            if (value && secretName(name) && !label(value, side)) change(from, to, note('fields', value));
+            if (value && secretName(name) && !label(name, value, side)) change(from, to, note('fields', value));
             next = to + mark.length;
-          } else if (!inner && NUMBERS.test(squeeze(name))) {
+          } else if (text[place] === '[' && secretName(name)) {
+            // A list of them: "recoveryCodes": ["…", "…"]. The tokens of a language model are short pieces of words.
+            const least = /tokens$/.test(squeeze(name)) ? 16 : 1;
+            next = place + 1;
+            for (let item = space(text, next); text.startsWith(mark, item);) {
+              const from = item + mark.length;
+              const stop = closing(from, Infinity);
+              const to = stop < 0 ? text.length : stop;
+              const value = text.slice(from, to);
+              if (value.length >= least && !label(name, value, side)) change(from, to, note('fields', value));
+              next = to + mark.length;
+              item = space(text, next);
+              if (text[item] !== ',') break;
+              item = space(text, item + 1);
+            }
+          } else if (!inner && isNumber(name)) {
             digits.lastIndex = place;
             const number = digits.exec(text);
             if (number) { change(place, place + number[0].length, `"${note('fields', number[0])}"`); next = place + number[0].length; }
@@ -212,8 +239,8 @@
       return text.split(/(?=^--)/m).map((part) => {
         const end = part.search(/\r?\n\r?\n/);
         if (end < 0) return part;
-        const name = part.slice(0, end).match(/^content-disposition:[^\n]*?\bname="([^"\n]*)"/im);
-        if (!name || !secretName(name[1])) return part;
+        const name = part.slice(0, end).match(/^content-disposition:[^\n]*?\bname=(?:"([^"\n]*)"|([^\s;"]+))/im);
+        if (!name || !secretName(decodeName(name[1] ?? name[2]))) return part;
         const start = end + part.slice(end).match(/^\r?\n\r?\n/)[0].length;
         const stop = part.trimEnd().length;
         return stop > start ? `${part.slice(0, start)}${note('fields', part.slice(start, stop))}${part.slice(stop)}` : part;
@@ -226,7 +253,9 @@
     }
 
     function searchBody(text, mime, side = 'request') {
-      if (/form-urlencoded/i.test(mime) || (!/[\s"<{]/.test(text) && /^[^=&]+=/.test(text))) return pairs(text, 'fields', false, 0);
+      // An address alone is no form, though it may read like one: https://…?wait=true.
+      const alone = /^\s*[a-z][a-z\d+.-]{0,30}:\\?\/\\?\//i.test(text);
+      if (!alone && (/form-urlencoded/i.test(mime) || (!/[\s"<{]/.test(text) && /^[^=&]+=/.test(text)))) return pairs(text, 'fields', false, 0);
       let out = text;
       if (/multipart\//i.test(mime)) out = multipart(out);
       if (out.includes('"')) {
@@ -234,7 +263,7 @@
         if (out.includes('\\"')) out = jsonFields(out, true, side);
       }
       if (out.includes('<')) {
-        out = out.replace(XML_FIELD, (whole, start, name, value) => (value.trim() && secretName(name) && !label(value, side) ? `${start}${note('fields', value)}` : whole));
+        out = out.replace(XML_FIELD, (whole, start, name, value) => (value.trim() && secretName(name) && !label(name, value, side) ? `${start}${note('fields', value)}` : whole));
         out = out.replace(HTML_TAG, (tag) => {
           const name = attribute(tag, 'name');
           const value = attribute(tag, /^<i/i.test(tag) ? 'value' : 'content');
@@ -331,7 +360,7 @@
     }
 
     function plainField(key, value) {
-      if (/^(?:set-)?cookie$/i.test(key) || secretName(key)) return remover.header(key, value);
+      if (/^(?:set-)?cookie$/i.test(key) || secretHeader(key)) return remover.header(key, value);
       return options.urls ? remover.addresses(value, key) : value;
     }
 
@@ -541,6 +570,25 @@
     };
   }
 
+  const DEFAULTS = Object.freeze({ cookies: true, headers: true, urls: true, fields: true, allParams: false, requestBodies: false, responseBodies: false });
+
+  // One address without its keys, for reports.
+  const cleanAddress = (url) => createRemover(DEFAULTS).address(url);
+
+  /* A key for one use may stand in the path of an address: /reset-password/3kT9…. What it is cannot be known,
+     so it is pointed out and stays. After a word that speaks of one, 16 letters and digits are enough. */
+  const ONCE = /reset|verif|confirm|activat|invit|magic|unsubscribe|token|passw|parola|sifre|signin|login|auth|session|share|recover|dogrula|onay|davet/i;
+  const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  function hasKey(path) {
+    const parts = path.split('/').map(decode);
+    return parts.some((part, index) => {
+      if (part === REMOVED || !/^[\w~+=-]{16}[\w~+=-]*$/.test(part) || !/\d/.test(part) || !/[a-z]/i.test(part)) return false;
+      if (index && ONCE.test(parts[index - 1])) return part.length >= 16;
+      // Elsewhere numbers of things look alike: only long ones with small and capital letters.
+      return part.length >= 32 && !UUID.test(part) && /[a-z]/.test(part) && /[A-Z]/.test(part);
+    });
+  }
+
   const LOCAL = /^(?:localhost|127\.\d+\.\d+\.\d+|\[::1\]|.*\.localhost)(?::\d+)?$/i;
   const COMPRESSIBLE = new Set(['document', 'style', 'script', 'data']);
 
@@ -558,6 +606,7 @@
     add('warning', 'insecure', only((entry) => ['http', 'ws'].includes(entry.scheme) && !LOCAL.test(entry.host)));
     add('warning', 'slow', only((entry) => entry.time !== null && entry.time >= SLOW && entry.type !== 'socket'));
     add('warning', 'large', only((entry) => (entry.transferred ?? entry.size ?? 0) >= LARGE));
+    add('warning', 'key-in-path', only((entry) => ['document', 'data', 'other'].includes(entry.type) && hasKey(cleanAddress(entry.path))));
     add('info', 'uncompressed', only((entry) => COMPRESSIBLE.has(entry.type) && !entry.encoding && !entry.cached && entry.status === 200 && (entry.size || 0) >= 10240 && (entry.transferred === null || entry.transferred >= entry.size)));
     add('info', 'redirect', only((entry) => entry.status >= 300 && entry.status < 400 && entry.status !== 304));
     const seen = new Map();
@@ -571,8 +620,6 @@
     if (damaged) issues.push({ level: 'warning', code: 'unreadable', count: damaged });
     return issues;
   }
-
-  const DEFAULTS = Object.freeze({ cookies: true, headers: true, urls: true, fields: true, allParams: false, requestBodies: false, responseBodies: false });
 
   // What the recording holds that should not be passed on, counted without changing anything.
   async function findSecrets(document, keepGoing) {
@@ -634,9 +681,6 @@
     const text = fromBase64(string(holder.text));
     return text === null ? { text: '', binary: true } : { text, binary: false };
   }
-
-  // One address without its keys, for reports.
-  const cleanAddress = (url) => createRemover(DEFAULTS).address(url);
 
   window.ToolkitHar = Object.freeze({ open, clean, cleanAddress, bodyOf, secretName, createFinder, HarError, DEFAULTS, REMOVED, PHASES, SLOW, LARGE });
 }());

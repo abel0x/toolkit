@@ -10,6 +10,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Editor": "Editör",
     ".mjs": ".mjs",
     ".pdf": ".pdf",
+    "Choose": "Seçim",
     "encrypted": "şifreli",
     "Saved": "Kaydedildi",
     "at least": "en az",

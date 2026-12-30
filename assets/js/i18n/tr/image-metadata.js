@@ -16,6 +16,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Latitude": "Enlem",
     "Longitude": "Boylam",
     "Location": "Konum",
+    "Choose": "Seçim",
     "Last": "Son",
     "Bodies": "Gövdeler",
     "Info": "Bilgi",

@@ -24,9 +24,10 @@
   const FINDINGS = {
     'server-error': 'Requests the server failed on (status 500 and above): {{count}}.', failed: 'Requests without an answer: {{count}}. They were blocked, cancelled or the connection failed.', 'client-error': 'Requests the server refused (status 400 to 499): {{count}}.',
     insecure: 'Requests sent without encryption (http): {{count}}. Anyone on the way can read and change them.', slow: 'Requests that took a second or longer: {{count}}.', large: 'Answers of 1 MB or more: {{count}}.', uncompressed: 'Text answers sent without compression: {{count}}. With gzip or Brotli they would be much smaller.',
-    redirect: 'Redirects: {{count}}. Each one costs another round trip.', repeated: 'Requests that load an address again: {{count}}.', unreadable: 'Entries that are not requests and were left out: {{count}}.'
+    redirect: 'Redirects: {{count}}. Each one costs another round trip.', repeated: 'Requests that load an address again: {{count}}.',
+    'key-in-path': 'Addresses with a long random part in their path: {{count}}. It may be a key for one use, such as a link that resets a password. It stays in the cleaned copy; check these addresses before you share it.', unreadable: 'Entries that are not requests and were left out: {{count}}.'
   };
-  const TAGS = { 'server-error': 'server error', failed: 'no answer', 'client-error': 'refused', insecure: 'not encrypted', slow: 'slow', large: 'large', uncompressed: 'not compressed', redirect: 'redirect', repeated: 'repeated' };
+  const TAGS = { 'server-error': 'server error', failed: 'no answer', 'client-error': 'refused', insecure: 'not encrypted', slow: 'slow', large: 'large', uncompressed: 'not compressed', redirect: 'redirect', repeated: 'repeated', 'key-in-path': 'key in the path?' };
   const LEVELS = { danger: 'Error', warning: 'Warning', info: 'Note' };
   const TYPES = { document: 'Page', style: 'Style', script: 'Script', image: 'Image', font: 'Font', media: 'Audio or video', data: 'Data', socket: 'WebSocket', other: 'Other' };
   const SECRETS = {

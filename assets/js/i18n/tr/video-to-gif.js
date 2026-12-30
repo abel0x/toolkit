@@ -10,6 +10,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Editor": "Editör",
     ".gif": ".gif",
     "video": "video",
+    "Choose": "Seçim",
     "Video": "Video",
     "The sample video could not be loaded. Choose a video of your own.": "Örnek video yüklenemedi. Kendi videonuzdan birini seçin.",
     "Choose a video file": "Bir video dosyası seçin",

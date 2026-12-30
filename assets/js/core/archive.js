@@ -99,8 +99,9 @@
   const CONTROL_CHARACTER = /[\x00-\x1f\x7f-\x9f]/;
   // Ordinary trees stay far below this, and many programs fail far above it.
   const DEEP = 100;
-  // The longest name Windows, macOS and the usual file systems of Linux store.
+  // The longest name: 255 characters on Windows and macOS, 255 bytes on the usual file systems of Linux.
   const LONG_NAME = 255;
+  const isLong = (name) => name.length > LONG_NAME || (name.length * 3 > LONG_NAME && new TextEncoder().encode(name).length > LONG_NAME);
 
   function pathIssues(path) {
     const issues = [];
@@ -116,7 +117,7 @@
     if (SCRIPT_SUFFIX.test(seen) && !PADDED_EXTENSION.test(seen) && seen === name) issues.push('script-suffix');
     else if (SCRIPT_SUFFIX.test(seen) || DOUBLE_EXTENSION.test(seen) || PADDED_EXTENSION.test(seen)) issues.push('disguised-program');
     if (parts.length > DEEP) issues.push('deep-path');
-    if (parts.some((part) => part.length > LONG_NAME)) issues.push('long-name');
+    if (parts.some(isLong)) issues.push('long-name');
     if (path.split('/').some((part) => part && part !== '.' && part !== '..' && WINDOWS_NAME.test(part)) && !/^[a-z]:/i.test(path)) issues.push('windows-name');
     if (path.includes('\\')) issues.push('backslash');
     return issues;

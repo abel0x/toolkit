@@ -1111,6 +1111,36 @@ await withFirefox(async (page) => {
     'Hata ayıklama (24) Bilgi (241) Uyarı (9) Hata (26)', 'Her çubuk 5 dk kapsar; en yüksek çubuğun kayıt sayısı: 39. Kayıtlarını görmek için bir çubuk seçin.', '2026-01-15 10:55:00 - 2026-01-15 10:59:59. Kayıt: 10, hata: 0, uyarı: 0', '300 kayıttan 100 tanesi gösteriliyor', 'Hata', '300 kayıttan 59 tanesi eşleşiyor',
     'Bu dosyada kayıt yok: dosya boş ya da yalnızca boş satırlardan oluşuyor.'
   ]);
+  assert.deepEqual(await turkishAnalysis('sensitive-data-scanner', `
+    $('#sdSample').click(); await until(() => $('#sdBody tr'));
+    const rows = () => [...document.querySelectorAll('#sdBody tr')].map((row) => [...row.cells].map((cell) => cell.textContent));
+    const shown = [$('#sdSource').textContent, $('#sdStatus').textContent, stats('#sdStats'), [...document.querySelectorAll('#sdFindings li')].map((item) => item.innerText.replace(/\\s+/g, ' ').trim()), $('#sdKinds').innerText.replace(/\\s+/g, ' ').trim(), $('#sdCount').textContent, [0, 1, 8, 9].map((at) => rows()[at].join('|')), rows()[5][3]];
+    const button = $('#sdBody button'); shown.push(button.getAttribute('aria-label')); button.click(); shown.push($('#sdBody button').textContent);
+    choose('#sdFile', '', 'bos.txt'); await until(() => !$('#sdError').hidden); const error = $('#sdError').textContent;
+    $('#sdSample').click(); await until(() => !$('#sdResult').hidden); $('#sdShow').click();
+    return [...shown, error];`), [
+    'Yapıştırılan metin', 'Tamamlandı.', ['Bulunan değerler=11', 'Farklı değerler=9', 'Anahtarlar ve parolalar=5', 'Kişisel veriler=5', 'Ağ adresleri=1', 'Satırlar=13'],
+    ['Tehlike Anahtarlar ve parolalar: 4. Başka biri bunları gördüyse kopyadan çıkarmak yetmez: yenileriyle değiştirin.', 'Uyarı Kişisel veriler: 2. Paylaşmak için ait oldukları kişilerin rızası gerekebilir.'],
+    'Erişim anahtarı (1) Parola (3) Oturum başlığı (1) E-posta adresi (1) Telefon numarası (1) Ödeme kartı (1) IBAN (1) Doğum tarihi (1) IP adresi (1)', 'Bulunan 11 değerden 11 tanesi gösteriliyor',
+    ['4|Parola · DB_PASSWORD|****|Yanındaki sözcükler bunu gösteriyor|Çıkarılıyor', '5|Erişim anahtarı · AWS|****MPLE|Başka hiçbir şey bu biçimde olmaz; örnekler için ayrılmış|Çıkarılıyor', '12|Ödeme kartı · Visa|****1111|Denetim basamakları ya da içeriği doğru; testler için üretilmiş|Çıkarılıyor', '12|IBAN · GB|****4 32|Denetim basamakları ya da içeriği doğru|Çıkarılıyor'],
+    'Aynı değer başka bir yerde bulundu', 'Çıkarılıyor: 4. satırdaki değer. Bırakmak için basın.', 'Kalıyor', 'Taranacak bir şey yok: metin boş.'
+  ]);
+  assert.deepEqual(await turkishAnalysis('ioc-extractor', `
+    $('#icSample').click(); await until(() => $('#icBody tr'));
+    const rows = () => [...document.querySelectorAll('#icBody tr')].map((row) => [...row.cells].map((cell) => cell.textContent));
+    const shown = [stats('#icStats'), [...document.querySelectorAll('#icFindings li')].map((item) => item.innerText.replace(/\\s+/g, ' ').trim()), rows().map((cells) => cells[0]).join(', '), [1, 2, 6, 7].map((at) => rows()[at][4]), $('#icCount').textContent];
+    $('#icPublic').click(); shown.push($('#icCount').textContent); $('#icPublic').click();
+    $('#icIgnore').value = '1.2.3.4/99'; $('#icIgnore').dispatchEvent(new Event('input')); shown.push($('#icError').textContent); $('#icIgnore').value = ''; $('#icIgnore').dispatchEvent(new Event('input'));
+    choose('#icFile', 'yalnızca sözcükler', 'a.txt'); await until(() => $('#icFound').hidden && !$('#icResult').hidden); shown.push($('#icFindings').innerText.replace(/\\s+/g, ' ').trim());
+    choose('#icFile', '', 'bos.txt'); await until(() => !$('#icError').hidden); shown.push($('#icError').textContent);
+    $('#icSample').click(); await until(() => !$('#icResult').hidden);
+    return shown;`), [
+    ['Farklı göstergeler=12', 'Metindeki yerler=11', 'Zararsızlaştırılmış yazılan=3', 'Satırlar=11'],
+    ['Uyarı Boş dosya özetleri: 1. Sayısız zararsız dosyayla eşleşirler, engellenmemeliler.', 'Not Alan adı da olabilecek dosya adları: 1. Metin bunları adres gibi yazmadığı için dosya sayıldılar.'],
+    'Web adresi, Alan adı, IPv4 adresi, Ağ, E-posta adresi, SHA-256, MD5, Dosya adı, Dosya yolu, Kayıt defteri anahtarı, CVE numarası, ATT&CK tekniği',
+    ['örnekler için ayrılmış; bir web adresinden', 'örnekler için ayrılmış; portlar: 8443', 'boş dosyanın özeti', 'alan adı da olabilir'], 'Listelenen: 12.', 'Listelenen: 7. Dışarıda bırakılan: 5.',
+    'Bu bir ağ değil, bu yüzden onun için hiçbir şey dışarıda bırakılmadı: 1.2.3.4/99', 'Not Bu metinde gösterge bulunmadı.', 'Okunacak bir şey yok: metin boş.'
+  ]);
   await open('/tools/hash.html');
 
   const errors = page.errors();

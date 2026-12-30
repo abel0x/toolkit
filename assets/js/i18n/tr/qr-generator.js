@@ -84,6 +84,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "MyNetwork": "EvAğı",
     "wifi": "Wi-Fi",
     "Token": "Belirteç",
+    "Choose": "Seçim",
     "Warnings": "Uyarılar",
     "First": "İlk",
     "Last": "Son",

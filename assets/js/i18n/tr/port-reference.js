@@ -7,6 +7,8 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Servers": "Sunucu",
     "Next": "İleri",
     "Reference": "Referans",
+    "IP address": "IP adresi",
+    "IPv6 address": "IPv6 adresi",
     "Connecting": "Bağlanma",
     "Sending": "Gönderme",
     "Info": "Bilgi",

@@ -179,6 +179,8 @@
     "base64url": "base64url",
     "alpha": "alfa",
     "custom": "özel",
+    "Stays": "Kalıyor",
+    "Domain": "Alan adı",
     "Filter": "Süzgeç",
     "Entries": "Kayıtlar",
     "refused": "geri çevrildi",

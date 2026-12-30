@@ -9,6 +9,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "PEM or JWK": "PEM veya JWK",
     "Length:": "Uzunluk:",
     "Token": "Belirteç",
+    "JSON Web Token": "JSON Web Token",
     "encrypted": "şifreli",
     "Encrypted": "Şifreli",
     "at least": "en az",

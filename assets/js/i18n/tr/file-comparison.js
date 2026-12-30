@@ -12,6 +12,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Digits": "Basamak sayısı",
     ".conf": ".conf",
     "Length:": "Uzunluk:",
+    "Choose": "Seçim",
     "First": "İlk",
     "Removed": "Çıkarıldı",
     "line {{line}}": "{{line}}. satır",

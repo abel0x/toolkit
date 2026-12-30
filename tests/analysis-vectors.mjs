@@ -20,7 +20,11 @@ import zlib from 'node:zlib';
 
 // The groups are independent: a full run gives each its own process, two at a time.
 if (!process.env.ANALYSIS_ONLY) {
-  const waiting = ['damage', 'inflate', 'compare', 'binary', 'archive,types', 'har', 'http', 'log'];
+  const waiting = ['damage', 'inflate', 'compare', 'binary', 'archive,types', 'har', 'har-secrets', 'http', 'log', 'patterns,ioc', 'sensitive', 'formats', 'patterns-slow'];
+  // A group missing here would never be run.
+  const listed = new Set(waiting.join().split(','));
+  const written = [...readFileSync(fileURLToPath(import.meta.url), 'utf8').matchAll(/^await run\('([\w-]+)'/gm)].map((match) => match[1]);
+  assert.deepStrictEqual(written.filter((name) => !listed.has(name)), [], 'Groups that are not in the list of groups to run');
   let failed = false;
   await Promise.all([0, 1].map(async () => {
     while (waiting.length) {
@@ -29,7 +33,7 @@ if (!process.env.ANALYSIS_ONLY) {
     }
   }));
   if (failed) { console.error('Analysis vectors failed.'); process.exit(1); }
-  console.log('Analysis vectors passed: DEFLATE, archives, damaged files, bytes, file types, comparisons, HAR recordings, HTTP messages and logs match the programs they were compared with.');
+  console.log('Analysis vectors passed: DEFLATE, archives, damaged files, bytes, file types, comparisons, HAR recordings, HTTP messages, logs, check digits and addresses match the programs they were compared with.');
   process.exit(0);
 }
 
@@ -38,10 +42,11 @@ const fixtures = new URL('./fixtures/analysis/', import.meta.url);
 
 // The scripts attach to window; run here in Node's own realm, which keeps typed arrays fast.
 const window = {};
-for (const name of ['zip', 'binary', 'inflate', 'archive', 'file-compare', 'json-exact', 'har', 'http-message', 'log']) {
+for (const name of ['zip', 'binary', 'inflate', 'archive', 'file-compare', 'json-exact', 'secret-names', 'har', 'http-message', 'log']) {
   new Function('window', readFileSync(new URL(`assets/js/core/${name}.js`, root), 'utf8'))(window);
 }
-const { ToolkitBinary: binary, ToolkitInflate: inflater, ToolkitArchive: archives, ToolkitFileCompare: compare, ToolkitZip: zipper, ToolkitHar: har, ToolkitHttpMessage: http, ToolkitLog: logs } = window;
+for (const name of ['data/tlds', 'core/patterns', 'core/sensitive', 'core/ioc']) new Function('window', readFileSync(new URL(`assets/js/${name}.js`, root), 'utf8'))(window);
+const { ToolkitBinary: binary, ToolkitInflate: inflater, ToolkitArchive: archives, ToolkitFileCompare: compare, ToolkitZip: zipper, ToolkitHar: har, ToolkitHttpMessage: http, ToolkitLog: logs, ToolkitPatterns: patterns, ToolkitSensitive: sensitive, ToolkitIoc: ioc } = window;
 
 const only = new Set(process.env.ANALYSIS_ONLY.split(','));
 const seed = Number(process.env.ANALYSIS_SEED) || 20261228;
@@ -286,6 +291,9 @@ await run('archive', async () => {
     ['joiner,disguised-program', 'joiner,disguised-program', 'joiner,disguised-program', 'joiner,disguised-program', 'hidden-character,disguised-program', 'hidden-character,disguised-program', 'joiner,disguised-program', 'disguised-program', 'disguised-program', 'joiner,disguised-program', 'joiner,disguised-program']);
   equal('emoji, Persian words and ordinary endings stay as they are', await withPaths('\u{1F468}\u200d\u{1F469}.exe', '\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645.pdf', '\u2764\ufe0f.png', 'b.pdf\u200d', 'c\u{1F468}\u200d\u{1F469}.html'), ['joiner', 'joiner', '', 'joiner', 'joiner']);
   equal('where a long name begins', await withPaths('n'.repeat(255), 'n'.repeat(256), `${'n'.repeat(255)}/${'m'.repeat(255)}`, `d/${'n'.repeat(256)}/x`), ['', 'long-name', '', 'long-name']);
+  // ext4 counts bytes: 128 letters of two bytes are too long there, and so are 86 of three and 64 emoji of four.
+  equal('a long name in bytes', await withPaths('\u015f'.repeat(127), '\u015f'.repeat(128), `${'\u015f'.repeat(127)}n`, `${'\u015f'.repeat(127)}nn`, '\u4e2d'.repeat(85), '\u4e2d'.repeat(86), '\u{1F600}'.repeat(63), '\u{1F600}'.repeat(64), `${'\u4e2d'.repeat(85)}/${'\u4e2d'.repeat(85)}`),
+    ['', 'long-name', '', 'long-name', '', 'long-name', '', 'long-name', '']);
   equal('a long name is a warning', (await archives.open(zipper.zip([{ name: 'n'.repeat(300), data: Buffer.from('x') }]))).issues, [{ code: 'long-name', count: 1, level: 'warning' }]);
 
   // pax headers: a few kilobytes of gzip can hold millions of records that count for every entry after them.
@@ -963,6 +971,119 @@ await run('har', async () => {
   equal('an address for a report', har.cleanAddress('https://a.example/?q=1&token=x'), 'https://a.example/?q=1&token=REMOVED');
 });
 
+/* Secrets under the many names people give them, in every place a recording has. Each goes from the whole
+   copy, in any spelling, and nothing but secrets does. Keys are joined here, so that none stands in this file. */
+await run('har-secrets', async () => {
+  const V = ['Kx7Qm2Vb', '9Tz4Wp8L'].join('');
+  const E = encodeURIComponent;
+  const asked = (text, mimeType = 'application/json', more = {}) => recording({ method: 'POST', postData: { mimeType, text, ...more } });
+  const answered = (text, mimeType = 'application/json') => recording({}, { content: { size: text.length, mimeType, text } });
+  const socket = (data, type = 'receive') => recording({}, {}, { _webSocketMessages: [{ type, data }] });
+  const gone = async (name, document, secret = V) => {
+    equal(`${name}: the secret is in the recording`, leaks(JSON.stringify(document), secret), true);
+    const { text } = await har.clean(await openHar(document));
+    equal(name, [leaks(text, secret), onlyRemoved(JSON.parse(JSON.stringify(document)), JSON.parse(text))], [false, null]);
+  };
+  const stays = async (name, document) => equal(`${name} stays`, JSON.parse((await har.clean(await openHar(document))).text), document);
+
+  // Headers.
+  for (const name of ['X-Auth-Key', 'X-Auth', 'X-Session', 'X-Session-Key', 'X-User-Key', 'X-Master-Key', 'X-Functions-Key', 'X-Parse-Master-Key', 'X-Encryption-Key', 'X-Appwrite-Key', 'X-Key', 'X-Api-Key', 'X-Amz-Server-Side-Encryption-Customer-Key', 'X-Access-Code', 'X-OTP', 'X-Pin', 'X-Sid', 'X-Client-Key', 'X-Authentication', 'Authentication', 'Session-Key', 'Master-Key', 'Private-Token', 'X-Vault-Token', 'X-Hasura-Admin-Secret', 'X-Password']) {
+    for (const spelled of [name, name.toLowerCase(), name.toUpperCase()]) {
+      await gone(`request header ${spelled}`, recording({ headers: [{ name: spelled, value: V }] }));
+      await gone(`response header ${spelled}`, recording({}, { headers: [{ name: spelled, value: V }] }));
+    }
+    await gone(`own field ${name}`, recording({}, {}, { _headers: { [name]: V } }));
+  }
+  for (const [name, value] of [['X-Cache-Key', 'home/12345'], ['x-cache-key', 'a1b2c3d4e5'], ['X-Cdn-Cache-Key', 'a1b2c3d4'], ['X-Idempotency-Key', 'abc12345'], ['Idempotency-Key', 'abc12345'], ['X-Surrogate-Key', 'p1 p2'], ['Surrogate-Key', 'p1 p2'], ['X-Keyboard', 'q1234567'], ['X-Request-Id', 'a1b2c3d4'], ['X-Author', 'mira1234'], ['X-Session-Count', '12345678'], ['Sec-WebSocket-Key', 'dGhlIHNhbXBsZQ=='], ['X-RateLimit-Limit-Tokens', '90000'], ['X-Monkey', 'b4nana'], ['Access-Control-Allow-Headers', 'x-auth-key, x-session']]) {
+    await stays(`header ${name}`, recording({ headers: [{ name, value }] }, { headers: [{ name, value }] }));
+  }
+
+  // Names of fields.
+  const NAMES = ['sifre', 'şifre', 'ŞİFRE', 'Şifre', 's\u0327ifre', 'yeniSifre', 'yeni_şifre', 'sifreTekrar', 'kullaniciSifresi', 'parola', 'yeniParola', 'passwort', 'neuesPasswort', 'kennwort', 'contraseña', 'contrasena', 'nuevaContraseña', 'clave', 'senha', 'novaSenha', 'motDePasse', 'mdp', 'wachtwoord', 'hasło', 'heslo', 'lösenord', 'пароль', '密码', 'パスワード', '비밀번호',
+    'encryptionKey', 'encryption_key', 'signingKey', 'sessionKey', 'masterKey', 'userKey', 'functionsKey', 'recoveryCode', 'recovery-code', 'backupCode', 'mfaCode', 'twoFactorCode', 'otpCode', 'smsCode', 'securityCode', 'securityAnswer', 'recoveryKey', 'pinCode', 'authKey', 'accountKey', 'client_secret', 'password', 'password2', 'passwordConfirm', 'accessTokenV2'];
+  const latin = (name) => [...name].map((letter) => (letter.charCodeAt(0) < 128 ? letter : `%${letter.charCodeAt(0).toString(16).toUpperCase()}`)).join('');
+  for (const name of NAMES) {
+    const json = JSON.stringify({ a: 1, [name]: V, b: 'x' });
+    const escaped = json.replace(/[^\x20-\x7e]/g, (letter) => `\\u${letter.charCodeAt(0).toString(16).padStart(4, '0')}`);
+    for (const [place, document] of Object.entries({
+      'JSON sent': asked(json), 'JSON received': answered(json), 'JSON in ASCII': asked(escaped), 'JSON in JSON': answered(JSON.stringify({ body: json })), 'JSON in ASCII in JSON': answered(JSON.stringify({ body: escaped })),
+      form: asked(`a=1&${E(name)}=${V}&b=2`, 'application/x-www-form-urlencoded'), address: recording({ url: `https://a.example/x?${E(name)}=${V}&b=1` }), 'address after #': recording({ url: `https://a.example/x#${E(name)}=${V}&b=1` }), 'address as it is typed': recording({ url: `https://a.example/x?a=1&${name}=${V}` }),
+      'address in a body': answered(JSON.stringify({ next: `https://a.example/x?${E(name)}=${V}` })), queryString: recording({ queryString: [{ name, value: V }] }), params: recording({ postData: { mimeType: 'multipart/form-data', params: [{ name, value: V }] } }),
+      multipart: asked(`--b\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${V}\r\n--b--`, 'multipart/form-data; boundary=b'), input: answered(`<input name="${name}" value="${V}">`, 'text/html'), 'message received': socket(json), 'message sent': socket(json, 'send'),
+      list: answered(JSON.stringify({ a: [1], [name]: [V, `${V}b`], c: ['x'] })), 'open list': answered(`{"${name}": [ "x1" , "${V}`),
+      ...(/^[\p{L}_]+$/u.test(name) ? { XML: asked(`<a><${name}>${V}</${name}></a>`, 'text/xml'), script: answered(`var ${name} = "${V}";`, 'text/html') } : {})
+    })) await gone(`${name}, ${place}`, document);
+  }
+  for (const name of ['contraseña', 'şifre']) await gone(`${name}, a form in an older encoding`, asked(`a=1&${name === 'şifre' ? '%FEifre' : latin(name)}=${V}`, 'application/x-www-form-urlencoded'));
+  for (const name of ['mfaCode', 'recoveryCode', 'smsCode', 'otp', 'sifre', 'password']) equal(`${name}, a number`, (await cleaned(answered(`{"a":1,"${name}":48213377,"b":2}`))).entry.response.content.text, `{"a":1,"${name}":"REMOVED","b":2}`);
+  for (const [name, value] of Object.entries({ token_type: 'Bearer', max_tokens: 4096, total_tokens: '4096x', prompt_tokens: 17, passwordStrength: 'strong1', passwordHint: 'dog name', sifreleme: 'AES-256', sifrelemeTuru: 'AES-GCM', keyboard: 'qwerty-tr1', monkey: 'banana1', userKeyboard: 'tr-q1', author: 'mira k1', passenger: 'mira k1', compass: 'north1', tokenizer: 'bpe-100k', secretary: 'mira k1', primaryKey: 'id_1234567', sortKey: 'date_12345', cacheKey: 'home_12345', publicKey: 'BFq1Kx7Qm2Vb9T', code: 'ERR_12345', hasLocation: 'yes, 1', storageKey: 'toolkit-theme-v1', expiresIn: '3600s1' })) {
+    await stays(`field ${name}`, answered(JSON.stringify({ [name]: value })));
+    await stays(`field ${name} sent`, asked(JSON.stringify({ [name]: value })));
+  }
+
+  // Keys in the path of an address.
+  const K = ['AAHkx7Qm2Vb9Tz4', 'Wp8LdFgHjKlQwErTyUi0'].join('');
+  const small = K.toLowerCase();
+  const id = '1'.repeat(18);
+  for (const [name, url, key] of [
+    ['Telegram', `https://api.telegram.org/bot123456789:${K}/sendMessage`, K], ['Telegram, a file', `https://api.telegram.org/file/bot123456789:${K}/photos/a.jpg`, K], ['Slack', `https://hooks.slack.com/services/T0AB12CD3/B0AB12CD3/${K}`, K], ['Slack, a workflow', `https://hooks.slack.com/workflows/T0AB12CD3/A0AB12CD3/123456/${K}`, K], ['Slack, a trigger', `https://hooks.slack.com/triggers/T0AB12CD3/123456/${K}`, K],
+    ['Discord', `https://discord.com/api/webhooks/${id}/${K}`, K], ['Discord, a version', `https://discord.com/api/v10/webhooks/${id}/${K}/messages/1`, K], ['Discord, the old name', `https://discordapp.com/api/webhooks/${id}/${K}`, K], ['Discord, canary', `https://canary.discord.com/api/webhooks/${id}/${K}?wait=true`, K],
+    ['Teams', `https://acme.webhook.office.com/webhookb2/11-22@33/IncomingWebhook/${K}/44-55`, K], ['Zapier', `https://hooks.zapier.com/hooks/catch/1234567/${small}/`, small], ['Make', `https://hook.eu1.make.com/${small}`, small], ['IFTTT', `https://maker.ifttt.com/trigger/ev/with/key/${K}`, K]
+  ]) {
+    const { host, pathname, search } = new URL(url);
+    for (const [place, document] of Object.entries({
+      request: recording({ url }), ':path': recording({ headers: [{ name: ':authority', value: host }, { name: ':path', value: pathname + search }], ...(name === 'Make' ? { url } : {}) }), Referer: recording({ headers: [{ name: 'Referer', value: url }] }), redirect: recording({}, { redirectURL: url }), initiator: recording({}, {}, { _initiator: { type: 'script', url } }),
+      'in an address': recording({ url: `https://a.example/?next=${E(url)}` }), 'in text': answered(`see ${url} now`, 'text/plain'), 'in JSON': answered(JSON.stringify({ url })), 'in JSON with \\/': answered(JSON.stringify({ url }).replace(/\//g, '\\/')), 'in a form': asked(`url=${E(url)}&b=1`, 'application/x-www-form-urlencoded'), 'in a message': socket(url)
+    })) await gone(`${name}, ${place}`, document, key);
+  }
+  for (const url of ['https://a.example/bot/list', 'https://a.example/robots/12345', 'https://api.example/webhooks/123/events', 'https://a.example/services/web/design-and-development', 'https://a.example/hooks/use-state', 'https://www.make.com/en/integrations', 'https://github.com/a/b/commit/0123456789abcdef0123456789abcdef01234567']) await stays(url, recording({ url }));
+  equal('what is left of such an address', har.cleanAddress(`https://discord.com/api/webhooks/${id}/${K}?wait=true`), `https://discord.com/api/webhooks/${id}/REMOVED?wait=true`);
+
+  // The shortest key and number of each service, and one letter less.
+  const X = (length) => 'aB3xK9'.repeat(9).slice(0, length);
+  for (const [name, before, shortest, less] of [
+    ['Telegram', '/bot12345:', X(20), X(19)], ['Discord', `/webhooks/${'1'.repeat(15)}/`, X(20), X(19)], ['Slack', '/services/TA0000/BA0000/', X(12), X(11)], ['Slack workflow', '/workflows/TA0000/123/', X(12), X(11)], ['Slack trigger', '/triggers/EZ9999/A09/1Z9/123/', X(12), X(11)],
+    ['Teams', '/IncomingWebhook/', X(16), X(15)], ['Zapier', '/hooks/catch/123/', X(5), X(4)], ['Zapier, standard', '/hooks/standard/123/', X(5), X(4)], ['IFTTT', '/with/key/', X(10), X(9)], ['Make', '.make.com/', `${'a1'.repeat(11)}09`, `${'a1'.repeat(11)}0`], ['Integromat', '.integromat.com/', `${'z9'.repeat(12)}`, `${'z9'.repeat(11)}z`]
+  ]) equal(`${name}, where a key begins`, [har.cleanAddress(`https://a${before}${shortest}`), har.cleanAddress(`https://a${before}${less}`)], [`https://a${before}REMOVED`, `https://a${before}${less}`]);
+  for (const [name, path] of [['Telegram', `/bot1234:${X(20)}`], ['Discord', `/webhooks/${'1'.repeat(14)}/${X(20)}`], ['Slack', `/services/TA000/BA0000/${X(12)}`], ['Slack', `/services/TA0000/BA000/${X(12)}`], ['Slack workflow', `/workflows/TA000/123/${X(12)}`], ['Slack workflow', `/workflows/TA0000/12/${X(12)}`], ['Zapier', `/hooks/catch/12/${X(5)}`], ['Make', `.make.com/${'a1'.repeat(12)}-of-things`]]) equal(`${name}, numbers too short: ${path}`, har.cleanAddress(`https://a${path}`), `https://a${path}`);
+  equal('every part of a Teams address', har.cleanAddress(`https://a/IncomingWebhook/${X(32)}/${X(36)}/${X(8)}?a=1`), 'https://a/IncomingWebhook/REMOVED?a=1');
+  const sentence = (length) => 'enter your new password again and confirm your password'.padEnd(length, '.');
+  equal('how long the words of a page may be', await Promise.all([60, 61].map(async (length) => (await cleaned(answered(JSON.stringify({ password: sentence(length) })))).entry.response.content.text.includes('REMOVED'))), [false, true]);
+
+  // Short values of an answer.
+  for (const [name, value] of [['client_secret', 'qwvbzkfjrmxlpdh'], ['password', 'kirmiziKediUcuyor'], ['password', 'correct horse 77'], ['password', 'mavi balina'], ['token', 'abcdefgh'], ['api_key', 'qwertyuiop'], ['access_token', 'some words here'], ['secret', 'secret of mine'], ['sifre', 'kedi kopek'], ['password', 'Password1'], ['password', 'my old dog'], ['password', 'password of rex'], ['password', 'show me again'], ['pin', 'abcd efgh']]) {
+    for (const [place, document] of Object.entries({ JSON: answered(JSON.stringify({ [name]: value })), 'JSON in JSON': answered(JSON.stringify({ b: JSON.stringify({ [name]: value }) })), XML: answered(`<a><${name}>${value}</${name}></a>`, 'text/xml'), message: socket(JSON.stringify({ [name]: value })), list: answered(JSON.stringify({ [name]: [value] })) })) await gone(`${name} "${value}", ${place}`, document, value);
+    const twice = answered(JSON.stringify({ [name]: value }));
+    twice.log.entries.push(answered(`it is ${value}.`, 'text/plain').log.entries[0]);
+    await gone(`${name} "${value}", said again elsewhere`, twice, value);
+  }
+  for (const [name, value] of [['password', 'Password'], ['password', 'Your password'], ['password', 'Enter your password'], ['password', 'Forgot your password?'], ['password', 'is required'], ['password', 'Passwords do not match'], ['password', 'Şifreniz'], ['sifre', 'Şifre'], ['şifre', 'Yeni şifre'], ['parola', 'Parolanızı girin'], ['passwort', 'Passwort eingeben'], ['contraseña', 'Contraseña'], ['clave', 'Clave'], ['password', 'Пароль'], ['token', 'token'], ['accessToken', 'access_token'], ['credentials', 'include'], ['Please enter a JWT token', 'Bitte ein Token eingeben'], ['password', ''], ['token', 'null'], ['password', 'password']]) {
+    await stays(`"${name}": "${value}"`, answered(JSON.stringify({ [name]: value })));
+  }
+
+  // A key for one use in a path is pointed out, and stays.
+  const warned = async (path, type = 'text/html') => (await openHar(recording({ url: `https://a.example${path}` }, { content: { size: 1, mimeType: type } }))).issues.map((issue) => `${issue.level} ${issue.code}`).join();
+  const yes = 'warning key-in-path';
+  const once = ['3kT9xQ7m', 'Vb2Zp5Wd'].join('');
+  for (const [path, wanted, type] of [
+    [`/reset-password/${once}`, yes], [`/reset-password/${once}?a=1`, yes], [`/reset-password/${once}/`, yes], [`/tr/sifre-sifirla/${once}`, yes], [`/parola-yenile/${once}`, yes], [`/invite/${once}`, yes], [`/verify/email/x`, ''], [`/api/verify/${once}`, yes, 'application/json'], [`/magic/${'a1'.repeat(8)}`, yes], [`/magic/${'a1'.repeat(7)}a`, ''], ['/reset-password/how-to-reset-it-safely', ''], [`/reset-password/${'1'.repeat(20)}`, ''], ['/reset-password/6f9619ff-8b86-4d01-b42d-00cf4fc964ff', yes],
+    [`/x/${once}${once}`, yes], [`/x/${once}${once.slice(1)}`, ''], [`/x/${'a1'.repeat(20)}`, ''], ['/orders/6f9619ff-8b86-4d01-b42d-00cf4fc964ff', ''], [`/${once}${once}/a.js`, '', 'text/javascript'], [`/${once}${once}`, '', 'image/png'], ['/', ''], ['/articles/2026/12/a-long-name-of-an-article-about-things', ''], [`/bot123456789:${K}/getMe`, '', 'application/json'], [`/x/${E(`${once}=`)}${once}`, yes]
+  ]) equal(`warning for ${path} ${type || ''}`, await warned(path, type), wanted);
+  await stays('a key for one use', recording({ url: `https://a.example/reset-password/${once}` }));
+
+  // Values of many megabytes in the new places.
+  for (const [name, document] of Object.entries({
+    'a long key in a path': recording({ url: `https://a.example/webhooks/${id}/${'aB3'.repeat(4e6)}` }), 'a path of parts': recording({ url: `https://a.example/IncomingWebhook/${'aB3aB3aB3aB3aB3aB3/'.repeat(4e5)}` }), 'beginnings of paths': answered('/services/T00000/bot12345:/webhooks/workflows/T00000/'.repeat(1e5), 'text/plain'), 'long names': answered(`{"${'ş'.repeat(2e6)}":"x"}`),
+    'a list without an end': answered(`{"token":[${'"abcdefgh1",'.repeat(4e5)}`), 'escapes': answered(`{"${'\\u015f'.repeat(4e5)}":"x"}`), 'words of a page': answered(JSON.stringify({ password: 'password '.repeat(1e6) })), 'slashes': recording({ url: `https://a.example${'/reset'.repeat(4e5)}` })
+  })) {
+    const started = Date.now();
+    await har.clean(await openHar(document));
+    const took = Date.now() - started;
+    equal(`${name}: in time`, took < 6000 || took, true);
+    if (process.env.ANALYSIS_TIMES) console.log(name, took);
+  }
+});
+
 /* ---------- HTTP messages ---------- */
 
 const told = (a, b) => { const result = http.compare(http.parse(a), http.parse(b)); return result.changes.map(({ part, kind, code, name, a: one, b: two }) => [part, kind, code, name, one, two].map((item) => (item === null ? '-' : item)).join('|')); };
@@ -1220,7 +1341,7 @@ await run('log', async () => {
     const parts = [];
     await openLog(data, { chunk: 5000, onProgress: (part) => parts.push(part) });
     equal('progress grows to one', [parts.length > 3, parts.every((part, index) => part >= 0 && part <= 1 && (!index || part >= parts[index - 1])), parts.at(-1)], [true, true, 1]);
-    equal('stopped at any moment', await Promise.all([0, 1, 2, 3].map((times) => { let left = times; return openLog(data, { chunk: 5000, keepGoing: () => (left -= 1) >= 0 }); })), [null, null, null, null]);
+  equal('stopped at any moment', await Promise.all([0, 1, 2, 3].map((times) => { let left = times; return openLog(data, { chunk: 5000, keepGoing: () => (left -= 1) >= 0 }); })), [null, null, null, null]);
   }
 
   // Text that is not ASCII: places are bytes, not characters.
@@ -1262,6 +1383,465 @@ await run('log', async () => {
   equal('a large log', [large.count, large.levels, took < 20000 || took], [168000, plain.levels.map((count) => count * 700), true]);
   let stops = 0;
   equal('stopped while reading', await logs.open(new File([Buffer.concat(Array.from({ length: 300 }, () => text))], 'a.log'), { keepGoing: () => (stops += 1) < 3 }), null);
+});
+
+/* ---------- What the two scanners share ---------- */
+
+const known = JSON.parse(fixture('patterns.json'));
+const letters62 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+const some = (length, from = letters62) => Array.from({ length }, () => from[below(from.length)]).join('');
+const HEX = '0123456789abcdef';
+const thrown = async (promise) => { try { await promise; return 'accepted'; } catch (error) { return error.code || error.message; } };
+
+await run('patterns', async () => {
+  const { luhn, verhoeff, mod97, crc32, parseIPv4, parseIPv6, formatIPv6, classOfIPv4, classOfIPv6, classOfDomain, readText, writeText, createLines, settle, findValues, scan, isVersion } = patterns;
+  for (const [number, right] of known.luhn) equal(`Luhn ${number}`, luhn(number), right);
+  for (const [number, right] of known.verhoeff) equal(`Verhoeff ${number}`, verhoeff(number), right);
+  equal('the rest after 97', [mod97('97'), mod97('3214282912345698765432161182'), mod97('WEST12345698765432GB82')], [0, 1, 1]);
+  for (let round = 0; round < 50; round += 1) { const text = some(below(80)); equal(`CRC-32 of ${text}`, crc32(text), zlib.crc32 ? zlib.crc32(text) : crc32(text)); }
+  equal('CRC-32 known answer', crc32('123456789'), 0xcbf43926);
+  for (const [text, isPublic] of known.ipv4) { const value = parseIPv4(text); equal(`IPv4 ${text}`, isPublic === null ? value : classOfIPv4(value) === 'public', isPublic); }
+  for (const [text, written] of known.ipv6) { const groups = parseIPv6(text); equal(`IPv6 ${text}`, groups && formatIPv6(groups), written); }
+  equal('kinds of IPv4 addresses', ['10.1.2.3', '100.64.0.1', '127.0.0.1', '169.254.1.1', '192.0.2.5', '224.0.0.1', '255.255.255.255', '0.0.0.0', '8.8.8.8'].map((text) => classOfIPv4(parseIPv4(text))), ['private', 'private', 'loopback', 'link-local', 'example', 'multicast', 'reserved', 'reserved', 'public']);
+  equal('kinds of IPv6 addresses', ['::1', '::', 'fc00::1', 'fe80::1', 'ff02::1', '2001:db8::1', '3fff::1', '2606:4700::1', '4000::1', '::ffff:10.0.0.1', '::ffff:8.8.8.8'].map((text) => classOfIPv6(parseIPv6(text))), ['loopback', 'reserved', 'private', 'link-local', 'multicast', 'example', 'example', 'public', 'reserved', 'private', 'public']);
+  // The first and last address of every network with a meaning of its own, and the ones beside it.
+  const edges = [['0.0.0.0/8', 'reserved'], ['10.0.0.0/8', 'private'], ['100.64.0.0/10', 'private'], ['127.0.0.0/8', 'loopback'], ['169.254.0.0/16', 'link-local'], ['172.16.0.0/12', 'private'], ['192.0.2.0/24', 'example'], ['192.168.0.0/16', 'private'], ['198.18.0.0/15', 'reserved'], ['198.51.100.0/24', 'example'], ['203.0.113.0/24', 'example'], ['224.0.0.0/4', 'multicast']];
+  for (const [network, kind] of edges) {
+    const [first, bits] = [parseIPv4(network.split('/')[0]), Number(network.split('/')[1])];
+    const last = first + 2 ** (32 - bits) - 1;
+    const inside = (value) => edges.find(([other]) => { const start = parseIPv4(other.split('/')[0]); return value >= start && value < start + 2 ** (32 - Number(other.split('/')[1])); })?.[1] || (value >= 0xf0000000 ? 'reserved' : 'public');
+    equal(`the edges of ${network}`, [first, last, ...(first ? [first - 1] : []), last + 1].map(classOfIPv4), [kind, kind, ...(first ? [inside(first - 1)] : []), inside(last + 1)]);
+  }
+  equal('the edges of IPv6 networks', ['2001:db7:ffff::1', '2001:db8:ffff::1', '2001:db9::1', '3fff:fff::1', '3fff:1000::1', 'fbff::1', 'fdff::1', 'fe00::1', 'febf::1', 'feff::1', '1fff::1', '2000::1', '::2'].map((text) => classOfIPv6(parseIPv6(text)) === 'public'), [true, false, true, false, true, false, false, false, false, false, false, true, false]);
+  equal('IPv4 within IPv6', ['::ffff:1.2.3.4', '::ffff:102:304', '1::ffff:0:1', '::fffe:1.2.3.4', '64:ff9b::1.2.3.4'].map((text) => formatIPv6(parseIPv6(text))), ['::ffff:1.2.3.4', '::ffff:1.2.3.4', '1::ffff:0:1', '::fffe:102:304', '64:ff9b::102:304']);
+  equal('one digit is no number with a check digit', [luhn('0'), luhn('00'), luhn('18'), luhn('')], [false, true, true, false]);
+  equal('kinds of names', ['evil.com', 'a.EXAMPLE', 'example.org', 'myexample.org', 'host.local', 'db.internal', 'main.cpp', 'x.xn--p1ai', 'x.рф', 'x.қққ', 'logo.png'].map(classOfDomain), ['public', 'example', 'example', 'public', 'private', 'private', null, 'public', 'public', null, null]);
+  equal('versions and addresses', [['version ', 1], ['Chrome/', 1], ['v', 1], ['Section ', 1], ['release: ', 1], ['server ', 0], ['http://', 0], ['', 0]].map(([before, wanted]) => isVersion(`${before}1.2.3.4`, before.length) === Boolean(wanted)), new Array(8).fill(true));
+
+  // Text files: read, and written back byte for byte.
+  const text = 'Işık, key=ş1; 😀\r\nzwei\n';
+  const latin = Buffer.from('caf\xe9 na\xefve \x80\x9d\x81\n', 'latin1');
+  const wide = (value, big) => { const bytes = Buffer.from(value, 'utf16le'); return big ? bytes.swap16() : bytes; };
+  for (const [name, bytes, encoding, mark, wanted] of [
+    ['UTF-8', Buffer.from(text), 'utf-8', false, text], ['UTF-8 with a mark', Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(text)]), 'utf-8', true, text],
+    ['UTF-16', Buffer.concat([Buffer.from([0xff, 0xfe]), wide(text)]), 'utf-16le', true, text], ['UTF-16 the other way round', Buffer.concat([Buffer.from([0xfe, 0xff]), wide(text, true)]), 'utf-16be', true, text],
+    ['UTF-16 without a mark', wide('plain words here'), 'utf-16le', false, 'plain words here'], ['UTF-16 the other way round without a mark', wide('plain words here', true), 'utf-16be', false, 'plain words here'], ['one byte a letter', latin, 'windows-1252', false, 'caf\u00e9 na\u00efve \u20ac\u009d\u0081\n']
+  ]) {
+    const read = await readText(file(bytes));
+    equal(`${name} is read`, read, { text: wanted, encoding, mark });
+    equal(`${name} is written back`, join(writeText(read.text, read)).equals(bytes), true);
+  }
+  const all = Uint8Array.from({ length: 256 }, (_, value) => value).filter((value) => value > 31);
+  const everyByte = await readText(file(Buffer.from(all)));
+  equal('every byte survives', join(writeText(everyByte.text, everyByte)).equals(Buffer.from(all)), true);
+  equal('files that are no text', [await thrown(readText(file(Buffer.alloc(0)))), await thrown(readText(file(Buffer.from([0xef, 0xbb, 0xbf])))), await thrown(readText(file(fixture('infozip.zip')))), await thrown(readText(file(readFileSync(new URL('assets/images/logo.png', root))))), await thrown(readText(file(Buffer.from(randomBytes(5000))))), await thrown(readText({ size: 129 * 1024 * 1024 }))], ['empty', 'empty', 'packed', 'not-text', 'not-text', 'too-large']);
+
+  const lines = createLines('one\ntwo\r\n\nfour');
+  equal('lines and columns', [lines.count, ...[0, 3, 4, 8, 9, 10, 13].map((at) => Object.values(lines.place(at)))], [4, [1, 1], [1, 4], [2, 1], [2, 5], [3, 1], [4, 1], [4, 4]]);
+  const hit = (from, to, rank) => ({ from, to, rank });
+  equal('one finding for a place', settle([hit(5, 9, 1), hit(0, 10, 2), hit(20, 24, 3), hit(20, 24, 1), hit(22, 30, 0), hit(30, 31, 5)]), [hit(0, 10, 2), hit(20, 24, 1), { ...hit(24, 30, 0), part: true }, hit(30, 31, 5)]);
+  for (let round = 0; round < 200; round += 1) {
+    const hits = Array.from({ length: below(12) }, () => { const from = below(40); return hit(from, from + 1 + below(12), below(5)); });
+    const cover = (list) => { const marks = new Set(); for (const { from, to } of list) for (let at = from; at < to; at += 1) marks.add(at); return [...marks].sort((a, b) => a - b); };
+    const kept = settle(hits);
+    equal(`settled findings cover the same and never meet, round ${round}`, [cover(kept), kept.every((item, index) => !index || kept[index - 1].to <= item.from)], [cover(hits), true]);
+  }
+  for (let round = 0; round < 100; round += 1) {
+    const values = Array.from({ length: 1 + below(6) }, () => some(8 + below(5), 'ab1'));
+    let text_ = '';
+    for (let part = 0; part < 12; part += 1) text_ += below(2) ? values[below(values.length)] : some(below(9), 'ab1');
+    const wanted = [];
+    for (let at = 0; at < text_.length; at += 1) { const value = [...new Set(values)].sort((a, b) => b.length - a.length).find((item) => text_.startsWith(item, at)); if (value) wanted.push({ from: at, to: at + value.length, value }); }
+    equal(`values looked for everywhere, round ${round}`, await findValues(text_, values), wanted);
+  }
+  // A rule may give up a part of its match, and a stopped or full scan says so.
+  const words = { pattern: /[a-z]+/g, find: ([value], whole, at) => [{ from: at, to: at + value.length }] };
+  const firsts = { pattern: /a+b+/g, find: (match, whole, at) => Object.assign([{ from: at, to: at + 1 }], { resume: at + 1 }) };
+  equal('the rest is looked at again', (await scan('xaaab', [firsts])).found.map((item) => item.from), [1, 2, 3]);
+  equal('no more than the limit', [(await scan('a b c', [words], { limit: 2 })).complete, (await scan('a b c', [words], { limit: 2 })).found.length, (await scan('a b c', [words], { limit: 3 })).complete], [false, 2, true]);
+  equal('a word longer than its part stays whole', (await scan(`x ${'y'.repeat(5000)} z`, [words], { step: 16, ahead: 16 })).found.map((item) => item.to - item.from), [1, 5000, 1]);
+});
+
+/* ---------- Sensitive data ---------- */
+
+// Tokens are put together here: written out, they would look like leaks to other scanners.
+const withSum = (start) => { const body = some(30); let sum = zlib.crc32 ? zlib.crc32(body) : patterns.crc32(body); let end = ''; for (let n = 0; n < 6; n += 1) { end = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'[sum % 62] + end; sum = Math.floor(sum / 62); } return `${start}_${body}${end}`; };
+const TOKEN_FORMS = [
+  ['AWS', () => `AKIA${some(16, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567')}`], ['AWS', () => `ASIA${some(16, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567')}`], ['GitHub', () => withSum('ghp')], ['GitHub', () => withSum('gho')], ['GitHub', () => `ghs_${some(36)}`], ['GitHub', () => `github_pat_${some(22)}_${some(59)}`],
+  ['GitLab', () => `glpat-${some(20)}`], ['GitLab', () => `gldt-${some(20)}`], ['Slack', () => `xoxb-${some(12, '0123456789')}-${some(12, '0123456789')}-${some(24)}`], ['Slack', () => `https://hooks.slack.com/services/T${some(8)}/B${some(8)}/${some(24)}`],
+  ['Discord', () => `https://discord.com/api/webhooks/${some(18, '123456789')}/${some(68)}`], ['Discord', () => `${Buffer.from(some(18, '123456789')).toString('base64url')}.${some(6)}.${some(27)}`], ['Stripe', () => `sk_live_${some(24)}`], ['Stripe', () => `rk_test_${some(24)}`], ['Stripe', () => `whsec_${some(32)}`],
+  ['Google', () => `AIza${some(35)}`], ['Google', () => `GOCSPX-${some(28)}`], ['Google', () => `ya29.${some(60)}`], ['', () => `sk-${some(20)}1${some(27)}`], ['npm', () => withSum('npm')], ['PyPI', () => `pypi-AgE${some(80)}`], ['RubyGems', () => `rubygems_${some(48, HEX)}`], ['crates.io', () => `cio${some(32)}`], ['NuGet', () => `oy2${some(43, 'abcdefghijklmnopqrstuvwxyz0123456789')}`],
+  ['Docker', () => `dckr_pat_${some(27)}`], ['SendGrid', () => `SG.${some(22)}.${some(43)}`], ['Mailgun', () => `key-${some(32, HEX)}`], ['Mailchimp', () => `${some(32, HEX)}-us12`], ['Twilio', () => `SK${some(32, HEX)}`], ['Telegram', () => `${some(9, '123456789')}:AA${some(33)}`], ['DigitalOcean', () => `dop_v1_${some(64, HEX)}`],
+  ['Shopify', () => `shpat_${some(32, HEX)}`], ['Vault', () => `hvs.${some(90)}`], ['Terraform', () => `${some(14)}.atlasv1.${some(67)}`], ['Databricks', () => `dapi${some(32, HEX)}`], ['Atlassian', () => `ATATT3${some(180)}`], ['Azure', () => `${some(3)}8Q~${some(34)}`], ['Linear', () => `lin_api_${some(40)}`], ['Postman', () => `PMAK-${some(24, HEX)}-${some(34, HEX)}`],
+  ['Square', () => `sq0atp-${some(22)}`], ['Grafana', () => `glsa_${some(32)}_${some(8, HEX)}`], ['Sentry', () => `sntrys_${some(60)}`], ['Notion', () => `ntn_${some(46)}`], ['Heroku', () => `HRKU-${some(60)}`], ['Figma', () => `figd_${some(40)}`], ['New Relic', () => `NRAK-${some(27, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789')}`],
+  ['Airtable', () => `pat${some(14)}.${some(64, HEX)}`], ['Meta', () => `EAAB${some(120)}`], ['Supabase', () => `sbp_${some(40, HEX)}`], ['Pulumi', () => `pul-${some(40, HEX)}`], ['Doppler', () => `dp.pt.${some(43)}`], ['Tailscale', () => `tskey-auth-${some(12)}-${some(24)}`], ['HubSpot', () => `pat-na1-${some(8, HEX)}-${some(4, HEX)}-${some(4, HEX)}-${some(4, HEX)}-${some(12, HEX)}`],
+  ['Hugging Face', () => `hf_${some(34, 'abcdefghijklmnopqrstuvwxyzABCDEFGH')}`], ['Dropbox', () => `sl.${some(130)}`], ['age', () => `AGE-SECRET-KEY-1${some(58, 'QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L')}`]
+];
+const findingsOf = async (text, options) => { const result = await sensitive.inspect(text, options); return sensitive.choose(result).map((hit) => ({ ...hit, value: text.slice(hit.from, hit.to) })); };
+const short = async (text, options) => (await findingsOf(text, options)).map((hit) => `${hit.kind} ${hit.value}`);
+
+// The shortest key of every form: [maker, how it begins, its letters, how many of them].
+const LOWER = 'abcdefghijklmnopqrstuvwxyz'; const UPPER = LOWER.toUpperCase();
+const SHORTEST = [['AWS', 'AKIA', UPPER, 16], ['GitHub', 'ghs_', LOWER, 36], ['GitHub', 'github_pat_', LOWER, 40], ['GitLab', 'glpat-', LOWER, 20], ['Slack', 'xoxb-', LOWER, 10], ['Slack', 'xapp-1-', LOWER, 20], ['Slack', 'https://hooks.slack.com/services/', LOWER, 20], ['Discord', `https://discord.com/api/webhooks/${'1'.repeat(17)}/`, LOWER, 40], ['Stripe', 'sk_live_', LOWER, 16], ['Stripe', 'whsec_', LOWER, 24],
+  ['Google', 'AIza', LOWER, 35], ['Google', 'GOCSPX-', LOWER, 28], ['Google', 'ya29.', LOWER, 20], ['Google', '1//0', LOWER, 30], ['', 'sk-1', LOWER, 19], ['npm', 'npm_', LOWER, 36], ['PyPI', 'pypi-AgE', LOWER, 50], ['RubyGems', 'rubygems_', HEX, 48], ['crates.io', 'cio', LOWER, 32], ['NuGet', 'oy2', LOWER, 43], ['Docker', 'dckr_pat_', LOWER, 20], ['SendGrid', `SG.${'a'.repeat(16)}.`, LOWER, 16], ['Mailgun', 'key-', HEX, 32],
+  ['Twilio', 'SK', HEX, 32], ['Telegram', '12345678:AA', LOWER, 33], ['DigitalOcean', 'dop_v1_', HEX, 64], ['Shopify', 'shpat_', HEX, 32], ['Vault', 'hvs.', LOWER, 24], ['Terraform', 'abcdefghijklmn.atlasv1.', LOWER, 60], ['Databricks', 'dapi', HEX, 32], ['Atlassian', 'ATATT3', LOWER, 60], ['Azure', 'abc8Q~', LOWER, 31], ['Linear', 'lin_api_', LOWER, 40], ['Postman', `PMAK-${'a'.repeat(24)}-`, HEX, 34],
+  ['Square', 'sq0atp-', LOWER, 22], ['Grafana', 'glsa_', LOWER, 32], ['Sentry', 'sntrys_', LOWER, 40], ['Notion', 'ntn_', LOWER, 43], ['Heroku', 'HRKU-', LOWER, 36], ['Figma', 'figd_', LOWER, 40], ['New Relic', 'NRAK-', UPPER, 27], ['Airtable', 'patabcdefghijklmn.', HEX, 64], ['Meta', 'EAAB', LOWER, 96], ['Supabase', 'sbp_', HEX, 40], ['Pulumi', 'pul-', HEX, 40], ['Doppler', 'dp.pt.', LOWER, 40],
+  ['Tailscale', 'tskey-auth-', LOWER, 20], ['Hugging Face', 'hf_', LOWER, 34], ['Dropbox', 'sl.', LOWER, 100], ['age', 'AGE-SECRET-KEY-1', UPPER, 58]];
+
+await run('sensitive', async () => {
+  for (const [maker, start, from, least] of SHORTEST) {
+    const token = start + some(least, from);
+    const makers = async (text) => (await findingsOf(`k ${text} k`)).filter((hit) => hit.kind === 'token' && hit.maker === maker).map((hit) => `${hit.maker} ${hit.value}`);
+    equal(`the shortest ${maker} ${start}`, [await makers(token), await makers(token.slice(0, -1))], [[`${maker} ${token}`], []]);
+  }
+  for (const [maker, make] of TOKEN_FORMS) {
+    for (const [before, after] of [['key: ', '\n'], ['("', '")'], ['Bearer%20', '&x'], ['', '']]) {
+      const token = make();
+      const found = (await findingsOf(`${before}${token}${after}`)).filter((hit) => hit.kind === 'token');
+      equal(`${maker} ${token.slice(0, 12)} between ${before} and ${after}`, found.map((hit) => [hit.maker, hit.value]), [[maker, token]]);
+    }
+    // One letter less of a fixed form, or part of a longer word, is another thing.
+    equal(`${maker} within a word`, (await findingsOf(`x${make().replace(/^https/, 'xhttps')}`)).filter((hit) => hit.kind === 'token' && hit.maker === maker && hit.from === 1).length, 0);
+  }
+  const good = withSum('ghp');
+  const bad = `${good.slice(0, 10)}${good[10] === 'a' ? 'b' : 'a'}${good.slice(11)}`;
+  equal('the check characters of a token', (await findingsOf(`${good}\n${bad}`)).map((hit) => [hit.reason, hit.note]), [['checked', undefined], ['form', 'sum']]);
+  equal('keys that are no secret', (await findingsOf(`AKIA${'IOSFODNN7'}EXAMPLE sk_test_${some(24)}`)).map((hit) => hit.note), ['example', 'test']);
+
+  // Check digits against python-stdnum, telephone numbers from Google's phonenumbers.
+  for (const [number, right] of known.iban) {
+    equal(`IBAN ${number}`, (await short(`to ${number}.`)).includes(`iban ${number}`), right);
+    const spaced = number.replace(/.{4}(?=.)/g, '$& ');
+    equal(`IBAN ${spaced}`, (await short(`to ${spaced} AND MORE`)).includes(`iban ${spaced}`), right);
+  }
+  const BEFORE = { IN: 'Aadhaar: ', DE: 'Steuer-ID ', CA: 'SIN: ', NL: 'BSN ' };
+  for (const [country, list] of Object.entries(known.ids)) {
+    for (const [number, right] of list) {
+      const found = (await findingsOf(`${BEFORE[country] || 'no. '}${number}, ok`)).filter((hit) => hit.kind === 'national-id' && hit.value === number);
+      // A Polish number can be a Turkish one as well: then either name will do.
+      equal(`${country} ${number}`, found.length > 0 && (country === 'PL' || found[0].maker === country), right || (country === 'PL' && found[0]?.maker === 'TR'));
+      if (BEFORE[country]) equal(`${country} ${number} without its name`, (await findingsOf(`no. ${number}, ok`)).some((hit) => hit.maker === country), false);
+    }
+  }
+  for (const number of known.phones) equal(`telephone ${number}`, await short(`call ${number}.`), [`phone ${number}`]);
+  for (const [number, right] of known.luhn) {
+    const visa = `4${number.slice(1, 15).padEnd(14, '7')}`;
+    const last = '0123456789'.split('').find((digit) => patterns.luhn(visa + digit));
+    const card = visa + last;
+    equal(`card ${card}`, [(await short(`card ${card}`)).join(), (await short(`card ${card.replace(/.{4}(?=.)/g, '$&-')}`)).length, (await short(`card ${visa}${(Number(last) + 1) % 10}`)).filter((item) => item.startsWith('card')).length, right], [`card ${card}`, 1, 0, right]);
+  }
+
+  // Text, and what is to be found in it.
+  const jwt = (claims) => `${Buffer.from('{"alg":"HS256"}').toString('base64url')}.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.c2lnbmF0dXJl`;
+  const pem = (name, body = `${some(64)}\n${some(64)}\n`) => `-----BEGIN ${name}-----\n${body}-----END ${name}-----`;
+  const key = pem('RSA PRIVATE KEY');
+  const token = jwt({ sub: '1' });
+  for (const [text, ...wanted] of [
+    [`a\n${key}\nb`, `private-key ${key}`], [pem('CERTIFICATE')], [pem('PUBLIC KEY')], ['if (/-----BEGIN PRIVATE KEY-----/.test(text)) return'], ['"-----BEGIN PRIVATE KEY-----…-----END PRIVATE KEY-----"'], [JSON.stringify({ key }), `private-key ${JSON.stringify(key).slice(1, -1)}`],
+    [`x ${token} y`, `jwt ${token}`],
+    // Names and values, as settings files, code and command lines write them.
+    ['DB_PASSWORD=hunter2', 'password hunter2'], ['export PGPASSWORD=abc123 psql', 'password abc123'], ['password: hunter', 'password hunter'], ['password: hunter # old', 'password hunter'], ["pwd = 'a b1'", 'password a b1'], ['pass="a\\"b" x', 'password a\\"b'], ['{"b":"{\\"password\\":\\"x\\\\\\"y1\\",\\"a\\":1}"}', 'password x\\\\\\"y1'],
+    ['X="\\nSECRET_KEY=\\nPASS=ab12\\nY="', 'password ab12'], ['password="cut sh0rt\nnext', 'password cut sh0rt'], ['apiKey: `abc123def`', 'secret abc123def'], ['client-secret => "k9d8f7g6"', 'secret k9d8f7g6'], ['?token=ab12cd34&x=1', 'secret ab12cd34'], ['{"pin": 4821, "x": 1}', 'password 4821'], ['--password=hunter2 -v', 'password hunter2'],
+    ['mysql --password hunter2 -v', 'password hunter2'], ['curl -s -u mira:pw1 https://a.io', 'password pw1'], ['sort -u a:b1'], ['<Password>x1y</Password>', 'password x1y'], ['<ns:apiKey id="1">abc12345</ns:apiKey>', 'secret abc12345'], ['Şifre: kedi1234', 'password kedi1234'], ['Contraseña: gato99', 'password gato99'], ['Passwort = Katze7', 'password Katze7'],
+    ['passphrase: "correct horse battery staple"', 'password correct horse battery staple'], [`token=${'a1'.repeat(6000)} end`, `secret ${'a1'.repeat(6000)}`], [`"token":"${'a1'.repeat(6000)}"`, `secret ${'a1'.repeat(6000)}`], ['access_token: abcdefghijklmnopqrs', 'secret abcdefghijklmnopqrs'],
+    ['password = userInput;'], ['password = getPassword()'], ['secret = config.secret'], ['const token = process.env.TOKEN1'], ['password: string;'], ['password: must be long'], ['"password": "Show password"'], ["api_key='${KEY1}'"], ['secret: <your secret 1>'], ['password=[PASSWORD-1]'], ['password=********'], ['token: xxxxxxxx1'], ['password: null'], ['token_type: bearer12'], ['max_tokens: 5120000'], ['password_reset_url=https://a.io/123'],
+    ['password={{ vault_pw1 }}'], ['--token $TOKEN1'], ['token = token'], ['apiKey: "abc"'], ['PASS=(ab1', 'password (ab1'],
+    // Headers, addresses and hashes.
+    ['Authorization: Bearer abc.def-1', 'authorization abc.def-1'], ['Authorization: Basic bWlyYTpwYXNz', 'authorization bWlyYTpwYXNz'], ['the bearer of this letter said'], ['Basic understanding of things'], ['Cookie: a=1; sid=Zx81; empty=', 'cookie 1', 'cookie Zx81'], ['Set-Cookie: sid=Zx81; Path=/; Secure', 'cookie Zx81'], ['"cookie": "a=1"', 'cookie 1'],
+    ['postgres://mira:s3cr3t@db.acme.com/x', 'password s3cr3t'], ['https://mira@acme.com/'], ['redis://:pw12@h1:6379', 'password pw12'], ['https://${USER}:${PASS}@h1'], [`$2b$12$${'a'.repeat(53)}`, `hash $2b$12$${'a'.repeat(53)}`], [`root:$6$salt$${'b'.repeat(86)}:19000`, `hash $6$salt$${'b'.repeat(86)}`], ['$argon2id$v=19$m=65536,t=3,p=4$c29tZXNhbHQ$aGFzaGhhc2hoYXNoaGFzaA', 'hash $argon2id$v=19$m=65536,t=3,p=4$c29tZXNhbHQ$aGFzaGhhc2hoYXNoaGFzaA'],
+    // People.
+    ['Mira <mira.k+x@acme.co.uk>', 'email mira.k+x@acme.co.uk'], ['to=mira%40acme.com&x', 'email mira%40acme.com'], ['ışık@örnek.com', 'email ışık@örnek.com'], ['logo@2x.png'], ['git@github.com:a/b.git'], ['@decorator.name'], ['(415) 555-0132 or 212.555.9876', 'phone (415) 555-0132', 'phone 212.555.9876'], ['Tel.: 0212 555 66 77', 'phone 0212 555 66 77'], ['phoneNumber: "5321234567"', 'phone 5321234567'], ['order 5321234567'], ['2026-01-15 10:11:12'], ['+1'],
+    ['3782 822463 10005', 'card 3782 822463 10005'], ['1111 4111 1111 1111 1111'], ['0.4111111111111111'], ['4111 1111-1111 1111'], ['7,4539578763621486,12,25', 'card 4539578763621486'], ['4539578763621486 12/27 123', 'card 4539578763621486'], ['4539 5787 6362 1486 12/27', 'card 4539 5787 6362 1486'], ['4539 5787 6362 1486 1227', 'card 4539 5787 6362 1486'], ['4539 5787 6362 1486 124', 'card 4539 5787 6362 1486'], ['no=4539-5787-6362-1486', 'card 4539-5787-6362-1486'], ['?c=%204539578763621486&d', 'card 4539578763621486'], ['4539 5787 6362 1486 4539 5787'],
+    ['a,10000000146,b', 'national-id 10000000146'], ['?tel=%2B14155550132&x', 'phone %2B14155550132'], ['ip%3D8.8.8.8', 'ip 8.8.8.8'], ['%3DGB82WEST12345698765432', 'iban GB82WEST12345698765432'], ['SSN 536-22-1234', 'national-id 536-22-1234'], ['666-22-1234 900-22-1234 536-00-1234 536-22-0000'], ['QQ 12 34 56 C'], ['AB 12 34 56 C', 'national-id AB 12 34 56 C'], ['born on 1990-04-12', 'birth-date 1990-04-12'], ['Date of birth: April 12, 1990', 'birth-date April 12, 1990'], ['Doğum tarihi: 12.04.1990', 'birth-date 12.04.1990'], ['built on 1990-04-12'],
+    // Devices.
+    ['from 8.8.8.8:53, 192.168.1.4', 'ip 8.8.8.8', 'ip 192.168.1.4'], ['127.0.0.1 0.0.0.0 255.255.255.0 version 1.2.3.4 1.2.3.4.5 1.2.3.400'], ['at 12:30:45 a::b std::x'], ['[2606:4700::1111]:443', 'ip 2606:4700::1111'], ['00-1A-2b-3C-4D-5E', 'mac 00-1A-2b-3C-4D-5E'], ['00:00:00:00:00:00 ff:ff:ff:ff:ff:ff 00:1A:2B:3C:4D:5E:6F'], ['nothing to see in this line.']
+  ]) equal(`in ${text.slice(0, 70)}`, await short(text), wanted);
+  const cut = `-----BEGIN PRIVATE KEY-----\n${some(64)}\n${some(64)}\n`;
+  equal('a key without its end', (await findingsOf(`${cut}\nOther words, here!`)).map((hit) => [hit.kind, hit.note, hit.value]), [['private-key', 'cut', cut.trimEnd()]]);
+  equal('two keys, the first cut', (await findingsOf(`${cut}\n${key}`)).map((hit) => [hit.kind, hit.note]), [['private-key', 'cut'], ['private-key', undefined]]);
+  equal('until when a token is valid', (await findingsOf(`${jwt({ exp: 1700000000 })} ${jwt({ exp: 'x' })}`)).map((hit) => [hit.reason, hit.expires]), [['checked', 1700000000000], ['checked', undefined]]);
+  equal('which numbers are only examples', (await findingsOf('a@example.com b@acme.com 192.0.2.1 10.0.0.1 9.9.9.9 078-05-1120 +14155550132 4111111111111111 4539578763621486')).map((hit) => hit.note), ['example', undefined, 'example', 'private', undefined, 'example', 'example', 'test', undefined]);
+  const MAKERS = [['Visa', 4000, 4999, [13, 16, 19]], ['Mastercard', 5100, 5599, [16]], ['Mastercard', 2221, 2720, [16]], ['American Express', 3400, 3499, [15]], ['American Express', 3700, 3799, [15]], ['Mir', 2200, 2204, [16, 17, 18, 19]], ['Troy', 9792, 9792, [16]], ['JCB', 3528, 3589, [16, 17, 18, 19]], ['Diners Club', 3000, 3059, [14, 15, 16, 17, 18, 19]], ['Diners Club', 3600, 3699, [14, 15, 16, 17, 18, 19]], ['Diners Club', 3800, 3999, [14, 15, 16, 17, 18, 19]],
+    ['UnionPay', 6200, 6299, [16, 17, 18, 19]], ['Discover', 6011, 6011, [16, 17, 18, 19]], ['Discover', 6440, 6599, [16, 17, 18, 19]], ['Maestro / RuPay', 5000, 5099, [16, 17, 18, 19]], ['Maestro / RuPay', 5600, 5899, [16, 17, 18, 19]], ['Maestro / RuPay', 6000, 6099, [16, 17, 18, 19]], ['Maestro / RuPay', 6300, 6399, [16, 17, 18, 19]], ['Maestro / RuPay', 6700, 6799, [16, 17, 18, 19]], ['Maestro / RuPay', 8100, 8299, [16, 17, 18, 19]]];
+  const starts = new Set(MAKERS.flatMap(([, first, last]) => [first - 1, first, last, last + 1]).filter((start) => start >= 2000 && Math.floor(start / 1000) !== 7));
+  for (const start of starts) {
+    for (let length = 13; length < 20; length += 1) {
+      const body = `${start}${some(length - 5, '123456789')}`;
+      const number = body + '0123456789'.split('').find((digit) => patterns.luhn(body + digit));
+      const maker = MAKERS.find(([, first, last]) => start >= first && start <= last);
+      equal(`the maker of ${number}`, (await findingsOf(`no ${number}`)).filter((hit) => hit.kind === 'card').map((hit) => hit.maker), maker?.[3].includes(length) ? [maker[0]] : []);
+    }
+  }
+  equal('how short a word may be', await Promise.all(['pwd=abc', 'pwd=abcd', 'pwd=a1', 'pwd=ab1', 'token=ab123', 'token=abc123', `token=${'abcde'.repeat(3)}`, `token=${'abcde'.repeat(3)}f`, 'pwd="ab"', 'pwd="abc"', 'token="abc12"', 'token="abc123"'].map(async (text) => (await short(text)).length)), [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1]);
+  equal('an example is no other key', (await findingsOf(`AKIA${some(16, 'ABCDEFGH')} ghs_${some(29)}EXAMPLE`)).map((hit) => hit.note), [undefined, undefined]);
+  equal('cards and their makers', await Promise.all(['5555555555554444', '378282246310005', '6011111111111117', '3530111333300000', '30569309025904', '6205500000000000004', '2223003122003222', '2200000000000004', '9792030000001230'].map(async (number) => (await findingsOf(number)).map((hit) => hit.maker).join())), ['Mastercard', 'American Express', 'Discover', 'JCB', 'Diners Club', 'UnionPay', 'Mastercard', 'Mir', 'Troy']);
+
+  // Words of one's own, in any case and with either i.
+  equal('own words', await short('MIRA met Mirabel and mira. Proje IŞIK, proje ışık; C++ and c++11, New  York', { words: ['Mira', 'Proje Işık', 'C++', 'new york'] }), ['word MIRA', 'word mira', 'word Proje IŞIK', 'word proje ışık', 'word C++', 'word c++', 'word New  York']);
+  equal('the list of words', [sensitive.listWords(' a \r\n\nb\na\n'), sensitive.listWords(Array.from({ length: 1200 }, (_, n) => `w${n}`).join('\n')).length], [['a', 'b'], 1000]);
+
+  // A secret named once is found wherever it stands.
+  equal('the same value elsewhere', (await findingsOf('PASSWORD=kettle-42x\nfailed for (kettle-42x) and kettle-42xy, kettle')).map((hit) => [hit.reason, hit.from]), [['context', 9], ['repeat', 32], ['repeat', 48]]);
+  equal('short values and dates are not looked for', (await findingsOf('pin=4821 4821\ntoken=2026-12-30T10:00 2026-12-30T10:00')).map((hit) => hit.reason), ['context', 'context']);
+
+  // Cleaned copies.
+  const text = 'pw: "Kettle42x", mail lin@acme.com, bob@acme.com, lin@acme.com, 4539578763621486, Kettle42x';
+  const result = await sensitive.inspect(text);
+  const written = (style, kinds) => sensitive.redact(text, sensitive.choose(result, kinds), style);
+  equal('labels', written('label', new Set(['email'])), 'pw: "Kettle42x", mail [EMAIL], [EMAIL], [EMAIL], 4539578763621486, Kettle42x');
+  equal('numbers', written('number', null), 'pw: "Kettle42x", mail [EMAIL-1], [EMAIL-2], [EMAIL-1], [CARD-1], Kettle42x');
+  equal('stars', written('mask', null), 'pw: "Kettle42x", mail ****.com, ****.com, ****.com, ****1486, Kettle42x');
+  equal('what a mask shows', [sensitive.mask('card', '4539578763621486'), sensitive.mask('password', 'a-long-password-1'), sensitive.mask('token', 'short'), sensitive.mask('email', `abcdefghijk${String.fromCodePoint(0x1f600)}xyz`)], ['****1486', '****', '****', '****xyz']);
+  const json = '{"pin": 4821, "list": [4539578763621486,1], "a": "bob@acme.com", "n": -5}';
+  equal('JSON stays JSON', JSON.parse(sensitive.redact(json, await findingsOf(json))), { pin: '[PASSWORD]', list: ['[CARD]', 1], a: '[EMAIL]', n: -5 });
+  equal('counts', sensitive.countKinds(result), { email: 3, card: 1 });
+  equal('hidden letters', [sensitive.hiddenLetters('a\u200bb c\u200dd \u{1f468}\u200d\u{1f469}'), sensitive.hiddenLetters('plain')], [2, 0]);
+  equal('too many to list', [(await sensitive.inspect('a@acme.com '.repeat(20), { limit: 10 })).complete, (await sensitive.inspect('a@acme.com '.repeat(20), { limit: 20 })).complete], [false, true]);
+  equal('a stopped scan gives nothing', await sensitive.inspect('a@acme.com '.repeat(400000), { keepGoing: () => false }), null);
+
+  // Secrets planted among other text: all found, nothing else touched, and the size of the parts changes nothing.
+  for (let round = 0; round < 150; round += 1) {
+    const planted = [];
+    let whole = '';
+    for (let part = 0; part < 6 + below(20); part += 1) {
+      const value = [() => TOKEN_FORMS[below(TOKEN_FORMS.length)][1](), () => `${some(6)}@acme.com`, () => jwt({ sub: some(9) }), () => known.iban.filter((item) => item[1])[below(50)][0], () => pem('EC PRIVATE KEY'), () => known.phones[below(200)]][below(6)]();
+      if (!whole.includes(value)) planted.push(value);
+      whole += `${Array.from({ length: below(12) }, () => some(1 + below(9), 'abcdefghij')).join(' ')}${below(2) ? '\n' : ' '}<${value}>${below(3) ? ' ' : '\r\n'}`;
+    }
+    const usual = await findingsOf(whole);
+    const cleaned = sensitive.redact(whole, usual);
+    equal(`round ${round}: nothing planted is left`, planted.filter((value) => cleaned.includes(value)), []);
+    equal(`round ${round}: nothing else is gone`, cleaned.replace(/<[^<>]*>/g, '<>'), planted.reduce((rest) => rest, whole.replace(/<[^<>]*>/g, '<>')));
+    equal(`round ${round}: a second scan finds nothing`, await short(cleaned), []);
+    equal(`round ${round}: in small parts`, await findingsOf(whole, { step: 20 + below(200), ahead: 700 + below(400) }), usual);
+  }
+});
+
+/* ---------- Indicators of compromise ---------- */
+
+const indicators = async (text, options) => (await ioc.extract(text, options)).items;
+const listed = async (text) => (await indicators(text)).filter((item) => !item.derived).map((item) => `${item.kind} ${item.value}`);
+
+await run('ioc', async () => {
+  for (const bytes of [Buffer.alloc(0), Buffer.from('abc'), ...Array.from({ length: 130 }, (_, length) => Buffer.from(randomBytes(length)))]) equal(`SHA-256 of ${bytes.length} bytes`, Buffer.from(ioc.sha256(bytes)).toString('hex'), sha256(bytes));
+  for (const [address, coin] of known.coins) equal(`coin ${address}`, (await indicators(`pay ${address} now`)).filter((item) => item.kind === 'crypto').map((item) => item.coin), coin ? [coin] : []);
+  equal('a coin address in capitals', await listed(`pay ${known.coins.find(([address]) => address.startsWith('bc1q'))[0].toUpperCase()}`), [`crypto ${known.coins.find(([address]) => address.startsWith('bc1q'))[0]}`]);
+
+  for (const [text, ...wanted] of [
+    // Every way of writing an address so that no one opens it.
+    ...['evil[.]com', 'evil(.)com', 'evil{.}com', 'evil[dot]com', 'evil(dot)com', 'evil [.] com', 'evil[.com', 'evil.]com', 'evil\\.com', 'evil[ . ]com', 'evil[DOT]com', 'evil。com', 'evil.[com]', 'evil<.>com', 'EVIL[.]COM'].map((text) => [text, 'domain evil.com']),
+    ...['hxxp://evil.com/a', 'hXXp://evil.com/a', 'h**p://evil.com/a', 'hxxp[:]//evil[.]com/a', 'hxxp[://]evil[.]com/a', 'http[:]//evil.com/a', 'hxxp:[//]evil.com/a', 'meow://evil.com/a', 'http://evil[.]com[/]a', 'hxtp://evil.com/a', 'hxxp(:)//evil.com/a'].map((text) => [text, 'url http://evil.com/a']),
+    ['hxxps://evil.com/a', 'url https://evil.com/a'], ['http[s]://evil.com/a', 'url https://evil.com/a'], ['fxp://evil.com/a', 'url ftp://evil.com/a'], ['bad[at]evil.com', 'email bad@evil.com'], ['bad(@)evil[.]com', 'email bad@evil.com'], ['bad [at] evil [dot] com', 'email bad@evil.com'], ['1[.]2[.]3[.]4', 'ipv4 1.2.3.4'], ['1.2.3[.]4', 'ipv4 1.2.3.4'], ['2606[:]4700[:][:]1111', 'ipv6 2606:4700::1111'],
+    // Addresses in running text.
+    ['See https://Evil.com/A(b)c).', 'url https://evil.com/A(b)c'], ['<a href="https://evil.com/?q=1&amp;x">', 'url https://evil.com/?q=1&x'], ['(http://1.2.3.4:8080/a)', 'url http://1.2.3.4:8080/a'], ['http://[2606:4700:0::1]/x', 'url http://[2606:4700::1]/x'], ['https://u:p@evil.com/', 'url https://u:p@evil.com/'], ['https://evil.com, https://evil.net.', 'url https://evil.com', 'url https://evil.net'], ['http://intranet/x', 'url http://intranet/x'], ['http://evil.notatld/x'],
+    ['get evil.com/gate.php?x=1.', 'url evil.com/gate.php?x=1'], ['evil.com:8080', 'domain evil.com'], ['www.evil.co.uk and a_b.evil.com', 'domain www.evil.co.uk', 'domain a_b.evil.com'], ['münchen.de xn--mnchen-3ya.de', 'domain münchen.de', 'domain xn--mnchen-3ya.de'], ['evil.com.', 'domain evil.com'], ['main.cpp System.Net array.map( x.name = 1 3.14 e.g. etc.'], ['git@github.com:a/b'], ['mira@evil.com', 'email mira@evil.com'],
+    ['10.0.0.0/8, 1.2.3.0/24 and 2606:4700::/32', 'cidr 10.0.0.0/8', 'cidr 1.2.3.0/24', 'cidr 2606:4700::/32'], ['1.2.3.4/99 1.2.3.4:443 1.2.3.4:99999', 'ipv4 1.2.3.4'], ['version 1.2.3.4, Chrome/1.2.3.4, 1.2.3.4.5, 01.2.3.4, section 1.2.3.4'], ['x[16::] at 12:30:45 a::b'],
+    // Hashes and numbers.
+    [`${sha256('a').slice(0, 32)} ${sha256('b').slice(0, 40).toUpperCase()} ${sha256('c')} ${sha256('d')}${sha256('e')}`, `sha256 ${sha256('c')}`, `sha1 ${sha256('b').slice(0, 40)}`, `md5 ${sha256('a').slice(0, 32)}`, `sha512 ${sha256('d')}${sha256('e')}`],
+    [`${'0'.repeat(32)} ${'1234'.repeat(8)} ${sha256('a').slice(0, 33)} x${sha256('a')} ${'abab'.repeat(8)}`], ['CVE-2021-44228, cve-2014-0160 CVE\u20112017\u20110144 CVE-1990-1 CVE-2021-1', 'cve CVE-2021-44228', 'cve CVE-2014-0160', 'cve CVE-2017-0144'], ['T1059.001 TA0011 T1566, T2059 T10591 XT1059', 'attack T1059.001', 'attack TA0011', 'attack T1566'], ['AS13335 ASN 64500 AS0 AS99999999999', 'asn AS13335', 'asn AS64500'],
+    ['3073:abcDEFghi123+/xyz:QWErtyABC 100:abcDEFghi:QWErtyABC'], [`${'abcdef'.repeat(5)}ab ${'abcdeabcde'.repeat(4)}`], ['CVE-1998-0001 CVE-1999-0001', 'cve CVE-1999-0001'], ['AS4294967294 AS4294967295 AS4294967296', 'asn AS4294967294'], ['version 1[.]2[.]3[.]4', 'ipv4 1.2.3.4'], ['https://evil.com/a_(b)_(c)))', 'url https://evil.com/a_(b)_(c)'], ['http://evil.com/x) http://evil.com/[y]]', 'url http://evil.com/x', 'url http://evil.com/[y]'],
+    ['3072:abcDEFghi123+/xyz:QWErtyABC 12:30:45 1:23456:7890', 'ssdeep 3072:abcDEFghi123+/xyz:QWErtyABC'], ['00-1A-2B-3C-4D-5E', 'mac 00:1a:2b:3c:4d:5e'],
+    // Files and keys.
+    ['open(evil.exe) evil(1).exe (run.sh) a(b(c.dll', 'file evil.exe', 'file evil(1).exe', 'file run.sh', 'file c.dll'],
+    ['invoice.zip run.sh payload.EXE Node.js evil[.]zip a.b.dll', 'domain evil.zip', 'file invoice.zip', 'file run.sh', 'file payload.EXE', 'file a.b.dll'], ['C:\\Users\\Public Files\\a.exe and \\\\host\\share\\x.dll.', 'path C:\\Users\\Public Files\\a.exe', 'path \\\\host\\share\\x.dll'], ['"C:\\\\Temp\\\\a.exe"', 'path C:\\Temp\\a.exe'], ['%APPDATA%\\Micro soft\\run.ps1, C:\\Users\\.ssh', 'path %APPDATA%\\Micro soft\\run.ps1', 'path C:\\Users\\.ssh'],
+    ['/tmp/.x/kworker, ~/.ssh/id_rsa and /etc/passwd; and/or /x', 'path /tmp/.x/kworker', 'path ~/.ssh/id_rsa', 'path /etc/passwd'], ['HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\Run and HKCU\\Software\\x.', 'registry HKLM\\SOFTWARE\\Microsoft\\Windows NT\\Run', 'registry HKCU\\Software\\x'], ['HKLM:\\Software\\a', 'registry HKLM\\Software\\a'], ['nothing at all.']
+  ]) equal(`in ${text.slice(0, 70)}`, await listed(text), wanted);
+
+  const report = await ioc.extract('see hxxp://evil[.]com:81/a\nevil.com, EVIL.com:82 and 10.0.0.1\nhttp://evil.com:81/a d41d8cd98f00b204e9800998ecf8427e x.zip');
+  equal('counts, lines, ports and notes', report.items.map(({ kind, value, count, line, ports, safe, derived, note }) => [kind, value, count, line, ports.join(), safe, derived, note]), [['url', 'http://evil.com:81/a', 2, 1, '81', 1, false, undefined], ['domain', 'evil.com', 4, 1, '81,82', 0, false, undefined], ['ipv4', '10.0.0.1', 1, 2, '', 0, false, 'private'], ['md5', 'd41d8cd98f00b204e9800998ecf8427e', 1, 3, '', 0, false, 'empty'], ['file', 'x.zip', 1, 3, '', 0, false, 'ending']]);
+  const mixed = 'to evil.[de] and evil.com:81/a or evil.net/b, 10.1.0.0/16 1.2.3.0/32 1.2.3.0/33 2606:4700::/128 2606:4700::/129 ::1 ::1/128 127.0.0.1 fe80::1 x.exe a.b.zip run.zip user@evil.org http://1.2.3.4:99/';
+  equal('places, ports and notes', (await indicators(mixed)).filter((item) => !item.derived).map(({ kind, value, from, note, ports }) => [kind, value, mixed.slice(from, from + 7), note, ports.join()]), [
+    ['url', 'evil.com:81/a', 'evil.co', undefined, '81'], ['url', 'evil.net/b', 'evil.ne', undefined, ''], ['url', 'http://1.2.3.4:99/', 'http://', undefined, '99'], ['domain', 'evil.de', 'evil.[d', undefined, ''], ['ipv4', '1.2.3.0', '1.2.3.0', undefined, ''], ['ipv4', '127.0.0.1', '127.0.0', 'private', ''],
+    ['ipv6', '2606:4700::', '2606:47', undefined, ''], ['ipv6', '::1', '::1 ::1', 'private', ''], ['ipv6', 'fe80::1', 'fe80::1', 'private', ''], ['cidr', '10.1.0.0/16', '10.1.0.', 'private', ''], ['cidr', '1.2.3.0/32', '1.2.3.0', undefined, ''], ['cidr', '2606:4700::/128', '2606:47', undefined, ''], ['cidr', '::1/128', '::1/128', 'private', ''],
+    ['email', 'user@evil.org', 'user@ev', undefined, ''], ['file', 'x.exe', 'x.exe a', undefined, ''], ['file', 'a.b.zip', 'a.b.zip', undefined, ''], ['file', 'run.zip', 'run.zip', 'ending', '']]);
+  equal('long names', [(await listed(`${'a'.repeat(63)}.com`)).length, (await listed(`${'a'.repeat(64)}.com`)).length, (await listed(`${`${'a'.repeat(49)}.`.repeat(5)}com`)).length, (await listed(`${`${'a'.repeat(49)}.`.repeat(5)}aa.com`)).length, (await listed(`${`${'a'.repeat(49)}.`.repeat(5)}aaaa.com`)).length], [1, 0, 1, 0, 0]);
+  equal('totals', [report.total, report.lines, report.complete, (await ioc.extract('http://evil.com/a')).items[1].derived], [7, 3, true, true]);
+  equal('a stopped reading gives nothing', await ioc.extract('evil[.]com '.repeat(400000), { keepGoing: () => false }), null);
+
+  // Written safely and read again, everything is what it was.
+  for (const item of [...report.items, ...(await indicators('https://u:p@a.evil.com:8/x?y=z.w#q 2606:4700::1111 http://[2606:4700::1111]/x 1.2.3.0/24 2606:4700::/32 bad.guy@evil.com ftp://evil.com/a C:\\a\\b.exe'))]) {
+    const safe = ioc.defang(item.kind, item.value);
+    if (['url', 'domain', 'ipv4', 'ipv6', 'cidr', 'email'].includes(item.kind)) equal(`${safe} can not be opened`, /https?:\/\/|\w\.\w+(?:[/:]|$)/.test(item.kind === 'url' ? safe.split('/').slice(0, 3).join('/') : safe), false);
+    equal(`${safe} means ${item.value}`, (await indicators(safe)).find((found) => found.kind === item.kind)?.value, item.value);
+  }
+  // Places in the text as written: lines never move.
+  for (let round = 0; round < 150; round += 1) {
+    const planted = new Map();
+    const rows = Array.from({ length: 2 + below(30) }, (_, index) => {
+      if (below(2)) return some(below(30), 'abc de');
+      const [kind, value] = [['domain', `${some(8, 'abcdefgh')}.net`], ['ipv4', `${1 + below(9)}.${below(256)}.${below(256)}.${below(256)}`], ['url', `https://${some(7, 'abcdefgh')}.com/${some(5)}`], ['email', `${some(5, 'xyz')}@${some(6, 'abcdefgh')}.org`], ['sha256', sha256(some(5))]][below(5)];
+      if (!planted.has(`${kind} ${value}`)) planted.set(`${kind} ${value}`, index + 1);
+      return `at ${below(2) ? ioc.defang(kind, value) : value} seen`;
+    });
+    const text = rows.join('\n');
+    const items = await indicators(text);
+    equal(`round ${round}: all found on their lines`, items.filter((item) => !item.derived).map((item) => `${item.kind} ${item.value} ${item.line}`).sort(), [...planted].map(([name, line]) => `${name} ${line}`).sort());
+    equal(`round ${round}: in small parts`, await indicators(text, { step: 20 + below(100), ahead: 200 + below(200) }), items);
+    const safe = await ioc.refang(text);
+    equal(`round ${round}: places in the original`, [safe.text.split('\n').length, ...[...safe.text.matchAll(/ seen/g)].map((match) => text.slice(safe.back(match.index), safe.back(match.index) + 5))], [rows.length, ...[...text.matchAll(/ seen/g)].map(() => ' seen')]);
+    equal(`round ${round}: the same meaning in small parts`, (await ioc.refang(text, { step: 40 })).text, safe.text);
+  }
+
+  // What is to be left out.
+  const ignore = ioc.readIgnored('evil.com # ours\n*.corp.example\n10.0.0.0/8\n2606:4700::/32\n8.8.8.8\n1.2.3.4/40\nC:\\a.exe\n');
+  equal('lines that make no sense', ignore.wrong, ['1.2.3.4/40']);
+  const left = async (text) => (await indicators(text)).filter((item) => !ioc.isIgnored(item, ignore)).map((item) => item.value);
+  equal('what stays', await left('evil.com www.evil.com notevil.com http://x.evil.com/a http://10.2.3.4/ a@evil.com 10.9.9.9 11.0.0.1 10.1.0.0/16 8.0.0.0/7 8.8.8.8 8.8.4.4 2606:4700::1 2606:4701::1 a.corp.example C:\\a.exe C:\\b.exe'), ['notevil.com', '11.0.0.1', '8.8.4.4', '2606:4701::1', '8.0.0.0/7', 'C:\\b.exe']);
+
+  // Files for other programs.
+  const items = await indicators('http://evil.com/a,b evil.com 1.2.3.4 2606:4700::1 1.2.3.0/24 a@evil.com C:\\dir\\it.exe /tmp/x/y HKLM\\Software\\a CVE-2021-44228 T1059.001 TA0011 AS64500 00:1a:2b:3c:4d:5e münchen.de x.exe 0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe');
+  const csv = ioc.toCsv([...items, { kind: 'file', value: '=cmd"1".exe', count: 1, line: 1, ports: [] }], (item) => item.value).split('\r\n');
+  equal('CSV', [csv[0], csv[1], csv.at(-2), csv.at(-1), csv.length], ['type,indicator,count,first_line,ports,note', 'url,"http://evil.com/a,b",1,1,,', `file,"'=cmd""1"".exe",1,1,,`, '', items.length + 3]);
+  let serial = 0;
+  const stix = ioc.toStix(items, { now: new Date(0), uuid: () => `00000000-0000-4000-8000-${String(serial += 1).padStart(12, '0')}` });
+  equal('STIX objects', [stix.left, stix.bundle.objects.map((object) => object.type).filter((type) => type !== 'indicator'), stix.bundle.objects[0].id, stix.bundle.objects[0].valid_from], [2, ['vulnerability', 'attack-pattern'], 'indicator--00000000-0000-4000-8000-000000000001', '1970-01-01T00:00:00.000Z']);
+  equal('STIX patterns', stix.bundle.objects.filter((object) => object.pattern).map((object) => object.pattern), ["[url:value = 'http://evil.com/a,b']", "[domain-name:value = 'evil.com']", "[domain-name:value = 'xn--mnchen-3ya.de']", "[ipv4-addr:value = '1.2.3.4']", "[ipv6-addr:value = '2606:4700::1']", "[ipv4-addr:value = '1.2.3.0/24']", "[email-addr:value = 'a@evil.com']", "[file:name = 'x.exe']",
+    "[file:name = 'it.exe' AND file:parent_directory_ref.path = 'C:\\\\dir']", "[file:name = 'y' AND file:parent_directory_ref.path = '/tmp/x']", "[windows-registry-key:key = 'HKEY_LOCAL_MACHINE\\\\Software\\\\a']", '[autonomous-system:number = 64500]', "[mac-addr:value = '00:1a:2b:3c:4d:5e']"]);
+});
+
+/* ---------- The same text in other clothes ---------- */
+
+const eachLine = (write) => (text) => text.split('\n').map(write).join('\n');
+const inJson = (text) => JSON.stringify({ log: text });
+const inHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// What a text looks like after other programs had it. None of it may change what is found.
+const CLOTHES = {
+  'as it is': (text) => text, 'Windows lines': (text) => text.replace(/\r?\n/g, '\r\n'), 'set in': eachLine((line) => `    ${line}`), tabs: eachLine((line) => `\t\t${line}`),
+  reply: eachLine((line) => `> ${line}`), 'numbered lines': eachLine((line, index) => `${index + 1}: ${line}`), 'numbered as by cat': eachLine((line, index) => `   ${index + 1}\t${line}`), grep: eachLine((line, index) => `src/a.txt:${index + 1}:${line}`),
+  added: eachLine((line) => `+${line}`), removed: eachLine((line) => `-${line}`), comment: eachLine((line) => `# ${line}`), 'other comment': eachLine((line) => `// ${line}`),
+  log: eachLine((line) => `2026-01-02T03:04:05Z INFO  ${line}`), 'other log': eachLine((line) => `[2026-01-02 03:04:05] [worker-1] DEBUG app: ${line}`), syslog: eachLine((line) => `Jan  2 03:04:05 host app[12]: ${line}`),
+  JSON: inJson, 'JSON lines': (text) => `{"n":1}\n${inJson(text)}\n{"n":2}`, 'a list': (text) => JSON.stringify(['x', text, 'y']), 'JSON in JSON': (text) => inJson(inJson(text)),
+  'CSV cell': (text) => `id,note\n1,"${text.replace(/"/g, '""')}"\n`, 'web page': (text) => `<pre>${inHtml(text)}</pre>`, 'byte order mark': (text) => `\ufeff${text}`, 'far below': (text) => `${'word '.repeat(300)}\n${text}`, twice: (text) => `${text}\n\n${text}`
+};
+const isJsonText = (text) => text.split('\n').every((line) => { try { JSON.parse(line); return true; } catch { return false; } });
+
+await run('formats', async () => {
+  const clean = async (text) => { const hits = sensitive.choose(await sensitive.inspect(text)); return { hits, text: sensitive.redact(text, hits) }; };
+  const known = JSON.parse(fixture('formats.json').toString('utf8'));
+  for (const [form, kind, pattern, halves] of known) {
+    const secret = halves.join('');
+    const text = pattern.replaceAll('\u00a4', () => secret);
+    for (const [name, dress] of Object.entries(CLOTHES)) {
+      const dressed = dress(text);
+      const after = (await clean(dressed)).text;
+      // JSON writes the letters of the value anew where it has to.
+      const forms = [secret, name === 'web page' ? inHtml(secret) : secret, secret.slice(1, -1)];
+      equal(`${form}, ${kind}, ${name}: ${JSON.stringify(dressed).slice(-160)}`, [forms.some((item) => after.includes(item)), !name.startsWith('JSON') || isJsonText(after)], [false, true]);
+    }
+  }
+  equal('formats', new Set(known.map(([form]) => form)).size > 45, true);
+
+  // Indicators: a report in other clothes gives the same list.
+  const report = 'Beacon to https://evil-site.com/gate.php?id=1&k=2 and http://185.220.101.7:8080/a on 2024.\nDrop C:\\Users\\Public\\new.exe and /tmp/.x/run.sh\nKey HKCU\\Software\\Run\\note\nMail bad@evil-site.com host cdn.bad-host.net 45.9.148.3\nHash 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08 CVE-2021-44228 T1059.001 AS64500\nIPv6 2606:4700:4700::1111 net 45.9.148.0/24 mac 00:1a:2b:3c:4d:5e';
+  const indicators = async (text) => (await ioc.extract(text)).items.filter((item) => !item.derived).map((item) => `${item.kind} ${item.value}`).sort();
+  const plain = await indicators(report);
+  equal('indicators of the report', plain.length, 15);
+  for (const [name, dress] of Object.entries({ ...CLOTHES, 'JSON of PHP': (text) => inJson(text).replace(/\//g, '\\/'), links: (text) => text.replace(/(https?:\/\/\S+)/g, '<a href="$1">$1</a>'), 'Markdown links': (text) => text.replace(/(https?:\/\/\S+)/g, '[x]($1)') })) equal(`indicators, ${name}`, await indicators(dress(report)), plain);
+  const inside = await ioc.extract(`{"a":1}\n${inJson(report)}`);
+  equal('line of an indicator inside JSON', inside.items.map((item) => item.line).every((line) => line === 2), true);
+  equal('a path that is no JSON keeps its signs', await indicators('open "C:\\temp\\new.exe" now'), ['path C:\\temp\\new.exe']);
+
+  // The layers: a place in the text inside leads back to the same letter.
+  for (const dress of Object.values(CLOTHES)) {
+    const text = dress('alpha "beta" <gamma>\ndelta & epsilon\\zeta');
+    for (const layer of [...await patterns.unwrap(text), await patterns.openJson(text)].filter(Boolean)) {
+      const wrong = [...layer.text].filter((sign, at) => /[a-z]/.test(sign) && text[layer.back(at)] !== sign);
+      equal(`places in ${JSON.stringify(text).slice(0, 60)}`, [wrong.join(''), layer.back(layer.text.length)], ['', text.length]);
+    }
+  }
+
+  // Numbers in JSON: quotes only where the number stood alone.
+  for (const [text, expected] of [
+    ['{"a":"cards: 4539578763621486, 4539578763621486]","n":4539578763621486}', '{"a":"cards: [CARD], [CARD]]","n":"[CARD]"}'],
+    ['{"a":"say \\"[4539578763621486]\\"","b":[4539578763621486]}', '{"a":"say \\"[[CARD]]\\"","b":["[CARD]"]}'],
+    ['{"a":"password: abc12345\\\\\\"","b":1}', '{"a":"password: [PASSWORD]\\"","b":1}'],
+    ['{"a":"login a password ]x1","n":[1,2]}', '{"a":"login a password [PASSWORD]","n":[1,2]}'],
+    ['password=$yUrcckhXK7Qr7a', 'password=[PASSWORD]'], ['password=$DB_PASSWORD', 'password=$DB_PASSWORD'], ['password=$this->password', 'password=$this->password'],
+    ['2a00:1450:4001:81b:0:0:0:200e', '[IP]'], ['h:5432:shop:mira:kettle-42', 'h:5432:shop:mira:[PASSWORD]']
+  ]) equal(`cleaned ${text}`, (await clean(text)).text, expected);
+
+  // Personal data in the same clothes, also as part of a web address.
+  for (const [kind, value] of [['email', 'mira.k@acme.com'], ['phone', '+90 532 123 45 67'], ['phone', '(212) 555-9876'], ['card', '4539 5787 6362 1486'], ['card', '4539578763621486'], ['iban', 'GB82 WEST 1234 5698 7654 32'], ['national-id', '10000000146'], ['national-id', '536-22-1234'], ['ip', '8.8.4.4'], ['ip', '2606:4700::1111'], ['mac', '00:1a:2b:3c:4d:5e'], ['token', `ghs_${'aB3'.repeat(12)}`]]) {
+    for (const place of [value, `a\n${value}\nb`, `a,${value},b`, `Value: ${value}`, JSON.stringify({ value }), `<v>${value}</v>`, `https://a.io/x/${encodeURIComponent(value)}/y`]) {
+      for (const [name, dress] of Object.entries(CLOTHES)) {
+        const { hits, text } = await clean(dress(place));
+        equal(`${kind} ${place}, ${name}`, [hits.length > 0, text.includes(value) || text.includes(encodeURIComponent(value))], [true, false]);
+      }
+    }
+  }
+
+  // Each way of naming a value: exactly what is found, under which name.
+  const named = async (text) => sensitive.choose(await sensitive.inspect(text)).map((hit) => `${hit.kind} ${hit.name}=${text.slice(hit.from, hit.to)}`);
+  for (const [text, ...expected] of [
+    ['- name: DB_PASSWORD\n  value: kettle-42x', 'password DB_PASSWORD=kettle-42x'], ['{"key":"api_key","value":"kettle-42x"}', 'secret api_key=kettle-42x'], ['- name: COLOUR\n  value: kettle-42x'],
+    ['<input name="password" value="kettle-42x">', 'password password=kettle-42x'], ['<input value="kettle-42x" type="text" name="password">', 'password password=kettle-42x'], ['<input name="city" value="kettle-42x">'],
+    ['Content-Disposition: form-data; name="password"\r\n\r\nkettle-42x\r\n--b', 'password password=kettle-42x'], ['Content-Disposition: form-data; name="password"\r\nContent-Type: text/plain\r\n\r\nkettle-42x\r\n--b', 'password password=kettle-42x'],
+    ["define('DB_PASSWORD', 'kettle-42x');", 'password DB_PASSWORD=kettle-42x'], ['form.append("password", "kettle-42x")', 'password password=kettle-42x'], ['env["API_KEY"] = "kettle-42x"', 'secret API_KEY=kettle-42x'], ["define('CITY', 'kettle-42x');"],
+    ['The password is kettle-42x now', 'password password=kettle-42x'], ['| password | kettle-42x |', 'password password=kettle-42x'], ['The password is required now'], ['The password is wrong'],
+    ['run --password kettle-42x --v', 'password --password=kettle-42x'], ['run --city kettle-42x --v'], ['run --password --v'], ['mysql -u root -pkettle-42x shop', 'password mysql -p=kettle-42x'], ['mkdir -p kettle-42x'], ["sshpass -p 'kettle 42x' ssh a", 'password sshpass -p=kettle 42x'],
+    ['curl -u mira:kettle-42x https://a.io', 'password curl -u=kettle-42x'], ["curl --user 'mira:kettle 42x' https://a.io", 'password curl -u=kettle 42x'], ['curl -u mira https://a.io'], ['sort -u mira:kettle-42x'],
+    ['ENV DB_PASSWORD kettle-42x\n', 'password DB_PASSWORD=kettle-42x'], ['setx API_KEY kettle-42x\n', 'secret API_KEY=kettle-42x'], ['ENV PATH kettle-42x\n'], ['machine a.io login mira password kettle-42x\n', 'password password=kettle-42x'], ['requirepass kettle-42x\n', 'password requirepass=kettle-42x'],
+    ['h:5432:shop:mira:kettle-42x\n', 'password .pgpass=kettle-42x'], ['*:*:*:mira:kettle-42x', 'password .pgpass=kettle-42x'], ['h:54:shop:mira:kettle-42x'],
+    ['user,password,city\nmira,kettle-42x,Izmir\nlin,"moon,42x",Bonn\n', 'password password=kettle-42x', 'password password=moon,42x'], ['user;token\nmira;kettle-42x\n', 'secret token=kettle-42x'], ['user\tpassword\nmira\tkettle-42x\n', 'password password=kettle-42x'],
+    ['| user | password |\n|---|---|\n| mira | kettle-42x |\n', 'password password=kettle-42x'], ['user,password\nmira,kettle-42x,3\n'], ['user,city\nmira,kettle-42x\n'], ['| user | password |\n\nmira | kettle-42x\n'],
+    ['Cookie: a=kettle; b=42', 'cookie a=kettle', 'cookie b=42'], ['Cookie: a=[COOKIE]; b=42', 'cookie b=42'], ['Set-Cookie: sid=[COOKIE-3]; Path=/'], ['Set-Cookie: sid=${sid}; Path=/'], ['password=[PASSWORD]&x=1'], ['password=[PHONE-12] y'], ['password=[kettle-42x', 'password password=[kettle-42x'],
+    ['say "password=\\"kettle-42x\\"" twice', 'password password=kettle-42x'], ['x = "password: kettle42x\\" y"', 'password password=kettle42x'], ['password=kettle-42\\\nnext', 'password password=kettle-42\\'],
+    ['id,note\n1,"{""password"":""kettle-42x""}"\n', 'password password=kettle-42x'], ['&lt;password&gt;kettle-42x&lt;/password&gt;', 'password password=kettle-42x'], ['?q=%7B%22password%22%3A%22kettle-42x%22%7D', 'password password=kettle-42x'],
+    ['Cookie: a="kettle 42"; b=42', 'cookie a="kettle 42"', 'cookie b=42'], ['Set-Cookie: sid="kettle"; Path=/', 'cookie sid="kettle"'], ['{"h":"Cookie: a=b; c=\\"x\\""}', 'cookie a=b', 'cookie c=\\"x\\"'], ['{"h":"Cookie: a=","b":"kettle"}'],
+    ['{"a":"login b password kettle42x\\nRUN \\"b\\""}', 'password password=kettle42x'], ['{"a":"login b password kettle42x","c":"d"}', 'password password=kettle42x'], ['{"a":"ENV API_KEY kettle42x\\ty\\nz"}', 'secret API_KEY=kettle42x'], ['{"a":"ENV API_KEY kettle\\\\n42x\\nz"}', 'secret API_KEY=kettle\\\\n42x'],
+    ['{"a":"password is kettle42x\\"z\\"","b":1}', 'password password=kettle42x\\"z\\"'], ['x = "ENV API_KEY kettle42x\\" y"', 'secret API_KEY=kettle42x\\"'], ['x="Cookie: a=kettle\\"', 'cookie a=kettle'],
+    ['{"a":{"password":null,"b":"kettle-42x"}}'], ['{"a":"</b>password</b>","n":[1,2]}'], ['["password","kettle"]'],
+    ['{"log":"the \\u0070assword: kettle-42x"}', 'password password=kettle-42x'], ['{"log":"user,password\\nmira,kettle\\u002d42x\\n"}', 'password password=kettle\\u002d42x']
+  ]) equal(`named: ${JSON.stringify(text)}`, await named(text), expected);
+
+  // What each layer makes of a text.
+  const opened = async (text) => (await patterns.unwrap(text)).map((layer) => layer.text);
+  for (const [text, ...expected] of [
+    ['nothing here'], ['a "b" c'], ['x "a\\"b\\u0041\\/\\t\\z" y', 'x \na"bA/\tz\n y'], ['"open \\" and\n"a\\nb"', '"open \\" and\n\na\nb\n'], ['a,"b ""c"" d",e', 'a,\nb "c" d\n,e'], ['a,"b\nc",e', 'a,\nb\nc\n,e'],
+    ['&lt;a&gt; &amp;amp; &#39;', "<a> &amp; '", "<a> & '"], ['%22a%3A b%zz %C3', '"a: b%zz %C3'], ['100%25 of', '100% of'], ['<pre class="x">a</pre>b', '\na\nb'],
+    ['++90', '+90', '90'], ['> > a\n+b\n-c\n# d\n12: e\n3|f\nx.py:4:g', 'a\nb\nc\nd\ne\nf\ng'], ['2026-01-02 03:04:05,678 ERROR [main] app.Main: x\nJan  2 03:04:05 host cron[7]: y', 'x\ny'], ['--password x\n++y']
+  ]) equal(`opened: ${JSON.stringify(text)}`, await opened(text), expected);
+  const json = async (text) => (await patterns.openJson(text))?.text ?? null;
+  equal('opened JSON', [await json('{"a":"b"}'), await json('"C:\\temp"'), await json('{"a":"b\\nc"}'), await json('{"a":"b\\nc"}\nno {"a":"b\\nc"}\n[{"a":"d\\\\e"}]\n')], [null, null, '{"a":\nb\nc\n}', '{"a":\nb\nc\n}\nno {"a":"b\\nc"}\n[{"a":\nd\\e\n}]\n']);
+  let asked = 0;
+  const later = { keepGoing: () => (asked += 1) < 1 };
+  const long = `${inJson(report)}\n`.repeat(20000);
+  equal('stopped while texts are opened', [await patterns.unwrap(long, later), await patterns.openJson(long, later)], [null, undefined]);
+  const few = await sensitive.inspect('password\nx,password\n' + 'a,kettle-42x\n'.repeat(50), { limit: 20 });
+  equal('no more than asked for', [few.found.length, few.complete], [20, false]);
+
+  // Whatever is put together at random: places in order, JSON stays JSON, parts change nothing, safe spellings can be read back.
+  const signs = [' ', '\n', '\r\n', '\t', ', ', '; ', '=', ': ', '="', '" ', "='", "' ", ' (', ') ', '|', '<b>', '</b>', '&', '/', '\\', '\\n', '%20', '","', '":"', '{"a":"', '"}', '[', ']', '\\"', '""', ' is ', '. ', '\u3002', '\u{1f600}'];
+  const things = [() => pick(['password', 'token', 'api_key', 'PIN', 'user', 'x']), () => randomText(1 + below(14)), () => '4539578763621486', () => '+905321234567', () => 'a@b.com', () => '8.8.4.4', () => '2606:4700::1111', () => 'http://evil.com/a', () => `ghs_${'aB3'.repeat(12)}`, () => pick(['Bearer ', 'Cookie: a=b; c=', 'curl -u ', 'ENV ', 'mysql -p', 'login a password ', 'hxxp://', '[.]', '-----BEGIN PRIVATE KEY-----\n', 'C:\\', 'HKLM\\', '/tmp/', 'CVE-2021-1234'])];
+  const pick = (list) => list[below(list.length)];
+  const randomText = (length) => Array.from({ length }, () => pick([...'abcXYZ0189'])).join('');
+  for (let round = 0; round < 2500; round += 1) {
+    const text = Array.from({ length: 2 + below(14) }, () => pick(things)() + pick(signs)).join('');
+    const { hits } = await clean(text);
+    equal(`places in ${JSON.stringify(text)}`, hits.every((hit, index) => hit.from >= (index ? hits[index - 1].to : 0) && hit.to > hit.from && hit.to <= text.length), true);
+    const whole = JSON.stringify({ note: text, n: [1, 2] });
+    const after = (await clean(whole)).text;
+    equal(`still JSON: ${whole} as ${after}`, isJsonText(after), true);
+    equal(`in parts: ${JSON.stringify(text)}`, [sensitive.choose(await sensitive.inspect(text, { step: 40, ahead: 900 })), await ioc.extract(text, { step: 40, ahead: 900 })], [hits, await ioc.extract(text)]);
+    for (const { kind, value } of (await ioc.extract(text)).items) if (['url', 'domain', 'ipv4', 'ipv6', 'cidr'].includes(kind)) equal(`written safely: ${value}`, (await ioc.extract(ioc.defang(kind, value))).items.find((item) => item.kind === kind)?.value, value);
+  }
+});
+
+/* ---------- Texts made to be slow ---------- */
+
+await run('patterns-slow', async () => {
+  const size = 400_000;
+  const fill = (part) => part.repeat(Math.ceil(size / part.length));
+  const texts = Object.fromEntries(['a', 'a.', '1', '1 ', 'a@', '[.]', 'a[.]', '\\a', 'a\\.', 'password=', 'password="', 'pass=(', 'pass=${', 'pass="\\\\', '-----BEGIN PRIVATE KEY-----', 'eyJ', 'eyJhbGciOiJIUzI1NiJ9.', 'http://', 'a:', '1:', '/tmp/', 'C:\\a b', 'HKLM\\a ', 'curl ', 'curl -u ', 'Bearer ', '<password ', '<password>', ' ', '\n', '-', 'ab12', 'born', 'tel: 1 ', 'AIza', '1A', 'GB82', '+1 ', '%40', '$2b$', '"', '\\"', ',"', ',""', ',"a\n', '&lt;', '&amp;amp;', '%22', '<pre ', '> ', '+\n', '1:', 'a.b:1:', '2026-01-01 00:00:00 [a] ', 'h:5432:a:b:', 'name="xy"\n\t \n ', '{"a":"b\\"c"},', 'password,b\n', 'ş.', '_', 'sk-', 'Cookie: a=1;'].map((part) => [part, fill(part)]));
+  Object.assign(texts, { 'open brackets': `http://a.com/${fill('(')}`, 'closing brackets': `http://a.com/${fill(')')}`, 'one long value': `password="${fill('a')}`, 'one long key': `-----BEGIN PRIVATE KEY-----\n${fill('QUJD')}`, 'one long token': `sk-${fill('a1')}`, 'spaces in a path': `C:\\${fill('a ')}`, 'many cookies': `Cookie: a=1;${fill(' b=2;')}`, 'one curl': `curl ${fill('-u ')}`, 'one string': `"${fill('\\"')}`, 'one cell': `,${fill('""a')}` });
+  for (const [name, text] of Object.entries(texts)) {
+    for (const [what, look] of [['sensitive', () => sensitive.inspect(text)], ['ioc', () => ioc.extract(text)]]) {
+      const start = Date.now();
+      await look();
+      const time = Date.now() - start;
+      equal(`${what}: ${name.replace(/\n/g, '\\n')} took ${time} ms`, time < 2500, true);
+    }
+  }
 });
 
 rmSync(work, { recursive: true, force: true });
