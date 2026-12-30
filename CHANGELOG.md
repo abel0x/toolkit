@@ -2,6 +2,39 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.27.0] - 2026-12-30
+
+Two new tools in the Analysis category, Sensitive Data Scanner and IOC Extractor, and an important fix for the HAR Inspector, which left some secrets in its cleaned copies.
+
+### Added
+
+- **Sensitive Data Scanner** (tool 163) looks through a text or a text file of up to 128 MB for what should not be shared, and saves a copy without it.
+  - It finds passwords and keys by their names in settings, code, JSON, XML and command lines, private keys, the access keys of over 40 services, JSON Web Tokens, sign-in headers, cookies and password hashes. A password found once is also found wherever else it stands.
+  - It looks inside texts that were put into other texts: JSON in JSON, cells of a CSV file, web pages, encoded addresses, logs, replies, diffs and lists with line numbers. The copy of a JSON file is still JSON.
+  - It finds email addresses, phone numbers, payment cards, IBANs, the national numbers of 12 countries, dates of birth and network addresses, and words of your own such as names. Cards, IBANs and most national numbers count only when their check digits are right.
+  - Every finding says why it was taken for one, and whether it is a value reserved for examples or tests. Values stay hidden until you ask for them, and any of them can be left in the copy.
+  - The copy holds the kind of each value, a number for each different one, or stars. Everything else in the file stays byte for byte, also in UTF-16 and older encodings. A report lists the findings without showing them in full.
+- **IOC Extractor** (tool 164) lists the indicators of compromise in a threat report, a mail or a log.
+  - It reads addresses written so that nobody opens them by accident, such as `hxxps://`, `evil[.]com` and `user[at]site`, and finds web addresses, domains, IP addresses and networks, email addresses, MD5, SHA-1, SHA-256, SHA-512 and ssdeep hashes, file names and paths, registry keys, CVE and ATT&CK numbers, autonomous systems and coin addresses.
+  - A domain counts only when its ending exists in the list of IANA. Private, reserved and example addresses, hashes of empty files and file names that could be domains are marked, and domains, addresses and networks of your own can be left out.
+  - The list can be copied or saved as CSV, JSON and STIX 2.1, with addresses written safely or as they are.
+
+### Fixed
+
+- **HAR Inspector**: the cleaned copy of 1.26.0 still held secrets whose names it did not know. If you shared a copy made with 1.26.0, look through it again and change the passwords and keys it holds.
+  - Headers such as `X-Auth-Key`, `X-Auth`, `X-Session` and `X-Functions-Key`, and every other `X-...-Key` that does not name a cache entry or a similar thing.
+  - Passwords under names in other languages (`sifre`, `parola`, `passwort`, `contraseña` and others, with or without accents), and fields such as `encryptionKey`, `sessionKey`, `recoveryCode` and `mfaCode`, in JSON, lists, forms, addresses, XML and scripts.
+  - Keys in the path of an address, as Telegram, Slack, Discord, Teams, Zapier, Make and IFTTT use them.
+  - Short passwords and keys in answers. Only words of a page, such as `"password": "Your password"`, stay.
+- **HAR Inspector** points out addresses with a long random part in their path, such as a link that resets a password. Whether that is a key cannot be known, so it stays in the copy.
+- **Archive Inspector**: a name is also called too long when it has more than 255 bytes, which is what Linux counts.
+
+### Tests
+
+- `tests/analysis-vectors.mjs` has six new groups with more than 28,000 checks. Check digits, national numbers, phone numbers, IP addresses and coin addresses are compared with python-stdnum, phonenumbers, Python's ipaddress, base58 and bech32; the answers are in `tests/fixtures/analysis/patterns.json` and are made by the script beside it. Passwords in some fifty kinds of files, written by Python's own writers of those formats and then dressed as logs, replies, diffs, CSV cells and JSON in 24 ways, have to be gone from every copy, and the list of indicators has to stay the same in all of them. Keys planted in random texts have to be gone from the cleaned copy while nothing else changes, reading a text in small parts has to give the same result, and texts made to be slow have to be read within a time limit.
+- A new group puts secrets under some eighty names of headers and fields and into the addresses of seven services, in every place a recording has, and checks that none is left in any spelling and nothing harmless is taken out.
+- `tests/tool-vectors.mjs` checks both pages in Firefox and Chromium, `tests/audit-regressions.mjs` their Turkish pages and the narrowest phone, and the axe audit both with their results on show. Faults were put into the engines and pages on purpose, and checks were added for the ones that went unnoticed.
+
 ## [1.26.0] - 2026-12-30
 
 Three new tools in the Analysis category: HAR Inspector, HTTP Message Diff and Log Inspector.
@@ -1515,6 +1548,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.27.0]: https://github.com/abel0x/toolkit/compare/v1.26.0...v1.27.0
 [1.26.0]: https://github.com/abel0x/toolkit/compare/v1.25.1...v1.26.0
 [1.25.1]: https://github.com/abel0x/toolkit/compare/v1.25.0...v1.25.1
 [1.25.0]: https://github.com/abel0x/toolkit/compare/v1.24.0...v1.25.0
