@@ -1336,5 +1336,21 @@
       "title": "IOC Extractor | Toolkit",
       "description": "Extract indicators of compromise from a threat report, a phishing mail or a log: web addresses, domains, IP addresses, hashes, file paths, registry keys, CVE and ATT&CK numbers. Reads and writes defanged addresses such as hxxps and evil[.]com, leaves out what you name, and exports CSV, JSON and STIX 2.1. Nothing is uploaded."
     }
+  },
+  "tools/pcap-inspector.html": {
+    "title": "PCAP İnceleyici | Toolkit",
+    "description": "Wireshark, tcpdump ya da yönlendiriciden alınmış pcap ve pcapng kayıtlarını tarayıcınızda açın. Konuşmaları, adresleri, DNS adlarını, HTTP isteklerini ve TLS sürümlerini görün; açık giden parolaları, port taramalarını ve kayıp paketleri bulun, bir bağlantıyı izleyin, süzdüğünüz paketleri kaydedin.",
+    "source": {
+      "title": "PCAP Inspector | Toolkit",
+      "description": "Open pcap and pcapng captures from Wireshark, tcpdump or a router in your browser. See conversations, addresses, DNS names, HTTP requests and TLS versions, find passwords sent in clear text, port scans and lost packets, follow a connection and save the packets you filter. Nothing is uploaded."
+    }
+  },
+  "tools/executable-inspector.html": {
+    "title": "Program İnceleyici | Toolkit",
+    "description": "EXE, DLL, ELF ve Mach-O dosyalarını çalıştırmadan tarayıcınızda inceleyin. İşlemciyi, derleme tarihini, ASLR, DEP, PIE, RELRO gibi korumaları, kitaplıkları ve işlevleri, bölümleri ve entropilerini, sürüm bilgisini, imzayı, paketleyicileri, gizli verileri ve sağlama toplamlarını görün.",
+    "source": {
+      "title": "Executable Inspector | Toolkit",
+      "description": "Inspect EXE, DLL, ELF and Mach-O files in your browser without running them. See the processor, build date, ASLR, DEP, PIE, RELRO and other protections, libraries and functions, sections with their entropy, version data, signature, packers, hidden data and checksums. Nothing is uploaded."
+    }
   }
 }

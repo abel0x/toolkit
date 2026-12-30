@@ -1040,7 +1040,7 @@ _NOT_TRANSLATED_SCRIPTS = ('assets/js/core/i18n-', 'assets/js/core/language-redi
                            'assets/js/core/ebml.js', 'assets/js/core/mp4.js', 'assets/js/core/png.js', 'assets/js/core/media.js', 'assets/js/core/video-file.js',
                            'assets/js/core/json-exact.js', 'assets/js/core/binary.js', 'assets/js/core/inflate.js', 'assets/js/core/archive.js',
                            'assets/js/core/file-compare.js', 'assets/js/core/analysis-ui.js', 'assets/js/core/secret-names.js', 'assets/js/core/har.js', 'assets/js/core/http-message.js',
-                           'assets/js/core/log.js', 'assets/js/core/patterns.js', 'assets/js/core/sensitive.js', 'assets/js/core/ioc.js', 'assets/js/data/tlds.js')
+                           'assets/js/core/log.js', 'assets/js/core/patterns.js', 'assets/js/core/sensitive.js', 'assets/js/core/ioc.js', 'assets/js/core/pcap.js', 'assets/js/core/executable.js', 'assets/js/data/tlds.js')
 # The tool catalogue is one pack of its own: the home page loads it with the
 # data, and command-palette.js fetches both on other pages when the finder opens.
 _CATALOGUE_SCRIPTS = ('assets/js/core/tools-data.js', 'assets/js/core/extra-tools-data.js')

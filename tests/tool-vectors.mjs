@@ -651,18 +651,20 @@ await withFirefox(async (page) => {
 
   await check('gamepad-tester', `
     const G = window.ToolkitGamepadTester;
+    // The page looks at the controller once a frame: wait for frames too, which come late on a busy computer.
+    const seen = async (time) => { await wait(time); for (let n = 0; n < 3; n += 1) await new Promise((resolve) => requestAnimationFrame(resolve)); };
     const idle = [$('#gpMain').hidden, text('#gpStatus')];
     const buttons = Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 }));
     const pad = { id: 'Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 09cc)', index: 0, connected: true, mapping: 'standard', timestamp: 1, buttons, axes: [0.04, -0.03, 0, 0] };
     Object.defineProperty(navigator, 'getGamepads', { value: () => [pad, null, null, null], configurable: true });
     const connected = new Event('gamepadconnected'); connected.gamepad = pad; window.dispatchEvent(connected);
-    await wait(150);
+    await seen(150);
     buttons[0] = { pressed: true, touched: true, value: 1 }; buttons[7] = { pressed: true, touched: true, value: 0.75 }; pad.timestamp += 1;
-    await wait(200);
+    await seen(200);
     const on = [...document.querySelectorAll('#gpSvg .gp-on')].map((element) => element.dataset.button).sort();
     const trigger = $('[data-fill="7"]').getAttribute('width');
     buttons[0] = { pressed: false, touched: false, value: 0 }; pad.timestamp += 1;
-    await wait(300);
+    await seen(300);
     const log = [...$('#gpLog').rows].map((row) => [...row.cells].slice(1).map((cell) => cell.textContent));
     const details = Object.fromEntries([...document.querySelectorAll('#gpDetails .dt-stat')].map((group) => [group.firstChild.textContent, group.lastChild.textContent]));
     const lists = [$('#gpButtons').children.length, $('#gpAxes').children.length, document.querySelector('#gpButtons li:nth-child(8) .gp-btn__value').textContent, document.querySelector('#gpAxes li .gp-btn__value').textContent];
@@ -670,17 +672,17 @@ await withFirefox(async (page) => {
     // An analog trigger near the middle does not flicker: once pressed it lets go only below 45%.
     const firstDetail = $('#gpDetails').firstChild;
     const rows = $('#gpLog').rows.length;
-    buttons[7] = { pressed: true, touched: true, value: 0.5 }; pad.timestamp += 1; await wait(120);
+    buttons[7] = { pressed: true, touched: true, value: 0.5 }; pad.timestamp += 1; await seen(120);
     const held = $('#gpLog').rows.length - rows;
-    buttons[7] = { pressed: false, touched: true, value: 0.4 }; pad.timestamp += 1; await wait(120);
+    buttons[7] = { pressed: false, touched: true, value: 0.4 }; pad.timestamp += 1; await seen(120);
     const letGo = [$('#gpLog').rows.length - rows, $('#gpLog').rows[0].cells[2].textContent];
-    await wait(200);
+    await seen(200);
     const sameDetails = $('#gpDetails').firstChild === firstDetail;
-    click('#gpReset'); await wait(250);
+    click('#gpReset'); await seen(250);
     const reset = text('#gpTested');
     Object.defineProperty(navigator, 'getGamepads', { value: () => [null, null, null, null], configurable: true });
     const gone = new Event('gamepaddisconnected'); gone.gamepad = pad; window.dispatchEvent(gone);
-    await wait(100);
+    await seen(100);
     return [['waiting', idle, [true, 'Connect a controller by USB or Bluetooth and press any button on it. Browsers only show a controller to a page after one of its buttons is pressed.']],
       ['diagram', [on, trigger], [['0', '7'], '48']],
       ['log', log.slice(0, 4), [['1', 'Released: Bottom face button (A / ✕)', '0'], ['1', 'Pressed: Right trigger (RT / R2)', '0.75'], ['1', 'Pressed: Bottom face button (A / ✕)', '1'], ['1', 'Connected', 'Wireless Controller']]],
@@ -1649,9 +1651,13 @@ await withFirefox(async (page) => {
       let frame = 0;
       const draw = () => { context.fillStyle = ['#e5484d', '#30a46c', '#0090ff'][Math.floor((performance.now() - started) / 1000) % 3]; context.fillRect(0, 0, 160, 90); context.fillStyle = '#fff'; context.fillRect(frame++ % 160, 40, 10, 10); };
       const timer = setInterval(draw, 33); draw();
+      const heard = audio.currentTime;
       recorder.start(1000);
       await wait(3200);
+      // The clock of the sound falls behind on a busy computer: the part cut below ends at 2 seconds of it.
+      for (let n = 0; n < 500 && audio.currentTime - heard < 3; n += 1) await wait(20);
       const stopped = new Promise((resolve) => { recorder.onstop = resolve; });
+      const lasted = (performance.now() - started) / 1000;
       recorder.stop(); await stopped; clearInterval(timer); stream.getTracks().forEach((track) => track.stop()); tone.stop(); await audio.close();
       const recordedFile = new File(pieces, name, { type: mimeType });
       const opened = await V.open(recordedFile);
@@ -1670,7 +1676,7 @@ await withFirefox(async (page) => {
       player.src = URL.createObjectURL(sound.blob);
       const soundLength = await loaded;
       const soundResult = [V.hasSound(opened), sound.blob.type, Math.abs(soundLength - (sound.to - sound.from)) < 0.15, Math.abs(sound.from - 0.5) < 0.1, sound.to];
-      return [[opened.kind, keys.length >= 1, keys[0], Math.abs(opened.duration - 3.2) < 0.5, made.blob.type, Math.abs(video.duration - (made.to - made.from)) < 0.15, made.to, sought], soundResult, recordedFile];
+      return [[opened.kind, keys.length >= 1, keys[0], Math.abs(opened.duration - lasted) < 0.5, made.blob.type, Math.abs(video.duration - (made.to - made.from)) < 0.15, made.to, sought], soundResult, recordedFile];
     };
     const [recorded, recordedSound, recordingFile] = await record('video/webm', 'recording.webm');
     const [recordedMp4, recordedMp4Sound] = MediaRecorder.isTypeSupported('video/mp4') ? await record('video/mp4', 'recording.mp4') : [['mp4', true, 0, true, 'video/mp4', true, 2.6, true], [true, 'audio/mp4', true, true, 2]];
@@ -3890,6 +3896,10 @@ await withFirefox(async (page) => {
     await open('once.har', JSON.stringify({ log: { version: '1.2', entries: ['/reset-password/' + once, '/x'].map((path) => ({ startedDateTime: '2026-12-30T10:00:00Z', time: 1, request: { method: 'GET', url: 'https://a.example' + path, headers: [{ name: 'X-Auth-Key', value: once + 'k' }] }, response: { status: 200, headers: [], content: { size: 1, mimeType: 'text/html', text: 'x' } } })) } }));
     add('a key for one use in a path is pointed out', [list('#hiFindings').map((line) => line.split('. ')[0]), [...document.querySelectorAll('#hiBody .an-tag')].map((node) => node.textContent), $('#hiClean').hidden], [['warning Addresses with a long random part in their path: 1'], ['key in the path?'], true]);
     const onceCopy = await clean(); add('and stays, while the key in a header goes', [onceCopy.includes('/reset-password/' + once), onceCopy.includes(once + 'k')], [true, false]);
+    const hidden = 'Zk39x' + 'Pq7LmT2'; const said = (mimeType, body) => ({ startedDateTime: '2026-01-01T00:00:00Z', time: 1, request: { method: 'POST', url: 'https://a.example/x', httpVersion: 'HTTP/1.1', headers: [], queryString: [], cookies: [], headersSize: -1, bodySize: -1, postData: { mimeType, text: body } }, response: { status: 200, statusText: '', httpVersion: 'HTTP/1.1', headers: [], cookies: [], content: { mimeType, size: body.length, text: body }, redirectURL: '', headersSize: -1, bodySize: -1 }, cache: {}, timings: { send: 0, wait: 1, receive: 0 } });
+    await open('bodies.har', JSON.stringify({ log: { version: '1.2', creator: { name: 'x', version: '1' }, entries: [said('application/json', JSON.stringify({ fields: [{ name: 'password', value: hidden }] })), said('application/json', JSON.stringify({ query: 'mutation { login(password:"' + hidden + '") { id } }' })), said('text/yaml', 'user: mira' + String.fromCharCode(10) + 'password: ' + hidden), said('text/plain', 'user=mira password=' + hidden)] } }));
+    add('passwords in bodies of every form are counted', list('#hiSecrets')[0].split('. ')[0], 'danger Passwords and keys found in bodies: 8, different ones: 1.');
+    const shared = await clean(); add('and none is left', [shared.includes(hidden), shared.split('REMOVED').length - 1, shared.includes('user: mira')], [false, 8, true]);
     await open('firefox.har', new TextDecoder().decode(bytesOf(recorded.firefox))); await clean();
     set('#hiCookies', false, 'change'); add('changing a choice clears the old answer', list('#hiRemoved'), []);
     const kept = await clean(); add('cookies stay when asked, and it is said', [kept.includes('sid=SESSION-abc123def456'), kept.includes('hunter2-long-pass'), list('#hiRemoved').some((line) => line.startsWith('danger') && line.includes('not chosen'))], [true, false, true]);
@@ -4053,6 +4063,8 @@ await withFirefox(async (page) => {
     add('sample', [text('#sdSource'), ...stats('#sdStats')], ['Pasted text', 'Found values=11', 'Different values=9', 'Keys and passwords=5', 'Personal data=5', 'Network addresses=1', 'Lines=13']);
     add('what matters first', list().map((line) => line.slice(0, 34)), ['danger Keys and passwords: 4. Taking', 'warning Personal data: 2. Sharing t'].map((line) => line.slice(0, 34)));
     add('kinds', kinds(), ['Access key (1)', 'Password (3)', 'Sign-in header (1)', 'Email address (1)', 'Phone number (1)', 'Payment card (1)', 'IBAN (1)', 'Date of birth (1)', 'IP address (1)']);
+    const before = value('#sdText'); await paste('const API_KEY: &str = "Zk39x' + 'Pq7LmT2";' + NL + 'gizliAnahtar = "Zk39x' + 'Pq7LmT3"' + NL + 'ara: 0532 123 45 67' + NL + 'doğrulama kodu: 483920');
+    add('typed names, other languages, codes', kinds(), ['Secret value (3)', 'Phone number (1)']); await paste(before);
     add('findings', rows().map((cells) => cells.slice(0, 4).join('|')), ['4|Password · DB_PASSWORD|****|The words beside it say so', '5|Access key · AWS|****MPLE|Nothing else has this form; reserved for examples', '6|Password · postgres://|****|Nothing else has this form', '8|IP address|****3.24|Nothing else has this form; reserved for examples', '8|Sign-in header · Bearer|****|The words beside it say so', '9|Password · postgres://|****|The same value was found elsewhere',
       '11|Email address|****.com|Nothing else has this form; reserved for examples', '11|Phone number|****0132|Nothing else has this form; reserved for examples', '12|Payment card · Visa|****1111|Its check digits or content are right; made for tests', '12|IBAN · GB|****4 32|Its check digits or content are right', '12|Date of birth|****|The words beside it say so']);
     add('no secret is shown before it is asked for', $('#sdResult').textContent.includes('Kettle'), false);
@@ -4108,6 +4120,8 @@ await withFirefox(async (page) => {
       'SHA-256|9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08|1|5|-', 'MD5|d41d8cd98f00b204e9800998ecf8427e|1|10|hash of an empty file', 'File name|invoice.zip|1|4|could also be a domain', 'File path|C:' + BACK + 'Users' + BACK + 'Public' + BACK + 'Music' + BACK + 'update.exe|1|7|-', 'Registry key|HKCU' + BACK + 'Software' + BACK + 'Microsoft' + BACK + 'Windows' + BACK + 'CurrentVersion' + BACK + 'Run' + BACK + 'Updater|1|8|-', 'CVE number|CVE-2021-44228|1|9|-', 'ATT&CK technique|T1059.001|1|10|-']);
     set('#icPublic', true, 'change'); add('only public addresses', [text('#icCount'), rows()[0][0]], ['Listed: 7. Left out: 5.', 'SHA-256']); set('#icPublic', false, 'change');
 
+    await paste('http://evil.com/?u=http://evil2.com/a http://3627734734/ 45.77.10.1-45.77.10.9 main.rs C:/Users/a/b.exe expyuzz4wqqyqhjn.onion');
+    add('nothing written safely can be opened', values(), ['hxxp[://]evil[.]com/?u=hxxp[://]evil2[.]com/a', 'hxxp[://]3627734734/', 'evil[.]com', 'expyuzz4wqqyqhjn[.]onion', '216[.]58[.]214[.]206', '45[.]77[.]10[.]1', '45[.]77[.]10[.]9', 'C:/Users/a/b.exe']);
     await paste('hxxp://evil[.]com:81/a evil.com http://www.evil.net/ 8.8.8.8 10.0.0.1 =x@evil.org' + NL + 'AS64500 0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe x.exe');
     add('hosts of web addresses', values(), ['hxxp[://]evil[.]com:81/a', 'hxxp[://]www[.]evil[.]net/', 'evil[.]com', 'www[.]evil[.]net', '8[.]8[.]8[.]8', '10[.]0[.]0[.]1', 'x[@]evil[.]org', 'x.exe', '0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe', 'AS64500']);
     set('#icHosts', false, 'change'); add('without them', [values().includes('www[.]evil[.]net'), values().includes('evil[.]com'), text('#icCount')], [false, true, 'Listed: 9. Left out: 1.']); set('#icHosts', true, 'change');
@@ -4129,6 +4143,147 @@ await withFirefox(async (page) => {
     add('files that can not be read', refused, { empty: ['There is nothing to read', true, ''], spaces: ['There is nothing to read', true, ''], picture: ['This is not a text file', true, ''], zip: ['This is a ZIP archive or an Office document', true, ''] });
     broken = true; await open('gone.txt', 'evil.com'); add('a missing file', text('#icError'), 'This file could not be read. It may have been moved or changed; choose it again.'); broken = false;
     slow = 400; choose('#icFile', new File(['old.evil.com'], 'slow.txt')); await wait(50); choose('#icFile', new File(['evil.com evil.net'], 'quick.txt')); await wait(700); add('the last file chosen wins', [text('#icSource').split(' ')[0], rows().length, $('#icError').hidden], ['quick.txt', 2, true]);
+    return results;`);
+
+  await check('pcap-inspector', `${ANALYSIS}
+    const NL = String.fromCharCode(10);
+    const files = ${JSON.stringify(Object.fromEntries(['real-web.pcap', 'real-tls.pcap', 'real-dns.pcap', 'real-scan.pcap', 'real-mail.pcap', 'made-tcp.pcap', 'form-packed.pcap.gz', 'form-mixed.pcapng'].map((name) => [name, analysisFixture(`captures/${name}`)])))};
+    const open = async (name, content) => { choose('#piFile', new File([content], name)); await wait(20); await until(() => /^Loaded/.test(text('#piStatus')) || !$('#piError').hidden); };
+    const show = (name) => open(name, bytesOf(files[name]));
+    const rows = (body = '#piBody') => [...document.querySelectorAll(body + ' tr')].map((row) => [...row.cells].map((node) => node.textContent));
+    const list = () => [...document.querySelectorAll('#piFindings li')].map((item) => item.className.split('--')[1] + ' ' + item.querySelector('.an-finding__text').textContent);
+    const view = (name) => { set('#piView', name, 'change'); return rows('#piViewBody'); };
+    const filter = (words) => { set('#piText', words); click('#piApply'); return text('#piFiltered'); };
+    const key = (name) => $('#piBars').dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }));
+    const results = []; const add = (...item) => results.push(item);
+    click('#piSample'); await until(() => /^Loaded/.test(text('#piStatus')));
+    add('sample', stats('#piStats'), ['Packets=12', 'Bytes on the wire=944 Bytes', 'Conversations=3', 'Addresses=3', 'First packet=2026-01-15 09:00:00.000 UTC', 'Duration=1.2 s', 'File format=pcap 2.4', 'Recorded on=Ethernet']);
+    add('sample findings', list(), ['danger Sign-ins sent without encryption: 1. Everyone on the way could read the passwords, and so can everyone who gets this file.', 'warning Connections that were refused: 1.', 'info Requests sent without encryption (http): 1.']);
+    add('views', [...$('#piView').options].map((item) => item.textContent), ['Conversations (3)', 'Addresses (3)', 'Protocols (3)', 'Names asked for (DNS) (1)', 'HTTP requests (1)', 'Sign-ins without encryption (1)']);
+    add('conversations', rows('#piViewBody'), [['192.0.2.10:50100 → 198.51.100.20:80', 'Show', 'HTTP', 'shop.example', '8', '676 Bytes', '430 ms', 'closed'], ['192.0.2.10:53001 → 192.0.2.1:53', 'Show', 'DNS', '-', '2', '160 Bytes', '18 ms', '-'], ['192.0.2.10:50101 → 198.51.100.20:8080', '-', 'TCP', 'shop.example', '2', '108 Bytes', '30 ms', 'refused']]);
+    add('addresses', view('addresses'), [['192.0.2.10', '-', '7', '564 Bytes', '5', '380 Bytes'], ['198.51.100.20', 'shop.example', '4', '292 Bytes', '6', '492 Bytes'], ['192.0.2.1', '-', '1', '88 Bytes', '1', '72 Bytes']]);
+    add('names', view('names'), [['shop.example', 'A', '1', 'NOERROR', '198.51.100.20']]);
+    add('requests', view('requests'), [['6', 'GET', 'shop.example/account', '200']]);
+    add('sign-ins, without the password', view('logins'), [['6', 'HTTP sign-in', 'mira', '192.0.2.10:50100 → 198.51.100.20:80']]);
+    add('packets', [rows().length, rows()[0], rows()[6][4], rows()[11][4], text('#piCount')], [12, ['1', '2026-01-15 09:00:00.000000', '192.0.2.10:53001', '192.0.2.1:53', 'DNS', '72'], 'HTTPsent again', 'TCPbroken off', '12 of 12 packets shown']);
+    add('nothing but a wish is open', [$('#piTalk').hidden, $('#piPacket').hidden, text('#piFiltered')], [true, true, '']);
+
+    view('conversations'); $('#piViewBody button[aria-label^="Show the data"]').click(); await until(() => /GET/.test(text('#piTalkText')));
+    add('the data in order, sent again only once', [text('#piTalkText').split('GET /account').length, text('#piTalkText').includes('Hello, Mira'), text('#piTalkNote'), $('#piTalkText').children.length, document.activeElement.id], [2, true, '192.0.2.10:50100 → 198.51.100.20:80: 84 Bytes · 198.51.100.20:80 → 192.0.2.10:50100: 76 Bytes', 4, 'piTalkText']);
+    click('#piTalkB'); add('one side saved', [saved.at(-1).name, (await saved.at(-1).blob.text()).split(NL).at(-1)], ['sample-2-b.bin', 'Hello, Mira']);
+    click('#piTalkA'); add('and the other', [saved.at(-1).name, saved.at(-1).blob.size], ['sample-2-a.bin', 84]);
+    click('#piTalkClose'); add('closed', [$('#piTalk').hidden, document.activeElement.id], [true, 'piView']);
+
+    rows(); $('#piBody tr:nth-child(6) button').click(); await until(() => !$('#piPacket').hidden);
+    add('one packet', [text('#piPacketTitle'), stats('#piLayers')[1], stats('#piLayers')[2].includes('Flags: PSH, ACK'), $('#piHex').textContent.split(NL)[0], $('#piHex').textContent.split(NL).length, $('#piBody tr:nth-child(6)').className], ['Packet 6', 'IPv4=Sent from: 192.0.2.10 · Sent to: 198.51.100.20 · Length: 124 · Time to live: 64 · Protocol number: 6 · Identifier: 0', true, '0000  02 00 00 00 00 14 02 00 00 00 00 0a 08 00 45 00  ..............E.', 9, 'an-row--current']);
+
+    add('a port', filter('50101'), '2 of 12 packets match'); add('several words', filter('192.0.2.1 dns'), '2 of 12 packets match'); add('nothing', [filter('nowhere'), $('#piTableWrap').hidden, $('#piSave').disabled, $('#piChart').hidden], ['0 of 12 packets match', true, true, true]);
+    set('#piText', 'HTTP'); $('#piText').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); add('Enter filters', [text('#piFiltered'), rows().map((row) => row[0])], ['3 of 12 packets match', ['6', '7', '8']]);
+    click('#piReset'); add('cleared', [text('#piFiltered'), value('#piText'), rows().length], ['', '', 12]);
+    set('#piMarked', true, 'change'); add('repeated packets and resets', rows().map((row) => row[0]), ['7', '12']); click('#piReset'); add('unticked', $('#piMarked').checked, false);
+    view('conversations'); $('#piViewBody tr:nth-child(2) button').click(); add('one conversation', [text('#piFiltered'), document.activeElement.id], ['2 of 12 packets match · 192.0.2.10:53001 → 192.0.2.1:53', 'piTableWrap']);
+    view('addresses'); $('#piViewBody tr:nth-child(3) button').click(); add('an address by its button', [value('#piText'), text('#piFiltered')], ['192.0.2.1', '2 of 12 packets match']); click('#piReset');
+
+    add('chart', [$('#piBars').children.length, [...$('#piBars').children].filter((bar) => bar.querySelector('.an-bar__error')).length, text('#piScale')], [62, 2, '2026-01-15 09:00:00.000 UTC2026-01-15 09:00:01.240 UTC']);
+    key('End'); add('the last bar', text('#piBar'), '2026-01-15 09:00:01.220 to 2026-01-15 09:00:01.240. Packets: 1, bytes: 54, repeated or reset: 1'); key('ArrowRight'); key('Enter'); add('a chosen bar', [text('#piFiltered'), rows().map((row) => row[0])], ['1 of 12 packets match · 2026-01-15 09:00:01.220 to 2026-01-15 09:00:01.240', ['12']]);
+    click('#piReset'); key('Home'); key('ArrowLeft'); key('ArrowRight'); add('a bar by the keyboard', [...$('#piBars').children].findIndex((bar) => bar.classList.contains('an-bar--current')), 1);
+    const last = $('#piBars').lastElementChild.getBoundingClientRect(); $('#piBars').dispatchEvent(new MouseEvent('click', { clientX: last.left + last.width / 2, bubbles: true, detail: 1 })); add('a bar by a click', rows().map((row) => row[0]), ['12']); click('#piReset');
+
+    filter('dns'); click('#piSave'); await until(() => /filtered/.test(saved.at(-1).name)); const part = new Uint8Array(await saved.at(-1).blob.arrayBuffer()); add('packets saved', [saved.at(-1).name, part.length], ['sample-filtered.pcap', 24 + 2 * 16 + 160]);
+    await open('part.pcap', part); add('and opened again', [stat('#piStats', 'Packets'), rows().map((row) => row[4]), value('#piText')], ['2', ['DNS', 'DNS'], '']);
+    click('#piSample'); await until(() => text('#piSource').startsWith('sample') && /^Loaded/.test(text('#piStatus')) && !$('#piResult').hidden); click('#piCopy'); const report = JSON.parse(copied.at(-1));
+    add('summary', [report.packets, report.matching, report.first, report.findings.map((item) => item.code), report.conversations[0].a, report.names[0].answers, report.signIns, copied.at(-1).includes('made-up')], [12, 12, '2026-01-15T09:00:00.000Z', ['logins', 'refused', 'clear-http'], '192.0.2.10:50100', ['198.51.100.20'], [{ packet: 6, kind: 'http-basic' }], false]);
+    click('#piDownload'); add('saved summary', [saved.at(-1).name, await saved.at(-1).blob.text() === copied.at(-1)], ['sample-summary.json', true]);
+
+    await show('real-web.pcap'); add('real web traffic', [stat('#piStats', 'Packets'), stat('#piStats', 'Conversations'), text('#piCount'), rows().length, $('#piMore').hidden], ['143', '8', '100 of 143 packets shown', 100, false]); click('#piMore'); add('the rest of the packets', [rows().length, $('#piMore').hidden], [143, true]);
+    add('failed requests are marked', [...new Set(view('requests').map((row) => row[3]))].includes('404') && [...document.querySelectorAll('#piViewBody .an-warn')].every((node) => Number(node.textContent) >= 400), true);
+    view('requests'); $('#piViewBody button').click(); await until(() => !$('#piPacket').hidden); add('from a request to its packet', [text('#piPacketTitle'), document.activeElement.id], ['Packet ' + rows('#piViewBody')[0][0], 'piHex']);
+    await show('real-tls.pcap'); add('encrypted connections', view('secure').map((row) => row.slice(1, 4)), [['shop.example', 'TLS 1.3', 'TLS_AES_128_GCM_SHA256'], ['shop.example', 'TLS 1.2', 'ECDHE_ECDSA_AES_256_GCM_SHA384'], ['other.example', 'TLS 1.3', 'TLS_AES_256_GCM_SHA384'], ['-', 'TLS 1.3', 'TLS_AES_256_GCM_SHA384'], ['old.example', 'TLS 1.0', 'ECDHE_ECDSA_AES_256_CBC_SHA']]);
+    add('an old version stands out', [list().some((line) => line.includes('outdated version of TLS: 1, the first with TLS 1.0')), [...document.querySelectorAll('#piViewBody .an-warn')].map((node) => node.textContent)], [true, ['TLS 1.0']]);
+    await show('real-scan.pcap'); add('a scan', list()[0], 'warning 10.9.0.2 tried 30 ports of 10.9.0.1 without getting through. This is what a port scan looks like.'); add('conversations in parts', [rows('#piViewBody').length, $('#piViewMore').hidden], [25, false]); click('#piViewMore'); add('the rest of them', [rows('#piViewBody').length, $('#piViewMore').hidden], [32, true]);
+    await show('real-mail.pcap'); add('sign-ins of old protocols', view('logins').map((row) => row.slice(1, 3)), [['FTP', 'mira'], ['SMTP', 'mira@example'], ['POP3', 'mira'], ['IMAP', 'mira']]);
+    await show('made-tcp.pcap'); const talks = [...document.querySelectorAll('#piViewBody button[aria-label^="Show the data"]')]; let gap = ''; for (const button of talks) { $('#piTalkText').textContent = ''; button.click(); await until(() => $('#piTalkText').children.length); if (text('#piTalkText').includes('[missing')) gap = text('#piTalkText'); } add('missing data is said', gap.includes('[missing: 10 Bytes]'), true);
+    await show('form-packed.pcap.gz'); add('packed with gzip', stat('#piStats', 'Packets'), '8'); filter('dns'); click('#piSave'); await until(() => saved.at(-1).name.startsWith('form')); add('its packets saved', saved.at(-1).name, 'form-packed-filtered.pcap');
+    await show('form-mixed.pcapng'); click('#piSave'); await until(() => saved.at(-1).name.startsWith('form-mixed')); add('links of two kinds', saved.at(-1).name, 'form-mixed-filtered.pcapng');
+
+    // Names in packets are other people's words.
+    const evil = '<img src=x onerror=window.hacked=1>'; const letters = (words) => Uint8Array.from(words, (letter) => letter.charCodeAt(0)); const body = letters('GET /' + evil.replaceAll(' ', '+') + ' HTTP/1.1' + String.fromCharCode(13, 10) + 'Host: ' + evil + String.fromCharCode(0x1b) + String.fromCharCode(13, 10, 13, 10));
+    const frame = new Uint8Array(54 + body.length); const view2 = new DataView(frame.buffer); view2.setUint16(12, 0x800); frame[14] = 0x45; view2.setUint16(16, 40 + body.length); frame[23] = 6; frame.set([192, 0, 2, 1], 26); frame.set([192, 0, 2, 2], 30); view2.setUint16(34, 1234); view2.setUint16(36, 80); frame[46] = 0x50; frame[47] = 24; frame.set(body, 54);
+    await open('evil.pcap', new Blob([new Uint32Array([0xa1b2c3d4, 0x00040002, 0, 0, 65535, 1]), new Uint32Array([1767225600, 0, frame.length, frame.length]), frame])); view('requests'); $('#piBody button').click(); view('conversations'); $('#piViewBody button[aria-label^="Show the data"]').click(); await until(() => /GET/.test(text('#piTalkText'))); view('requests');
+    add('hostile text stays text', [window.hacked, document.querySelectorAll('#piResult img').length, rows('#piViewBody')[0][2].includes('<img')], [undefined, 0, true]);
+
+    // One conversation from its parts: [from the server, place, bytes, place reached by the other side].
+    const EOL = String.fromCharCode(13, 10); const utf8 = (words) => new TextEncoder().encode(words);
+    const talkOf = (parts) => new Blob([new Uint32Array([0xa1b2c3d4, 0x00040002, 0, 0, 65535, 1]), ...parts.flatMap(([back, place, data, reached = 1], n) => { const bytes = new Uint8Array(54 + data.length); const at = new DataView(bytes.buffer); at.setUint16(12, 0x800); bytes[14] = 0x45; at.setUint16(16, 40 + data.length); bytes[23] = 6; bytes.set([192, 0, 2, back ? 2 : 1], 26); bytes.set([192, 0, 2, back ? 1 : 2], 30); at.setUint16(34, back ? 80 : 1234); at.setUint16(36, back ? 1234 : 80); at.setUint32(38, place); at.setUint32(42, reached); bytes[46] = 0x50; bytes[47] = 0x18; bytes.set(data, 54); return [new Uint32Array([1767225600 + n, 0, bytes.length, bytes.length]), bytes]; })]);
+    const talkText = async () => { view('conversations'); $('#piTalkText').textContent = ''; $('#piViewBody button[aria-label^="Show the data"]').click(); await until(() => $('#piTalkText').children.length); return text('#piTalkText'); };
+    const words = utf8('GET / HTTP/1.1' + EOL + 'X: g' + String.fromCharCode(252) + 'n' + EOL + EOL); const inside = words.indexOf(0xc3) + 1;
+    await open('letter.pcap', talkOf([[false, 1, words.slice(0, inside)], [false, 1 + inside, words.slice(inside)]])); add('a letter cut between two packets', [(await talkText()).includes('g' + String.fromCharCode(252) + 'n'), $('#piTalkText').children.length], [true, 2]);
+    await open('many.pcap', talkOf(Array.from({ length: 6000 }, (_, n) => [n % 2 === 1, 1 + n, utf8('a')]))); await talkText(); add('very many pieces are not all drawn', [$('#piTalkText').children.length < 5100, $('#piTalkText').children.length > 1000], [true, true]);
+    const ask = utf8('GET /one HTTP/1.1' + EOL + 'Host: a.example' + EOL + EOL); const reply = utf8('HTTP/1.1 200 OK' + EOL + 'Content-Length: 0' + EOL + EOL);
+    await open('lost.pcap', talkOf([[false, 1, ask], [true, 1, reply, 1 + ask.length], [false, 1 + ask.length, ask, 1 + reply.length], [false, 1 + 2 * ask.length, ask, 1 + 2 * reply.length], [true, 1 + 2 * reply.length, reply, 1 + 3 * ask.length]])); add('an answer that was not captured', view('requests').map((row) => row[3]), ['200', 'answer not captured', '200']);
+    add('an address with its port', [filter('192.0.2.1:1234'), rows().length, filter('192.0.2.1:80'), filter('http 192.0.2.2:80').split(' ')[0]], ['', 5, '0 of 5 packets match', '']); click('#piReset');
+
+    const refused = {}; for (const [name, content] of [['empty', ''], ['words', 'not a capture at all, only words'], ['picture', bytesOf('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJ')], ['header', new Uint32Array([0xa1b2c3d4, 0x00040002, 0, 0, 65535, 1])]]) { await open(name, content); refused[name] = [text('#piError').split(/[.:]/)[0], $('#piResult').hidden, text('#piStatus')]; }
+    add('files that are no capture', refused, { empty: ['This file holds no packets', true, ''], words: ['This is not a network capture', true, ''], picture: ['This is not a network capture', true, ''], header: ['This file holds no packets', true, ''] });
+    await show('real-dns.pcap'); add('the message goes away', [$('#piError').hidden, $('#piResult').hidden], [true, false]);
+    const count = saved.length; broken = true; const GONE = 'This file could not be read. It may have been moved or changed; choose it again.'; $('#piBody button').click(); await until(() => !$('#piError').hidden); add('gone: a packet', [text('#piError'), $('#piPacket').hidden], [GONE, true]);
+    click('#piSave'); await until(() => !$('#piError').hidden); await wait(50); add('gone: nothing saved', [text('#piError'), saved.length - count], [GONE, 0]);
+    view('conversations'); $('#piViewBody button[aria-label^="Show the data"]').click(); await until(() => !$('#piError').hidden); add('gone: a conversation', [text('#piError'), $('#piTalk').hidden], [GONE, true]);
+    await open('gone.pcap', bytesOf(files['real-dns.pcap'])); add('gone before opening', [text('#piError'), $('#piResult').hidden], [GONE, true]); broken = false;
+    slow = 400; choose('#piFile', new File([bytesOf(files['real-web.pcap'])], 'slow.pcap')); await wait(50); await show('real-dns.pcap'); await wait(600); add('the last file chosen wins', [text('#piSource').split(' ')[0], stat('#piStats', 'Packets')], ['real-dns.pcap', '32']);
+    filter('dns'); window.dispatchEvent(new Event('toolkit:languagechange')); add('a language change keeps the filter', [value('#piText'), text('#piFiltered').split(' ')[0] === String(rows().length)], ['dns', true]);
+    return results;`);
+
+  await check('executable-inspector', `${ANALYSIS}
+    const files = ${JSON.stringify(Object.fromEntries(['elf-hard', 'elf-soft', 'elf-s390', 'elf-object.o', 'pe-64.exe', 'pe-signed.exe', 'pe-lld.exe', 'pe-overlay.exe', 'macho-universal', 'macho-stripped', 'elf-partial', 'elf-library.so'].map((name) => [name, analysisFixture(`programs/${name}.gz`)])))};
+    const unpack = async (name) => new Uint8Array(await new Response(new Blob([bytesOf(files[name])]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    const programs = {}; for (const name of Object.keys(files)) programs[name] = await unpack(name);
+    const open = async (name, content) => { choose('#eiFile', new File([content], name)); await wait(20); await until(() => /^Loaded/.test(text('#eiStatus')) || !$('#eiError').hidden); };
+    const show = (name) => open(name, programs[name]);
+    const rows = (body = '#eiViewBody') => [...document.querySelectorAll(body + ' tr')].map((row) => [...row.cells].map((node) => node.textContent));
+    const list = () => [...document.querySelectorAll('#eiFindings li')].map((item) => item.className.split('--')[1] + ' ' + item.querySelector('.an-finding__text').textContent);
+    const view = (name) => { set('#eiView', name, 'change'); return rows(); };
+    const guards = () => Object.fromEntries(rows('#eiGuardBody').map((row) => [/\\((.*)\\)/.exec(row[0])?.[1] || row[0], row[1]]));
+    const results = []; const add = (...item) => results.push(item);
+    click('#eiSample'); await until(() => /^Loaded/.test(text('#eiStatus')));
+    add('sample', stats('#eiStats'), ['Kind=Program', 'File format=PE, 64 bits', 'Processor=x86-64', 'System=Windows, in a terminal', 'Byte order=little-endian', 'Starts at=0x140001000', 'Build date=2026-01-15 09:00 UTC', 'Oldest Windows version=6.0', 'Linker version=14.40', 'Path of the debugging symbols=C:' + String.fromCharCode(92) + ['Users', 'mira', 'sample', 'sample.pdb'].join(String.fromCharCode(92))]);
+    add('sample findings', list(), ['warning Memory that may be both written and run: .text. Code put there by an attacker could run.', 'info After the end of the program follow 24 Bytes of other data (ZIP). Installers do this, and so does hidden data.', 'info The program is not signed, so nothing in it says who made it.', 'info The path of the debugging symbols names a user of the computer it was built on: mira.']);
+    add('sample protections', [guards(), [...document.querySelectorAll('#eiGuardBody td:nth-child(2)')].map((node) => node.className.split(' ')[1])], [{ ASLR: 'switched off', 'Wide random addresses': 'switched off', DEP: 'switched on', GS: 'cannot be told', 'Control Flow Guard': 'switched off', CET: 'switched off' }, ['an-warn', 'an-warn', 'an-good', 'an-muted', 'an-warn', 'an-warn']]);
+    add('what it could do', rows('#eiAbleBody'), [['Use the network', 'WSAStartup, connect'], ['Start other programs', 'CreateProcessW'], ['Notice that it is being examined', 'IsDebuggerPresent']]);
+    add('no signature, no verdict', [text('#eiSignature'), $('#eiVerdict').hidden], ['There is no signature in this file.', true]);
+    add('views', [...$('#eiView').options].map((item) => item.textContent), ['Sections (2)', 'Libraries needed (2)', 'Functions needed (5)']);
+    add('sections', rows(), [['.text', '0x140001000', '1 KB', '1 KB', 'rwx', '3'], ['.rdata', '0x140002000', '512 Bytes', '512 Bytes', 'r--', '2.32']]);
+    add('functions', view('imports')[3], ['WSAStartup', 'WS2_32.dll']); set('#eiText', 'KERNEL'); add('by the name of a library', [text('#eiViewCount'), rows().map((row) => row[0])], ['3 of 3 shown', ['CreateProcessW', 'IsDebuggerPresent', 'ExitProcess']]); set('#eiText', 'zzz'); add('no such name', [text('#eiViewCount'), $('#eiViewWrap').hidden], ['0 of 0 shown', true]); view('libraries'); add('another view starts afresh', [value('#eiText'), rows()], ['', [['KERNEL32.dll', '3', 'at the start'], ['WS2_32.dll', '2', 'at the start']]]);
+    const hash = async (name, bytes) => [...new Uint8Array(await crypto.subtle.digest(name, bytes))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+    await show('pe-64.exe'); add('checksums', [rows('#eiHashes').map((row) => row[0]), rows('#eiHashes')[0][1], rows('#eiHashes')[1][1]], [['SHA-256', 'SHA-1', 'MD5', 'Imphash'], await hash('SHA-256', programs['pe-64.exe']), await hash('SHA-1', programs['pe-64.exe'])]);
+    document.querySelectorAll('#eiHashes button')[1].click(); add('one copied', [copied.at(-1), document.querySelectorAll('#eiHashes button')[1].getAttribute('aria-label')], [await hash('SHA-1', programs['pe-64.exe']), 'Copy SHA-1']);
+    add('version data', ['Company', 'Description', 'File version', 'File version (number)', 'Product', 'Odd', 'Rights asked for'].map((name) => stat('#eiStats', name)), ['Örnek Yazılım', 'A program for tests', '1.2.3.4', '1.2.3.4', 'Sample', 'x', 'administrator']);
+    add('only notes', [text('#eiVerdict'), list().every((line) => line.startsWith('info'))], ['Nothing else stands out in how the file is built. That does not say that the program is harmless.', true]);
+    await show('pe-signed.exe'); add('who signed', text('#eiSignature').replace(/\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d/g, 'DAY'), 'The signature names Example Signer (Example Software Ltd). The certificate was issued by Test Root CA. It is valid from DAY to DAY (UTC). Whether the signature is genuine was not checked.');
+    await show('pe-lld.exe'); add('a library loaded late', view('libraries').map((row) => row[2]), ['when needed']);
+    await show('elf-hard'); add('ELF protections', guards(), { PIE: 'switched on', NX: 'switched on', RELRO: 'switched on', 'Stack guard': 'switched on', FORTIFY: 'switched on' }); add('ELF', [stat('#eiStats', 'System'), stat('#eiStats', 'Symbols'), stat('#eiStats', 'Oldest C library (glibc)'), list(), text('#eiVerdict').length > 0], ['System V', 'with debugging data', '2.38', [], true]); add('no build date in ELF', stat('#eiStats', 'Build date'), undefined);
+    await show('elf-soft'); add('ELF without protections', [guards(), list()], [{ PIE: 'switched off', NX: 'switched off', RELRO: 'switched off', 'Stack guard': 'switched off' }, ['warning Data on the stack may run as code.']]);
+    await show('elf-partial'); add('a folder anybody can write to', [guards().RELRO, list()], ['partly on', ['warning Libraries are looked for in /tmp/lib, where other users may be able to put their own.']]);
+    await show('elf-library.so'); add('a library', [stat('#eiStats', 'Kind'), stat('#eiStats', 'Name it gives itself'), view('exports').map((row) => row[0]).filter((name) => name.startsWith('shared')).sort()], ['Library', 'libsample.so.1', ['shared_function', 'shared_value']]);
+    await show('elf-s390'); add('the other byte order', [stat('#eiStats', 'Processor'), stat('#eiStats', 'Byte order'), stat('#eiStats', 'Libraries'), $('#eiAble').hidden], ['IBM S/390', 'big-endian', 'built in, none needed', true]);
+    await show('elf-object.o'); add('an object file', [stat('#eiStats', 'Kind'), $('#eiGuards').hidden, stat('#eiStats', 'Starts at')], ['Object file, not yet linked', true, undefined]);
+    await show('macho-universal'); const options = [...$('#eiPart').options].map((item) => item.textContent.split(' ')[0]); add('several processors', [$('#eiParts').hidden, [...options].sort(), stat('#eiStats', 'Processor') === options[0]], [false, ['ARM64', 'x86-64'], true]);
+    set('#eiPart', '1', 'change'); await until(() => stat('#eiStats', 'Processor') === options[1] && /^Loaded/.test(text('#eiStatus'))); add('the other one', [stat('#eiStats', 'Processor'), value('#eiPart'), $('#eiResult').hidden], [options[1], '1', false]);
+    set('#eiPart', String(options.indexOf('ARM64')), 'change'); await until(() => stat('#eiStats', 'Processor') === 'ARM64' && /^Loaded/.test(text('#eiStatus'))); add('ad hoc', text('#eiSignature'), 'Signed without a name (ad hoc): it shows whether the file was changed, but not who made it.');
+    await show('macho-stripped'); add('one processor again', [$('#eiParts').hidden, stat('#eiStats', 'Symbols'), stat('#eiStats', 'Oldest system version')], [true, 'taken out', '10.14']);
+    click('#eiCopy'); const report = JSON.parse(copied.at(-1)); add('summary', [report.format, report.kind, report.machine, report.protections.pie, report.signature, report.libraries[0].name, report.hashes['SHA-256'] === await hash('SHA-256', programs['macho-stripped'])], ['Mach-O', 'program', 'x86-64', 'yes', null, '/usr/lib/libSystem.B.dylib', true]);
+    click('#eiDownload'); add('saved summary', [saved.at(-1).name, await saved.at(-1).blob.text() === copied.at(-1)], ['macho-stripped-summary.json', true]);
+
+    const evil = '<img src=x onerror=window.hacked=1>'; const bad = programs['elf-partial'].slice(); const path = [...bad].findIndex((_, at) => String.fromCharCode(...bad.subarray(at, at + 8)) === '/tmp/lib'); bad.set([...evil.slice(0, 15)].map((letter) => letter.charCodeAt(0)), path); await open('evil' + String.fromCharCode(0x202E) + '<b>', bad);
+    add('hostile text stays text', [window.hacked, document.querySelectorAll('#eiResult img, #eiResult b').length, stat('#eiStats', 'Folders searched for libraries').startsWith('<img src=x'), text('#eiSource').startsWith('evil' + String.fromCharCode(92) + 'u202E<b>')], [undefined, 0, true, true]);
+    const many = new Uint8Array(64 + 64 * 700); many.set(programs['elf-s390'].slice(0, 64)); const numbers = new DataView(many.buffer); numbers.setBigUint64(32, 0n); numbers.setBigUint64(40, 64n); numbers.setUint16(56, 0); numbers.setUint16(58, 64); numbers.setUint16(60, 700); numbers.setUint16(62, 0); await open('many', many); const steps = [[rows().length, $('#eiMore').hidden]]; click('#eiMore'); steps.push([rows().length, $('#eiMore').hidden]); click('#eiMore'); steps.push([rows().length, $('#eiMore').hidden]); add('sections in parts', steps, [[100, false], [500, false], [699, true]]);
+
+    const dos = new Uint8Array(128); dos.set([77, 90]);
+    const refused = {}; for (const [name, content] of [['empty', ''], ['words', 'only words here'], ['script', '#!/bin/sh'], ['java', bytesOf('yv66vgAAAEEAHQoAAg==')], ['dos', dos], ['cut', programs['elf-hard'].slice(0, 20)]]) { await open(name, content); refused[name] = [text('#eiError').split(/[.:]/)[0], $('#eiResult').hidden, text('#eiStatus')]; }
+    add('files that are no program', refused, { empty: ['This file is empty', true, ''], words: ['This is not a program', true, ''], script: ['This is a script', true, ''], java: ['This is a compiled Java class, not a program for a processor', true, ''], dos: ['This is a program for MS-DOS, which this tool does not take apart', true, ''], cut: ['This program is damaged', true, ''] });
+    broken = true; await open('gone.exe', programs['elf-soft']); add('a missing file', [text('#eiError'), $('#eiResult').hidden], ['This file could not be read. It may have been moved or changed; choose it again.', true]); broken = false;
+    slow = 400; choose('#eiFile', new File([programs['elf-hard']], 'slow')); await wait(50); await show('elf-soft'); await wait(600); add('the last file chosen wins', [text('#eiSource').split(' ')[0], $('#eiError').hidden, list().length], ['elf-soft', true, 1]);
+    view('imports'); set('#eiText', 'printf'); const before = rows().length; window.dispatchEvent(new Event('toolkit:languagechange')); add('a language change keeps the view', [value('#eiView'), value('#eiText'), rows().length === before, before > 0], ['imports', 'printf', true, true]);
     return results;`);
 
   // Generators: verify invariants rather than exact values.

@@ -1293,5 +1293,23 @@ const TOOLS_DATA = [
     desc: 'Take addresses, domains, hashes, files and CVE numbers out of a threat report, and hand them on as CSV, JSON or STIX.',
     tags: ['ioc', 'indicators of compromise', 'defang', 'refang', 'threat intelligence', 'stix', 'extract ip', 'extract domains', 'extract hashes', 'cve', 'mitre att&ck', 'phishing'],
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/><circle cx="12" cy="12" r="1"/></svg>',
+  },
+  {
+    name: 'PCAP Inspector',
+    slug: 'pcap-inspector',
+    cat: 'analysis',
+    catLabel: 'Analysis',
+    desc: 'Open a network capture from Wireshark or tcpdump: conversations, names, requests, clear-text sign-ins and every packet.',
+    tags: ['pcap', 'pcapng', 'wireshark', 'tcpdump', 'network capture', 'packet analyzer', 'packet capture', 'tcp stream', 'dns', 'tls', 'port scan', 'network traffic'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13M12.5 3.5 16 7l-3.5 3.5M21 17H8M11.5 13.5 8 17l3.5 3.5"/></svg>',
+  },
+  {
+    name: 'Executable Inspector',
+    slug: 'executable-inspector',
+    cat: 'analysis',
+    catLabel: 'Analysis',
+    desc: 'See how a Windows, Linux or macOS program is built, without running it: protections, libraries, sections and signature.',
+    tags: ['exe', 'dll', 'elf', 'mach-o', 'pe', 'pe viewer', 'executable', 'aslr', 'checksec', 'imports', 'exports', 'reverse engineering', 'malware analysis', 'imphash'],
+    icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg>',
   },  // TOOLS:END
 ];

@@ -523,6 +523,9 @@
     if (EXAMPLE.test(plain)) return 'example';
     if (INSIDE.test(plain)) return 'private';
     const ending = plain.slice(plain.lastIndexOf('.') + 1);
+    // Names of Tor and I2P, which IANA does not list. A name of Tor is a key: 16 or 56 letters and digits.
+    if (ending === 'onion') return /(?:^|\.)(?:[a-z2-7]{16}|[a-z2-7]{56})\.onion$/.test(plain) ? 'public' : null;
+    if (ending === 'i2p') return 'public';
     // eslint-disable-next-line no-control-regex
     if (/^[\x00-\x7f]*$/.test(ending)) return window.ToolkitTlds.has(ending) ? 'public' : null;
     try { return window.ToolkitTlds.has(new URL(`http://a.${ending}`).hostname.slice(2)) ? 'public' : null; } catch { return null; }

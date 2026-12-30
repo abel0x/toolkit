@@ -11,6 +11,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Digits": "Basamak sayısı",
     ".bin": ".bin",
     "video": "video",
+    "{{from}} to {{to}}": "{{from}} ile {{to}} arası",
     "1 byte": "1 bayt",
     "Entropy along the file": "Dosya boyunca entropi",
     "Offset": "Konum",

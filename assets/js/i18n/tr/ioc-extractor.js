@@ -9,6 +9,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Digits": "Basamak sayısı",
     "Found": "Bulundu",
     ".php": ".php",
+    "IPv4": "IPv4",
     "Email address": "E-posta adresi",
     "MAC address": "MAC adresi",
     "reserved for examples": "örnekler için ayrılmış",

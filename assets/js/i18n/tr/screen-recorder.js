@@ -13,6 +13,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     ".webm": ".webm",
     "video": "video",
     "player": "oyuncu",
+    "cannot be told": "anlaşılamıyor",
     "Info": "Bilgi",
     "MIME type": "MIME türü",
     "Video": "Video",

@@ -89,6 +89,8 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Upstream server timeout.": "Yukarı akış sunucusu zaman aşımı.",
     "The server, while acting as a gateway or proxy, did not receive a timely response from an upstream server. Common in microservice architectures.": "Sunucu, ağ geçidi veya proxy görevi görürken, yukarı akış sunucusundan zamanında yanıt alamadı. Mikro hizmet mimarilerinde yaygındır.",
     "Location": "Konum",
+    "Protocols": "Protokoller",
+    "HTTP requests": "HTTP istekleri",
     "Requests": "İstekler",
     "WebSocket": "WebSocket",
     "Other": "Diğer",

@@ -17,10 +17,10 @@
   // Words that no other word contains. Those that some do, as "hasLocation" does "haslo", have to be the whole name.
   const FOREIGN = ['пароль', 'парол', '密码', '密碼', 'パスワード', '비밀번호'].map(squeeze).join('|');
   const PASSWORD = new RegExp(`password|passwd|passphrase|passcode|passwort|kennwort|contrasena|wachtwoord|motdepasse|losenord|parola|sifre(?!l)|${FOREIGN}|^(?:nova|atual|antiga|confirmar?|repetir)?senha(?:nova|atual)?$|^(?:nueva|actual|confirmar?|repetir)?clave(?:nueva|actual|secreta|acceso)?$|^(?:nowe|stare|powtorz)?haslo$|^(?:nove|stare)?heslo$`);
-  const PASSWORD_WHOLE = new Set(['pwd', 'pass', 'pin', 'pincode', 'passe', 'mdp', 'pgpassword', 'mysqlpwd', 'dbpass', 'dbpwd', 'userpass', 'userpwd', 'adminpass', 'sshpass', 'smtppass', 'rootpass']);
+  const PASSWORD_WHOLE = new Set(['pwd', 'pw', 'passw', 'pswd', 'psw', 'pass', 'pin', 'pincode', 'passe', 'mdp', 'pgpassword', 'mysqlpwd', 'dbpass', 'dbpwd', 'userpass', 'userpwd', 'adminpass', 'sshpass', 'smtppass', 'rootpass', 'psk', 'wpapsk', 'wifipsk', 'wifisecpsk']);
   // Keys by what they are for. "userKeyboard" and "sessionKeyId" are none.
-  const KEYS = '(?:api|access|private|auth)key|(?:session|master|user|encryption|decryption|signing|functions?|shared|account|security|servicerole|anon|deploy|recovery|consumer|client|customer|license|webhook)key(?!board|word|id$)';
-  const CODES = '(?:recovery|backup|mfa|2fa|twofactor|otp|sms|security|verification|authenticator|access|onetime)codes?$';
+  const KEYS = '(?:api|access|private|auth)key|(?:session|master|user|encryption|decryption|signing|functions?|shared|account|security|servicerole|anon|deploy|recovery|consumer|client|customer|license|webhook)key(?!board|word|id$)|(?:gizli|ozel|api|erisim|sifreleme|imza|oturum|guvenlik|yetki|servis)anahtari?$';
+  const CODES = '(?:recovery|backup|mfa|2fa|twofactor|otp|sms|security|verification|authenticator|access|onetime)codes?$|(?:dogrulama|onay|guvenlik|kurtarma|yedek|sms)kodu$';
   const SECRET = new RegExp(`secret(?!ar(?:y|ia)|ions?$|e?$(?<=secrete)|ely$)|${KEYS}|token(?!i[sz](?:e|at|er|ing))|credential|sessid|sessionid|${CODES}|securityanswer`);
   const SECRET_WHOLE = new Set(['auth', 'otp', 'totp', 'sid', 'sig', 'hmac', 'cvv', 'cvc', 'bearer', 'subscriptionkey', 'ocpapimsubscriptionkey', 'salt', 'seedphrase', 'mnemonic', 'codeverifier']);
 

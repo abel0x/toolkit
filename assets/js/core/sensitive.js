@@ -21,6 +21,9 @@
   const NETWORK = new Set(['ip', 'mac']);
   const groupOf = (kind) => (SECRETS.has(kind) ? 'secret' : NETWORK.has(kind) ? 'network' : 'personal');
 
+  // Hints for words in any case: the letters after the first as they stand in most texts, small or capital.
+  const words = (list) => list.split(' ').flatMap((word) => { const rest = word.slice(1); return [rest, rest.toUpperCase(), rest.toLocaleUpperCase('tr'), ...(word === 'apikey' ? ['piKey', 'PIKey'] : [])]; });
+
   /* ---------- Keys with a form of their own ---------- */
 
   // "X{20}X*" stands for "X{20,}", which overflows the browser's stack on values of many megabytes.
@@ -208,7 +211,7 @@
   }
   /* Without quotes a value may hold any sign up to the next gap, when the name stands free or
      in the quotes that also hold the value, as in 'X-Api-Key: value'. { from, to, line }, with
-     "line" for a value on a line of its own; null for other places. */
+     "line" for a value on a line of its own and "listed" for one in a connection string; null for other places. */
   const LINE = /\S{1,400}(?=([ \t]{0,20}(?:[\r\n#;]|$))|\s)/y;
   function readLine(text, name, start) {
     const before = `${name > 100 ? '' : '\n'}${text.slice(Math.max(0, name - 100), name)}`;
@@ -220,6 +223,7 @@
       const rest = text.slice(start, start + 400);
       value = quote === ';' ? rest.split(/[;"'\s]/, 1)[0] : rest.slice(0, Math.max(0, rest.indexOf(quote)));
       if (/\s/.test(value)) return null;
+      line = quote === ';' && text[start - 1] === '=' && /(?:server|host|data source|user id|uid|user|database|initial catalog|port|endpoint|accountname)=[^;\r\n]{0,200};(?:[^;\r\n]{0,200};){0,8} ?$/i.test(text.slice(Math.max(0, name - 300), name));
     } else {
       LINE.lastIndex = start;
       const match = LINE.exec(text);
@@ -232,25 +236,54 @@
     // password=x1&user=mira, password:x1,user:mira and password: x1</b> hold more than the value.
     const next = value.search(/[&;,]["']?[\w.%-]+["']?[=:]|<\/?[a-z]+[ >]|\\[nrt]/i);
     if (next >= 0) value = value.slice(0, next);
-    return value ? { from: start, to: start + value.length, line } : null;
+    return value ? { from: start, to: start + value.length, line, listed: line && quote === ';' } : null;
   }
   const named = (kind, name, from, to) => [{ kind, name, from, to, reason: 'context' }];
   // name = value, "name": "value", name => 'value', **name:** value, --name=value. The value is read only when the name asks for it.
   const assigned = {
-    pattern: /(?<![\p{L}\p{N}_$.-])([\p{L}\p{N}_$.-]{2,100})(\\?["'`]?)[*_]{0,3}[ \t]{0,20}(?::=|=>|={1,3}|:)(?:[*_]{1,3}(?=[ \t]))?[ \t]{0,20}(?=[^\s,;&])/gu,
+    pattern: /(?<![\p{L}\p{N}_$.-])([\p{L}\p{N}_$.-]{2,100})(\\?["'`]?)[*_]{0,3}[ \t]{0,20}(?::=|=>|={1,3}|:)(?:[*_]{1,3}(?=[ \t]))?[ \t]{0,20}(?:[@$]{1,2}(?="))?(?=[^\s,;&])/gu,
     find(match, text, at) {
       // In a text within a text, "\nPASS=x", the n belongs to the line break.
       const name = text[at - 1] === '\\' && /^[nrt]/.test(match[1]) ? match[1].slice(1) : match[1];
       const kind = nameKind(name);
       const start = at + match[0].length;
-      if (!kind || /^(?:\$[{(]|\{[{%]|[%#]\{)/.test(text.slice(start, start + 2))) return null;
+      if (!kind || /^(?:\$[{(]|\{[{%]|[%#]\{|\[["'])/.test(text.slice(start, start + 2))) return null;
       const { from, to, quoted } = readValue(text, start);
       if (!match[2] && (!quoted || (text[to] !== text[start] && /["'`]/.test(text[at - 1] || '')))) {
         const line = readLine(text, at, start);
-        if (line && line.to > to) return isValue(text.slice(line.from, line.to), kind, name, false, text.slice(line.to, line.to + 20), line.line) ? named(kind, name, line.from, line.to) : null;
+        if (line && (line.to > to || (line.to === to && line.listed))) return isValue(text.slice(line.from, line.to), kind, name, false, text.slice(line.to, line.to + 20), line.line) ? named(kind, name, line.from, line.to) : null;
       }
       return to > from && isValue(text.slice(from, to), kind, name, quoted, text.slice(to, to + 20)) ? named(kind, name, from, to) : null;
     }
+  };
+  /* A type between the name and the value: const API_KEY: &str = "x", var apiKey string = "x", val key: String = "x",
+     char password[] = "x"; and #define API_KEY "x". Only values in quotes, or what stands in <> and : would be too much. */
+  const TYPE = '[&*?\\w][\\w&*?.:<>|\\[\\], \\t\']{0,60}?';
+  const WRAPPED = '(?:[\\w.:]{1,40}\\([ \\t]{0,4})?(?:[@$bru]|raw)?(?=\\\\?["\'`])';
+  const typed = {
+    pattern: new RegExp(`(?<![\\p{L}\\p{N}_$.-])(?:([\\p{L}_$][\\p{L}\\p{N}_$]{1,100})(?:[?!]?[ \\t]{0,4}:[ \\t]{0,4}${TYPE}|[ \\t]{0,4}\\[\\d{0,6}\\])|(?:var|const|let|static)[ \\t]{1,4}(?!(?:val|var|let|char|const|static|mut|readonly|final|unsigned|signed|wchar_t|std)(?![\\p{L}\\p{N}_]))([\\p{L}_][\\p{L}\\p{N}_]{1,100})[ \\t]{1,4}${TYPE})[ \\t]{0,4}=(?!=)[ \\t]{0,20}${WRAPPED}`, 'gu'), hints: ['='],
+    find(match, text, at) {
+      const name = match[1] || match[2];
+      const kind = nameKind(name);
+      if (!kind) return null;
+      const { from, to } = readValue(text, at + match[0].length);
+      return to > from && isValue(text.slice(from, to), kind, name, true, '') ? named(kind, name, from, to) : null;
+    }
+  };
+  const defined = {
+    pattern: /#[ \t]{0,8}define[ \t]{1,20}([A-Za-z_]\w{1,100})[ \t]{1,40}\(?[ \t]{0,4}L?(?=[^\s(])/g, hints: ['define'],
+    find(match, text, at) {
+      const kind = nameKind(match[1]);
+      if (!kind) return null;
+      const { from, to, quoted } = readValue(text, at + match[0].length);
+      return to > from && isValue(text.slice(from, to), kind, match[1], quoted, text.slice(to, to + 20)) ? named(kind, match[1], from, to) : null;
+    }
+  };
+  // "Your verification code: 483920", "doğrulama kodu 483920", "483920 is your login code".
+  const CODE_NAME = '(?:verification|security|login|sign-?in|confirmation|authentication|one[- ]time|access|recovery|2fa|sms|otp)[ ](?:pass)?code|one[- ]time password|otp|(?:doğrulama|onay|güvenlik|giriş|tek kullanımlık|sms)[ ](?:kodu(?:nuz)?|şifre(?:niz|si)?)|(?:bestätigungs|sicherheits|verifizierungs)code|código de (?:verificación|seguridad|confirmación|verificação|segurança)|code de (?:vérification|sécurité|confirmation)|codice di (?:verifica|sicurezza)';
+  const code = {
+    pattern: new RegExp(`(?<![\\p{L}\\p{N}])(?:(${CODE_NAME})["']?[*_]{0,2}[ \\t]{0,4}(?:[:=#]|(?:is|ist|es|est|è)(?=[ \\t:]))?:?[ \\t]{0,4}["'*_]{0,3}[ \\t]{0,4}|(?=\\d{4,8}[ \\t]{1,4}(?:is|ist|es|est)[ \\t]{1,4}(?:your|the|ihr|dein|tu|su|votre)[ \\t]{1,4}(?:[\\p{L}\\p{N}.]{1,30}[ \\t]{1,4})?(${CODE_NAME})))(\\d{4,8}|\\d{3}[ -]\\d{3})(?![\\p{L}\\p{N}-]|[.,:/]\\d)`, 'giu'), hints: words('code codice código otp kodu password şifre'),
+    find: (match, text, at) => named('secret', match[1] || match[2], at + match[0].length - match[3].length, at + match[0].length)
   };
   const inTags = {
     pattern: /<((?:[\w-]{1,60}:)?[\w.-]{2,100})(?:\s[^<>]{0,300})?>([^<>\r\n]{1,4000})(?=<\/)/g, hints: ['</'],
@@ -260,13 +293,62 @@
       return kind && isValue(match[2], kind, match[1], true, '') ? [{ kind, name: match[1], from, to: from + match[2].length, reason: 'context' }] : null;
     }
   };
+  // <password><![CDATA[x]]></password>
+  const inData = {
+    pattern: /<((?:[\w-]{1,60}:)?[\w.-]{2,100})(?:\s[^<>]{0,300})?>\s{0,40}<!\[CDATA\[([^\]\r\n]{1,4000})(?=\]\]>)/g, hints: ['CDATA'],
+    find(match, text, at) {
+      const kind = nameKind(match[1].replace(/^.*:/, ''));
+      const from = at + match[0].length - match[2].length;
+      return kind && isValue(match[2], kind, match[1], true, '') ? named(kind, match[1], from, from + match[2].length) : null;
+    }
+  };
+  // "passwords": ["x", "y"]
+  const inArray = {
+    pattern: /(?<![\p{L}\p{N}_$.-])(["']?)([\p{L}\p{N}_$.-]{2,100})\1\s{0,20}(?::|=(?!=))\s{0,20}\[\s{0,40}(?=["'])/gu, hints: ['['],
+    find(match, text, at) {
+      const kind = nameKind(match[2]) || nameKind(match[2].replace(/s$/i, ''));
+      if (!kind) return null;
+      const hits = [];
+      // The tokens of a language model are short pieces of words.
+      const least = /tokens$/i.test(match[2]) ? 16 : 1;
+      const next = /["']\s{0,40},\s{0,40}(?=["'])/y;
+      for (let place = at + match[0].length; hits.length < 100;) {
+        const { from, to } = readValue(text, place);
+        if (to - from >= least && isValue(text.slice(from, to), kind, match[2], true, '')) hits.push(...named(kind, match[2], from, to));
+        next.lastIndex = to;
+        if (!next.test(text)) break;
+        place = next.lastIndex;
+      }
+      return hits.length ? hits : null;
+    }
+  };
+  // user%5Bpassword%5D=x, as forms write a field of a field.
+  const nested = {
+    pattern: /(?:%5B|\[)([\p{L}\p{N}_.-]{2,100})(?:%5D|\])=(?=[^\s=&"'])([^\s&"'<>]{1,400})/giu, hints: ['%5D=', '%5d=', ']='],
+    find(match, text, at) {
+      const kind = nameKind(match[1]);
+      const from = at + match[0].length - match[2].length;
+      return kind && isValue(match[2], kind, match[1], false, '\n') ? named(kind, match[1], from, from + match[2].length) : null;
+    }
+  };
+  // s:8:"password";s:6:"x1y2z3"; as PHP writes a list down.
+  const inList = {
+    pattern: /(?<![\w])s:\d{1,4}:(\\?")([\p{L}\p{N}_.$-]{2,100})\1;s:\d{1,6}:(?=\\?")/gu, hints: ['s:'],
+    find(match, text, at) {
+      const kind = nameKind(match[2]);
+      if (!kind) return null;
+      const { from, to } = readValue(text, at + match[0].length);
+      return to > from && isValue(text.slice(from, to), kind, match[2], true, '') ? named(kind, match[2], from, to) : null;
+    }
+  };
+
   /* ---------- The same where the name does not stand right before the value ---------- */
 
   // In running text and in lists of words a value has to look like one: Enter and Show are no passwords.
   const looksMade = (value) => /[\p{L}]/u.test(value) && (/\d/.test(value) || /[^\p{L}\p{N}\s'.,:!?-]/u.test(value));
   // The name and the value of a field: <input name="password" value="x">, { "name": "TOKEN", "value": "x" }, - name: TOKEN, value: x.
   const field = {
-    pattern: /(?<![\w-])(\\?["']?)(?:name|key|id|field)\1[ \t]{0,4}[:=][ \t]{0,4}(\\?["']?)([\w.$-]{2,100})\2(?:(?!(?<![\w-])(?:name|key|id|field)\\?["']?[ \t]{0,4}[:=])[^{}<>]){0,300}?(?<![\w-])\1(?:value|val|content)\1[ \t]{0,4}[:=][ \t]{0,4}(?=[^\s,;&])/gi, hints: ['val', 'VAL', 'Val', 'content'],
+    pattern: /(?<![\w-])(\\?["']?)(?:name|key|id|field)\1[ \t]{0,4}[:=][ \t]{0,4}(\\?["']?)([\p{L}\p{N}_.$-]{2,100})\2(?:(?!(?<![\w-])(?:name|key|id|field)\\?["']?[ \t]{0,4}[:=])[^{}<>]){0,300}?(?<![\w-])\1(?:(?:string|str|text|plain|secret|default|current|initial|new)?_?value|val|content)\1[ \t]{0,4}[:=][ \t]{0,4}(?=[^\s,;&])/giu, hints: ['val', 'VAL', 'Val', 'content'],
     find(match, text, at) {
       const kind = nameKind(match[3]);
       if (!kind) return null;
@@ -275,11 +357,25 @@
     }
   };
   const fieldAfter = {
-    pattern: /(?<![\w-])value=(["'])((?:(?!\1)[^<>\r\n]){1,400})\1[^<>]{0,300}?\s(?:name|key|id)=(["'])([\w.$-]{2,100})\3/gi, hints: ['value='],
+    pattern: /(?<![\w-])value=(["'])((?:(?!\1)[^<>\r\n]){1,400})\1[^<>]{0,300}?\s(?:name|key|id)=(["'])([\p{L}\p{N}_.$-]{2,100})\3/giu, hints: ['value='],
     find(match, text, at) {
       const kind = nameKind(match[4]);
       return kind && isValue(match[2], kind, match[4], true, '') ? named(kind, match[4], at + 7, at + 7 + match[2].length) : null;
     }
+  };
+  // { "value": "x", "name": "password" }
+  const pairAfter = {
+    pattern: /(?<![\w-])(\\?["'])value\1[ \t]{0,4}:\s{0,20}(\\?["'])((?:(?!\2)[^{}\r\n]){1,400})\2\s{0,20},(?:(?!(?<![\w-])value\\?["'])[^{}]){0,300}?(?<![\w-])\1(?:name|key|id|field)\1[ \t]{0,4}:\s{0,20}\2([\p{L}\p{N}_.$-]{2,100})\2/giu, hints: ['value', 'Value', 'VALUE'],
+    find(match, text, at) {
+      const kind = nameKind(match[4]);
+      const from = at + match[0].indexOf(match[2], match[0].indexOf(':')) + match[2].length;
+      return kind && isValue(match[3], kind, match[4], true, '') ? named(kind, match[4], from, from + match[3].length) : null;
+    }
+  };
+  // <input type="password" value="x">, whatever its name is.
+  const inInput = {
+    pattern: /<input\b(?=[^<>]{0,600}\stype=["']?password\b)[^<>]{0,600}?\svalue=(["'])((?:(?!\1)[^<>\r\n]){1,400})\1/gi, hints: ['<input', '<INPUT'],
+    find: (match, text, at) => (isValue(match[2], 'password', 'password', true, '') ? named('password', 'password', at + match[0].length - 1 - match[2].length, at + match[0].length - 1) : null)
   };
   const inForm = {
     pattern: /(?<![\w-])name="([^"\r\n]{2,100})"(?:;[^\r\n]{0,200})?\r?\n(?:[ \t]{0,40}[\w-]{1,60}:[^\r\n]{0,200}\r?\n){0,4}[ \t]{0,40}\r?\n[ \t]{0,40}([^\s][^\r\n]{0,3999})/gi, hints: ['form-data'],
@@ -291,7 +387,8 @@
   };
   // define('DB_PASSWORD', 'x'), os.environ["TOKEN"] = "x", form.append("password", "x")
   const argument = {
-    pattern: /([\w$]{0,40})[([][ \t]{0,10}(["'])([\w.$-]{2,100})\2[ \t]{0,10}(?:,|\][ \t]{0,4}=(?!=))[ \t]{0,10}(?=["'])/g,
+    // The bracket first: a name looked for at every letter would be slow.
+    pattern: /[([](?<=([\w$]{0,40})[([])[ \t]{0,10}(["'])([\p{L}\p{N}_.$-]{2,100})\2[ \t]{0,10}(?:,|\][ \t]{0,4}=(?!=))[ \t]{0,10}(?=["'])/gu,
     find(match, text, at) {
       const kind = nameKind(match[3]);
       if (!kind) return null;
@@ -302,7 +399,7 @@
   };
   // The password is x7y, Parola: `x7y` in a sentence or the cells of a table row.
   const told = {
-    pattern: free(/(?<![\p{L}\p{N}_.-])((?:(?:api|secret|access|private)[ ])?[\p{L}\p{N}_.-]{2,60})[*_`"']{0,3}(?:[ \t]{1,4}(?:is|ist|es|est|are|was)(?:[ \t]{1,4}(?:now|jetzt|ahora))?:?|[ \t]{0,20}\||[ \t]{0,4}:?[ \t]{0,4}<\/(?:td|th|dt|b|strong|label|span)>\s{0,40}(?:<(?:td|dd|span|code)\b[^<>]{0,100}>\s{0,20}){0,2})[ \t]{0,20}([*_]{0,3}["'`]?)(?=[^\s|])/giu),
+    pattern: free(/(?<![\p{L}\p{N}_.-])((?:(?:api|secret|access|private)[ ])?[\p{L}\p{N}_.-]{2,60})[*_`"']{0,3}(?:[ \t]{1,4}(?:is|ist|es|est|are|was)(?:[ \t]{1,4}(?:now|jetzt|ahora))?:?|[ \t]{0,20}\||[ \t]{0,4}:?[ \t]{0,4}<\/(?:td|th|dt|b|strong|label|span)>\s{0,40}(?:<(?:td|dd|span|code)\b[^<>]{0,100}>\s{0,20}){0,2})[ \t]{0,20}([*_]{0,3}["'`]?)(?=[^\s|])/giu), hints: ['is', 'IS', 'Is', 'es', 'ES', 'Es', 'are', 'ARE', 'was', 'WAS', '|', '</'],
     find(match, text, at) {
       const kind = nameKind(match[1]);
       const start = at + match[0].length;
@@ -344,9 +441,9 @@
   };
   // ENV TOKEN x, setx TOKEN x, login mira password x, requirepass x, IDENTIFIED BY 'x'
   const command = {
-    pattern: free(/(?<![\w-])(?:(?:ENV|ARG|setx|setenv)[ \t]{1,4}([\w.-]{2,100})|login[ \t]{1,4}\S{1,200}\s{1,20}(password)|(requirepass|masterauth)|(?:identified[ \t]{1,4}(?:with[ \t]{1,4}\S{1,60}[ \t]{1,4})?by|(?:role|user)[ \t]{1,4}\S{1,100}[ \t]{1,4}(?:with[ \t]{1,4})?(?:login[ \t]{1,4})?(?:encrypted[ \t]{1,4})?password)(?=[ \t]{1,4}'))[ \t]{1,4}(?=[^\s=])/gi, '[easlrmiu]'),
+    pattern: free(/(?<![\w-])(?:(?:ENV|ARG|setx|setenv)[ \t]{1,4}([\w.-]{2,100})|nmcli[ \t][^\r\n|;&]{0,300}?[ \t](password|(?:802-11-wireless-security|wifi-sec)\.(?:psk|wep-key\d))|login[ \t]{1,4}\S{1,200}\s{1,20}(password)|(requirepass|masterauth)|(?:identified[ \t]{1,4}(?:with[ \t]{1,4}\S{1,60}[ \t]{1,4})?by|(?:role|user)[ \t]{1,4}\S{1,100}[ \t]{1,4}(?:with[ \t]{1,4})?(?:login[ \t]{1,4})?(?:encrypted[ \t]{1,4})?password)(?=[ \t]{1,4}'))[ \t]{1,4}(?=[^\s=])/gi, '[easlrmiun]'), hints: words('env arg setx login nmcli requirepass masterauth password identified'),
     find(match, text, at) {
-      const name = match[1] || match[2] || match[3] || 'password';
+      const name = match[1] || match[2] || match[3] || match[4] || 'password';
       const kind = match[1] ? nameKind(name) : 'password';
       return kind && wordHit(kind, name, text, at + match[0].length);
     }
@@ -369,7 +466,7 @@
   };
 
   /* Tables: the cells below a heading such as "password", in CSV, with tabs, or as in Markdown. */
-  const HEADING = /pass|pwd|parola|şifre|sifre|contrase|kennwort|wachtwoord|senha|secret|token|api.?key|\bpin\b|cvv|cvc/gi;
+  const HEADING = /pass|pwd|parola|şifre|sifre|contrase|kennwort|wachtwoord|senha|secret|token|api.?key|[a-z]_?key\b|anahtar|psk|\bpin\b|cvv|cvc/gi;
   function readRow(text, start, sign) {
     const cells = [];
     let at = start;
@@ -434,7 +531,7 @@
     find: (match, text, at) => [{ kind: 'token', maker: 'Webhook', from: at + match[1].length, to: at + match[0].length, reason: 'form' }]
   }));
   const authorization = {
-    pattern: free(/(?<![\w-])(Bearer|Basic|Token|ApiKey|Digest|Negotiate)(?:[ \t]{1,4}|%20|\+)([\w.~+/=%-]{8}[\w.~+/=%-]*)/gi, '[BTADN]'),
+    pattern: free(/(?<![\w-])(Bearer|Basic|Token|ApiKey|Digest|Negotiate)(?:[ \t]{1,4}|%20|\+)([\w.~+/=%-]{8}[\w.~+/=%-]*)/gi, '[BTADN]'), hints: words('bearer basic token apikey digest negotiate'),
     find(match, text, at) {
       const [, scheme, value] = match;
       const named = /authorization["']?\s{0,3}[:=]\s{0,3}["']?$/i.test(text.slice(Math.max(0, at - 30), at));
@@ -496,6 +593,11 @@
   // 555-123-4567 and (555) 123-4567, by the rules of North America.
   const phoneAmerican = {
     pattern: free(/(?<![\w.+-])(?:1[ .-])?(?:\([2-9]\d{2}\) ?|[2-9]\d{2}[ .-])[2-9]\d{2}[ .-]\d{4}(?![\w-]|\.\d)/g, '[1-9(]'),
+    find: ([value], text, at) => phoneHit(at, at + value.length, 'form', value.replace(/\D/g, ''))
+  };
+  // 0532 123 45 67 as it is written at home in Türkiye: a mobile number in any grouping, others in the usual one.
+  const phoneTurkish = {
+    pattern: free(/(?<![\p{L}\p{N}_.,/+-])(?:0[ -]?\(?5[0-6]\d\)?[ .-]?\d{3}[ .-]?\d{2}[ .-]?\d{2}|0[ -]?\(?[2-4]\d\d\)?([ .-])\d{3}\1\d{2}\1\d{2})(?![\p{L}\p{N}]|[-.,]\d)/gu, '0'),
     find: ([value], text, at) => phoneHit(at, at + value.length, 'form', value.replace(/\D/g, ''))
   };
   const phoneNamed = {
@@ -625,7 +727,9 @@
     return { pattern: new RegExp(parts.join('|'), 'giu'), find: ([value], text, at) => [{ kind: 'word', from: at, to: at + value.length, reason: 'form' }] };
   }
 
-  const RULES = [pem, putty, ...TOKENS.map(tokenRule), jwt, ...inPath, inAddress, authorization, cookie, assigned, inTags, field, fieldAfter, inForm, argument, told, option, shortOption, command, curlUser, passFile, passwordHash, iban, card, ...IDS, email, phone, phoneAmerican, phoneNamed, birthDate, ipv4, ipv6, mac];
+  const RULES = [pem, putty, ...TOKENS.map(tokenRule), jwt, ...inPath, inAddress, authorization, cookie, assigned, typed, defined, code, inTags, inData, inList, inArray, nested, field, fieldAfter, pairAfter, inInput, inForm, argument, told, option, shortOption, command, curlUser, passFile, passwordHash, iban, card, ...IDS, email, phone, phoneAmerican, phoneTurkish, phoneNamed, birthDate, ipv4, ipv6, mac];
+
+  const SECRET_RULES = RULES.slice(0, RULES.indexOf(iban));
 
   /* A value ends where its string ends. In JSON that is a quote or an escaped line break; elsewhere
      only the \\ of an escaped quote stays outside, or the text around it would not be readable again. */
@@ -660,9 +764,11 @@
   }
 
   /* All that is found, before places are settled: { text, found, complete }.
-     A password or key found by the words beside it is then looked for everywhere. */
-  async function inspect(text, { words = [], keepGoing = () => true, onProgress = () => {}, limit = MAX_FOUND, step, ahead } = {}) {
-    const rules = words.length ? [wordRule(words), ...RULES] : RULES;
+     A password or key found by the words beside it is then looked for everywhere.
+     With secrets only keys and passwords are looked for, no personal data. */
+  async function inspect(text, { words = [], secrets = false, keepGoing = () => true, onProgress = () => {}, limit = MAX_FOUND, step, ahead } = {}) {
+    const own = secrets ? SECRET_RULES : RULES;
+    const rules = words.length ? [wordRule(words), ...own] : own;
     const result = await scan(text, rules, { keepGoing, onProgress: (part) => onProgress(part * 0.5), limit, step, ahead });
     if (!result) return null;
     const layers = await unwrap(text, { keepGoing });

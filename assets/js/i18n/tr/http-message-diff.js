@@ -8,6 +8,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Encoding": "Kodlama",
     "Analysis": "Analiz",
     "Downloaded!": "İndirildi!",
+    "HTTP requests": "HTTP istekleri",
     "Other": "Diğer",
     "First message": "Birinci mesaj",
     "Second message": "İkinci mesaj",

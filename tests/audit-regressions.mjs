@@ -1141,6 +1141,36 @@ await withFirefox(async (page) => {
     ['örnekler için ayrılmış; bir web adresinden', 'örnekler için ayrılmış; portlar: 8443', 'boş dosyanın özeti', 'alan adı da olabilir'], 'Listelenen: 12.', 'Listelenen: 7. Dışarıda bırakılan: 5.',
     'Bu bir ağ değil, bu yüzden onun için hiçbir şey dışarıda bırakılmadı: 1.2.3.4/99', 'Not Bu metinde gösterge bulunmadı.', 'Okunacak bir şey yok: metin boş.'
   ]);
+  assert.deepEqual(await turkishAnalysis('pcap-inspector', `
+    $('#piSample').click(); await until(() => $('#piBody tr'));
+    const rows = (body) => [...document.querySelectorAll(body + ' tr')].map((row) => [...row.cells].map((cell) => cell.textContent).join('|'));
+    const shown = [stats('#piStats'), [...document.querySelectorAll('#piFindings li')].map((item) => item.innerText.replace(/\\s+/g, ' ').trim()), [...$('#piView').options].map((item) => item.textContent), $('#piViewHead').innerText.replace(/\\s+/g, ' ').trim(), rows('#piViewBody')[2], $('#piViewCount').textContent, rows('#piBody')[6], $('#piCount').textContent];
+    $('#piViewBody button[aria-label*="arasındaki"]').click(); await until(() => $('#piTalkText').children.length); shown.push($('#piTalkNote').textContent);
+    $('#piBody tr:nth-child(6) button').click(); await until(() => !$('#piPacket').hidden); shown.push($('#piPacketTitle').textContent, stats('#piLayers')[2]);
+    $('#piBars').dispatchEvent(new KeyboardEvent('keydown', { key: 'End' })); shown.push($('#piBar').textContent); $('#piText').value = 'dns'; $('#piApply').click(); shown.push($('#piFiltered').textContent);
+    choose('#piFile', '', 'bos.pcap'); await until(() => !$('#piError').hidden); shown.push($('#piError').textContent);
+    $('#piSample').click(); await until(() => !$('#piResult').hidden);
+    return shown;`), [
+    ['Paketler=12', 'Hattaki boyut=944 bayt', 'Konuşmalar=3', 'Adresler=3', 'İlk paket=2026-01-15 09:00:00.000 UTC', 'Süre=1,2 sn', 'Dosya biçimi=pcap 2.4', 'Kaydedildiği bağlantı=Ethernet'],
+    ['Tehlike Şifrelenmeden gönderilen girişler: 1. Parolaları yol üstündeki herkes okuyabilirdi; bu dosyayı alan herkes de okuyabilir.', 'Uyarı Geri çevrilen bağlantılar: 1.', 'Not Şifrelenmeden gönderilen istekler (http): 1.'],
+    ['Konuşmalar (3)', 'Adresler (3)', 'Protokoller (3)', 'Sorulan adlar (DNS) (1)', 'HTTP istekleri (1)', 'Şifresiz girişler (1)'], 'Konuşma Veri Protokol Ad Paketler Baytlar Süre Durumu', '192.0.2.10:50101 → 198.51.100.20:8080|-|TCP|shop.example|2|108 bayt|30 ms|geri çevrildi', '3 satırdan 3 tanesi gösteriliyor',
+    '7|2026-01-15 09:00:00.360000|192.0.2.10:50100|198.51.100.20:80|HTTPyeniden gönderildi|138', '12 paketten 12 tanesi gösteriliyor', '192.0.2.10:50100 → 198.51.100.20:80: 84 bayt · 198.51.100.20:80 → 192.0.2.10:50100: 76 bayt',
+    'Paket 6', 'TCP=Kaynak port: 50100 · Hedef port: 80 · Bayraklar: PSH, ACK · Sıra numarası: 1001 · Onaylanan yer: 9001 · Pencere: 65535 · Veri baytı: 84', '2026-01-15 09:00:01.220 ile 2026-01-15 09:00:01.240 arası. Paket: 1, bayt: 54, yinelenen ya da koparan: 1', '12 paketten 2 tanesi uyuyor', 'Bu dosyada paket yok.'
+  ]);
+  assert.deepEqual(await turkishAnalysis('executable-inspector', `
+    $('#eiSample').click(); await until(() => $('#eiHashes tr'));
+    const rows = (body) => [...document.querySelectorAll(body + ' tr')].map((row) => [...row.cells].map((cell) => cell.textContent).join('|'));
+    const shown = [stats('#eiStats').slice(0, 9), [...document.querySelectorAll('#eiFindings li')].map((item) => item.innerText.replace(/\\s+/g, ' ').trim()), rows('#eiGuardBody').slice(0, 4), $('#eiSignature').textContent, rows('#eiAbleBody'), [...$('#eiView').options].map((item) => item.textContent), $('#eiViewHead').innerText.replace(/\\s+/g, ' ').trim(), rows('#eiViewBody')[1], $('#eiHashes button').getAttribute('aria-label')];
+    $('#eiView').value = 'libraries'; $('#eiView').dispatchEvent(new Event('change')); shown.push(rows('#eiViewBody')[0]);
+    choose('#eiFile', 'yalnızca sözcükler', 'a.txt'); await until(() => !$('#eiError').hidden); shown.push($('#eiError').textContent);
+    $('#eiSample').click(); await until(() => !$('#eiResult').hidden);
+    return shown;`), [
+    ['Tür=Program', 'Dosya biçimi=PE, 64 bit', 'İşlemci=x86-64', 'Sistem=Windows, terminalde', 'Bayt sırası=küçük uçlu (little-endian)', 'Başladığı adres=0x140001000', 'Derleme tarihi=2026-01-15 09:00 UTC', 'En eski Windows sürümü=6.0', 'Bağlayıcı sürümü=14.40'],
+    ['Uyarı Hem yazılabilen hem çalıştırılabilen bellek: .text. Bir saldırganın oraya koyduğu kod çalışabilir.', 'Not Programın bitiminden sonra 24 bayt başka veri var (ZIP). Kurulum programları böyledir; gizlenmiş veri de.', 'Not Program imzalı değil; içinde onu kimin yaptığını kanıtlayan bir şey yok.', 'Not Hata ayıklama sembollerinin yolu, derlendiği bilgisayardaki bir kullanıcının adını veriyor: mira.'],
+    ['Rastgele adresler (ASLR)|kapalı|Program her seferinde başka bir adrese yüklenir.', 'Geniş rastgele adresler|kapalı|64 bitlik aralığın tümünü kullanır; adresleri tahmin etmek zorlaşır.', 'Veri çalışmaz (DEP)|açık|Bellekteki veri kod olarak çalışamaz.', 'Yığın koruması (GS)|anlaşılamıyor|Gizli bir değer, verinin yığının üstüne yazdığını fark eder.'],
+    'Bu dosyada imza yok.', ['Ağı kullanmak|WSAStartup, connect', 'Başka programları başlatmak|CreateProcessW', 'İncelendiğini fark etmek|IsDebuggerPresent'], ['Bölümler (2)', 'Gerekli kitaplıklar (2)', 'Gerekli işlevler (5)'], 'Ad Adres Bellekteki boyut Dosyadaki boyut Haklar Entropi', '.rdata|0x140002000|512 bayt|512 bayt|r--|2,32', 'SHA-256 kopyala',
+    'KERNEL32.dll|3|başlangıçta', 'Bu bir program değil. Windows (EXE, DLL), Linux (ELF) ve macOS (Mach-O) dosyaları okunur.'
+  ]);
   await open('/tools/hash.html');
 
   const errors = page.errors();

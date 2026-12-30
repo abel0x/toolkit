@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /* The engines behind the Analysis tools, run in Node against independent
    programs: archives made and read by other software (tests/fixtures/analysis),
-   GNU strings, cmp, diff and grep, zlib, Node's HTTP parser, and recordings and
-   logs that browsers and logging libraries wrote. Then the same engines on thousands of cut and
-   damaged files, where they may refuse but never hang, crash or invent data.
-   Needs strings (binutils), cmp and diff (diffutils) and grep. ANALYSIS_ONLY=har,log
+   GNU strings, cmp, diff and grep, zlib, Node's HTTP parser, tshark, pyelftools,
+   pefile and LIEF, and recordings and logs that browsers and logging libraries
+   wrote. Then the same engines on thousands of cut and damaged files, where they may refuse but never hang, crash or invent data.
+   Needs strings and readelf (binutils), cmp and diff (diffutils) and grep. ANALYSIS_ONLY=har,log
    runs just those groups; ANALYSIS_SEED repeats a run. */
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
@@ -20,7 +20,7 @@ import zlib from 'node:zlib';
 
 // The groups are independent: a full run gives each its own process, two at a time.
 if (!process.env.ANALYSIS_ONLY) {
-  const waiting = ['damage', 'inflate', 'compare', 'binary', 'archive,types', 'har', 'har-secrets', 'http', 'log', 'patterns,ioc', 'sensitive', 'formats', 'patterns-slow'];
+  const waiting = ['damage', 'inflate', 'compare', 'binary', 'archive,types', 'har', 'har-secrets', 'http', 'log', 'patterns,ioc', 'sensitive', 'formats', 'patterns-slow', 'pcap', 'pcap-tcp', 'pcap-talk', 'programs'];
   // A group missing here would never be run.
   const listed = new Set(waiting.join().split(','));
   const written = [...readFileSync(fileURLToPath(import.meta.url), 'utf8').matchAll(/^await run\('([\w-]+)'/gm)].map((match) => match[1]);
@@ -33,7 +33,7 @@ if (!process.env.ANALYSIS_ONLY) {
     }
   }));
   if (failed) { console.error('Analysis vectors failed.'); process.exit(1); }
-  console.log('Analysis vectors passed: DEFLATE, archives, damaged files, bytes, file types, comparisons, HAR recordings, HTTP messages, logs, check digits and addresses match the programs they were compared with.');
+  console.log('Analysis vectors passed: DEFLATE, archives, damaged files, bytes, file types, comparisons, HAR recordings, HTTP messages, logs, check digits and addresses, network captures and programs match the software they were compared with.');
   process.exit(0);
 }
 
@@ -42,11 +42,11 @@ const fixtures = new URL('./fixtures/analysis/', import.meta.url);
 
 // The scripts attach to window; run here in Node's own realm, which keeps typed arrays fast.
 const window = {};
-for (const name of ['zip', 'binary', 'inflate', 'archive', 'file-compare', 'json-exact', 'secret-names', 'har', 'http-message', 'log']) {
+for (const name of ['zip', 'binary', 'inflate', 'archive', 'file-compare', 'json-exact', 'secret-names', 'har', 'http-message', 'log', 'pcap', 'md5', 'executable']) {
   new Function('window', readFileSync(new URL(`assets/js/core/${name}.js`, root), 'utf8'))(window);
 }
 for (const name of ['data/tlds', 'core/patterns', 'core/sensitive', 'core/ioc']) new Function('window', readFileSync(new URL(`assets/js/${name}.js`, root), 'utf8'))(window);
-const { ToolkitBinary: binary, ToolkitInflate: inflater, ToolkitArchive: archives, ToolkitFileCompare: compare, ToolkitZip: zipper, ToolkitHar: har, ToolkitHttpMessage: http, ToolkitLog: logs, ToolkitPatterns: patterns, ToolkitSensitive: sensitive, ToolkitIoc: ioc } = window;
+const { ToolkitBinary: binary, ToolkitInflate: inflater, ToolkitArchive: archives, ToolkitFileCompare: compare, ToolkitZip: zipper, ToolkitHar: har, ToolkitHttpMessage: http, ToolkitLog: logs, ToolkitPatterns: patterns, ToolkitSensitive: sensitive, ToolkitPcap: pcap, ToolkitExecutable: executable, ToolkitIoc: ioc } = window;
 
 const only = new Set(process.env.ANALYSIS_ONLY.split(','));
 const seed = Number(process.env.ANALYSIS_SEED) || 20261228;
@@ -854,7 +854,7 @@ await run('har', async () => {
   for (const [text, type, wanted] of [
     ['{"password":"Your password","tokenHint":"Token"}', 'application/json', '{"password":"Your password","tokenHint":"Token"}'], ['{"access_token":"a1b2","expires_in":3600}', 'application/json', '{"access_token":"REMOVED","expires_in":3600}'],
     ['<input type="hidden" name="authenticity_token" value="Ab+1/x=="><input name="q" value="cats">', 'text/html', '<input type="hidden" name="authenticity_token" value="REMOVED"><input name="q" value="cats">'], ['<input name=token value=ab1>', 'text/html', '<input name=token value=REMOVED>'], ["<meta content='z9' name='csrf-token'>", 'text/html', "<meta content='REMOVED' name='csrf-token'>"],
-    ['<script>window.csrfToken = "abc123def456"; const name = "abc123def457";</script>', 'text/html', '<script>window.csrfToken = "REMOVED"; const name = "abc123def457";</script>'], ['plain words about a password: nothing', 'text/plain', 'plain words about a password: nothing']
+    ['<script>window.csrfToken = "abc123def456"; const name = "abc123def457";</script>', 'text/html', '<script>window.csrfToken = "REMOVED"; const name = "abc123def457";</script>'], ['plain words about a password, nothing more', 'text/plain', 'plain words about a password, nothing more']
   ]) equal(`answer ${text.slice(0, 60)}`, await answer(text, type), wanted);
   equal('a body in base64', Buffer.from(await answer(Buffer.from('{"token":"abc1"}').toString('base64'), 'application/json', { encoding: 'base64' }), 'base64').toString(), '{"token":"REMOVED"}');
   equal('a picture stays as it is', await answer('iVBORw0KGgo=', 'image/png', { encoding: 'base64' }), 'iVBORw0KGgo=');
@@ -985,6 +985,48 @@ await run('har-secrets', async () => {
     equal(name, [leaks(text, secret), onlyRemoved(JSON.parse(JSON.stringify(document)), JSON.parse(text))], [false, null]);
   };
   const stays = async (name, document) => equal(`${name} stays`, JSON.parse((await har.clean(await openHar(document))).text), document);
+
+  /* Bodies whose fields are not written as those of their format: found by the rules of the Sensitive Data Scanner. */
+  for (const name of ['password', 'apiKey', 'client_secret', 'şifre', 'yeniParola', 'refresh_token', 'gizliAnahtar']) {
+    for (const [kind, text, mime = 'text/plain'] of [
+      ['name and value', JSON.stringify({ fields: [{ name: 'user', value: 'mira' }, { name, value: V }] }), 'application/json'], ['value and name', JSON.stringify([{ id: name, label: 'x', value: V }]), 'application/json'], ['name and value in lines', JSON.stringify({ a: [{ name, value: V }] }, null, 2), 'application/json'],
+      ['GraphQL in JSON', JSON.stringify({ query: `mutation { login(user: "mira", ${name}: "${V}") { id } }` }), 'application/json'], ['GraphQL in lines in JSON', JSON.stringify({ query: `mutation {\n  login(\n    ${name}: "${V}"\n  ) { id }\n}` }), 'application/json'], ['GraphQL', `mutation { login(${name}: "${V}") { id } }`, 'application/graphql'],
+      ['YAML', `user: mira\n${name}: ${V}\nport: 80\n`, 'application/yaml'], ['YAML in quotes', `a:\n  - ${name}: '${V}'\n`, 'text/yaml'], ['settings', `[db]\nuser = mira\n${name} = ${V}\n`], ['plain text', `user=mira ${name}=${V} port=80`], ['one line', `${name}: ${V}`], ['one line, no type', `${name}=${V} x`, ''], ['environment', `export ${name}="${V}"\n`], ['typed', `const ${name}: string = "${V}";`, 'text/javascript'], ['CSV', `user,${name}\nmira,${V}\n`, 'text/csv']
+    ]) {
+      for (const [side, document] of Object.entries({ sent: asked(text, mime), received: answered(text, mime), 'in Base64': recording({}, { content: { size: text.length, mimeType: mime || 'text/plain', encoding: 'base64', text: Buffer.from(text).toString('base64') } }), 'message sent': socket(text, 'send'), 'message received': socket(text), 'in a form': recording({ postData: { mimeType: 'multipart/form-data', params: [{ name: 'body', value: text }] } }) })) {
+        const { text: copy } = await har.clean(await openHar(document));
+        const plain = side === 'in Base64' ? Buffer.from(JSON.parse(copy).log.entries[0].response.content.text, 'base64').toString() : copy;
+        equal(`${name}, ${kind}, ${side}`, plain.includes(V), false);
+        if (mime === 'application/json' && side === 'received') equal(`${name}, ${kind}: still JSON`, (() => { try { JSON.parse(JSON.parse(copy).log.entries[0].response.content.text); return true; } catch { return false; } })(), true);
+      }
+    }
+  }
+  /* More ways to write a name and its value, in what is sent, received and said over a WebSocket. */
+  for (const secret of [V, ['kedi', 'Balik41'].join('')]) {
+    for (const [kind, text, mime = 'text/plain'] of [
+      ['CDATA', `<login><password><![CDATA[${secret}]]></password></login>`, 'text/xml'], ['CDATA with a prefix', `<w:Password Type="x">\n <![CDATA[${secret}]]></w:Password>`, 'application/soap+xml'],
+      ['value before name', JSON.stringify([{ value: secret, name: 'password' }]), 'application/json'], ['value before name in lines', JSON.stringify({ a: { value: secret, enabled: true, key: 'API_KEY' } }, null, 2), 'application/json'],
+      ['a field of type password', `<input type="password" value="${secret}" name="x">`, 'text/html'], ['its type at the end', `<input value="${secret}" name="x" type=password>`, 'text/html'], ['pw', JSON.stringify({ user: 'mira', pw: secret }), 'application/json'],
+      ['hexadecimal quotes', `<script>x = "{\\x22accessToken\\x22:\\x22${secret}\\x22,\\x22a\\x22:1}"</script>`, 'text/html'], ['quotes by number', `x = "{\\u0022password\\u0022:\\u0022${secret}\\u0022}"`, 'application/javascript'],
+      ['a list of PHP', `a:2:{s:4:"user";s:4:"mira";s:8:"password";s:${secret.length}:"${secret}";}`], ['a list', JSON.stringify({ passwords: [secret, 'x'] }), 'application/json'], ['a list in code', `passwords = ['${secret}', "b"]`],
+      ['a field of a field', `user%5Bemail%5D=a&user%5Bpassword%5D=${secret}`, 'application/x-www-form-urlencoded'], ['a connection string', `Server=x;User Id=a;Password=${secret};Pooling=true`]
+    ]) for (const [side, document] of Object.entries({ sent: asked(text, mime), received: answered(text, mime), socket: socket(text) })) await gone(`${kind}, ${side}`, document, secret);
+    await gone('JSON in an address', recording({ url: `https://a.example/graphql?variables=${E(JSON.stringify({ input: { password: secret } }))}&x=1`, queryString: [{ name: 'variables', value: JSON.stringify({ input: { password: secret } }) }] }), secret);
+    await gone('a comment', recording({}, {}, { comment: `login with password: ${secret}` }), secret);
+    await gone('a field of a program', recording({}, {}, { _notes: `password=${secret}` }), secret);
+  }
+  await gone('letters in a connection string', answered('Server=x;User Id=a;Password=correcthorse;', 'text/plain'), 'correcthorse');
+  const protocol = (value) => recording({ headers: [{ name: 'Sec-WebSocket-Protocol', value }] });
+  for (const value of [`auth, ${V}`, `access_token,${V}`, `graphql-ws, Bearer, ${V}`, `base64url.bearer.authorization.k8s.io.${V}, base64.binary.k8s.io`, `chat, ${V}${V}`]) await gone(`Sec-WebSocket-Protocol: ${value.split(V)[0]}`, protocol(value));
+  for (const value of ['graphql-transport-ws', 'chat, superchat', 'base64.binary.k8s.io', 'v1.k8s.io, v2.channel.k8s.io', 'mqtt', 'actioncable-v1-json, actioncable-unsupported']) await stays(`Sec-WebSocket-Protocol: ${value}`, protocol(value));
+  await stays('JSON in an address without secrets', recording({ url: `https://a.example/?filter=${E('{"page":2,"sort":"name"}')}`, queryString: [{ name: 'filter', value: '{"page":2,"sort":"name"}' }] }));
+  await stays('notes', recording({}, {}, { comment: 'the second try, see page: 4', _priority: 'High', _initiator: { type: 'script', stack: { callFrames: [{ functionName: 'getToken', url: 'https://a.example/a.js', lineNumber: 4 }] } } }));
+  await stays('a page about CDATA', answered('<a><![CDATA[password]]></a><input type="password" value="" name="x"><input type="text" value="hello12">', 'text/html'));
+
+  equal('and counted when it is opened', (await openHar(asked(`user: mira\npassword: ${V}\n`, 'application/yaml'))).secrets.places.fields, 1);
+  // Letters alone after such a name are taken out too: better a word too much than a password left.
+  await gone('a password of letters in a sentence', answered('our db password: correcthorse', 'text/plain'), 'correcthorse');
+  for (const [text, mime = 'text/plain'] of [['Forgot your password? Click here.'], ['the password is nothing special'], ['Enter your new password twice'], ['{"name":"password","value":""}', 'application/json'], ['{"name":"password","type":"text","label":"Your password"}', 'application/json'], ['{"name":"colour","value":"k9Xx7mQ2pL"}', 'application/json'], ['{"query":"query { user(id: 4) { name } }"}', 'application/json'], ['mira@a.example 0532 123 45 67 10.0.0.1'], ['{"iban":"DE89370400440532013000"}', 'application/json'], ['if (password === "") return;', 'text/javascript'], ['password: string; token: number', 'text/javascript'], [`data:image/png;base64,${'iVBORw0KGgo'.repeat(40)}`]]) for (const document of [answered(text, mime), asked(text, mime)]) await stays(text.slice(0, 50), document);
 
   // Headers.
   for (const name of ['X-Auth-Key', 'X-Auth', 'X-Session', 'X-Session-Key', 'X-User-Key', 'X-Master-Key', 'X-Functions-Key', 'X-Parse-Master-Key', 'X-Encryption-Key', 'X-Appwrite-Key', 'X-Key', 'X-Api-Key', 'X-Amz-Server-Side-Encryption-Customer-Key', 'X-Access-Code', 'X-OTP', 'X-Pin', 'X-Sid', 'X-Client-Key', 'X-Authentication', 'Authentication', 'Session-Key', 'Master-Key', 'Private-Token', 'X-Vault-Token', 'X-Hasura-Admin-Secret', 'X-Password']) {
@@ -1531,6 +1573,36 @@ await run('sensitive', async () => {
     equal(`card ${card}`, [(await short(`card ${card}`)).join(), (await short(`card ${card.replace(/.{4}(?=.)/g, '$&-')}`)).length, (await short(`card ${visa}${(Number(last) + 1) % 10}`)).filter((item) => item.startsWith('card')).length, right], [`card ${card}`, 1, 0, right]);
   }
 
+  /* A type between the name and the value, in the languages that write one, and the same without a secret. */
+  {
+    const V = ['Zk39x', 'Pq7LmT2'].join('');
+    const only = async (text) => (await findingsOf(text)).filter((hit) => ['password', 'secret'].includes(hit.kind)).map((hit) => hit.value);
+    const FORMS = [
+      (n) => `const ${n}: &str = "${V}";`, (n) => `pub static ${n}: &'static str = "${V}";`, (n) => `let ${n}: String = String::from("${V}");`, (n) => `let ${n}: Option<String> = Some("${V}");`, (n) => `const ${n}: string = "${V}";`, (n) => `const ${n}: string | undefined = '${V}';`,
+      (n) => `private readonly ${n}?: string = \`${V}\`;`, (n) => `let ${n}: Array<string> = ["a"], x; const ${n}2: string = "${V}"`, (n) => `var ${n} string = "${V}"`, (n) => `const ${n} string = \`${V}\``, (n) => `val ${n}: String = "${V}"`, (n) => `private const val ${n}: String? = "${V}"`,
+      (n) => `let ${n}: String = "${V}"`, (n) => `${n}: str = "${V}"`, (n) => `${n}: Final[str] = '${V}'`, (n) => `${n}: Optional[str] = b"${V}"`, (n) => `#define ${n} "${V}"`, (n) => `#  define ${n}   L"${V}"`, (n) => `#define ${n} ("${V}")`, (n) => `#define ${n} ${V}`, (n) => `const char ${n}[] = "${V}";`, (n) => `char ${n}[64] = "${V}";`,
+      (n) => `static const char *${n} = "${V}";`, (n) => `String ${n} = "${V}";`, (n) => `private static final String ${n} = "${V}";`, (n) => `string ${n} = @"${V}";`, (n) => `private ?string $${n} = '${V}';`
+    ];
+    for (const name of ['API_KEY', 'apiKey', 'password', 'dbPassword', 'client_secret', 'gizliAnahtar', 'apiAnahtari', 'api_anahtarı', 'ACCESS_TOKEN']) for (const form of FORMS) if (!/#/.test(form(name)) || /^\w+$/.test(name)) equal(form(name), await only(form(name)), [V]);
+    for (const text of [`const apiKey: string = getKey("${V}a");`.replace(V, 'name'), 'password: string;', 'function f(password: string = "") {', 'const tokenType: string = "Bearer1x";', '#define PASSWORD_MAX_LENGTH 64', '#define KEY_LENGTH 32', '#define TOKEN_H', 'var password string', 'val apiKey: String = BuildConfig.KEY', 'password: str = None', 'apiKey: string = "your-api-key"', 'secret: Secret = "${SECRET1}"', `const colour: string = "${V}"`, `anahtar = "${V}"`, 'anahtarKelime = "abc12345"', 'a == "x1x1x1"'])
+      equal(`${text} holds none`, await only(text), []);
+  }
+  // Numbers of telephones as they are written at home, codes sent for one use, and wireless networks.
+  for (const number of ['0532 123 45 67', '0 532 123 45 67', '0(532) 123 45 67', '0532-123-45-67', '0532.123.45.67', '05321234567', '0532 1234567', '0212 123 45 67', '0 (312) 123 45 67']) equal(`telephone ${number}`, await short(`ara: ${number}, evde`), [`phone ${number}`]);
+  for (const text of ['10532 123 45 67', '0532 123 45 678', '0592 123 45 67', '02121234567', '0212 1234567', '0.532 123', '05321234567890', 'id-05321234567', '0532 123 45', '3.05321234567']) equal(`${text} is no telephone`, (await short(`no ${text} x`)).filter((item) => item.startsWith('phone')), []);
+  for (const text of ['doğrulama kodu: 483920', 'Doğrulama kodunuz 483920', 'onay kodu 483920', 'tek kullanımlık şifreniz: 483920', 'Your verification code is 483920.', 'security code: 483 920', 'Your OTP is 483920', 'one-time password: 483920', '483920 is your verification code', '483920 is your Example login code', 'Bestätigungscode: 483920', 'código de verificación: 483920', 'code de vérification : 483920', '**Verification code:** 483920'])
+    equal(text, (await findingsOf(text)).filter((hit) => ['secret', 'password'].includes(hit.kind)).map((hit) => hit.value.replace(' ', '')), ['483920']);
+  for (const text of ['posta kodu: 34710', 'error code: 483920', 'postal code 90210', 'country code: 4839', 'the code 483920', 'verification codes: 6', 'verification code: 483920123', 'security code 2024-11-02', 'code: 483920', 'ürün kodu 483920']) equal(`${text} is no code for one use`, (await findingsOf(text)).filter((hit) => hit.kind === 'secret'), []);
+  for (const [text, ...wanted] of [['psk="Ev-Agi-2019"', 'Ev-Agi-2019'], ['wpa_psk=Ev-Agi-2019', 'Ev-Agi-2019'], ['nmcli dev wifi connect Ev password Ev-Agi-2019', 'Ev-Agi-2019'], ['nmcli device wifi connect "My Net" password "Ev Agi 2019" ifname wlan0', 'Ev Agi 2019'], ['nmcli con modify ev wifi-sec.psk Ev-Agi-2019', 'Ev-Agi-2019'], ['nmcli con modify ev 802-11-wireless-security.psk Ev-Agi-2019', 'Ev-Agi-2019'], ['nmcli dev wifi list'], ['key_mgmt=WPA-PSK']])
+    equal(text, (await findingsOf(text)).map((hit) => hit.value), wanted);
+  for (const [text, ...wanted] of [
+    ['<password><![CDATA[Zk39xPq7]]></password>', 'Zk39xPq7'], ['<title><![CDATA[Zk39xPq7]]></title>'], ['[{"value": "Zk39xPq7", "name": "password"}]', 'Zk39xPq7'], ['[{"value":"Zk39xPq7","name":"colour"}]'], ['{"value":"a1b2c3"},{"name":"password"}'],
+    ['<input type="password" value="Zk39xPq7">', 'Zk39xPq7'], ['<input type="text" value="Zk39xPq7">'], ['<input type="password"><input type="text" value="Zk39xPq7">'], ['a:1:{s:8:"password";s:8:"Zk39xPq7";}', 'Zk39xPq7'], ['s:4:"name";s:8:"Zk39xPq7";'],
+    ['{"passwords": ["Zk39xPq7", "Lm42xYz8"]}', 'Zk39xPq7', 'Lm42xYz8'], ['apiKeys = ["Zk39xPq7a", \'Lm42xYz8b\']', 'Zk39xPq7a', 'Lm42xYz8b'], ['{"tokens": ["the", "ab12", "##ing"]}'], ['{"names": ["Zk39xPq7"]}'], ['user%5Bpassword%5D=Zk39xPq7&b=1', 'Zk39xPq7'], ['user[password]=Zk39xPq7&b=1', 'Zk39xPq7'], ['data[index]=value12'],
+    ['Server=db;Database=a;User Id=sa;Password=correcthorse;', 'correcthorse'], ['x = 1; password = userInput;'], ['a=1;password=value;'], ['password = userInput;'], ['pw=Zk39xPq7', 'Zk39xPq7']
+  ]) equal(`another way: ${text}`, (await findingsOf(text)).filter((hit) => ['secret', 'password'].includes(hit.kind)).map((hit) => hit.value), wanted);
+  equal('only secrets when asked', sensitive.choose(await sensitive.inspect('mira@evil.com 0532 123 45 67 password="Zk39xPq7" 1.2.3.4', { secrets: true })).map((hit) => hit.kind), ['password']);
+
   // Text, and what is to be found in it.
   const jwt = (claims) => `${Buffer.from('{"alg":"HS256"}').toString('base64url')}.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.c2lnbmF0dXJl`;
   const pem = (name, body = `${some(64)}\n${some(64)}\n`) => `-----BEGIN ${name}-----\n${body}-----END ${name}-----`;
@@ -1585,12 +1657,12 @@ await run('sensitive', async () => {
   equal('short values and dates are not looked for', (await findingsOf('pin=4821 4821\ntoken=2026-12-30T10:00 2026-12-30T10:00')).map((hit) => hit.reason), ['context', 'context']);
 
   // Cleaned copies.
-  const text = 'pw: "Kettle42x", mail lin@acme.com, bob@acme.com, lin@acme.com, 4539578763621486, Kettle42x';
+  const text = 'note: "Kettle42x", mail lin@acme.com, bob@acme.com, lin@acme.com, 4539578763621486, Kettle42x';
   const result = await sensitive.inspect(text);
   const written = (style, kinds) => sensitive.redact(text, sensitive.choose(result, kinds), style);
-  equal('labels', written('label', new Set(['email'])), 'pw: "Kettle42x", mail [EMAIL], [EMAIL], [EMAIL], 4539578763621486, Kettle42x');
-  equal('numbers', written('number', null), 'pw: "Kettle42x", mail [EMAIL-1], [EMAIL-2], [EMAIL-1], [CARD-1], Kettle42x');
-  equal('stars', written('mask', null), 'pw: "Kettle42x", mail ****.com, ****.com, ****.com, ****1486, Kettle42x');
+  equal('labels', written('label', new Set(['email'])), 'note: "Kettle42x", mail [EMAIL], [EMAIL], [EMAIL], 4539578763621486, Kettle42x');
+  equal('numbers', written('number', null), 'note: "Kettle42x", mail [EMAIL-1], [EMAIL-2], [EMAIL-1], [CARD-1], Kettle42x');
+  equal('stars', written('mask', null), 'note: "Kettle42x", mail ****.com, ****.com, ****.com, ****1486, Kettle42x');
   equal('what a mask shows', [sensitive.mask('card', '4539578763621486'), sensitive.mask('password', 'a-long-password-1'), sensitive.mask('token', 'short'), sensitive.mask('email', `abcdefghijk${String.fromCodePoint(0x1f600)}xyz`)], ['****1486', '****', '****', '****xyz']);
   const json = '{"pin": 4821, "list": [4539578763621486,1], "a": "bob@acme.com", "n": -5}';
   equal('JSON stays JSON', JSON.parse(sensitive.redact(json, await findingsOf(json))), { pin: '[PASSWORD]', list: ['[CARD]', 1], a: '[EMAIL]', n: -5 });
@@ -1646,6 +1718,63 @@ await run('ioc', async () => {
     ['invoice.zip run.sh payload.EXE Node.js evil[.]zip a.b.dll', 'domain evil.zip', 'file invoice.zip', 'file run.sh', 'file payload.EXE', 'file a.b.dll'], ['C:\\Users\\Public Files\\a.exe and \\\\host\\share\\x.dll.', 'path C:\\Users\\Public Files\\a.exe', 'path \\\\host\\share\\x.dll'], ['"C:\\\\Temp\\\\a.exe"', 'path C:\\Temp\\a.exe'], ['%APPDATA%\\Micro soft\\run.ps1, C:\\Users\\.ssh', 'path %APPDATA%\\Micro soft\\run.ps1', 'path C:\\Users\\.ssh'],
     ['/tmp/.x/kworker, ~/.ssh/id_rsa and /etc/passwd; and/or /x', 'path /tmp/.x/kworker', 'path ~/.ssh/id_rsa', 'path /etc/passwd'], ['HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\Run and HKCU\\Software\\x.', 'registry HKLM\\SOFTWARE\\Microsoft\\Windows NT\\Run', 'registry HKCU\\Software\\x'], ['HKLM:\\Software\\a', 'registry HKLM\\Software\\a'], ['nothing at all.']
   ]) equal(`in ${text.slice(0, 70)}`, await listed(text), wanted);
+
+  /* A report of what was missed, with its neighbours: each as it stands there and what must not be found. */
+  const tor = `${'abcdefgh23456777'}.onion`;
+  const tor3 = `${'abcdefgh2345677'.repeat(4).slice(0, 56)}.onion`;
+  for (const [text, ...wanted] of [
+    [`see ${tor}, http://www.${tor3}/a and files.i2p`, `url http://www.${tor3}/a`, `domain ${tor}`, 'domain files.i2p'], ['union.onion red.onion abcdefgh2345677.onion abcdefgh23456781.onion'],
+    ...['45.77.10.1-45.77.10.9', '45.77.10.1 - 45.77.10.9', '45.77.10.1\u201345.77.10.9'].map((text) => [`from ${text}, all`, 'ipv4 45.77.10.1', 'ipv4 45.77.10.9']), ['pkg-1.2.3.4 1.2.3.4-5 1.2.3.4-rc1 1.2.3.4-beta.1'],
+    ...['*.evil.com', 'evil.com[1]', 'evil.com[12].', 'evil.com(C2)', 'evil.com(the server)', 'EVIL.COM', 'Evil.COM', 'Evil.Com', '(evil.com)', '[evil.com]'].map((text) => [`block ${text} now`, 'domain evil.com']), ['*.evil[.]com', 'domain evil.com'], ['at Evil-C2.COM', 'domain evil-c2.com'],
+    ['System.NET Foo.Net node.Name a.com[0].b a.com[1](x) list.top(1) data.id[0] x.info(text) client.com("a") a.net(b, c) a.org() a.com(x).then a.com(x) {'],
+    ['evil.sh/gate.php evil.py:81/a evil.app/x', 'url evil.sh/gate.php', 'url evil.py:81/a', 'url evil.app/x'], ['Notes.app/Contents/a run.sh a.zip/b.txt bin/run.sh/x', 'file run.sh', 'file a.zip'],
+    ['http://user:p@ss@evil.com/a', 'url http://user:p@ss@evil.com/a'], ['http://a@b@c@evil.com:81/', 'url http://a@b@c@evil.com:81/'], ['http://evil.com/a@b.org', 'url http://evil.com/a@b.org'],
+    ['main.rs, build.rs, lib.rs, README.md, readme.md, CHANGELOG.md src/net.rs docs/guide.md'], ['main[.]rs evil.rs evil.md https://main.rs/a', 'url https://main.rs/a', 'domain main.rs', 'domain evil.rs', 'domain evil.md'],
+    ['C:/Users/mira/a.exe, D:/x/y.dll; "C:/Program Files/a b/c"', 'path C:/Users/mira/a.exe', 'path D:/x/y.dll', 'path C:/Program Files/a'], ['file:///C:/Temp/a.exe', 'path C:/Temp/a.exe'], ['http://a/ x:/y ratio a:/b'.replace('http://a/ ', '')],
+    ['hxxp:\\\\evil[.]com and hxxps:\\\\evil.net', 'url http://evil.com', 'url https://evil.net'], ['\\\\host\\share\\a.dll', 'path \\\\host\\share\\a.dll'],
+    ['run "C:\\Program Files\\Evil Corp\\a b.exe" /s', 'path C:\\Program Files\\Evil Corp\\a b.exe'], ['"%TEMP%\\my file.exe"', 'path %TEMP%\\my file.exe'], ['"/Users/x/My Files/a b.txt"', 'path /Users/x/My Files/a b.txt'], ['"C:\\a.exe -x C:\\b.txt"', 'path C:\\a.exe', 'path C:\\b.txt'], ['"/etc/passwd and more"', 'path /etc/passwd'],
+    ['/Users/x/Library/Application Support/a/b.plist and', 'path /Users/x/Library/Application Support/a/b.plist'], ['_evil.com_ and _dmarc.evil.net', 'domain evil.com', 'domain _dmarc.evil.net'], ['evil.com->45.9.148.3', 'domain evil.com', 'ipv4 45.9.148.3'], ['evil.com-x'],
+    ['an IBM AS400 server and the AS400.'], ['BGP peer AS400', 'asn AS400'], ['ASN 400', 'asn AS400'], ['AS13335 beside AS4000', 'asn AS13335', 'asn AS4000']
+  ]) equal(`reported: ${text.slice(0, 70)}`, await listed(text), wanted);
+
+  // Numbers that browsers read as an address, against the parser of Node.
+  for (let round = 0; round < 1500; round += 1) {
+    const parts = Array.from({ length: 1 + below(5) }, (_, index, all) => { const value = below([256, 256, 300, 65536, 2 ** 24, 2 ** 32][below(6)]); return [String(value), `0${value.toString(8)}`, `0x${value.toString(16)}`, `0X${value.toString(16).toUpperCase()}`, `00${value.toString(8)}`][below(5)]; });
+    const host = `${parts.join('.')}${below(8) ? '' : '.'}`;
+    let wanted = [];
+    try { wanted = [new URL(`http://${host}/`).hostname]; } catch { /* no address */ }
+    equal(`http://${host}/`, (await indicators(`x http://${host}/ y`)).filter((item) => item.kind === 'ipv4').map((item) => item.value), wanted);
+  }
+  equal('a number that is an address of the Internet', (await indicators('http://3627734734/')).map(({ kind, value, note }) => [kind, value, note]), [['url', 'http://3627734734/', undefined], ['ipv4', '216.58.214.206', undefined]]);
+
+  // Keccak against Node's SHA-3, which only marks the end of the text in another way, and Monero addresses made with it.
+  for (let length = 0; length < 300; length += 1) { const bytes = Buffer.from(randomBytes(length)); equal(`Keccak of ${length} bytes`, Buffer.from(ioc.keccak(bytes, 6)).toString('hex'), createHash('sha3-256').update(bytes).digest('hex')); }
+  equal('Keccak-256 of abc', Buffer.from(ioc.keccak(Buffer.from('abc'))).toString('hex'), '4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45');
+  const coded = (bytes) => { const letters = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'; let out = ''; for (let at = 0; at < bytes.length; at += 8) { const part = bytes.subarray(at, at + 8); let value = BigInt(`0x${part.toString('hex')}`); let text = ''; for (let n = 0; n < [0, 2, 3, 5, 6, 7, 9, 10, 11][part.length]; n += 1) { text = letters[Number(value % 58n)] + text; value /= 58n; } out += text; } return out; };
+  const monero = (kind, length, body = Buffer.concat([Buffer.from([kind]), Buffer.from(randomBytes(length))])) => coded(Buffer.concat([body, Buffer.from(ioc.keccak(body)).subarray(0, 4)]));
+  const coins = async (text) => (await indicators(`pay ${text} now`)).filter((item) => item.kind === 'crypto').map((item) => item.coin);
+  equal('a Monero address known everywhere', await coins('44AFFq5kSiGBoZ4NMDwYtN18obc8AemS33DBLWs3H7otXft3XjrpDtQGv7SqSsaBYBb98uNbr2VBBEt7f2wfn3RVGQBEP3A'), ['Monero']);
+  for (let round = 0; round < 60; round += 1) {
+    for (const [kind, length] of [[18, 64], [42, 64], [19, 72]]) {
+      const address = monero(kind, length);
+      equal(`Monero ${address}`, await coins(address), ['Monero']);
+      const at = 1 + below(address.length - 1);
+      equal(`Monero with a wrong letter: ${address} at ${at}`, await coins(address.slice(0, at) + (address[at] === 'a' ? 'b' : 'a') + address.slice(at + 1)), []);
+    }
+    equal('an address of the test network', await coins(monero(53, 64)), []);
+  }
+
+  // Written safely, nothing in it can be opened: also what stands behind the first address.
+  for (const one of ['evil2.com', '1.2.3.4', 'u@evil2.com', 'a.b.evil2.co.uk:81', 'u:p@evil2.com']) {
+    for (const start of ['http://evil.com/', 'https://evil.com/a/b.php', 'http://1.2.3.4:81/x', 'evil.com/a']) {
+      for (const link of [`?u=http://${one}/a`, `?u=https://${one}`, `/http://${one}/a?b=ftp://${one}/c`, `?a=1&u=${one}`, `?u=//${one}/a`, `#http://${one}`, `?u=http%3A%2F%2F${one}%2Fa`]) {
+        const value = start + link;
+        const safe = ioc.defang('url', value);
+        equal(`${safe} has no open address`, /(?:https?|ftp):\/\/|(?:evil2?|co|\d)\.\w/i.test(safe), false);
+        equal(`${safe} read again`, (await ioc.refang(safe)).text, value);
+      }
+    }
+  }
 
   const report = await ioc.extract('see hxxp://evil[.]com:81/a\nevil.com, EVIL.com:82 and 10.0.0.1\nhttp://evil.com:81/a d41d8cd98f00b204e9800998ecf8427e x.zip');
   equal('counts, lines, ports and notes', report.items.map(({ kind, value, count, line, ports, safe, derived, note }) => [kind, value, count, line, ports.join(), safe, derived, note]), [['url', 'http://evil.com:81/a', 2, 1, '81', 1, false, undefined], ['domain', 'evil.com', 4, 1, '81,82', 0, false, undefined], ['ipv4', '10.0.0.1', 1, 2, '', 0, false, 'private'], ['md5', 'd41d8cd98f00b204e9800998ecf8427e', 1, 3, '', 0, false, 'empty'], ['file', 'x.zip', 1, 3, '', 0, false, 'ending']]);
@@ -1842,6 +1971,916 @@ await run('patterns-slow', async () => {
       equal(`${what}: ${name.replace(/\n/g, '\\n')} took ${time} ms`, time < 2500, true);
     }
   }
+});
+
+/* ---------- Network captures ---------- */
+
+const openCapture = (bytes, options) => pcap.open(file(bytes, 'a.pcap'), options);
+const captureCodes = (capture) => capture.issues.map((issue) => issue.code).sort();
+const everyPacket = (capture) => Array.from({ length: capture.count }, (_, index) => pcap.summary(capture, index));
+
+// A capture file from packets: { time in seconds, bytes }, as tcpdump would write it.
+function captureFile(packets, { link = 1 } = {}) {
+  const head = Buffer.alloc(24);
+  head.writeUInt32LE(0xa1b2c3d4, 0); head.writeUInt16LE(2, 4); head.writeUInt16LE(4, 6); head.writeUInt32LE(262144, 16); head.writeUInt32LE(link, 20);
+  return Buffer.concat([head, ...packets.flatMap(({ time, bytes, length = bytes.length }) => {
+    const record = Buffer.alloc(16);
+    record.writeUInt32LE(Math.floor(time), 0); record.writeUInt32LE(Math.round((time % 1) * 1e6), 4); record.writeUInt32LE(bytes.length, 8); record.writeUInt32LE(length, 12);
+    return [record, bytes];
+  })]);
+}
+function ipPacket(from, to, protocol, body) {
+  const bytes = Buffer.alloc(34 + body.length);
+  bytes.writeUInt16BE(0x0800, 12); bytes[14] = 0x45; bytes.writeUInt16BE(20 + body.length, 16); bytes[22] = 64; bytes[23] = protocol;
+  bytes.set(from, 26); bytes.set(to, 30); bytes.set(body, 34);
+  return bytes;
+}
+function tcpPacket(from, to, fromPort, toPort, sequence, answer, flags, data = Buffer.alloc(0)) {
+  const body = Buffer.alloc(20 + data.length);
+  body.writeUInt16BE(fromPort, 0); body.writeUInt16BE(toPort, 2); body.writeUInt32BE(sequence >>> 0, 4); body.writeUInt32BE(answer >>> 0, 8); body[12] = 0x50; body[13] = flags; body.writeUInt16BE(65535, 14); body.set(data, 20);
+  return ipPacket(from, to, 6, body);
+}
+function udpPacket(from, to, fromPort, toPort, data) {
+  const body = Buffer.alloc(8 + data.length);
+  body.writeUInt16BE(fromPort, 0); body.writeUInt16BE(toPort, 2); body.writeUInt16BE(8 + data.length, 4); body.set(data, 8);
+  return ipPacket(from, to, 17, body);
+}
+const HERE = [192, 0, 2, 10];
+const THERE = [198, 51, 100, 20];
+
+await run('pcap', async () => {
+  const answers = JSON.parse(fixture('captures.json'));
+  equal('every capture has answers', readdirSync(new URL('captures/', fixtures)).sort(), Object.keys(answers).sort());
+  // The same protocol under another name.
+  const NAMES = { SSL: 'TLS', TLSv1: 'TLS', 'TLSv1.2': 'TLS', 'TLSv1.3': 'TLS', POP: 'POP3', '802.11': 'Wi-Fi', MDNS: 'mDNS', USB: 'Unknown' };
+  for (const [name, answer] of Object.entries(answers)) {
+    const capture = await openCapture(fixture(`captures/${name}`));
+    const packets = everyPacket(capture);
+    const withKeys = name === 'form-keys.pcapng'; // tshark reads what these keys unlock
+    const shortened = name === 'real-short.pcap'; // and takes no request whose end is missing
+    equal(`${name}: times and sizes`, packets.map((item) => [`${item.seconds}.${String(item.nanos).padStart(9, '0')}`, String(item.length), String(item.captured)]), answer.packets.map((row) => row.slice(0, 3)));
+    equal(`${name}: ports`, packets.map((item) => [item.sourcePort, item.targetPort]), answer.packets.map((row) => (row[5] ? [Number(row[5]), Number(row[6])] : [Number(row[7]), Number(row[8])])));
+    // tshark names the network cards for ARP, and a USB device.
+    const addressed = answer.packets.map((row, index) => [index, row]).filter(([, row]) => !['ARP', 'USB'].includes(row[13]) && (/^\d+\.\d+\.\d+\.\d+$/.test(row[3]) || row[3].includes('::')));
+    equal(`${name}: addresses`, addressed.map(([index]) => [packets[index].source, packets[index].target]), addressed.map(([, row]) => [row[3], row[4]]));
+    const flows = new Map();
+    answer.packets.forEach((row, index) => { const key = row[9] ? `t${row[9]}` : row[10] ? `u${row[10]}` : null; if (key) flows.set(key, (flows.get(key) || new Set()).add(packets[index].flow)); });
+    equal(`${name}: each conversation is one conversation`, [...flows.values()].every((set) => set.size === 1 && !set.has(null)), true);
+    const flowOf = (stream) => [...flows.get(`t${stream}`)][0];
+    const streams = [...flows].filter(([key]) => key[0] === 't').map(([, set]) => [...set][0]);
+    equal(`${name}: no two conversations are one`, new Set(streams).size, streams.length);
+    if (!withKeys) {
+      equal(`${name}: protocols`, packets.flatMap((item, index) => { const wanted = answer.packets[index][13]; return (NAMES[wanted] || wanted) === item.protocol || (wanted === 'TCP' && item.flow !== null) || (wanted === 'UDP' && item.protocol === 'QUIC' && item.targetPort === 443) || (shortened && wanted === 'HTTP' && item.protocol === 'TCP') ? [] : [[index + 1, item.protocol, wanted]]; }), []);
+      if (!shortened) equal(`${name}: requests`, capture.requests.map((item) => [String(item.packet + 1), item.method, item.host, item.path]), answer.requests);
+      const statuses = new Map();
+      for (const [stream, status] of answer.answers) statuses.set(flowOf(stream), [...(statuses.get(flowOf(stream)) || []), Number(status)]);
+      if (!shortened) equal(`${name}: answers`, [...statuses].sort(([a], [b]) => a - b), [...Map.groupBy(capture.requests.filter((item) => item.status), (item) => item.flow)].map(([flow, list]) => [flow, list.map((item) => item.status)]).sort(([a], [b]) => a - b));
+    }
+    const order = (one, two) => one[0] - two[0];
+    equal(`${name}: TLS clients`, capture.handshakes.map((item) => [item.flow, item.name, item.protocols.join(',')]).sort(order), answer.client.map((row) => [flowOf(row[0]), row[1] || '', row[2] || '']).sort(order));
+    equal(`${name}: TLS servers`, capture.handshakes.filter((item) => item.version).map((item) => [item.flow, item.number, item.cipher]).sort(order), answer.server.map((row) => [flowOf(row[0]), Number(row[2] || row[1]), Number(row[3])]).sort(order));
+    const asked = new Set(capture.lookups.map((item) => item.name.toLowerCase()));
+    equal(`${name}: names asked for`, answer.dns.filter((row) => row[1] && !asked.has(row[1].toLowerCase()) && !/^_|\.local$/.test(row[1])).map((row) => row[1]), []);
+    for (const [stream, sides] of Object.entries(answer.streams)) {
+      const followed = await pcap.follow(capture, flowOf(stream));
+      const joined = [0, 1].map((side) => join(followed.parts.filter((part) => part.from === side && part.bytes).map((part) => part.bytes)).toString('hex'));
+      // tshark stops at a hole nobody filled; ours says how much is missing and goes on.
+      const hole = followed.parts.some((part) => part.missing);
+      const same = ([a, b]) => (hole && !shortened ? joined[0].startsWith(a) && joined[1].startsWith(b) : joined[0] === a && joined[1] === b);
+      equal(`${name}: data of conversation ${stream}`, same(sides) || same([...sides].reverse()), true);
+    }
+    // tshark also counts what arrived late as sent again.
+    const repeated = packets.filter((item) => item.repeated).map((item) => item.number);
+    equal(`${name}: repeated packets`, repeated.filter((number) => !answer.again.includes(number)), []);
+    if (name !== 'made-tcp.pcap') equal(`${name}: repeated and late packets`, repeated.length + capture.flows.reduce((sum, item) => sum + item.late, 0), answer.again.length);
+    // Bytes, sums and lists agree with one another.
+    equal(`${name}: sums`, [capture.bytes, capture.protocols.reduce((sum, item) => sum + item.packets, 0), capture.hosts.reduce((sum, item) => sum + item.sent, 0)], [packets.reduce((sum, item) => sum + item.length, 0), capture.count, packets.filter((item) => item.source).length]);
+  }
+
+  const read = async (name) => openCapture(fixture(`captures/${name}`));
+  const web = await read('real-web.pcap');
+  equal('sign-ins on the web', web.logins.map(({ kind, user }) => [kind, user]), [['http-basic', 'mira'], ['http-form', 'mira'], ['http-basic', 'late']]);
+  equal('no password is kept', /secret|hunter|made-?up/i.test(JSON.stringify(web.logins)), false);
+  equal('sign-ins by mail and FTP', (await read('real-mail.pcap')).logins.map(({ kind, user }) => [kind, user]), [['ftp', 'mira'], ['smtp', 'mira@example'], ['pop3', 'mira'], ['imap', 'mira']]);
+  const scan = (await read('real-scan.pcap')).issues.find((issue) => issue.code === 'port-scan');
+  equal('a port scan', [scan.level, scan.count, scan.values], ['warning', 30, { address: '10.9.0.2', target: '10.9.0.1' }]);
+  equal('an old version of TLS', (await read('real-tls.pcap')).issues.find((issue) => issue.code === 'old-tls').values.version, 'TLS 1.0');
+  equal('keys in the file', captureCodes(await read('form-keys.pcapng')), ['keys', 'old-tls']);
+  // The same traffic in every form a capture is saved in.
+  const plain = await read('made-names.pcap');
+  for (const name of ['form-big.pcap', 'form-nano.pcap', 'form-modified.pcap', 'form-packed.pcap.gz']) {
+    const other = await read(name);
+    equal(`${name} holds the same`, [everyPacket(other), other.lookups, other.flows.map(({ first, bytes }) => [first, bytes])], [everyPacket(plain), plain.lookups, plain.flows.map(({ first, bytes }) => [first, bytes])]);
+  }
+  equal('pcapng holds the same', everyPacket(await read('form-ng.pcapng')), everyPacket(web));
+
+  /* Every header of every packet, field by field. */
+  const FIELDS = {
+    ethernet: { source: 'eth.src', target: 'eth.dst', type: 'eth.type', length: 'eth.len' }, vlan: { id: 'vlan.id' }, pppoe: { id: 'pppoe.session_id' }, wifi: { transmitter: 'wlan.ta', receiver: 'wlan.ra', protected: 'wlan.fc.protected' }, arp: { operation: 'arp.opcode', sender: 'arp.sender', asked: 'arp.dst.proto_ipv4' },
+    cooked: { type: 'sll.etype', interface: 'sll.ifindex' }, ipv4: { source: 'ip.src', target: 'ip.dst', length: 'ip.len', ttl: 'ip.ttl', protocol: 'ip.proto', id: 'ip.id', fragment: 'ip.frag_offset' }, ipv6: { source: 'ipv6.src', target: 'ipv6.dst', length: 'ipv6.plen', hops: 'ipv6.hlim', protocol: 'ipv6.nxt' },
+    tcp: { sourcePort: 'tcp.srcport', targetPort: 'tcp.dstport', flags: 'tcp.flags', sequence: 'tcp.seq_raw', acknowledged: 'tcp.ack_raw', window: 'tcp.window_size_value', data: 'tcp.len' }, udp: { sourcePort: 'udp.srcport', targetPort: 'udp.dstport', data: 'udp.length' }, icmp: { type: 'icmp.type', code: 'icmp.code' }, icmpv6: { type: 'icmpv6.type', code: 'icmpv6.code' }
+  };
+  const FLAGS = ['FIN', 'SYN', 'RST', 'PSH', 'ACK', 'URG', 'ECE', 'CWR'];
+  const written = { // tshark's way of writing a value, in ours
+    'tcp.flags': (value) => FLAGS.filter((_, bit) => Number(value) & (1 << bit)).sort().join(', '), 'udp.length': (value) => String(Number(value) - 8), 'ip.id': (value) => String(Number(value)), 'ip.frag_offset': (value) => String(Number(value) * 8), 'pppoe.session_id': (value) => String(Number(value)), 'wlan.fc.protected': (value) => String(/true|1/i.test(value))
+  };
+  for (const [name, wantedLayers] of Object.entries(JSON.parse(fixture('layers.json')))) {
+    const capture = await read(name);
+    for (let index = 0; index < capture.count; index += 1) {
+      const one = await pcap.packet(capture, index);
+      const ours = {};
+      for (const layer of one.layers) for (const [code, value] of layer.fields) { const field = FIELDS[layer.name]?.[code]; if (field) (ours[field] ??= []).push(field === 'tcp.flags' ? value.split(', ').sort().join(', ') : String(value)); }
+      const theirs = { ...wantedLayers[index] };
+      if (theirs['ieee8021ad.id']) theirs['vlan.id'] = [...theirs['ieee8021ad.id'], ...(theirs['vlan.id'] || [])];
+      if (theirs['arp.src.hw_mac']) theirs['arp.sender'] = [`${theirs['arp.src.hw_mac'][0]} ${theirs['arp.src.proto_ipv4'][0]}`];
+      if (theirs['ip.flags.mf'] && !theirs['ip.flags.mf'].includes('True') && theirs['ip.frag_offset'].every((value) => value === '0')) delete theirs['ip.frag_offset'];
+      for (const field of ['ieee8021ad.id', 'vlan.priority', 'arp.src.hw_mac', 'arp.src.proto_ipv4', 'ip.flags.mf']) delete theirs[field];
+      // A frame of a network's own housekeeping has no layers here.
+      if (!one.layers.some((layer) => layer.name === 'wifi')) for (const field of Object.keys(theirs)) if (field.startsWith('wlan.')) delete theirs[field];
+      // The first piece of a packet: tshark gives the length of the whole.
+      if (one.layers.some((layer) => layer.fields.some(([code, value]) => code === 'fragment' || (layer.name === 'ipv6' && code === 'protocol' && value === 44)))) { delete ours['udp.length']; delete theirs['udp.length']; }
+      for (const field of Object.keys(theirs)) if (written[field]) theirs[field] = theirs[field].map(written[field]);
+      equal(`${name}: headers of packet ${index + 1}`, Object.fromEntries(Object.entries(ours).sort()), Object.fromEntries(Object.entries(theirs).sort()));
+    }
+  }
+
+  /* What each address sent and received, and each conversation, added up from tshark's rows. */
+  for (const [name, answer] of Object.entries(answers)) {
+    const capture = await read(name);
+    const wantedHosts = {};
+    for (const row of answer.packets) {
+      if (['ARP', 'USB', '802.11', 'STP'].includes(row[13]) || !/^[\da-f.:]+$/.test(row[3]) || /^([\da-f]{2}:){5}/.test(row[3])) continue;
+      const [from, to] = [row[3], row[4]].map((address) => (wantedHosts[address] ??= [0, 0, 0, 0]));
+      from[0] += 1; from[1] += Number(row[1]); to[2] += 1; to[3] += Number(row[1]);
+    }
+    const arp = new Set(answer.packets.flatMap((row, index) => (row[13] === 'ARP' ? [index] : [])));
+    const ours = Object.fromEntries(capture.hosts.map((host) => [host.address, [host.sent, host.sentBytes, host.received, host.receivedBytes]]));
+    for (const index of arp) { const item = pcap.summary(capture, index); if (!item.source) continue; ours[item.source][0] -= 1; ours[item.source][1] -= item.length; ours[item.target][2] -= 1; ours[item.target][3] -= item.length; }
+    equal(`${name}: addresses added up`, Object.entries(ours).filter(([, sums]) => sums.some(Boolean)).sort(), Object.entries(wantedHosts).sort());
+    capture.flows.forEach((flow, number) => {
+      const own = everyPacket(capture).filter((item) => item.flow === number);
+      const sent = own.filter((item) => item.source === capture.hosts[flow.a].address && item.sourcePort === flow.aPort);
+      const total = (list) => list.reduce((sum, item) => sum + item.length, 0);
+      equal(`${name}: conversation ${number} added up`, [flow.packets, flow.bytes, flow.first], [[sent.length, own.length - sent.length], [total(sent), total(own) - total(sent)], own[0].number - 1]);
+    });
+    // Questions and answers about names: who asked how often, and what came back.
+    const lookups = {};
+    for (const [number, asked, type, isAnswer, code] of answer.dns) if (asked) { const item = (lookups[`${asked.toLowerCase()} ${type}`] ??= [0, null]); if (isAnswer === 'True') item[1] = code; else item[0] += 1; if (!number) item[0] = NaN; }
+    const TYPES = { A: 1, AAAA: 28, CNAME: 5, PTR: 12, TXT: 16, SRV: 33, NS: 2, MX: 15, SOA: 6, HTTPS: 65, ANY: 255 };
+    const CODES = { NOERROR: '0', FORMERR: '1', SERVFAIL: '2', NXDOMAIN: '3', NOTIMP: '4', REFUSED: '5' };
+    const known = capture.lookups.filter((item) => lookups[`${item.name.toLowerCase()} ${TYPES[item.type]}`]);
+    equal(`${name}: names looked up`, Object.fromEntries(known.map((item) => [`${item.name.toLowerCase()} ${TYPES[item.type]}`, [item.asked, item.code ? CODES[item.code] : null]]).sort()), Object.fromEntries(Object.entries(lookups).sort()));
+  }
+  const dns = await read('real-dns.pcap');
+  equal('answers about names', dns.lookups.map((item) => [item.name, item.type, item.answers]).slice(0, 3), [['shop.example', 'A', ['10.9.0.1']], ['www.shop.example', 'A', dns.lookups[1].answers], ['shop.example', 'AAAA', dns.lookups[2].answers]]);
+  equal('names of addresses', dns.hosts.find((host) => host.address === '10.9.0.1').names.includes('shop.example'), true);
+
+  /* Finding packets, against a filter over what tshark says. */
+  const rows = answers['real-web.pcap'].packets;
+  const found = (capture, options) => Array.from(pcap.find(capture, options), (index) => index + 1);
+  const wanted = (test) => rows.flatMap((row, index) => (test(row) ? [index + 1] : []));
+  const ports = (row) => [row[5], row[6], row[7], row[8]];
+  equal('find: everything', found(web), rows.map((_, index) => index + 1));
+  equal('find: a port', found(web, { text: rows[0][5] }), wanted((row) => ports(row).includes(rows[0][5])));
+  equal('find: an address', found(web, { text: '10.9.0.2' }), wanted((row) => row[3] === '10.9.0.2' || row[4] === '10.9.0.2'));
+  equal('find: no address by its middle', found(web, { text: '9.0.2' }), []);
+  equal('find: the beginning of an address', found(web, { text: '10.9.' }), wanted((row) => row[3].startsWith('10.9.') || row[4].startsWith('10.9.')));
+  equal('find: an address with another port', found(web, { text: '10.9.0.2:1' }), []);
+  equal('find: a network', found(web, { text: '10.9.0.0/30' }), wanted((row) => /^10\.9\.0\.[0-3]$/.test(row[3]) || /^10\.9\.0\.[0-3]$/.test(row[4])));
+  equal('find: another network', found(web, { text: '10.9.0.8/29' }), []);
+  equal('find: a protocol and a port', found(web, { text: `HTTP ${rows[0][5]}` }), found(web, { text: 'http' }).filter((number) => ports(rows[number - 1]).includes(rows[0][5])));
+  equal('find: a conversation', found(web, { flow: 0 }), wanted((row) => row[9] === rows[0][9]));
+  const middle = Number(rows[70][0]) * 1000;
+  equal('find: a time', found(web, { from: middle }).length + found(web, { to: middle }).length, rows.length);
+  equal('find: words that fit nothing', found(web, { text: 'nowhere.example' }), []);
+  for (const most of [1, 7, 40, 96]) {
+    const chart = pcap.timeline(web, pcap.find(web), most);
+    equal(`timeline of ${most}`, [chart.bins.length <= Math.max(2, most), chart.bins.reduce((sum, bin) => sum + bin.packets, 0), chart.bins.reduce((sum, bin) => sum + bin.bytes, 0)], [true, web.count, web.bytes]);
+  }
+
+  /* Packets taken out again are the bytes of the file. */
+  for (const name of ['real-web.pcap', 'made-tcp.pcap', 'real-short.pcap']) {
+    const capture = await read(name);
+    const out = pcap.extract(capture, pcap.find(capture));
+    equal(`${name}: all packets written are the file`, [out.extension, sha256(Buffer.from(await out.blob.arrayBuffer()).subarray(24))], ['pcap', sha256(fixture(`captures/${name}`).subarray(24))]);
+  }
+  for (const name of Object.keys(answers)) {
+    const capture = await read(name);
+    const some = Uint32Array.from({ length: capture.count }, (_, index) => index).filter(() => below(3) > 0);
+    if (!some.length) continue;
+    const out = pcap.extract(capture, some);
+    const again = await pcap.open(out.blob);
+    const parts = (item) => [item.seconds, item.nanos, item.length, item.captured, item.source, item.target, item.sourcePort, item.targetPort];
+    equal(`${name}: some packets written and read`, everyPacket(again).map(parts), [...some].map((index) => parts(pcap.summary(capture, index))));
+    const last = some.length - 1;
+    equal(`${name}: the bytes of a packet written`, Buffer.from((await pcap.packet(again, last)).bytes).equals(Buffer.from((await pcap.packet(capture, some[last])).bytes)), true);
+  }
+  const mixed = await read('form-mixed.pcapng');
+  equal('packets from links of two kinds need pcapng', pcap.extract(mixed, pcap.find(mixed)).extension, 'pcapng');
+
+  /* The headers of one packet. */
+  const layers = await read('made-layers.pcap');
+  equal('one packet inside another', (await Promise.all(everyPacket(layers).map((_, index) => pcap.packet(layers, index)))).map((item) => item.layers.map((layer) => layer.name).join('>')).filter((names) => /vlan|gre|ipv6>|pppoe/.test(names)).length > 5, true);
+  const first = await pcap.packet(web, 0);
+  equal('a TCP header', first.layers.map((layer) => layer.name), ['ethernet', 'ipv4', 'tcp']);
+  equal('its flags and sequence', [Object.fromEntries(first.layers[2].fields).flags, first.layers[2].fields.find(([code]) => code === 'sourcePort')[1]], ['SYN', Number(rows[0][5])]);
+
+  for (const [name, bytes, code] of [['nothing', Buffer.alloc(0), 'empty'], ['text', Buffer.from('not a capture at all, only words'), 'not-capture'], ['only a header', captureFile([]), 'empty'], ['gzip of text', zlib.gzipSync('hello world, hello world'), 'not-capture']]) {
+    equal(`refused: ${name}`, await openCapture(bytes).then(() => 'read', (error) => error.code), code);
+  }
+  const stopped = await openCapture(fixture('captures/real-web.pcap'), { keepGoing: () => false });
+  equal('stopping', stopped === null, true);
+});
+
+await run('pcap-tcp', async () => {
+  /* Random conversations: pieces lost, late, sent again and overlapping, sequence numbers
+     that pass 2^32. A set of the bytes that arrived is all the model needs. */
+  for (let round = 0; round < 700; round += 1) {
+    const sides = [0, 1].map(() => {
+      const data = Buffer.from(randomBytes(1 + below(400)));
+      const start = below(3) ? below(2 ** 32) : (2 ** 32 - below(300)) >>> 0;
+      return { data, start, got: new Set(), highest: 0, repeated: 0, late: 0 };
+    });
+    const packets = [];
+    let time = 1767225600;
+    const send = (side, flags, from, data) => { time += below(50) / 1000 + 0.001; packets.push({ time, bytes: tcpPacket(side ? THERE : HERE, side ? HERE : THERE, side ? 9000 : 40000, side ? 40000 : 9000, sides[side].start + from, 0, flags, data) }); };
+    send(0, 2, -1); send(1, 18, -1);
+    const pieces = [0, 1].flatMap((side) => {
+      const list = [];
+      const { data } = sides[side];
+      for (let at = 0; at < data.length;) { const size = Math.min(data.length - at, 1 + below(60)); if (below(12)) list.push([side, at, size]); at += size; }
+      for (let extra = below(5); extra; extra -= 1) { const at = below(data.length); list.splice(below(list.length + 1), 0, [side, at, Math.min(data.length - at, 1 + below(90))]); }
+      for (let swap = below(6); swap; swap -= 1) { const one = below(list.length || 1); const two = Math.min(list.length - 1, one + below(5)); if (list.length) [list[one], list[two]] = [list[two], list[one]]; }
+      return list;
+    });
+    const waiting = [0, 1].map((side) => pieces.filter((piece) => piece[0] === side));
+    const marks = [];
+    while (waiting[0].length + waiting[1].length) {
+      const [side, at, size] = waiting[!waiting[0].length || (waiting[1].length && below(2)) ? 1 : 0].shift();
+      const model = sides[side];
+      const places = Array.from({ length: size }, (_, n) => at + n);
+      const probe = size === 1 && at === model.highest - 1;
+      if (at < model.highest && !probe) {
+        if (places.some((place) => place < model.highest && !model.got.has(place))) model.late += 1;
+        else if (at + size <= model.highest) { model.repeated += 1; marks.push(packets.length + 1); }
+      }
+      places.forEach((place) => model.got.add(place));
+      model.highest = Math.max(model.highest, at + size);
+      send(side, 24, at, model.data.subarray(at, at + size));
+    }
+    const capture = await openCapture(captureFile(packets));
+    const [flow] = capture.flows;
+    equal(`round ${round}: one conversation`, [capture.flows.length, flow.opened, flow.answered], [1, true, true]);
+    equal(`round ${round}: repeated and late`, [flow.repeated, flow.late], [sides[0].repeated + sides[1].repeated, sides[0].late + sides[1].late]);
+    equal(`round ${round}: which were repeated`, everyPacket(capture).filter((item) => item.repeated).map((item) => item.number), marks);
+    const { parts } = await pcap.follow(capture, 0);
+    sides.forEach((model, side) => {
+      const expectedParts = [];
+      for (let place = 0; place < model.highest; place += 1) {
+        const kind = model.got.has(place) ? 'data' : 'missing';
+        if (expectedParts.at(-1)?.[0] !== kind) expectedParts.push([kind, []]);
+        expectedParts.at(-1)[1].push(model.data[place]);
+      }
+      const actual = [];
+      for (const part of parts.filter((item) => item.from === side)) {
+        const kind = part.missing ? 'missing' : 'data';
+        if (actual.at(-1)?.[0] !== kind) actual.push([kind, []]);
+        if (part.missing) actual.at(-1)[1].push(...Array(part.missing).fill(0)); else actual.at(-1)[1].push(...part.bytes);
+      }
+      equal(`round ${round}: data of side ${side}`, actual.map(([kind, bytes]) => [kind, kind === 'data' ? Buffer.from(bytes).toString('hex') : bytes.length]), expectedParts.map(([kind, bytes]) => [kind, kind === 'data' ? Buffer.from(bytes).toString('hex') : bytes.length]));
+    });
+  }
+
+  /* A request is found however it is cut into packets and in whatever order they come. */
+  const request = 'POST /login?next=%2F HTTP/1.1\r\nHost: shop.example\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 25\r\n\r\nuser=mira&password=madeup';
+  for (let round = 0; round < 120; round += 1) {
+    const cuts = [...new Set(Array.from({ length: below(6) }, () => 1 + below(request.length - 1)))].sort((a, b) => a - b);
+    const list = [0, ...cuts].map((from, index) => [from, request.slice(from, cuts[index] ?? request.length)]);
+    if (round % 2) list.sort(() => random() - 0.5);
+    const reply = 'HTTP/1.1 302 Found\r\nLocation: /\r\n\r\n';
+    const split = below(3) ? 1 + below(reply.length - 1) : reply.length;
+    const packets = [tcpPacket(HERE, THERE, 40000, 80, 99, 0, 2), tcpPacket(THERE, HERE, 80, 40000, 499, 100, 18), ...list.map(([from, text]) => tcpPacket(HERE, THERE, 40000, 80, 100 + from, 500, 24, Buffer.from(text))), ...[[0, split], [split, reply.length]].filter(([from, to]) => to > from).map(([from, to]) => tcpPacket(THERE, HERE, 80, 40000, 500 + from, 100 + request.length, 24, Buffer.from(reply.slice(from, to))))].map((bytes, index) => ({ time: 1767225600 + index / 1000, bytes }));
+    const capture = await openCapture(captureFile(packets));
+    equal(`a request in ${list.length} pieces, order ${list.map(([from]) => from)}, answer cut at ${split}`, [capture.requests.map(({ method, host, path: where, status }) => [method, host, where, status]), capture.logins.map(({ kind, user }) => [kind, user])], [[['POST', 'shop.example', '/login?next=%2F', 302]], [['http-form', 'mira']]]);
+  }
+
+  /* What stands out: each finding at the number where it starts, and one below. */
+  const talk = (list) => openCapture(captureFile(list.map((bytes, index) => ({ time: 1767225600 + index / 100, bytes }))));
+  const codesOf = async (list) => captureCodes(await talk(list));
+  const issueOf = async (list, code) => { const issue = (await talk(list)).issues.find((item) => item.code === code); return issue ? [issue.level, issue.count, issue.values] : null; };
+  const syn = (from, to, port, own = 40000 + port) => tcpPacket(from, to, own, port, 100, 0, 2);
+  const back = (from, to, port, own = 40000 + port) => tcpPacket(to, from, port, own, 0, 101, 20);
+  const repeat = (count, make) => Array.from({ length: count }, (_, index) => make(index)).flat();
+  equal('14 ports are no scan', await codesOf(repeat(14, (n) => [syn(HERE, THERE, 1 + n), back(HERE, THERE, 1 + n)])), ['refused']);
+  equal('15 are', await issueOf(repeat(15, (n) => [syn(HERE, THERE, 1 + n), back(HERE, THERE, 1 + n)]), 'port-scan'), ['warning', 15, { address: '192.0.2.10', target: '198.51.100.20' }]);
+  equal('14 devices are no scan', await codesOf(repeat(14, (n) => [syn(HERE, [10, 0, 0, n + 1], 445)])), ['unanswered']);
+  equal('15 are one', await issueOf(repeat(15, (n) => [syn(HERE, [10, 0, 0, n + 1], 445)]), 'host-scan'), ['warning', 15, { address: '192.0.2.10', port: 445 }]);
+  const scanned = await talk(repeat(12, (host) => repeat(15 + host, (n) => [syn([10, 0, 1, host + 1], THERE, 1 + n)])));
+  equal('the ten largest scans are listed', scanned.issues.filter((issue) => issue.code === 'port-scan').map((issue) => issue.count), [26, 25, 24, 23, 22, 21, 20, 19, 18, 17]);
+  const opened = (port = 80, own = 40000) => [tcpPacket(HERE, THERE, own, port, 100, 0, 2), tcpPacket(THERE, HERE, port, own, 500, 101, 18), tcpPacket(HERE, THERE, own, port, 101, 501, 16)];
+  const words = (text, sequence = 101, port = 9000) => tcpPacket(HERE, THERE, 40000, port, sequence, 501, 24, Buffer.from(text));
+  equal('answered connections are not refused', await codesOf([...opened(), tcpPacket(THERE, HERE, 80, 40000, 501, 101, 20)]), ['reset']);
+  equal('reset by the one who asked', await codesOf([syn(HERE, THERE, 80, 40000), tcpPacket(HERE, THERE, 40000, 80, 101, 0, 4)]), ['unanswered']);
+  equal('a connection from its middle', await codesOf([words('x')]), []);
+  equal('9 repeated packets', await codesOf([...opened(9000), words('abc'), ...repeat(9, () => [words('abc')])]), []);
+  equal('10 repeated packets', await issueOf([...opened(9000), words('abc'), ...repeat(10, () => [words('abc')])], 'repeated'), ['warning', 10, { share: 10 / 11 }]);
+  equal('10 among 500 are few', await codesOf([...opened(9000), ...repeat(490, (n) => [words('abc', 101 + n * 3)]), ...repeat(10, () => [words('abc')])]), []);
+  equal('no more room', await issueOf([...opened(9000), (() => { const bytes = tcpPacket(HERE, THERE, 40000, 9000, 101, 501, 16); bytes.writeUInt16BE(0, 48); return bytes; })()], 'zero-window'), ['info', 1, undefined]);
+  equal('telnet with data', await issueOf([...opened(23), words('ls', 101, 23)], 'telnet'), ['warning', 1, undefined]);
+  equal('telnet without', await codesOf(opened(23)), []);
+  const arp = (hardware, address) => { const bytes = Buffer.alloc(42); bytes.fill(255, 0, 6); bytes.set([2, 0, 0, 0, 0, hardware], 6); bytes.writeUInt16BE(0x0806, 12); bytes.set([0, 1, 8, 0, 6, 4, 0, 2, 2, 0, 0, 0, 0, hardware, ...address, 0, 0, 0, 0, 0, 0, 192, 0, 2, 99], 14); return bytes; };
+  equal('one address, two devices', await issueOf([arp(1, HERE), arp(2, HERE), arp(1, HERE), arp(3, THERE)], 'arp'), ['warning', 1, { address: '192.0.2.10', owners: '02:00:00:00:00:01, 02:00:00:00:00:02' }]);
+  equal('one device, two addresses', await codesOf([arp(1, HERE), arp(1, THERE)]), []);
+  equal('packets back in time', captureCodes(await openCapture(captureFile([{ time: 1767225602, bytes: words('a') }, { time: 1767225601, bytes: words('b', 102) }, { time: 1767225601, bytes: words('c', 103) }]))), ['backwards']);
+  equal('only the beginning recorded', captureCodes(await openCapture(captureFile([{ time: 1767225600, bytes: words('abcdef').subarray(0, 56), length: 60 }]))), ['short']);
+  const whole = captureFile([{ time: 1767225600, bytes: words('abc') }, { time: 1767225601, bytes: words('def', 104) }]);
+  equal('cut in a packet', [captureCodes(await openCapture(whole.subarray(0, whole.length - 1))), (await openCapture(whole.subarray(0, whole.length - 1))).count, captureCodes(await openCapture(whole.subarray(0, 24 + 16 + 57 + 7)))], [['cut'], 1, ['cut']]);
+  const broken = Buffer.from(whole); broken.writeUInt32LE(0x7fffffff, 24 + 16 + 57 + 8);
+  equal('damaged from a place on', (await openCapture(broken)).issues, [{ level: 'warning', code: 'damaged', values: { offset: 97 } }]);
+  equal('a limit', [(await openCapture(whole, { limit: 1 })).count, (await openCapture(whole, { limit: 1 })).issues, captureCodes(await openCapture(whole, { limit: 2 }))], [1, [{ level: 'warning', code: 'limit', count: 1 }], []]);
+
+  /* What a packet of UDP is, by its first bytes and its size. */
+  {
+    const kind = async (from, to, data) => pcap.summary(await talk([udpPacket(HERE, THERE, from, to, Buffer.from(data))]), 0).protocol;
+    const guard = (type, size) => [type, 0, 0, 0, ...Array(size - 4).fill(9)];
+    equal('WireGuard', await Promise.all([[1, 148], [2, 92], [3, 64], [1, 92], [2, 148], [3, 65], [4, 64], [0, 148]].map(([type, size]) => kind(40001, 40002, guard(type, size)))), ['WireGuard', 'WireGuard', 'WireGuard', 'UDP', 'UDP', 'UDP', 'UDP', 'UDP']);
+    const stun = (first, size) => { const bytes = Buffer.alloc(size); bytes[0] = first; bytes.writeUInt32BE(0x2112a442, 4); return bytes; };
+    equal('STUN', [await kind(40001, 40002, stun(0, 20)), await kind(40001, 40002, stun(1, 20)), await kind(40001, 40002, stun(2, 20)), await kind(40001, 40002, stun(0, 19))], ['STUN', 'STUN', 'UDP', 'UDP']);
+    equal('QUIC', [await kind(40001, 443, Array(7).fill(0x40)), await kind(443, 40001, Array(7).fill(0x40)), await kind(40001, 80, Array(7).fill(0x40)), await kind(40001, 443, Array(6).fill(0x40)), await kind(40001, 443, Array(7).fill(0)), await kind(40001, 40002, Array(7).fill(0x40))], ['QUIC', 'QUIC', 'QUIC', 'UDP', 'UDP', 'UDP']);
+  }
+
+  /* Names that devices give when they ask for an address. */
+  {
+    const option = (code, value) => [code, value.length, ...Buffer.from(value)];
+    const dhcp = (first, own, ...options) => { const head = Buffer.alloc(240); head[0] = first; head.set(own, 12); head.writeUInt32BE(0x63825363, 236); return udpPacket([0, 0, 0, 0], [255, 255, 255, 255], 68, 67, Buffer.concat([head, Buffer.from(options.flat())])); };
+    const named = async (...list) => (await talk([...list, tcpPacket(HERE, THERE, 1, 2, 3, 0, 2)])).hosts.find((host) => host.address === '192.0.2.10').names;
+    const name = option(12, 'kitchen');
+    equal('names of devices', [await named(dhcp(1, [0, 0, 0, 0], option(53, [3]), 0, 0, name, option(50, HERE), 255)), await named(dhcp(1, HERE, name, 255)), await named(dhcp(1, HERE, option(12, 'kitchen\0'), 255)), await named(dhcp(2, HERE, name, 255)), await named(dhcp(1, [0, 0, 0, 0], name, option(50, [192, 0]), 255)), await named(dhcp(1, HERE, 255, name)), await named(dhcp(1, HERE, [12, 40, 65]))], [['kitchen'], ['kitchen'], ['kitchen'], [], [], [], []]);
+  }
+
+  /* Greetings of TLS, whole and cut at every place. */
+  {
+    const two = (value) => [value >> 8, value & 255];
+    const extension = (type, bytes) => [...two(type), ...two(bytes.length), ...bytes];
+    const sized = (bytes) => [...two(bytes.length), ...bytes];
+    const greeting = (first, middle, extensions) => { const body = [3, 3, ...Array(32).fill(7), 4, 1, 2, 3, 4, ...middle, ...sized(extensions.flat())]; const message = [first, 0, ...two(body.length), ...body]; return [22, 3, 1, ...sized(message)]; };
+    const names = extension(0, sized([0, ...sized([...Buffer.from('shop.example')])]));
+    const ways = extension(16, sized([2, ...Buffer.from('h2'), 8, ...Buffer.from('http/1.1')]));
+    const ask = greeting(1, [...sized([0x13, 1, 0x13, 2]), 1, 0], [extension(10, [0, 2, 0, 29]), names, ways, extension(43, [4, 3, 4, 3, 3])]);
+    const reply = greeting(2, [0x13, 2, 0], [extension(43, [3, 4])]);
+    const greeted = async (one, other = []) => {
+      const list = [...opened(443), tcpPacket(HERE, THERE, 40000, 443, 101, 501, 24, Buffer.from(one))];
+      if (other.length) list.push(tcpPacket(THERE, HERE, 443, 40000, 501, 101 + one.length, 24, Buffer.from(other)));
+      return (await talk(list)).handshakes.map((item) => [item.name, item.version, item.cipher, item.protocols]);
+    };
+    equal('a greeting and its answer', await greeted(ask, reply), [['shop.example', 'TLS 1.3', 0x1302, ['h2', 'http/1.1']]]);
+    equal('an answer of TLS 1.2', (await greeted(ask, greeting(2, [0xc0, 0x2f, 0], [])))[0].slice(1, 3), ['TLS 1.2', 0xc02f]);
+    const parted = [...ask.slice(0, 3), ...two(50), ...ask.slice(5, 55), 22, 3, 1, ...two(ask.length - 55), ...ask.slice(55)];
+    equal('a greeting in two records', await greeted(parted, reply), await greeted(ask, reply));
+    for (let size = 1; size < ask.length; size += 1) equal(`a greeting cut after ${size} bytes`, (await greeted(ask.slice(0, size))).every(([name]) => name === '' || name === 'shop.example'), true);
+    for (let size = 1; size < ask.length; size += 7) equal(`a greeting in two packets, ${size}`, (await talk([...opened(443), tcpPacket(HERE, THERE, 40000, 443, 101, 501, 24, Buffer.from(ask.slice(0, size))), tcpPacket(HERE, THERE, 40000, 443, 101 + size, 501, 24, Buffer.from(ask.slice(size)))])).handshakes.map((item) => item.name), ['shop.example']);
+  }
+
+  /* Links nobody knows, tags of virtual networks, and a search against a plain reading of what it promises. */
+  {
+    const found = (capture, options) => Array.from(pcap.find(capture, options), (index) => index + 1);
+    const strange = await openCapture(captureFile([{ time: 1, bytes: Buffer.alloc(30) }, { time: 2, bytes: Buffer.alloc(30) }], { link: 147 }));
+    equal('an unknown link', strange.issues, [{ level: 'info', code: 'link', count: 2, values: { link: '147' } }]);
+    const plain = tcpPacket(HERE, THERE, 1, 2, 3, 0, 2);
+    const tag = Buffer.concat([plain.subarray(0, 12), Buffer.from([0x88, 0xa8, 0xe0, 7, 0x81, 0, 0x6f, 0xff]), plain.subarray(12)]);
+    equal('virtual networks', (await pcap.packet(await talk([tag]), 0)).layers.filter((item) => item.name === 'vlan').map((item) => Object.fromEntries(item.fields)), [{ id: 7, priority: 7 }, { id: 4095, priority: 3 }]);
+    for (const name of ['made-layers.pcap', 'made-names.pcap', 'real-web.pcap']) {
+      const capture = await openCapture(fixture(`captures/${name}`));
+      // An address with its port, as the lists show it.
+      const ends = everyPacket(capture).map((item) => [[item.source, item.sourcePort], [item.target, item.targetPort]].filter(([address]) => address).map(([address, port]) => (address.includes(':') ? `[${address}]:${port}` : `${address}:${port}`)));
+      for (const end of new Set(ends.flat())) equal(`${name}: find ${end}`, found(capture, { text: end }), ends.flatMap((item, index) => (item.includes(end) ? [index + 1] : [])));
+      for (const address of new Set(capture.hosts.map((item) => item.address).filter((item) => /^[0-9a-f:]+$/.test(item) && item.includes(':')))) {
+        const [head, tail = null] = address.split('::').map((part) => part.split(':').filter(Boolean));
+        const long = [...head, ...Array(tail ? 8 - head.length - tail.length : 0).fill('0'), ...(tail || [])].map((part) => part.padStart(4, '0')).join(':');
+        equal(`${name}: find ${long}`, found(capture, { text: long.toUpperCase() }), found(capture, { text: address }));
+      }
+      const every = everyPacket(capture);
+      const hosts = new Map(capture.hosts.map((host) => [host.address, host.names]));
+      const either = (test) => every.filter((item) => test(item.source) || test(item.target)).map((item) => item.number);
+      for (const address of hosts.keys()) equal(`${name}: only ${address}`, found(capture, { text: address }), either((one) => one === address));
+      for (const port of new Set(every.flatMap((item) => [item.sourcePort, item.targetPort]).filter(Boolean))) for (const text of [`${port}`, `:${port}`]) equal(`${name}: port ${text}`, found(capture, { text }), every.filter((item) => item.sourcePort === port || item.targetPort === port).map((item) => item.number));
+      equal(`${name}: the start of an address`, found(capture, { text: '2001:db8:' }), either((one) => Boolean(one) && one.startsWith('2001:db8:')));
+      equal(`${name}: two words`, found(capture, { text: 'tcp 80' }), found(capture, { text: 'tcp' }).filter((number) => found(capture, { text: '80' }).includes(number)));
+    }
+  }
+
+  /* The rest of what one packet can be. */
+  {
+    const six = (address) => { const bytes = Buffer.alloc(54 + 8); bytes.writeUInt16BE(0x86dd, 12); bytes[14] = 0x60; bytes.writeUInt16BE(8, 18); bytes[20] = 17; bytes[21] = 64; bytes.set(address, 22); bytes[53] = 1; bytes.writeUInt16BE(8, 58); return bytes; };
+    const written = async (hex) => pcap.summary(await talk([six(Buffer.from(hex.padStart(32, '0'), 'hex'))]), 0).source;
+    equal('addresses of version 6', [await written('ffffc0000201'), await written('1ffffc0000201'), await written('20010db8000000000001000000000001'), await written('20010db8000100000001000100010001')], ['::ffff:192.0.2.1', '::1:ffff:c000:201', '2001:db8::1:0:0:1', '2001:db8:1:0:1:1:1:1']);
+    const full = (flags) => { const bytes = tcpPacket(HERE, THERE, 40000, 9000, 101, 501, flags); bytes.writeUInt16BE(0, 48); return bytes; };
+    equal('no room counts only while a connection is open', [await codesOf([...opened(9000), full(16)]), (await codesOf([...opened(9000), full(17)])).includes('zero-window'), (await codesOf([...opened(9000), full(20)])).includes('zero-window')], [['zero-window'], false, false]);
+    const odd = arp(1, HERE); odd[18] = 8;
+    equal('ARP of another kind of address', (await talk([odd])).hosts.length, 0);
+    const mixed = await talk([...opened(23), words('ls', 101, 23), ...repeat(15, (n) => [syn([10, 0, 1, 1], THERE, 1 + n)]), tcpPacket(HERE, THERE, 41000, 80, 1, 1, 24, Buffer.from('GET / HTTP/1.1\r\nHost: a.example\r\nAuthorization: Basic bWlyYTp4\r\n\r\n'))]);
+    const levels = mixed.issues.map((item) => item.level);
+    equal('the gravest first', levels, [...levels].sort((a, b) => ['danger', 'warning', 'info'].indexOf(a) - ['danger', 'warning', 'info'].indexOf(b)));
+    equal('all three levels', new Set(levels).size, 3);
+  }
+
+  /* Several requests in one packet, and answers that announce another. */
+  const get = (where) => `GET /${where} HTTP/1.1\r\nHost: a.example\r\n\r\n`;
+  const reply = (text, sequence = 501) => tcpPacket(THERE, HERE, 80, 40000, sequence, 101, 24, Buffer.from(text));
+  const asked = await talk([...opened(), words(get('one') + get('two'), 101, 80), reply('HTTP/1.1 100 Continue\r\n\r\n'), reply('HTTP/1.1 204 No Content\r\n\r\n', 526), reply('HTTP/1.1 500 Error\r\n\r\n', 553)]);
+  equal('two requests in one packet', asked.requests.map((item) => [item.path, item.status]), [['/one', 204], ['/two', 500]]);
+  const upgraded = await talk([...opened(), words(get('socket'), 101, 80), reply('HTTP/1.1 101 Switching Protocols\r\n\r\n')]);
+  equal('a change of protocol', upgraded.requests.map((item) => item.status), [101]);
+  const post = (type, body) => `POST /in HTTP/1.1\r\nHost: a.example\r\nContent-Type: ${type}\r\nContent-Length: ${body.length}\r\n\r\n${body}`;
+  const form = async (text) => (await talk([...opened(), words(text, 101, 80)])).logins.map((item) => [item.kind, item.user, item.packet]);
+  equal('a password in a form', await form(post('application/x-www-form-urlencoded', 'email=mira%40a.example&pass=x1')), [['http-form', 'mira@a.example', 3]]);
+  equal('a password in an address', (await form(get('in?user=mira&password=x1'))).map((item) => item[0]), ['http-form']);
+  equal('an empty password', await form(post('application/x-www-form-urlencoded', 'user=mira&password=')), []);
+  equal('a form without one', await form(post('application/x-www-form-urlencoded', 'user=mira&colour=red')), []);
+  equal('text that is no form', await form(post('text/plain', 'user=mira&password=x1')), []);
+  const mail = async (...lines) => { let at = 101; return (await talk([...opened(25), tcpPacket(THERE, HERE, 25, 40000, 501, 101, 24, Buffer.from('220 mail.example ESMTP\r\n')), ...lines.map((line) => { const bytes = words(`${line}\r\n`, at, 25); at += line.length + 2; return bytes; })])).logins.map((item) => [item.kind, item.user]); };
+  const base64 = (text) => Buffer.from(text).toString('base64');
+  equal('mail sign-ins', [await mail(`AUTH PLAIN ${base64('\0mira\0x1')}`), await mail('AUTH PLAIN', base64('\0mira\0x1')), await mail('AUTH LOGIN', base64('mira'), base64('x1')), await mail(`AUTH LOGIN ${base64('mira')}`, base64('x1')), await mail('AUTH LOGIN', base64('mira')), await mail('MAIL FROM:<mira>')], [[['smtp', 'mira']], [['smtp', 'mira']], [['smtp', 'mira']], [['smtp', 'mira']], [], []]);
+
+  /* Times that do not fit the usual units come back as they were. */
+  for (const [resolution, stamp] of [[9, 1767225600123456789n], [6, 1767225600123456n], [6, 18446540974473478143n], [3, 9007199254740990615n], [0, 4294967296n], [0x80 | 10, 1809638400n * 512n]]) {
+    const body = tcpPacket(HERE, THERE, 1, 2, 3, 4, 16);
+    const block = (type, bytes) => { const size = 12 + bytes.length; const out = Buffer.alloc(size); out.writeUInt32LE(type, 0); out.writeUInt32LE(size, 4); out.set(bytes, 8); out.writeUInt32LE(size, size - 4); return out; };
+    const section = Buffer.alloc(16); section.writeUInt32LE(0x1a2b3c4d, 0); section.writeUInt16LE(1, 4); section.fill(255, 8);
+    const link = Buffer.alloc(20); link.writeUInt16LE(1, 0); link.writeUInt16LE(9, 8); link.writeUInt16LE(1, 10); link[12] = resolution;
+    const data = Buffer.alloc(20 + Math.ceil(body.length / 4) * 4); data.writeUInt32LE(Number(stamp >> 32n), 4); data.writeUInt32LE(Number(stamp & 0xffffffffn), 8); data.writeUInt32LE(body.length, 12); data.writeUInt32LE(body.length, 16); data.set(body, 20);
+    const capture = await openCapture(Buffer.concat([block(0x0a0d0d0a, section), block(1, link), block(6, data)]));
+    const unit = resolution & 0x80 ? 2n ** BigInt(resolution & 0x7f) : 10n ** BigInt(resolution);
+    const time = (item) => [String(item.seconds), item.nanos];
+    equal(`time in units of 1/${unit}`, time(pcap.summary(capture, 0)), [String(Number(stamp / unit)), Number(((stamp % unit) * 1000000000n) / unit)]);
+    const again = await pcap.open(pcap.extract(capture, pcap.find(capture)).blob);
+    equal(`time in units of 1/${unit}, written and read`, time(pcap.summary(again, 0)), time(pcap.summary(capture, 0)));
+  }
+
+  /* pcapng, block by block. */
+  {
+    const block = (type, ...parts) => { const bytes = Buffer.concat(parts); const size = 12 + Math.ceil(bytes.length / 4) * 4; const out = Buffer.alloc(size); out.writeUInt32LE(type, 0); out.writeUInt32LE(size, 4); out.set(bytes, 8); out.writeUInt32LE(size, size - 4); return out; };
+    const u32 = (...values) => { const bytes = Buffer.alloc(values.length * 4); values.forEach((value, index) => bytes.writeUInt32LE(value, index * 4)); return bytes; };
+    const option = (code, value) => { const bytes = Buffer.alloc(4 + Math.ceil(value.length / 4) * 4); bytes.writeUInt16LE(code, 0); bytes.writeUInt16LE(value.length, 2); bytes.set(value, 4); return bytes; };
+    const section = (...options) => block(0x0a0d0d0a, u32(0x1a2b3c4d, 1, 0xffffffff, 0xffffffff), ...options);
+    const link = (kind, snap, ...options) => block(1, u32(kind, snap), ...options);
+    const body = tcpPacket(HERE, THERE, 1, 2, 3, 4, 16);
+    const enhanced = (from, seconds, bytes = body, length = bytes.length) => { const stamp = BigInt(Math.round(seconds * 1e6)); return block(6, u32(from, Number(stamp >> 32n), Number(stamp & 0xffffffffn), bytes.length, length), bytes); };
+    const several = await openCapture(Buffer.concat([
+      section(option(4, Buffer.from('writer 1')), option(3, Buffer.from('some system')), option(2, Buffer.from('abc'))), link(1, 0, option(2, Buffer.from('eth0'))), link(101, 0, option(2, Buffer.from('raw')), option(14, Buffer.from([16, 0, 0, 0, 0, 0, 0, 0]))),
+      enhanced(0, 1000), enhanced(1, 1000, body.subarray(14)), block(0xbad, Buffer.alloc(9)), block(3, u32(body.length), body), block(5, u32(0, 0, 0), option(5, Buffer.from([7, 0, 0, 0, 0, 0, 0, 0]))),
+      block(10, u32(0x544c534b, 4), Buffer.from('keys')), section(), link(12, 0), enhanced(0, 2000, body.subarray(14))
+    ]));
+    equal('blocks of every kind', [several.count, several.program, several.system, several.hardware, several.interfaces.map((item) => [item.link, item.name])], [4, 'writer 1', 'some system', 'abc', [[1, 'eth0'], [101, 'raw'], [12, '']]]);
+    equal('their times', everyPacket(several).map((item) => (item.time === null ? null : item.seconds)), [1000, 1016, null, 2000]);
+    equal('their addresses', everyPacket(several).map((item) => item.target), Array(4).fill('198.51.100.20'));
+    equal('packets missed and keys', several.issues.filter((item) => ['dropped', 'keys'].includes(item.code)).map((item) => [item.code, item.count]), [['keys', 1], ['dropped', 7]]);
+    const start = Buffer.concat([section(), link(1, 0)]);
+    equal('a packet of no interface', [(await openCapture(Buffer.concat([start, enhanced(0, 1), enhanced(1, 1)]))).issues], [[{ level: 'warning', code: 'damaged', values: { offset: start.length + enhanced(0, 1).length } }]]);
+    const long = enhanced(0, 1); long.writeUInt32LE(body.length + 3, 20);
+    equal('a packet longer than its block', (await openCapture(Buffer.concat([start, enhanced(0, 1), long]))).count, 1);
+    equal('a block cut off', captureCodes(await openCapture(Buffer.concat([start, enhanced(0, 1), enhanced(0, 1).subarray(0, 50)]))), ['cut']);
+    equal('names of links', (await Promise.all([[0, body.subarray(14)], [1, body], [12, body.subarray(14)], [101, body.subarray(14)], [105, body], [108, body], [113, body], [127, body], [276, body], [147, body]].map(([kind, bytes]) => openCapture(captureFile([{ time: 1, bytes }], { link: kind }))))).map((item) => item.interfaces[0].linkName), ['Loopback (BSD)', 'Ethernet', 'IP', 'IP', 'Wi-Fi (802.11)', 'Loopback (OpenBSD)', 'Linux cooked', 'Wi-Fi (radiotap)', 'Linux cooked v2', '147']);
+    const marked = await openCapture(fixture('captures/made-tcp.pcap'));
+    equal('repeated packets and resets in the chart', pcap.timeline(marked, pcap.find(marked)).bins.reduce((sum, bin) => sum + bin.marked, 0), pcap.find(marked, { marked: true }).length);
+  }
+
+  /* Names that point at themselves, or at each other. */
+  for (const tail of [[0xc0, 12], [0xc0, 14, 0xc0, 12], [1, 97, 0xc0, 12], [63, 97], [0x80, 1]]) {
+    const question = Buffer.from([0, 7, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, ...tail, 0, 1, 0, 1]);
+    const start = Date.now();
+    const capture = await openCapture(captureFile([{ time: 1767225600, bytes: udpPacket(HERE, THERE, 5000, 53, question) }]));
+    equal(`a name that leads nowhere: ${tail}`, [capture.count, capture.lookups.every((item) => item.name.length < 300), Date.now() - start < 500], [1, true, true]);
+  }
+
+  /* Cut and damaged captures: read in part or refused, never a crash. */
+  const files = ['made-layers.pcap', 'made-names.pcap', 'made-tcp.pcap', 'form-mixed.pcapng', 'made-wifi.pcap', 'made-radiotap.pcap', 'real-dns.pcap', 'form-packed.pcap.gz', 'made-fragments.pcap'].map((name) => fixture(`captures/${name}`));
+  let slowest = 0;
+  for (let round = 0; round < 2500; round += 1) {
+    const bytes = Buffer.from(files[below(files.length)]);
+    for (let n = 1 + below(6); n; n -= 1) {
+      const at = below(bytes.length);
+      if (below(3)) bytes[at] = [below(256), 0, 255][below(3)]; else if (at + 4 < bytes.length) bytes.writeUInt32LE(below(2) ? below(300) : 0xffffffff, at);
+    }
+    const input = below(4) ? bytes : bytes.subarray(0, below(bytes.length));
+    const start = Date.now();
+    try {
+      const capture = await openCapture(input);
+      const all = pcap.find(capture);
+      const size = capture.count;
+      equal(`damaged ${round}: written and read`, (await pcap.open(pcap.extract(capture, all).blob)).count, size);
+      await pcap.packet(capture, below(size));
+      if (capture.flows.length) await pcap.follow(capture, below(capture.flows.length));
+      equal(`damaged ${round}: every packet lies inside the file`, everyPacket(capture).every((item, index) => capture.columns.offsets[index] + item.captured <= capture.blob.size), true);
+    } catch (error) { equal(`damaged ${round}: ${error.stack}`, error instanceof pcap.PcapError, true); }
+    slowest = Math.max(slowest, Date.now() - start);
+  }
+  equal(`the slowest damaged capture took ${slowest} ms`, slowest < 2000, true);
+
+  // Many small conversations from many addresses.
+  const start = Date.now();
+  const crowd = await openCapture(captureFile(Array.from({ length: 60000 }, (_, index) => ({ time: 1767225600 + index / 1000, bytes: tcpPacket([10, index >> 16, (index >> 8) & 255, index & 255], THERE, 1024 + (index % 60000), 80, index, 0, 2) }))));
+  equal('a crowd', [crowd.count, crowd.flows.length, crowd.hosts.length, Date.now() - start < 15000], [60000, 60000, 60001, true]);
+});
+
+/* ---------- Programs ---------- */
+
+await run('pcap-talk', async () => {
+  /* Whole conversations made up at random. What was said is known, so requests, answers and
+     sign-ins can be compared one by one, however they are cut, mixed up or lost. */
+  const pick = (list) => list[below(list.length)];
+  const letters = (set, size) => Array.from({ length: size }, () => set[below(set.length)]).join('');
+  const base64 = (text) => Buffer.from(text, 'latin1').toString('base64');
+  function conversation(sourcePort, targetPort, { smallest = 1 } = {}) {
+    const next = [0, 1].map(() => (below(3) ? below(2 ** 32) : (2 ** 32 - below(3000)) >>> 0));
+    const packets = [];
+    const send = (side, flags, text = '') => {
+      const data = Buffer.from(text, 'latin1');
+      packets.push(tcpPacket(side ? THERE : HERE, side ? HERE : THERE, side ? targetPort : sourcePort, side ? sourcePort : targetPort, next[side], next[1 - side], flags, data));
+      next[side] = (next[side] + data.length + (flags & 3 ? 1 : 0)) >>> 0;
+      return packets.length - 1;
+    };
+    // Says a text in pieces of any size.
+    const say = (side, text) => { for (let at = 0; at < text.length;) { const size = below(2) ? 1400 : smallest + below(1400); send(side, 24, text.slice(at, at + size)); at += size; } };
+    send(0, 2); send(1, 18); send(0, 16);
+    return { packets, send, say };
+  }
+  const read = (packets) => openCapture(captureFile(packets.map((bytes, index) => ({ time: 1767225600 + index / 1000, bytes }))));
+  const asked = (capture) => capture.requests.map(({ method, path: where, status }) => `${method} ${where} ${status}`).sort();
+
+  for (let round = 0; round < 250; round += 1) {
+    const { packets, say } = conversation(40000, 8080);
+    const expected = [];
+    const users = [];
+    for (let turn = 0; turn < 1 + below(6); turn += 1) {
+      let question = '';
+      let reply = '';
+      for (let n = 0; n < pick([1, 1, 1, 3]); n += 1) {
+        const method = pick(['GET', 'GET', 'POST', 'HEAD', 'PUT']);
+        const code = pick([200, 304, 404, 204, 500]);
+        const form = method === 'POST' && below(3) === 0;
+        // Bodies that look like messages themselves.
+        let body = method === 'POST' || method === 'PUT' ? pick([letters('abc \n{}"', 1 + below(4000)), 'x=1&note=GET / HTTP/1.1\r\nHost: no\r\n\r\n', 'GET /not/a/request HTTP/1.1\r\n\r\n']) : '';
+        if (form) { users.push(`u${turn}-${n}`); body = `user=u${turn}-${n}&password=made-up&pad=${'q'.repeat(below(2500))}`; }
+        question += `${method} /${turn}/${n} HTTP/1.1\r\nHost: shop.example\r\n${form ? 'Content-Type: application/x-www-form-urlencoded\r\n' : ''}${body ? `Content-Length: ${body.length}\r\n` : ''}\r\n${body}`;
+        const page = letters('xyz \n<>', 1 + below(3500));
+        if (method === 'POST' && below(3) === 0) reply += 'HTTP/1.1 100 Continue\r\n\r\n';
+        reply += `HTTP/1.1 ${code} X\r\n${code === 204 ? '' : `Content-Length: ${page.length}\r\n`}\r\n${method === 'HEAD' || code === 204 || code === 304 ? '' : page}`;
+        expected.push(`${method} /${turn}/${n} ${code}`);
+      }
+      say(0, question);
+      say(1, reply);
+    }
+    if (round % 2) {
+      for (let n = packets.length / 6; n > 0; n -= 1) { const at = 3 + below(packets.length - 3); const some = packets.slice(at, at + 3).sort(() => random() - 0.5); packets.splice(at, some.length, ...some); }
+      for (let n = packets.length / 10; n > 0; n -= 1) { const at = 3 + below(packets.length - 3); packets.splice(Math.min(packets.length, at + 1 + below(3)), 0, packets[at]); }
+    }
+    const capture = await read(packets);
+    equal(`round ${round}: every request with its answer`, asked(capture), expected.sort());
+    equal(`round ${round}: every form with a password`, capture.logins.map(({ kind, user }) => `${kind} ${user}`).sort(), users.map((user) => `http-form ${user}`).sort());
+    equal(`round ${round}: in the order of the packets`, capture.requests.map((item) => item.packet), capture.requests.map((item) => item.packet).sort((a, b) => a - b));
+  }
+
+  /* Packets the capture lost. A request whose packet is there is found, at that packet;
+     its status is the right one, or none at all, and then it is said why. */
+  for (let round = 0; round < 250; round += 1) {
+    const { packets, send, say } = conversation(40000, pick([80, 8080, 3128]));
+    const requests = [];
+    for (let turn = 0; turn < 1 + below(40); turn += 1) {
+      const code = pick([200, 301, 404]);
+      const page = letters('abc\n', below(3000));
+      const at = send(0, 24, `GET /${turn} HTTP/1.1\r\nHost: shop.example\r\n${below(2) ? `Cookie: ${'c'.repeat(below(900))}\r\n` : ''}\r\n`);
+      const first = send(1, 24, `HTTP/1.1 ${code} X\r\nContent-Length: ${page.length}\r\n\r\n`);
+      if (page) say(1, page);
+      requests.push({ turn, code, at, first });
+    }
+    const share = pick([3, 10, 30]);
+    const kept = packets.map((_, index) => index).filter((index) => (round % 5 === 0 ? index > 5 : true) && below(100) >= share);
+    if (!kept.length) continue;
+    const capture = await read(kept.map((index) => packets[index]));
+    const there = requests.filter(({ at }) => kept.includes(at));
+    equal(`loss, round ${round}: the requests that are there`, capture.requests.map((item) => [item.path, item.packet]), there.map(({ turn, at }) => [`/${turn}`, kept.indexOf(at)]));
+    equal(`loss, round ${round}: their answers`, capture.requests.map((item) => item.status), there.map(({ code, first }) => (kept.includes(first) ? code : 0)));
+    const last = kept.at(-1);
+    equal(`loss, round ${round}: lost answers are named so`, capture.requests.filter((item) => !item.status && !item.missed).length <= there.filter(({ first }) => first >= last - 3).length, true);
+  }
+
+  /* Sign-ins to mail and file servers, with the commands cut anywhere. */
+  const sessions = {
+    ftp: [21, [[1, '220 FTP ready\r\n'], [0, 'USER mira\r\n'], [1, '331 go on\r\n'], [0, 'PASS made-up\r\n'], [1, '230 in\r\n']]],
+    pop3: [110, [[1, '+OK POP3 ready\r\n'], [0, 'USER mira\r\n'], [1, '+OK\r\n'], [0, 'PASS made-up\r\n']]],
+    imap: [143, [[1, '* OK IMAP4rev1\r\n'], [0, 'a1 CAPABILITY\r\n'], [1, 'a1 OK\r\n'], [0, 'a2 LOGIN "mira" "made-up"\r\n']]],
+    smtp: [587, [[1, '220 mail ESMTP\r\n'], [0, 'EHLO x\r\n'], [1, '250 AUTH LOGIN PLAIN\r\n'], [0, `AUTH PLAIN ${base64('\0mira\0made-up')}\r\n`]]],
+    'smtp in steps': [587, [[1, '220 mail ESMTP\r\n'], [0, 'AUTH LOGIN\r\n'], [1, '334 VXNlcm5hbWU6\r\n'], [0, `${base64('mira')}\r\n`], [1, '334 UGFzc3dvcmQ6\r\n'], [0, `${base64('made-up')}\r\n`]]],
+    'smtp all at once': [25, [[1, '220 mail ESMTP\r\n'], [0, `EHLO x\r\nAUTH LOGIN\r\n${base64('mira')}\r\n${base64('made-up')}\r\nMAIL FROM:<a@example.com>\r\n`]]],
+    'imap in two steps': [143, [[1, '* OK IMAP4rev1\r\n'], [0, 'a1 AUTHENTICATE PLAIN\r\n'], [1, '+\r\n'], [0, `${base64('\0mira\0made-up')}\r\n`]]]
+  };
+  for (const [name, [port, lines]] of Object.entries(sessions)) {
+    for (let round = 0; round < 40; round += 1) {
+      const { packets, send } = conversation(40000, port);
+      for (const [side, text] of lines) for (let at = 0; at < text.length;) { const size = round ? 1 + below(text.length) : text.length; send(side, 24, text.slice(at, at + size)); at += size; }
+      equal(`${name}, round ${round}: one sign-in`, (await read(packets)).logins.map(({ kind, user, count }) => [kind, user, count]), [[name.split(' ')[0], 'mira', 1]]);
+    }
+  }
+  const mail = conversation(40000, 587);
+  mail.say(1, '220 mail ESMTP\r\n');
+  mail.say(0, 'EHLO x\r\nMAIL FROM:<a@example.com>\r\nDATA\r\n');
+  mail.say(0, 'Hello,\r\n\r\nplease AUTH LOGIN with your name.\r\nThe word is PASS here.\r\n.\r\n');
+  equal('a mail about signing in is no sign-in', (await read(mail.packets)).logins, []);
+
+  /* Captures made to keep a reader busy: a message of one byte a packet, and packets from anywhere. */
+  const drip = (port, side, head) => { const { packets, send } = conversation(40000, port); const text = head + 'a'.repeat(40000); for (let at = 0; at < text.length; at += 1) send(side, 24, text[at]); return packets; };
+  const anywhere = Array.from({ length: 10000 }, (_, index) => tcpPacket(HERE, THERE, 40000, 80, below(2 ** 32), 1, 24, Buffer.from(`GET /${index} HTTP/1.1\r\n\r\n`)));
+  for (const [what, packets] of Object.entries({ request: drip(80, 0, 'GET / HTTP/1.1\r\nX: '), answer: drip(80, 1, 'HTTP/1.1 200 OK\r\nX: '), command: drip(21, 0, 'USER '), greeting: drip(443, 0, '\x16\x03\x01\x40\x00\x01\x00\xff\xf0'), 'places at random': anywhere })) {
+    const started = Date.now();
+    const capture = await read(packets);
+    const took = Date.now() - started;
+    equal(`${what}: all of it read`, capture.count, packets.length);
+    equal(`${what}: in time`, took < 3000 || took, true);
+  }
+
+  /* Behind a proxy the encrypted connection begins after CONNECT. */
+  const name = 'bank.example';
+  const extension = Buffer.concat([Buffer.from([0, 0, 0, name.length + 5, 0, name.length + 3, 0, 0, name.length]), Buffer.from(name)]);
+  const body = Buffer.concat([Buffer.from([3, 3]), Buffer.alloc(32), Buffer.from([0, 0, 2, 0x13, 1, 1, 0, 0, extension.length]), extension]);
+  const record = Buffer.concat([Buffer.from([22, 3, 1, 0, body.length + 4, 1, 0, 0, body.length]), body]).toString('latin1');
+  for (const joined of [false, true]) {
+    const proxy = conversation(40000, 3128);
+    proxy.send(0, 24, 'CONNECT bank.example:443 HTTP/1.1\r\nHost: bank.example:443\r\n\r\n');
+    proxy.send(1, 24, 'HTTP/1.1 200 Connection established\r\n\r\n');
+    if (joined) proxy.send(0, 24, record); else { proxy.send(0, 24, record.slice(0, 30)); proxy.send(0, 24, record.slice(30)); }
+    const capture = await read(proxy.packets);
+    equal(`TLS behind a proxy, ${joined ? 'in one piece' : 'in two'}`, [asked(capture), capture.handshakes.map((item) => item.name)], [['CONNECT bank.example:443 200'], [name]]);
+  }
+});
+
+await run('programs', async () => {
+  const { gunzipSync } = zlib;
+  const answers = JSON.parse(fixture('programs.json'));
+  const load = (name) => gunzipSync(fixture(`programs/${name}.gz`));
+  const open = (bytes, options) => executable.open(file(bytes, 'a.exe'), options);
+  equal('every program has answers', readdirSync(new URL('programs/', fixtures)).map((name) => name.replace(/\.gz$/, '')).sort(), Object.keys(answers).sort());
+  const fact = (program, code) => program.facts.filter((item) => item.code === code).map((item) => item.value);
+  const issues = (program) => program.issues.map((item) => item.code).sort();
+  const guards = (program) => Object.fromEntries(program.protections.map(({ code, state }) => [code, state]));
+  const asked = (program) => program.libraries.flatMap((library) => library.functions.map((name) => name.replace(/@.*/, ''))).sort();
+  const ELF = { EM_X86_64: 'x86-64', EM_386: 'x86', EM_ARM: 'ARM', EM_AARCH64: 'ARM64', EM_MIPS: 'MIPS', EM_PPC64: 'PowerPC 64', EM_RISCV: 'RISC-V', EM_S390: 'IBM S/390' };
+  for (const [name, answer] of Object.entries(answers)) {
+    const bytes = load(name);
+    const program = await open(bytes);
+    equal(`${name}: checksums`, [program.hashes['SHA-256'], program.hashes['SHA-1'], program.hashes.MD5], ['sha256', 'sha1', 'md5'].map((kind) => createHash(kind).update(bytes).digest('hex')));
+    equal(`${name}: format`, program.format, answer.format);
+    if (answer.format === 'ELF') {
+      equal(`${name}: head`, [program.bits, program.little, program.machine], [answer.bits, answer.little, ELF[answer.machine]]);
+      equal(`${name}: entry`, String(program.entry ?? 0n), answer.type === 'ET_REL' ? '0' : answer.entry);
+      equal(`${name}: sections`, program.sections.map((item) => [item.name, String(item.address), item.size, item.offset, item.write, item.run]), answer.sections);
+      equal(`${name}: segments`, program.segments.map((item) => [String(item.address), item.size, item.offset, item.stored, (item.read ? 4 : 0) + (item.write ? 2 : 0) + (item.run ? 1 : 0)]), answer.segments.map((item) => [...item.slice(0, 4), item[4] & 7]));
+      equal(`${name}: libraries`, program.libraries.map((item) => item.name).filter(Boolean).slice(0, answer.needed.length), answer.needed);
+      // Without a table of sections pyelftools finds no functions; the same program with one says which there are.
+      equal(`${name}: functions needed`, asked(program), (name === 'elf-sectionless' ? answers['elf-hard'] : answer).imports.map((item) => item.replace(/@.*/, '')).sort());
+      if (name !== 'elf-sectionless') equal(`${name}: functions offered`, [...program.exports].sort(), answer.exports);
+      equal(`${name}: own name and paths`, [fact(program, 'own-name')[0] || '', fact(program, 'search-path')[0] || ''], [answer.soname, answer.paths.join(':')]);
+      if (answer.build) equal(`${name}: build number`, fact(program, 'build-id'), [answer.build]);
+    } else if (answer.format === 'PE') {
+      equal(`${name}: head`, [program.bits, program.machine, String(program.base), String(program.entry ?? '')], [answer.bits, { 0x14c: 'x86', 0x8664: 'x86-64' }[answer.machine], answer.base, answer.entry]);
+      equal(`${name}: build date`, program.time, fact(program, 'reproducible').length || !answer.time ? null : answer.time);
+      equal(`${name}: sections`, program.sections.map((item) => [String(item.address), item.size, item.offset, item.stored]), answer.sections.map((item) => item.slice(1, 5)));
+      equal(`${name}: section names`, program.sections.map((item, index) => (answer.sections[index][0][0] === '/' ? /^\.(?:debug_|eh_frame)/.test(item.name) : item.name === answer.sections[index][0])).every(Boolean), true);
+      equal(`${name}: entropy`, program.sections.every((item, index) => Math.abs((item.entropy ?? 0) - answer.sections[index][5]) < 1e-5), true);
+      equal(`${name}: libraries and functions`, program.libraries.map((item) => [item.name, item.delayed, item.functions]), answer.libraries);
+      equal(`${name}: functions offered`, [...program.exports].sort(), answer.exports);
+      // The hash covers what is loaded at the start only.
+      equal(`${name}: imphash`, program.hashes.Imphash ?? '', answer.libraries.some((item) => !item[1]) ? answer.imphash : '');
+      equal(`${name}: checksum`, issues(program).includes('checksum'), answer.checksum[0] !== 0 && answer.checksum[0] !== answer.checksum[1]);
+      equal(`${name}: version`, [Object.fromEntries(program.version.filter(([key]) => !key.startsWith('fixed'))), program.version.find(([key]) => key === 'fixed-file')?.[1] ?? ''], [answer.version, answer.fixed]);
+      equal(`${name}: path of the symbols`, fact(program, 'symbols-path')[0] ?? '', answer.pdb);
+      equal(`${name}: functions before the start`, issues(program).includes('tls-callbacks'), answer.tls);
+    } else {
+      for (let part = 0; part < answer.parts.length; part += 1) {
+        const inside = await open(bytes, { part });
+        const wanted = answer.parts[part];
+        equal(`${name} ${part}: head`, [inside.bits, String(inside.entry ?? ''), Boolean(inside.signature)], [wanted.bits, wanted.entry, wanted.signed]);
+        equal(`${name} ${part}: segments`, inside.segments.map((item) => [item.name, String(item.address), item.size, item.offset, item.stored, (item.read ? 1 : 0) + (item.write ? 2 : 0) + (item.run ? 4 : 0)]), wanted.segments);
+        equal(`${name} ${part}: sections`, inside.sections.map((item) => [item.name, String(item.address), item.size, item.offset]), wanted.sections);
+        equal(`${name} ${part}: libraries`, inside.libraries.filter((item) => item.name).map((item) => [item.name, item.version]), wanted.libraries.map(([library, version]) => [library, version.replace(/^(\d+\.\d+)\.0$/, '$1')]));
+        equal(`${name} ${part}: functions`, [asked(inside), [...inside.exports].sort()], [wanted.imports, wanted.exports]);
+        equal(`${name} ${part}: paths and build number`, [fact(inside, 'search-path')[0] ?? '', (fact(inside, 'uuid')[0] ?? '').replace(/-/g, '').toLowerCase()], [wanted.paths.join(':'), wanted.uuid]);
+      }
+    }
+  }
+
+  /* Protections, as the options in make_programs.py ask for them. */
+  const guarded = async (name) => guards(await open(load(name)));
+  equal('ELF with everything on', await guarded('elf-hard'), { pie: 'yes', nx: 'yes', relro: 'yes', canary: 'yes', fortify: 'yes' });
+  equal('ELF with everything off', await guarded('elf-soft'), { pie: 'no', nx: 'no', relro: 'no', canary: 'no' });
+  equal('ELF with some of it', await guarded('elf-partial'), { pie: 'yes', nx: 'yes', relro: 'partial', canary: 'no' });
+  equal('ARM64 with marked targets', await guarded('elf-arm64'), { pie: 'no', nx: 'yes', relro: 'no', canary: 'no', bti: 'yes', pac: 'yes' });
+  const strong = await guarded('pe-64.exe');
+  equal('PE with random addresses', [strong.aslr, strong['high-entropy'], strong.dep], ['yes', 'yes', 'yes']);
+  const weak = await guarded('pe-weak.exe');
+  equal('PE without', [weak.aslr, weak['high-entropy']], ['no', 'no']);
+  const linked = await guarded('pe-lld.exe');
+  equal('PE with checked calls and a shadow stack', [linked.cfg, linked.cet], ['yes', 'yes']);
+  equal('PE of 32 bits', (await guarded('pe-32.exe'))['safe-seh'], 'no');
+  equal('Mach-O', await guarded('macho-arm64'), { pie: 'yes', nx: 'yes', canary: 'yes', hardened: 'no' });
+
+  /* What stands out. */
+  equal('a folder anybody can write to', (await open(load('elf-partial'))).issues.map(({ code, values }) => [code, values]), [['search-path', { path: '/tmp/lib' }]]);
+  equal('a folder beside the library is fine', issues(await open(load('elf-library.so'))), []);
+  equal('data that runs', issues(await open(load('elf-soft'))), ['exec-stack']);
+  equal('code that may be written, ELF', issues(await open(load('elf-writable'))), ['writable-code']);
+  equal('code that may be written, PE', issues(await open(load('pe-32.exe'))), ['unsigned', 'writable-code']);
+  equal('a user in a path', (await open(load('pe-lld.exe'))).issues.find((item) => item.code === 'user-name').values, { name: 'mira' });
+  equal('data after the end', (await open(load('pe-overlay.exe'))).overlay, { offset: 2560, size: 124, type: 'gzip' });
+  equal('a stripped and a full table', [fact(await open(load('macho-stripped')), 'symbol-table'), fact(await open(load('macho-x64')), 'symbol-table'), fact(await open(load('elf-hard')), 'symbol-table')], [['stripped'], ['full'], ['debug']]);
+  equal('rights asked for', fact(await open(load('pe-64.exe')), 'rights'), ['requireAdministrator']);
+  const signed = await open(load('pe-signed.exe'));
+  equal('who signed', [signed.signature.kind, signed.signature.name, signed.signature.company, signed.signature.issuer, Math.round((signed.signature.to - signed.signature.from) / 864e5), issues(signed).includes('unsigned'), signed.overlay], ['present', 'Example Signer', 'Example Software Ltd', 'Test Root CA', 700, false, null]);
+  const cutSignature = load('pe-signed.exe');
+  equal('a signature cut off', issues(await open(cutSignature.subarray(0, cutSignature.length - 500))).filter((code) => /cut|signature/.test(code)), ['cut', 'signature-unreadable']);
+  equal('both parts of a universal file', (await open(load('macho-universal'))).parts.map((part) => part.machine).sort(), ['ARM64', 'x86-64']);
+  const kinds = {};
+  for (const name of ['elf-hard', 'elf-library.so', 'elf-object.o', 'pe-64.exe', 'pe-library.dll', 'macho-arm64', 'macho-library.dylib', 'macho-arm64-object.o']) kinds[name] = (await open(load(name))).kind;
+  equal('a library that can be started is one', [(await open(load('elf-startable.so'))).kind, fact(await open(load('elf-startable.so')), 'loader')], ['library', ['/lib64/ld-linux-x86-64.so.2']]);
+  equal('a program that needs nothing', [(await open(load('elf-static-pie'))).kind, fact(await open(load('elf-static-pie')), 'static'), fact(await open(load('elf-static')), 'static'), fact(await open(load('elf-hard')), 'static')], ['program', [true], [true], []]);
+  equal('its table may be open', (await guarded('elf-static')).relro, 'partial');
+  equal('kinds', Object.values(kinds), ['program', 'library', 'object', 'program', 'library', 'program', 'library', 'object']);
+  equal('what it could do', (await open(load('pe-64.exe'))).abilities.map((item) => item.code), ['network', 'registry', 'detects-debuggers', 'loads-code']);
+
+  /* Protections and versions again, as readelf reads them. */
+  for (const name of Object.keys(answers).filter((item) => answers[item].format === 'ELF' && item !== 'elf-object.o')) {
+    const read_ = await open(load(name));
+    writeFileSync(path.join(work, 'elf'), load(name));
+    const text = program('readelf', ['-lWdVn', path.join(work, 'elf')]).stdout.toString();
+    const stack = /GNU_STACK .*? (R[W ]?E?)\s+0/.exec(text)?.[1];
+    const readOnly = /GNU_RELRO +\S+ (0x\w+) \S+ \S+ (0x\w+)/.exec(text);
+    const table = / \.got\.plt +PROGBITS +(\w+) \w+ (\w+)/.exec(program('readelf', ['-SW', path.join(work, 'elf')]).stdout.toString());
+    const openTable = readOnly && table && parseInt(table[2], 16) > 24 && parseInt(table[1], 16) + parseInt(table[2], 16) > Number(readOnly[1]) + Number(readOnly[2]);
+    const relro = readOnly ? (/BIND_NOW|Flags: .*NOW/.test(text) || (!/Dynamic section/.test(text) && !openTable) ? 'yes' : 'partial') : 'no';
+    const state = guards(read_);
+    equal(`${name}: relro and stack, as readelf says`, [state.relro, state.nx], [relro, stack ? (stack.includes('E') ? 'no' : 'yes') : 'unknown']);
+    const versions = [...text.matchAll(/GLIBC_(\d+(?:\.\d+)+)/g)].map(([, version]) => version.split('.').map(Number)).sort((a, b) => b[0] - a[0] || b[1] - a[1] || (b[2] || 0) - (a[2] || 0));
+    // readelf finds versions by their section.
+    if (name !== 'elf-sectionless') equal(`${name}: oldest C library`, fact(read_, 'glibc')[0] ?? '', versions.length ? versions[0].join('.') : '');
+    equal(`${name}: oldest Linux`, fact(read_, 'oldest-linux')[0] ?? '', /OS: Linux, ABI: ([\d.]+)/.exec(text)?.[1] ?? '');
+    equal(`${name}: loader`, fact(read_, 'loader')[0] ?? '', /interpreter: ([^\]]+)\]/.exec(text)?.[1] ?? '');
+  }
+  // Without its table of sections a program still names its functions: the loader's tables know them.
+  for (const name of ['elf-hard', 'elf-partial', 'elf-soft', 'elf-library.so', 'elf-x86.so', 'elf-mips.so', 'elf-s390.so', 'elf-arm64.so']) {
+    const bytes = load(name);
+    const [size, at] = bytes[4] === 2 ? [8, 40] : [4, 32];
+    const counts = bytes[4] === 2 ? 60 : 48;
+    bytes.fill(0, at, at + size); bytes.fill(0, counts, counts + 4);
+    const bare = await open(bytes);
+    equal(`${name} without sections`, [bare.sections.length, asked(bare), [...bare.exports].sort(), bare.libraries.map((item) => item.name), fact(bare, 'symbol-table'), fact(bare, 'build-id')], [0, answers[name].imports.map((item) => item.replace(/@.*/, '')).sort(), answers[name].exports, (await open(load(name))).libraries.map((item) => item.name), ['stripped'], answers[name].build ? [answers[name].build] : []]);
+  }
+  const withLibrary = (await open(load('elf-hard'))).libraries.find((item) => item.name === 'libc.so.6').functions;
+  equal('functions with their versions', [withLibrary.includes('__stack_chk_fail@GLIBC_2.4'), withLibrary.includes('__libc_start_main@GLIBC_2.34')], [true, true]);
+
+  /* Facts, as the commands in make_programs.py ask for them. */
+  const said = async (name, ...wantedCodes) => { const one = await open(load(name)); return wantedCodes.map((item) => fact(one, item)[0]); };
+  equal('facts: macOS', await said('macho-arm64', 'needs-system', 'made-with', 'loader', 'identifier'), ['12.0', '13.3', '/usr/lib/dyld', 'macho-arm64']);
+  equal('facts: a library of macOS', await said('macho-library.dylib', 'own-name', 'loader'), ['@rpath/libsample.dylib', undefined]);
+  equal('facts: Windows', await said('pe-32.exe', 'needs-windows', 'linker', 'reproducible'), ['5.1', '14.00', true]);
+  equal('facts: static', [await said('elf-s390', 'static'), await said('elf-hard', 'static')], [[true], [undefined]]);
+  equal('facts: compilers', (await said('elf-hard', 'compiler'))[0].startsWith('GCC: (GNU)'), true);
+  const early = (await open(load('pe-64.exe'))).issues.find((item) => item.code === 'tls-callbacks');
+  equal('functions before the start are counted', early.values, { count: 3 }); // two of MinGW's and ours
+
+  /* Files made here byte by byte, of kinds the compilers above do not make. */
+  const dotnet = (flags, change = () => {}) => {
+    const bytes = Buffer.alloc(0x600);
+    bytes.write('MZ'); bytes.writeUInt32LE(0x80, 60); bytes.write('PE', 0x80); bytes.writeUInt16LE(0x14c, 0x84); bytes.writeUInt16LE(1, 0x86); bytes.writeUInt32LE(1767225600, 0x88); bytes.writeUInt16LE(224, 0x94); bytes.writeUInt16LE(0x102, 0x96);
+    bytes.writeUInt16LE(0x10b, 0x98); bytes.writeUInt32LE(0x2100, 0xa8); bytes.writeUInt32LE(0x400000, 0xb4); bytes.writeUInt32LE(0x2000, 0xb8); bytes.writeUInt32LE(0x200, 0xbc); bytes.writeUInt16LE(4, 0xc8); bytes.writeUInt32LE(0x4000, 0xd0); bytes.writeUInt32LE(0x200, 0xd4); bytes.writeUInt16LE(3, 0xdc); bytes.writeUInt16LE(0x8540, 0xde); bytes.writeUInt32LE(16, 0xf4);
+    bytes.writeUInt32LE(0x2000, 0xf8 + 14 * 8); bytes.writeUInt32LE(72, 0xf8 + 14 * 8 + 4);
+    bytes.write('.text', 0x178); bytes.writeUInt32LE(0x400, 0x180); bytes.writeUInt32LE(0x2000, 0x184); bytes.writeUInt32LE(0x400, 0x188); bytes.writeUInt32LE(0x200, 0x18c); bytes.writeUInt32LE(0x60000020, 0x19c);
+    bytes.writeUInt32LE(72, 0x200); bytes.writeUInt32LE(0x2050, 0x208); bytes.writeUInt32LE(flags, 0x210);
+    bytes.writeUInt32LE(0x424a5342, 0x250); bytes.writeUInt32LE(12, 0x25c); bytes.write('v4.0.30319', 0x260);
+    change(bytes);
+    return open(bytes);
+  };
+  const managed = await dotnet(1);
+  equal('.NET for any processor', [fact(managed, 'dotnet'), fact(managed, 'any-cpu'), guards(managed), issues(managed)], [['v4.0.30319'], [true], { aslr: 'yes', dep: 'yes' }, ['unsigned']]);
+  equal('.NET for 32 bits', fact(await dotnet(3), 'any-cpu'), []);
+  equal('.NET without its data', fact(await dotnet(1, (bytes) => bytes.writeUInt32LE(0, 0x250)), 'dotnet'), ['?']);
+  equal('a driver', (await dotnet(1, (bytes) => bytes.writeUInt16LE(1, 0xdc))).kind, 'driver');
+  equal('UEFI', (await dotnet(1, (bytes) => bytes.writeUInt16LE(10, 0xdc))).system, 'efi');
+  equal('Windows wants a signature', guards(await dotnet(1, (bytes) => bytes.writeUInt16LE(0x85c0, 0xde))).integrity, 'yes');
+  equal('no address to be loaded elsewhere', guards(await dotnet(0, (bytes) => { bytes.writeUInt32LE(0, 0xf8 + 14 * 8); bytes.writeUInt16LE(0x103, 0x96); })).aslr, 'no');
+
+  const configured = (values) => dotnet(0, (bytes) => {
+    bytes.writeUInt32LE(0, 0xf8 + 14 * 8); // no .NET
+    bytes.writeUInt16LE(0x8140, 0xde); // and no word on error handlers
+    bytes.writeUInt32LE(0x2200, 0xf8 + 10 * 8); bytes.writeUInt32LE(72, 0xf8 + 10 * 8 + 4);
+    for (const [at, value] of Object.entries(values)) bytes.writeUInt32LE(value, 0x400 + Number(at));
+  });
+  const config = async (values) => { const state = guards(await configured(values)); return [state.cookie, state['safe-seh']]; };
+  equal('a stack guard and listed handlers', [await config({ 0: 72, 60: 0x402000, 64: 0x402100, 68: 3 }), await config({ 0: 72, 60: 0x402000 }), await config({ 0: 72, 64: 0x402100 }), await config({ 0: 72, 68: 3 }), await config({ 0: 64, 60: 0x402000, 64: 0x402100, 68: 3 }), await config({ 0: 63, 60: 0x402000 }), await config({ 0: 0 })],
+    [['yes', 'yes'], ['yes', 'no'], ['no', 'no'], ['no', 'no'], ['yes', 'no'], ['no', 'no'], ['unknown', 'no']]);
+  equal('data after a signature', (await open(Buffer.concat([load('pe-signed.exe'), Buffer.from('PK\x03\x04 and more')]))).overlay, { offset: load('pe-signed.exe').length, size: 13, type: 'ZIP' });
+  const tagged = load('elf-partial');
+  const dynamicAt = answers['elf-partial'].sections.find((item) => item[0] === '.dynamic')[3];
+  for (let at = dynamicAt; ; at += 16) if (tagged.readBigUInt64LE(at) === 21n) { tagged.writeBigUInt64LE(22n, at); break; }
+  equal('code changed by the loader', issues(await open(tagged)), ['search-path', 'text-relocations']);
+  for (const [folder, wanted] of [['/tmp/lib', '/tmp/lib'], ['/var/tmp', '/var/tmp'], ['/opt/lib', null], ['lib/abcd', 'lib/abcd'], ['$ORIGIN/', null], ['/opt::/x', '.'], ['/tmpfiles', null]]) {
+    const bytes = load('elf-partial');
+    const at = bytes.indexOf('/tmp/lib:lib:/opt/x');
+    bytes.fill(0, at, at + 19); bytes.write(folder, at);
+    equal(`libraries looked for in ${folder}`, (await open(bytes)).issues.find((item) => item.code === 'search-path')?.values.path ?? null, wanted);
+  }
+  equal('a program cut short', [issues(await open(load('elf-hard').subarray(0, 9000))).includes('cut'), issues(await open(load('macho-arm64').subarray(0, 20000))).includes('cut'), issues(await open(load('pe-64.exe').subarray(0, 9000))).includes('cut')], [true, true, true]);
+
+  const old = ({ big = false, type = 7, flags = 0, commands = [], tail = Buffer.alloc(0), kind = 2 }) => {
+    const all = Buffer.concat(commands);
+    const head = Buffer.alloc(28);
+    [0xfeedface, type, 0, kind, commands.length, all.length, flags].forEach((value, index) => (big ? head.writeUInt32BE(value, index * 4) : head.writeUInt32LE(value, index * 4)));
+    return open(Buffer.concat([head, all, tail]));
+  };
+  const words = (big, ...values) => { const bytes = Buffer.alloc(values.length * 4); values.forEach((value, index) => (big ? bytes.writeUInt32BE(value, index * 4) : bytes.writeUInt32LE(value, index * 4))); return bytes; };
+  const named = (text) => { const bytes = Buffer.alloc(16); bytes.write(text); return bytes; };
+  const segment = (big, name, address, size, stored, right) => Buffer.concat([words(big, 1, 56), named(name), words(big, address, size, 0, stored, right, right, 0, 0)]);
+  const intel = await old({ flags: 0x20000, commands: [segment(false, '__TEXT', 0x1000, 0x1000, 100, 5), segment(false, '__DATA', 0x2000, 0x1000, 0, 7), words(false, 5, 80, 1, 16, ...Array(10).fill(0), 0x1040, 0, 0, 0, 0, 0)] });
+  equal('an old Intel program', [intel.bits, intel.machine, intel.entry, guards(intel), issues(intel)], [32, 'x86', 0x1040n, { pie: 'no', nx: 'no', canary: 'unknown' }, ['exec-stack', 'writable-code']]);
+  const power = await old({ big: true, type: 18, flags: 0x200000, commands: [segment(true, '__TEXT', 0x1000, 0x1000, 100, 5), words(true, 5, 176, 1, 40, 0x1f00, ...Array(39).fill(0)), words(true, 0x21, 20, 0, 0, 1)] });
+  equal('a PowerPC program, encrypted', [power.little, power.machine, power.entry, guards(power).pie, issues(power)], [false, 'PowerPC', 0x1f00n, 'yes', ['encrypted']]);
+  equal('a start outside the code, Mach-O', issues(await old({ commands: [segment(false, '__TEXT', 0x1000, 0x1000, 100, 5), words(false, 5, 80, 1, 16, ...Array(10).fill(0), 0x9000, 0, 0, 0, 0, 0)] })), ['entry-outside']);
+  const systemOf = async (number) => { const bytes = load('elf-soft'); bytes[7] = number; return (await open(bytes)).system; };
+  equal('systems of ELF', [await systemOf(0), await systemOf(3), await systemOf(9), await systemOf(200)], [(await open(load('elf-soft'))).system, 'Linux', 'FreeBSD', '200']);
+  equal('two segments with rights to write and run', (await old({ commands: [segment(false, '__ONE', 0x1000, 0x1000, 0, 7), segment(false, '__TWO', 0x2000, 0x1000, 0, 7)] })).issues.find((item) => item.code === 'writable-code').values, { names: '__ONE, __TWO', count: 2 });
+  // A signature with a team, a hardened program and what it may do.
+  {
+    const four = (...values) => { const bytes = Buffer.alloc(values.length * 4); values.forEach((value, index) => bytes.writeUInt32BE(value >>> 0, index * 4)); return bytes; };
+    const signed = (flags, version, team, rights) => {
+      const text = Buffer.from('com.example.tool\0ABCDE12345\0');
+      const directory = Buffer.concat([four(0xfade0c02, 52 + text.length, version, flags, 0, 52, 0, 0, 0, 0, 0, 0, team ? 69 : 0), text]);
+      const allowed = Buffer.concat([four(0xfade7171, 8 + rights.length), Buffer.from(rights)]);
+      const blob = Buffer.concat([four(0xfade0cc0, 28 + directory.length + allowed.length, 2, 0, 28, 5, 28 + directory.length), directory, allowed]);
+      const head = segment(false, '__TEXT', 0x1000, 0x1000, 100, 5);
+      return old({ commands: [head, words(false, 0x1d, 16, 28 + head.length + 16, blob.length)], tail: blob });
+    };
+    const rights = '<plist><dict><key>com.example.camera</key><true/><key>com.example.off</key><false/></dict></plist>';
+    const team = await signed(0x10002, 0x20200, true, rights);
+    equal('a signed program of macOS', [team.signature.kind, team.signature.hardened, fact(team, 'identifier'), fact(team, 'team'), fact(team, 'entitlement'), team.overlay], ['adhoc', true, ['com.example.tool'], ['ABCDE12345'], ['com.example.camera'], null]);
+    const none = await signed(2, 0x20100, true, rights);
+    equal('one of an older kind', [none.signature.hardened, fact(none, 'team')], [false, []]);
+    equal('one without a team', fact(await signed(2, 0x20200, false, rights), 'team'), []);
+  }
+  const goInfo = Buffer.alloc(64); goInfo.write('\xff Go buildinf:', 0, 'latin1'); goInfo[14] = 8; goInfo[15] = 2; goInfo[32] = 8; goInfo.write('go1.22.3', 33);
+  equal('a Go program', fact(await open(Buffer.concat([load('elf-soft'), goInfo])), 'go'), ['go1.22.3']);
+  const older = Buffer.from(goInfo); older[15] = 0;
+  equal('an older Go program', fact(await open(Buffer.concat([load('elf-soft'), older])), 'go'), ['?']);
+
+  /* Changed on purpose: one field at a time. */
+  const changed = async (name, change) => { const bytes = load(name); change(bytes); return open(bytes); };
+  const head = load('pe-32.exe').readUInt32LE(60);
+  equal('a packer by its sections', (await changed('pe-32.exe', (bytes) => bytes.write('UPX0\0', head + 24 + bytes.readUInt16LE(head + 20), 'latin1'))).issues.find((item) => item.code === 'packer'), { level: 'warning', code: 'packer', values: { name: 'UPX' } });
+  equal('a start outside the code', issues(await changed('pe-32.exe', (bytes) => bytes.writeUInt32LE(0x99999, head + 40))).includes('entry-outside'), true);
+  equal('a start outside the code, ELF', issues(await changed('elf-x86', (bytes) => bytes.writeUInt32LE(0x99999, 24))).includes('entry-outside'), true);
+  equal('a build date to come', issues(await changed('pe-64.exe', (bytes) => bytes.writeUInt32LE(4000000000, bytes.readUInt32LE(60) + 8))).includes('future-time'), true);
+  const noisy = load('elf-library.so');
+  const code = (await open(noisy)).sections.findIndex((item) => item.name === '.text');
+  const larger = Buffer.concat([noisy, Buffer.from(randomBytes(20000))]);
+  const table = Number(noisy.readBigUInt64LE(40)) + 64 * (code + 1);
+  larger.writeBigUInt64LE(BigInt(noisy.length), table + 24); larger.writeBigUInt64LE(20000n, table + 32);
+  equal('code like noise', (await open(larger)).issues.find((item) => item.code === 'packed')?.values, { names: '.text', count: 1 });
+
+  const dos = Buffer.alloc(200); dos.write('MZ'); dos.writeUInt32LE(100, 60);
+  const windows3 = Buffer.from(dos); windows3.write('NE', 100);
+  for (const [name, bytes, wanted] of [['nothing', Buffer.alloc(0), 'empty'], ['text', Buffer.from('hello, this is text'), 'not-executable'], ['a script', Buffer.from('#!/bin/sh\necho\n'), 'script'], ['a Java class', Buffer.from('cafebabe00000041001d0a0002', 'hex'), 'java'], ['MS-DOS', dos, 'dos'], ['Windows 3', windows3, 'old-windows'], ['four bytes', Buffer.from('7f454c46', 'hex'), 'damaged'], ['two letters', Buffer.from('MZ'), 'dos']]) {
+    equal(`refused: ${name}`, await open(bytes).then(() => 'read', (error) => error.code), wanted);
+  }
+  equal('stopping', (await open(load('pe-64.exe'), { keepGoing: () => false })) === null, true);
+
+  /* Cut and damaged programs. Most changes go where the headers are. */
+  const programs = Object.keys(answers).filter((name) => name !== 'pe-library.dll').map((name) => [name, load(name)]);
+  let slowest = 0;
+  for (let round = 0; round < 12000; round += 1) {
+    const [name, original] = programs[below(programs.length)];
+    const bytes = Buffer.from(original);
+    for (let n = 1 + below(8); n; n -= 1) {
+      const at = below(below(4) ? Math.min(bytes.length, 1200) : bytes.length);
+      if (below(3)) bytes[at] = [below(256), 0, 255][below(3)]; else if (at + 4 < bytes.length) bytes.writeUInt32LE([0xffffffff, 0x7fffffff, below(300), below(bytes.length)][below(4)], at);
+    }
+    const start = Date.now();
+    try { await open(below(5) ? bytes : bytes.subarray(0, below(bytes.length))); checked += 1; } catch (error) { equal(`damaged ${round} (${name}): ${error.stack}`, error instanceof executable.ExecutableError, true); }
+    slowest = Math.max(slowest, Date.now() - start);
+  }
+  equal(`the slowest damaged program took ${slowest} ms`, slowest < 1500, true);
+
+  // A table of 200,000 functions that all point at one long name.
+  const wide = load('elf-soft');
+  const dynamic = (await open(wide)).sections;
+  const symbols = dynamic.find((item) => item.name === '.dynsym');
+  const sectionAt = Number(wide.readBigUInt64LE(40)) + 64 * (dynamic.indexOf(symbols) + 1);
+  const entry = Buffer.alloc(24); entry.writeUInt32LE(1, 0); entry[4] = 0x12;
+  const letters = Buffer.alloc(200000, 97);
+  const huge = Buffer.concat([wide, Buffer.alloc(24), ...Array.from({ length: 200000 }, () => entry), letters]);
+  huge.writeBigUInt64LE(BigInt(wide.length), sectionAt + 24); huge.writeBigUInt64LE(BigInt(24 * 200001), sectionAt + 32);
+  const stringsAt = Number(wide.readBigUInt64LE(40)) + 64 * wide.readUInt32LE(sectionAt + 40);
+  huge.writeBigUInt64LE(BigInt(huge.length - letters.length), stringsAt + 24); huge.writeBigUInt64LE(BigInt(letters.length), stringsAt + 32);
+  const start = Date.now();
+  const limited = await open(huge);
+  equal(`one long name 200,000 times (${Date.now() - start} ms)`, [limited.issues.some((item) => item.code === 'limited'), Date.now() - start < 5000], [true, true]);
 });
 
 rmSync(work, { recursive: true, force: true });

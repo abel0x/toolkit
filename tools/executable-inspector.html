@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Inspect EXE, DLL, ELF and Mach-O files in your browser without running them. See the processor, build date, ASLR, DEP, PIE, RELRO and other protections, libraries and functions, sections with their entropy, version data, signature, packers, hidden data and checksums. Nothing is uploaded." />
+  <link rel="canonical" href="https://abel0x.github.io/toolkit/tools/executable-inspector.html" />
+  <link rel="alternate" hreflang="en" href="https://abel0x.github.io/toolkit/tools/executable-inspector.html" />
+  <link rel="alternate" hreflang="tr" href="https://abel0x.github.io/toolkit/tr/tools/executable-inspector.html" />
+  <link rel="alternate" hreflang="x-default" href="https://abel0x.github.io/toolkit/tools/executable-inspector.html" />
+  <script src="../assets/js/core/language-redirect.js?v=55068d4bfa49"></script>
+  <meta property="og:title" content="Executable Inspector | Toolkit" />
+  <meta property="og:description" content="Inspect EXE, DLL, ELF and Mach-O files in your browser without running them. See the processor, build date, ASLR, DEP, PIE, RELRO and other protections, libraries and functions, sections with their entropy, version data, signature, packers, hidden data and checksums. Nothing is uploaded." />
+  <meta property="og:url" content="https://abel0x.github.io/toolkit/tools/executable-inspector.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Toolkit" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="tr_TR" />
+  <meta property="og:image" content="https://abel0x.github.io/toolkit/assets/images/og-en.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Toolkit: everyday developer utilities, without the backend." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Executable Inspector | Toolkit" />
+  <meta name="twitter:description" content="Inspect EXE, DLL, ELF and Mach-O files in your browser without running them. See the processor, build date, ASLR, DEP, PIE, RELRO and other protections, libraries and functions, sections with their entropy, version data, signature, packers, hidden data and checksums. Nothing is uploaded." />
+  <meta name="twitter:image" content="https://abel0x.github.io/toolkit/assets/images/og-en.png" />
+  <meta name="twitter:image:alt" content="Toolkit: everyday developer utilities, without the backend." />
+  <title>Executable Inspector | Toolkit</title>
+  <script src="../assets/js/core/theme.js?v=55068d4bfa49"></script>
+  <link rel="stylesheet" href="../assets/css/core.css?v=55068d4bfa49" />
+  <link rel="stylesheet" href="../assets/css/components.css?v=55068d4bfa49" />
+  <link rel="stylesheet" href="../assets/css/compatibility.css?v=55068d4bfa49" />
+  <link rel="stylesheet" href="../assets/css/pages/tool.css?v=55068d4bfa49" />
+  <link rel="stylesheet" href="../assets/css/inline-styles.css?v=55068d4bfa49" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/images/favicon-32.png" />
+  <link rel="apple-touch-icon" href="../assets/images/favicon-256.png" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Executable Inspector", "url": "https://abel0x.github.io/toolkit/tools/executable-inspector.html", "description": "Inspect EXE, DLL, ELF and Mach-O files in your browser without running them. See the processor, build date, ASLR, DEP, PIE, RELRO and other protections, libraries and functions, sections with their entropy, version data, signature, packers, hidden data and checksums. Nothing is uploaded.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any", "browserRequirements": "Requires a modern browser with JavaScript enabled.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "Toolkit", "url": "https://abel0x.github.io/toolkit/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Toolkit", "item": "https://abel0x.github.io/toolkit/"}, {"@type": "ListItem", "position": 2, "name": "Executable Inspector", "item": "https://abel0x.github.io/toolkit/tools/executable-inspector.html"}]}]}</script>
+</head>
+<body>
+  <div id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- NAV:START -->
+<nav class="navbar" id="navbar" aria-label="Main navigation">
+  <div class="nav-container">
+    <a href="../index.html" class="nav-brand" aria-label="Toolkit home">
+      <span class="brand-icon" aria-hidden="true">
+        <img src="../assets/images/logo.png" width="36" height="36" alt="" />
+      </span>
+      <span class="brand-name">Toolkit</span>
+    </a>
+    <div class="nav-actions">
+      <a href="../license/index.html" class="nav-license-link" aria-label="View project license" title="View project license">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3.75h8.25L18 7.5v12.75H6z" />
+          <path d="M14.25 3.75V7.5H18M9 12h6M9 15.5h6" />
+        </svg>
+      </a>
+      <button type="button" class="nav-theme-toggle" id="themeToggle" aria-label="Theme: Graphite" title="Theme: Graphite">
+        <svg class="nav-theme-icon nav-theme-icon--graphite" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 14.5L6.5 7l6-3.5 6.5 3 1.5 7.5-5 6H8.5z" />
+          <path d="M6.5 7l5.5 4 6.5-4.5M12 11l2.5 9.5M12 11l-8 3.5" />
+        </svg>
+        <svg class="nav-theme-icon nav-theme-icon--midnight" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+<!-- NAV:END -->
+
+  <main class="tool-page-main">
+    <div class="container">
+      <nav class="tool-breadcrumb" aria-label="Breadcrumb"><a href="../index.html">← All Tools</a><span class="tool-breadcrumb-sep">/</span><a href="../index.html#category-analysis">Analysis</a><span class="tool-breadcrumb-sep">/</span><span aria-current="page">Executable Inspector</span></nav>
+    </div>
+
+    <section class="section" id="executable-inspector" aria-labelledby="executableInspectorHeading">
+      <div class="container">
+        <!-- TOOL-HEADER:START -->
+        <div class="tool-header reveal">
+          <div class="tool-header__text">
+            <div class="tool-header__title"><span class="tool-header__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></svg></span><h1 class="section-title" id="executableInspectorHeading">Executable Inspector</h1></div>
+            <p class="section-desc">See how a Windows, Linux or macOS program is built, without running it: protections, libraries, sections and signature.</p>
+          </div>
+        </div>
+        <!-- TOOL-HEADER:END -->
+<div class="card glass reveal" role="region" aria-label="Executable Inspector Tool">
+  <div id="eiDrop" class="drop-zone" role="button" tabindex="0">
+    <p>Drop a program or library here or <strong>click to choose a file</strong></p>
+    <input hidden type="file" id="eiFile" aria-label="Choose a program or library to inspect" />
+  </div>
+  <div class="mt-toolbar">
+    <button type="button" class="btn btn--ghost btn--sm" id="eiSample">Use a sample program</button>
+    <span class="an-note" id="eiStatus" role="status" data-i18n-skip></span>
+  </div>
+  <p class="error-msg" id="eiError" role="alert" hidden></p>
+  <div id="eiResult" hidden>
+    <p class="vx-source" id="eiSource" data-i18n-skip></p>
+    <div class="mt-toolbar an-toolbar" id="eiParts" hidden>
+      <label class="an-inline" for="eiPart"><span>Program for</span><select id="eiPart" class="form-control" data-i18n-skip></select></label>
+      <span class="an-note">This file holds a program for each of several processors.</span>
+    </div>
+    <dl class="dt-stats" id="eiStats" data-i18n-skip></dl>
+    <ul class="an-findings an-findings--spaced" id="eiFindings" data-i18n-skip></ul>
+    <p class="an-note an-gap" id="eiVerdict" data-i18n-skip></p>
+    <section class="di-section" id="eiGuards" hidden>
+      <h2 class="control-label di-heading">Protections</h2>
+      <p class="an-note">What makes a mistake in the program harder to misuse. A protection that is off does not make a program harmful.</p>
+      <div class="an-table-wrap" role="region" aria-label="Protections" tabindex="0">
+        <table class="an-table"><thead><tr><th scope="col">Protection</th><th scope="col">State</th><th scope="col">What it does</th></tr></thead><tbody id="eiGuardBody" data-i18n-skip></tbody></table>
+      </div>
+    </section>
+    <section class="di-section">
+      <h2 class="control-label di-heading">Signature</h2>
+      <p class="an-note" id="eiSignature" data-i18n-skip></p>
+    </section>
+    <section class="di-section" id="eiAble" hidden>
+      <h2 class="control-label di-heading">What it could do</h2>
+      <p class="an-note">Judged by the system functions it asks for. Harmless programs use them too, and a program can hide the ones it needs.</p>
+      <div class="an-table-wrap" role="region" aria-label="What it could do" tabindex="0">
+        <table class="an-table"><thead><tr><th scope="col">Ability</th><th scope="col">Functions</th></tr></thead><tbody id="eiAbleBody" data-i18n-skip></tbody></table>
+      </div>
+    </section>
+    <section class="di-section">
+      <h2 class="control-label di-heading">Contents</h2>
+      <div class="mt-toolbar an-toolbar">
+        <label class="an-inline" for="eiView"><span>Show</span><select id="eiView" class="form-control" data-i18n-skip></select></label>
+        <label class="an-inline an-grow" for="eiText"><span>Only names with</span><input type="search" id="eiText" class="form-control" autocomplete="off" spellcheck="false" /></label>
+      </div>
+      <p class="an-note" id="eiViewCount" role="status" data-i18n-skip></p>
+      <div class="an-table-wrap" id="eiViewWrap" role="region" aria-label="Contents of the program" tabindex="0">
+        <table class="an-table"><thead><tr id="eiViewHead" data-i18n-skip></tr></thead><tbody id="eiViewBody" data-i18n-skip></tbody></table>
+      </div>
+      <button type="button" class="btn btn--ghost btn--sm an-more" id="eiMore" hidden>Show more</button>
+      <p class="an-note an-gap">Rights: r may be read, w may be written, x may run. Entropy goes from 0 to 8 bits; above about 7.2 the data is packed, encrypted or already compressed.</p>
+    </section>
+    <section class="di-section">
+      <h2 class="control-label di-heading">Checksums</h2>
+      <div class="an-table-wrap" role="region" aria-label="Checksums" tabindex="0">
+        <table class="an-table"><tbody id="eiHashes" data-i18n-skip></tbody></table>
+      </div>
+      <div class="mt-toolbar an-toolbar">
+        <button type="button" class="btn btn--secondary btn--sm" id="eiCopy">Copy the summary as JSON</button>
+        <button type="button" class="btn btn--secondary btn--sm" id="eiDownload">Download the summary</button>
+      </div>
+    </section>
+  </div>
+  <p class="ctz-source">Reads programs and libraries of Windows (EXE, DLL, SYS), of Linux and other Unix systems (ELF) and of macOS (Mach-O), up to 512 MB. The program is only read and never started. This is not a virus scanner: it shows how a file is built, not whether it is harmful. Signatures are shown, but not checked. Your file never leaves this device.</p>
+</div>
+        <!-- RELATED:START -->
+        <nav class="related-tools" aria-label="Related tools">
+          <span class="related-tools__label">Related</span>
+          <a class="related-tools__link" href="binary-inspector.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 7.5v3M16 13.5v3"/><rect x="13.5" y="7.5" width="3" height="3" rx="1"/><rect x="7" y="13.5" width="3" height="3" rx="1"/></svg></span>Binary Inspector</a>
+          <a class="related-tools__link" href="archive-inspector.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5V20h16V7.5"/><path d="M2.5 4h19v3.5h-19z"/><circle cx="11.5" cy="13" r="2.5"/><path d="m13.4 14.9 2.1 2.1"/></svg></span>Archive Inspector</a>
+          <a class="related-tools__link" href="hash.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg></span>Hash Generator</a>
+          <a class="related-tools__link" href="ioc-extractor.html"><span class="related-tools__icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/><circle cx="12" cy="12" r="1"/></svg></span>IOC Extractor</a>
+          <a class="related-tools__more" href="../index.html#category-analysis">All analysis tools<span aria-hidden="true"> →</span></a>
+        </nav>
+        <!-- RELATED:END -->
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="brand-name">Toolkit</span>
+          <p class="footer-tagline">Privacy-first developer utilities. Everything runs in your browser.</p>
+        </div>
+        <div class="footer-social">
+          <a href="https://github.com/abel0x" target="_blank" rel="noopener" class="social-link" aria-label="GitHub profile of abel0x">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            <span>abel0x</span>
+          </a>
+          <a href="https://buymeacoffee.com/abel0x" target="_blank" rel="noopener" class="social-link social-link--coffee" aria-label="Buy me a coffee">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            <span>Buy me a coffee</span>
+          </a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 Toolkit. No data leaves your device. <a class="footer-privacy" href="../privacy/index.html">Privacy</a></p>
+        <p class="footer-tech">166 tools · HTML · CSS · Vanilla JS · Web Crypto API</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/core/utils.js?v=55068d4bfa49" defer></script>
+  <script src="../assets/js/core/nav.js?v=55068d4bfa49" defer></script>
+  <script src="../assets/js/core/i18n.js?v=55068d4bfa49" defer></script>
+  <script src="../assets/js/core/command-palette.js?v=55068d4bfa49" defer></script>
+  <script src="../assets/js/core/md5.js?v=55068d4bfa49" defer></script>
+  <script src="../assets/js/core/binary.js?v=55068d4bfa49" defer></script>
+  <script src="../assets/js/core/analysis-ui.js?v=55068d4bfa49" defer></script>
+  <script src="../assets/js/core/executable.js?v=55068d4bfa49" defer></script>
+  <script src="../assets/js/tools/executable-inspector.js?v=55068d4bfa49" defer></script>
+</body>
+</html>

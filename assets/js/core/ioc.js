@@ -17,7 +17,8 @@
   const DOTS = '\\[\\s?(?:\\.|,|dot|punkt|nokta)\\s?\\]|\\(\\s?(?:\\.|dot|nokta)\\s?\\)|\\{\\s?(?:\\.|dot|nokta)\\s?\\}|<\\s?(?:\\.|dot)\\s?>';
   const ATS = '\\[\\s?(?:@|at)\\s?\\]|\\(\\s?(?:@|at)\\s?\\)|\\{\\s?(?:@|at)\\s?\\}|<\\s?at\\s?>';
   const SAFE = new RegExp([
-    '(?<![a-z0-9])(?:h(?:xx|\\*\\*|__|--|xt|tx|\\.\\.)ps?|http\\[s\\]|(?:https?|ftps?)(?=\\[)|fxps?|meow)(?=\\s?(?:[[({]\\s?:|:))', // the scheme
+    '(?:(?<![a-z0-9])|(?<=%[0-9a-f]{2}))(?:h(?:xx|\\*\\*|__|--|xt|tx|\\.\\.)ps?|http\\[s\\]|(?:https?|ftps?)(?=\\[)|fxps?|meow)(?=\\s?(?:[[({]\\s?:|:))', // the scheme
+    '(?<=(?<![a-z0-9])(?:h(?:xx|tt)ps?|fxps?|ftps?)):\\\\\\\\(?=[\\p{L}\\p{N}])', // hxxp:\\evil.example
     '(?:\\[:\\/\\/\\]|\\[:\\/\\/|\\(:\\/\\/\\)|:\\[\\/\\/\\]|\\[:\\]\\/\\/|\\(:\\)\\/\\/|\\{:\\}\\/\\/)', // ://
     '\\[:\\]', '\\[\\/\\]',
     `(?<=[\\p{L}\\p{N}\\]])[ \\t]?(?:${DOTS})[ \\t]?(?=[\\p{L}\\p{N}[])`,
@@ -31,7 +32,7 @@
     const plain = found.trim().toLowerCase();
     if (/^(?:h|meow)/.test(plain)) return plain.endsWith('ps') || plain.endsWith('[s]') ? 'https' : 'http';
     if (/^f/.test(plain)) return /s$/.test(plain) ? 'ftps' : 'ftp';
-    if (plain.includes('//')) return '://';
+    if (plain.includes('//') || plain === ':\\\\') return '://';
     if (isColon(plain)) return ':';
     if (plain === '[/]') return '/';
     if (/@|at/.test(plain) && !/^\[[a-z]{3,}\]$/.test(plain)) return '@';
@@ -79,7 +80,11 @@
   function defang(kind, value) {
     if (kind === 'url') {
       const match = /^([a-z][a-z0-9+.-]*:\/\/)?([^/?#]*)([^]*)$/i.exec(value);
-      return `${(match[1] || '').replace(/^http/i, 'hxxp').replace(/^ftp/i, 'fxp').replace('://', '[://]')}${match[2].replace(/\./g, '[.]').replace(/@/g, '[@]')}${match[3]}`;
+      const scheme = (text) => text.replace(/^http/i, 'hxxp').replace(/^ftp/i, 'fxp').replace('://', '[://]');
+      const host = (text) => text.replace(/\./g, '[.]').replace(/@/g, '[@]');
+      // Another address may stand in the path or behind a "=", and programs make links of that one too.
+      const rest = match[3].replace(/((?:https?|ftps?|wss?):\/\/)([^/?#&\s]*)|(?<=[=@]|%40|\/\/|%2F%2F)[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)+/giu, (found, start, name) => (start ? scheme(start) + host(name) : host(found)));
+      return `${scheme(match[1] || '')}${host(match[2])}${rest}`;
     }
     if (kind === 'domain' || kind === 'ipv4' || kind === 'cidr') return kind === 'cidr' && value.includes(':') ? value.replace(/:/g, '[:]') : value.replace(/\./g, '[.]');
     if (kind === 'ipv6') return value.replace(/:/g, '[:]');
@@ -151,6 +156,58 @@
     return (sum >>> 0) === (data[0] ? 0x2bc830a3 : 1) ? { bc: 'Bitcoin', ltc: 'Litecoin' }[name] : null;
   }
 
+  /* Keccak, which SHA-3 is made of, for the check of Monero addresses: 32 bytes. "mark" is the first byte after the text. */
+  const ROUNDS = [];
+  for (let n = 0, register = 1; n < 24; n += 1) {
+    let value = 0n;
+    for (let bit = 0; bit < 7; bit += 1) { if (register & 1) value ^= 1n << BigInt(2 ** bit - 1); register = (register << 1) ^ (register & 128 ? 0x171 : 0); }
+    ROUNDS.push(value);
+  }
+  const WIDE = (1n << 64n) - 1n;
+  const roll = (value, by) => (by ? ((value << BigInt(by)) | (value >> BigInt(64 - by))) & WIDE : value);
+  function keccak(bytes, mark = 1) {
+    const rate = 136;
+    const data = new Uint8Array((Math.floor(bytes.length / rate) + 1) * rate);
+    data.set(bytes);
+    data[bytes.length] ^= mark;
+    data[data.length - 1] ^= 0x80;
+    const view = new DataView(data.buffer);
+    let state = new Array(25).fill(0n);
+    for (let start = 0; start < data.length; start += rate) {
+      for (let n = 0; n < rate / 8; n += 1) state[n] ^= view.getBigUint64(start + n * 8, true);
+      for (const round of ROUNDS) {
+        const sums = [0, 1, 2, 3, 4].map((x) => state[x] ^ state[x + 5] ^ state[x + 10] ^ state[x + 15] ^ state[x + 20]);
+        state = state.map((lane, n) => lane ^ sums[(n + 4) % 5] ^ roll(sums[(n + 1) % 5], 1));
+        const moved = new Array(25);
+        moved[0] = state[0];
+        for (let step = 0, x = 1, y = 0; step < 24; step += 1) { const to = (2 * x + 3 * y) % 5; moved[y + 5 * to] = roll(state[x + 5 * y], (((step + 1) * (step + 2)) / 2) % 64); x = y; y = to; }
+        state = moved.map((lane, n) => { const row = n - (n % 5); return lane ^ (~moved[row + ((n + 1) % 5)] & WIDE & moved[row + ((n + 2) % 5)]); });
+        state[0] ^= round;
+      }
+    }
+    const result = new DataView(new ArrayBuffer(32));
+    for (let n = 0; n < 4; n += 1) result.setBigUint64(n * 8, state[n], true);
+    return new Uint8Array(result.buffer);
+  }
+
+  // Monero writes every 8 bytes as 11 letters. An address is one byte that says its kind, 64 or 72 bytes and 4 of its Keccak.
+  const PART_LETTERS = [0, 2, 3, 5, 6, 7, 9, 10, 11];
+  function isMonero(text) {
+    const bytes = [];
+    for (let at = 0; at < text.length; at += 11) {
+      const part = text.slice(at, at + 11);
+      const size = PART_LETTERS.indexOf(part.length);
+      let value = 0n;
+      for (const character of part) value = value * 58n + BigInt(BASE58.indexOf(character));
+      if (size < 1 || value >> BigInt(size * 8)) return false;
+      for (let n = size - 1; n >= 0; n -= 1) bytes.push(Number((value >> BigInt(n * 8)) & 255n));
+    }
+    const body = Uint8Array.from(bytes.slice(0, -4));
+    if (bytes[0] !== (text.length === 106 ? 19 : text[0] === '8' ? 42 : 18)) return false;
+    const sum = keccak(body);
+    return bytes.slice(-4).every((value, at) => value === sum[at]);
+  }
+
   /* ---------- What the rules look for ---------- */
 
   const one = (kind, from, value, more = {}) => [{ kind, value, from, to: from + value.length, ...more }];
@@ -192,17 +249,30 @@
     return scope ? { kind: 'domain', value: name, note: scopeNote(scope) } : null;
   }
 
-  const HOST = '(?:[\\p{L}\\p{N}_](?:[\\p{L}\\p{N}_-]{0,61}[\\p{L}\\p{N}_])?\\.){1,12}[\\p{L}\\p{N}-]{2,63}';
+  /* http://3627734734/ and http://0330.072.0326.0316/ open 216.58.214.206: browsers read an address of one to
+     four numbers, each written as 10, 012 or 0xa, and the last one fills what is left. */
+  function readNumbers(host) {
+    const parts = host.replace(/\.$/, '').split('.');
+    if (parts.length > 4 || !parts.every((part) => /^(?:0x[0-9a-f]*|0[0-7]*|[1-9]\d*)$/i.test(part) && part.length < 40)) return null;
+    const numbers = parts.map((part) => (/^0x/i.test(part) ? parseInt(part.slice(2) || '0', 16) : part.length > 1 && part[0] === '0' ? parseInt(part, 8) : Number(part)));
+    const last = numbers.pop();
+    if (numbers.some((number) => number > 255) || last >= 256 ** (4 - numbers.length)) return null;
+    const value = numbers.reduce((sum, number, at) => sum + number * 256 ** (3 - at), last);
+    return { kind: 'ipv4', value: [24, 16, 8, 0].map((by) => (value / 2 ** by) & 255).join('.'), note: scopeNote(classOfIPv4(value)) };
+  }
+
+  const HOST = '(?:[\\p{L}\\p{N}_](?:[\\p{L}\\p{N}_-]{0,61}[\\p{L}\\p{N}_])?\\.){1,12}[\\p{L}\\p{N}-]{1,62}[\\p{L}\\p{N}]';
   const url = {
     pattern: free(/(?<![\p{Script=Latin}\p{N}+.-])(?:https?|ftps?|sftp|wss?|tcp|udp|ldaps?|smb|ssh|rdp|telnet|socks[45]?):\/\/[^\s"<>`{}|\\^\u0000-\u001f\u2028\u2029]{2}[^\s"<>`{}|\\^\u0000-\u001f\u2028\u2029]*/giu), hints: ['://'],
     find([found], text, at) {
       // In http://evil.example/a'dan the ending belongs to the sentence.
       const whole = trimEnd(trimEnd(found.replace(/&(?:lt|gt|quot|nbsp|#39|#34);[^]*$/i, '')).replace(/(?<=[\p{L}\p{N}/])['’]\p{L}{1,12}$/u, ''));
-      const parts = /^([a-z0-9]+):\/\/((?:[^/?#@]*@)?)(\[[^\]]*\]|[^/?#:]*)((?::\d{1,5})?)([^]*)$/i.exec(whole);
+      const parts = /^([a-z0-9]+):\/\/((?:[^/?#]*@)?)(\[[^\]]*\]|[^/?#:]*)((?::\d{1,5})?)([^]*)$/i.exec(whole);
       if (!parts || !parts[3]) return null;
-      const host = readHost(parts[3]);
+      const numbers = readNumbers(parts[3]);
+      const host = readHost(parts[3]) || numbers;
       if (!host && !/^[\w-]+$/.test(parts[3])) return null;
-      const name = host ? (host.kind === 'ipv6' ? `[${host.value}]` : host.value) : parts[3].toLowerCase();
+      const name = host && host !== numbers ? (host.kind === 'ipv6' ? `[${host.value}]` : host.value) : parts[3].toLowerCase();
       return [{ kind: 'url', value: `${parts[1].toLowerCase()}://${parts[2]}${name}${parts[4]}${parts[5].replace(/&amp;/g, '&')}`, from: at, to: at + whole.length, note: host ? host.note : 'private', host, port: parts[4].slice(1) }];
     }
   };
@@ -220,17 +290,32 @@
 
   // Files whose ending is also a domain's: update.zip and run.sh, but not when written evil[.]zip.
   const BOTH = new Set(['sh', 'py', 'pl', 'ps', 'zip', 'mov', 'so', 'app', 'com', 'cab', 'bat', 'pub']);
+  // Endings that names in programs seldom have, so that what stands around them says less.
+  const SURE = /^(?:com|net|org|ru|cn|su|xyz|biz|onion|i2p)$/i;
+  // Files of programmers whose endings are also those of Serbia and Moldova.
+  const SOURCE = /^(?:main|lib|mod|build|tests?|utils?|error|errors|config|types|server|client|parser|handler|cli|app)\.rs$|^(?:readme|changelog|contributing|license|security|index|todo|notes|install|usage|faq|history|authors|code_of_conduct|support|roadmap|summary)\.md$/i;
   const domain = {
-    pattern: free(new RegExp(`(?<![\\p{L}\\p{N}@.%+\\\\-])${HOST}(?![\\p{L}\\p{N}-]|\\.[\\p{L}\\p{N}])`, 'gu')), hints: ['.'],
-    find([found], text, at, { touched }) {
+    // Also after *. and in the free form of a mail address with two @.
+    pattern: free(new RegExp(`(?<![\\p{L}\\p{N}@.%+\\\\-])(?:\\*\\.)?${HOST}(?![\\p{L}\\p{N}]|-(?!>)|\\.[\\p{L}\\p{N}])`, 'gu')), hints: ['.'],
+    find([written], text, start, { touched }) {
+      // _evil.example_ is in italics, _dmarc.evil.example a name of its own.
+      const found = written.replace(/^\*\./, '').replace(/^_+(?=[^_])/, (signs) => (/^_/.test(text.slice(start + written.length)) ? '' : signs));
+      const at = start + written.length - found.length;
       const host = readHost(found);
       if (!host || host.kind !== 'domain') return null;
       const safe = touched(at, at + found.length);
       const ending = found.slice(found.lastIndexOf('.') + 1);
       if (!safe) {
         // System.Net, node.Name: code, not a name on the Internet.
-        if (/[A-Z]/.test(ending) && found !== found.toUpperCase()) return null;
-        if (/^(?:[([]| ?[=+-]?= )/.test(text.slice(at + found.length, at + found.length + 4)) || (BOTH.has(ending) && ending !== 'com' && found.split('.').length === 2)) return null;
+        if (/[A-Z]/.test(ending) && found !== found.toUpperCase() && !/^com$/i.test(ending) && !(SURE.test(ending) && ending === ending.toUpperCase() && ending !== 'NET')) return null;
+        if (SOURCE.test(found) || (/^(?:rs|md)$/.test(ending) && /[\w.]\/$/.test(text.slice(Math.max(0, at - 2), at)))) return null;
+        const after = text.slice(at + found.length, at + found.length + 40);
+        // evil.com[1] and evil.com(C2) in a report, but not list.top(1) or data.id[0].
+        const remark = SURE.test(ending) && /^(?:\[\d{1,3}\](?!\.?[\w([]|=)|\([\p{L}\p{N}][\p{L}\p{N} _-]{0,30}\)(?!\.?[\w([]|;| ?\{))/u.test(after);
+        if (!remark && /^(?:[([]| ?[=+-]?= )/.test(after)) return null;
+        // evil.sh/gate.php is an address; Notes.app/Contents and a.zip/b.txt are places in a folder or an archive.
+        const served = /^(?:sh|py|pl|ps|app)$/.test(ending) && /^(?::\d{1,5})?\/(?!Contents\b)[^\s"'<>)\]]/.test(after) && !/[\w.~]\/$/.test(text.slice(Math.max(0, at - 2), at));
+        if (BOTH.has(ending) && ending !== 'com' && !served && found.split('.').length === 2) return null;
       }
       // evil.example/gate.php without its scheme.
       const rest = /^(?::(\d{1,5}))?(\/[^\s"<>`{}|\\^]{0,4000})?/.exec(text.slice(at + found.length, at + found.length + 4010));
@@ -242,7 +327,8 @@
     }
   };
   const ipv4 = {
-    pattern: free(/(?<![A-Za-z0-9.-])\d{1,3}(?:\.\d{1,3}){3}(?:\/(\d{1,2})(?![A-Za-z0-9/]|\.\w))?(?![A-Za-z0-9-]|\.\d)(?::(\d{1,5})(?![\d.:]))?/g, '\\d'), hints: ['.'],
+    // Also both ends of 1.2.3.4-1.2.3.9.
+    pattern: free(/(?<![A-Za-z0-9.])(?:(?<=(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}-)|(?<!-))\d{1,3}(?:\.\d{1,3}){3}(?:\/(\d{1,2})(?![A-Za-z0-9/]|\.\w))?(?![A-Za-z0-9]|-(?!\d{1,3}(?:\.\d{1,3}){3}(?![\w.-]*\w))|\.\d)(?::(\d{1,5})(?![\d.:]))?/g, '\\d'), hints: ['.'],
     find(match, text, at, { touched }) {
       const value = /^[\d.]+/.exec(match[0])[0];
       const number = parseIPv4(value);
@@ -291,7 +377,8 @@
   };
   const cve = { pattern: free(/(?<![A-Za-z0-9])CVE[-\u2010-\u2013_ ](\d{4})[-\u2010-\u2013_ ](\d{4,7})(?!\d)/gi, 'C'), find: (match, text, at) => (Number(match[1]) > 1998 ? [{ kind: 'cve', value: `CVE-${match[1]}-${match[2]}`, from: at, to: at + match[0].length }] : null) };
   const attack = { pattern: free(/(?<![A-Za-z0-9.-])(?:T1\d{3}(?:\.\d{3})?|TA00\d\d)(?![A-Za-z0-9-]|\.\d)/g, 'T'), find: ([value], text, at) => one('attack', at, value) };
-  const asn = { pattern: free(/(?<![\w.-])ASN? ?(\d{1,10})(?![\w-]|[.,]\d)/g), hints: ['AS'], find: (match, text, at) => (Number(match[1]) > 0 && Number(match[1]) < 4294967295 ? [{ kind: 'asn', value: `AS${Number(match[1])}`, from: at, to: at + match[0].length }] : null) };
+  // AS400 is also a computer of IBM: only a word about networks makes it a number.
+  const asn = { pattern: free(/(?<![\w.-])ASN? ?(\d{1,10})(?![\w-]|[.,]\d)/g), hints: ['AS'], find: (match, text, at) => ((match[0] !== 'AS400' || /\b(?:asn?|bgp|autonomous|peer|prefix|route|routing|origin|whois)\b/i.test(text.slice(Math.max(0, at - 60), at) + text.slice(at + 5, at + 65))) && Number(match[1]) > 0 && Number(match[1]) < 4294967295 ? [{ kind: 'asn', value: `AS${Number(match[1])}`, from: at, to: at + match[0].length }] : null) };
   const mac = {
     pattern: new RegExp(`${COLON_START}[0-9A-Fa-f]{2}(?:(?::[0-9A-Fa-f]{2}){5}|(?:-[0-9A-Fa-f]{2}){5})(?![A-Za-z0-9-]|:\\w)`, 'g'), hints: [':', '-'],
     find: ([value], text, at) => (/^(?:00.){5}00$|^(?:ff.){5}ff$/i.test(value) ? null : one('mac', at, value.toLowerCase().replace(/-/g, ':')))
@@ -303,6 +390,10 @@
   const bech32 = {
     pattern: free(/(?<![\w/+-])(?:bc|ltc)1[02-9ac-hj-np-z]{14,74}(?![\w/+=-])/gi),
     find([value], text, at) { const coin = coinOfBech32(value); return coin ? one('crypto', at, value.toLowerCase(), { coin }) : null; }
+  };
+  const monero = {
+    pattern: free(/(?<![\w/+-])[48][1-9A-HJ-NP-Za-km-z]{94}(?:[1-9A-HJ-NP-Za-km-z]{11})?(?![\w/+=-])/g),
+    find: ([value], text, at) => (isMonero(value) ? one('crypto', at, value, { coin: 'Monero' }) : null)
   };
   // Its check is in the capitals and needs another hash, so here the form decides.
   const ethereum = { pattern: free(/(?<![\w/+-])0x[0-9a-fA-F]{40}(?!\w)/g), hints: ['0x'], find: ([value], text, at) => (/^0x0*$/.test(value) ? null : one('crypto', at, value, { coin: 'Ethereum' })) };
@@ -327,9 +418,20 @@
       return whole.length > 4 ? upTo(at + whole.length, { kind: 'path', value: whole.replace(/(?<=.)\\\\/g, '\\'), from: at }) : null;
     }
   };
-  const unixPath = {
-    pattern: free(/(?<![\p{Script=Latin}\p{N}_./~)\]-])(?:~\/\.?|\/(?:etc|tmp|var|usr|home|opt|bin|sbin|dev|root|lib|boot|srv|mnt|run|proc|private|Users|Library|Applications|System|data|sdcard)\/)[\p{L}\p{N}_.@%+~-][^\s"'<>|:;,*?`()&\\]{0,1000}/gu, '[~/]'), hints: ['/'],
+  // In quotes a path reaches up to the other one, with spaces in every part: "C:\Evil Corp\a b.exe".
+  const quotedPath = {
+    pattern: /(?<=(["'`]))(?:(?:[A-Za-z]:|%[A-Za-z_()0-9]{2,40}%|\\\\[\p{L}\p{N}_.$-]{1,100})\\[^/:*?"'`<>|\r\n\t]{1,1000}|(?:~|\/(?:etc|tmp|var|usr|home|opt|bin|root|srv|mnt|private|Users|Library|Applications|System))\/[^\\:*?"'`<>|\r\n\t]{1,1000})(?=\1)/gu, hints: ['"', "'", '`'],
+    // Its last part has an ending, or "/etc/passwd and more" would be one.
+    find([found], text, at) { return / /.test(found) && !/ [^\\/.]*$|\s$|\.[A-Za-z][A-Za-z0-9]{1,3}[,;.]?\s|\s[-/]/.test(found) ? one('path', at, found.replace(/(?<=.)\\\\/g, '\\')) .map((hit) => ({ ...hit, to: at + found.length })) : null; }
+  };
+  // C:/Users/mira/a.exe, as many programs write it.
+  const drivePath = {
+    pattern: free(/(?<![\p{L}\p{N}_])[A-Zcd]:\/(?!\/)(?:(?:Program Files(?: \(x86\))?|Documents and Settings)\/)?[^\s"'<>|:;,*?`()]{1,1000}/gu), hints: [':/'],
     find([found], text, at) { const value = trimEnd(found); return value.length > 4 ? one('path', at, value) : null; }
+  };
+  const unixPath = {
+    pattern: free(/(?<![\p{Script=Latin}\p{N}_./~)\]-])(?:~\/\.?|\/(?:etc|tmp|var|usr|home|opt|bin|sbin|dev|root|lib|boot|srv|mnt|run|proc|private|Users|Library|Applications|System|data|sdcard)\/)[\p{L}\p{N}_.@%+~-](?:[^\s"'<>|:;,*?`()&\\]|(?<=\/Application)\\? (?=Support\/)){0,1000}/gu, '[~/]'), hints: ['/'],
+    find([found], text, at) { const value = trimEnd(found); return value.length > 4 ? one('path', at, value.replace('\\ ', ' ')).map((hit) => ({ ...hit, to: at + value.length })) : null; }
   };
   const ENDINGS = 'exe|dll|sys|scr|cpl|ocx|drv|com|pif|bat|cmd|ps1|psm1|psd1|vbs|vbe|vba|js|jse|wsf|wsh|sct|hta|lnk|url|msi|msix|msp|appx|jar|class|war|apk|aab|ipa|dex|dmg|pkg|deb|rpm|appimage|elf|so|dylib|ko|sh|bash|py|pyc|pyw|pl|rb|php|phtml|asp|aspx|ashx|jsp|jspx|cfm|doc|docx|docm|dot|dotm|xls|xlsx|xlsm|xlsb|xll|ppt|pptx|pptm|ppam|rtf|pdf|one|chm|iso|img|vhd|vhdx|zip|rar|7z|gz|tgz|tar|cab|ace|arj|bin|dat|tmp|dmp|log|txt|csv|xml|json|ini|inf|reg|cfg|conf|key|pem|sqlite|db|bak|htm|html|svg|png|jpg|gif|ico|swf|torrent';
   const fileName = {
@@ -346,7 +448,7 @@
     }
   };
 
-  const RULES = [url, encodedUrl, registry, windowsPath, email, unixPath, hash, ssdeep, cve, ethereum, base58, bech32, mac, ipv6, ipv4, fileName, domain, attack, asn];
+  const RULES = [url, encodedUrl, registry, quotedPath, windowsPath, drivePath, email, unixPath, hash, ssdeep, cve, ethereum, base58, bech32, monero, mac, ipv6, ipv4, fileName, domain, attack, asn];
 
   /* ---------- Putting them together ---------- */
 
@@ -462,5 +564,5 @@
     return { bundle: { type: 'bundle', id: `bundle--${uuid()}`, objects }, left };
   }
 
-  window.ToolkitIoc = Object.freeze({ KINDS: Object.freeze(KINDS), extract, refang, defang, readIgnored, isIgnored, toCsv, toStix, sha256 });
+  window.ToolkitIoc = Object.freeze({ KINDS: Object.freeze(KINDS), extract, refang, defang, readIgnored, isIgnored, toCsv, toStix, sha256, keccak });
 }());

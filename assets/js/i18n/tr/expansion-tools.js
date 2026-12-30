@@ -127,6 +127,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "weekly": "haftalık",
     "monthly": "aylık",
     "daily": "günlük",
+    "Identifier": "Kimlik",
     "Choose": "Seçim",
     "Other": "Diğer",
     "Offset": "Konum",

@@ -95,7 +95,7 @@
         if (cleaned !== plain) return `${name}=${encode(cleaned)}`;
         // An address inside an address, such as ?next=https%3A%2F%2F…%3Ftoken%3D…, or JSON inside a form.
         if (depth < 3) {
-          const inner = /[?#]/.test(plain) ? address(plain, kind, depth + 1) : !inAddress && /^\s*[{[]/.test(plain) ? bodyText(plain, 'application/json') : plain;
+          const inner = /[?#]/.test(plain) ? address(plain, kind, depth + 1) : /^\s*[{[]/.test(plain) ? bodyText(plain, 'application/json') : plain;
           if (inner !== plain) return `${name}=${encode(inner)}`;
         }
         return pair;
@@ -153,6 +153,16 @@
           const scheme = text.match(SCHEME);
           return scheme ? `${scheme[0]}${note('headers', text.slice(scheme[0].length))}` : note('headers', text);
         }
+        // Browsers can set no other header for a WebSocket, so keys are passed as a "protocol".
+        if (plain === 'sec-websocket-protocol') {
+          let speaks = false;
+          text = text.split(',').map((item) => {
+            const [, start, value] = /^(\s*(?:base64url\.bearer\.authorization\.k8s\.io\.)?)(.*)$/s.exec(item);
+            const taken = speaks || start.trim() || (value.length >= 20 && /\d/.test(value) && /[a-z]/i.test(value) && !/^[a-z\d]+(?:[.-][a-z\d]+)+$/.test(value));
+            speaks = /(?:^|[^a-z])(?:auth\w*|bearer|jwt)$|token$|api-?key$/i.test(value);
+            return taken && value ? start + note('headers', value) : item;
+          }).join(',');
+        }
         text = keyForms(text, 'headers');
       }
       return options.urls ? addresses(text, name) : text;
@@ -170,6 +180,7 @@
        translation, where the name is a sentence: "Enter a password first": "…". */
     const label = (name, value, side) => side === 'response' && (/^(?:true|false|null|none|undefined|include|omit|same-origin)$/i.test(value) || (!/\d/.test(value) && squeeze(value) === squeeze(name)) || (/\S\s+\S+\s+\S/.test(name) && /\s/.test(value) && !/\d/.test(value)) || (kindOf(squeeze(name)) === 'password' && isLabel(value)));
     const XML_FIELD = /(<(?:[\w.-]{1,60}:)?([\p{L}\p{N}_.-]{1,100})(?:\s[^<>]*)?>)([^<>]+)(?=<\/)/gu;
+    const XML_DATA = /(<(?:[\w.-]{1,60}:)?([\p{L}\p{N}_.-]{1,100})(?:\s[^<>]*)?>\s*<!\[CDATA\[)([^\]]+)(?=\]\]>)/gu;
     const HTML_TAG = /<(?:input|meta)\b[^<>]*>/gi;
     const attribute = (tag, wanted) => tag.match(new RegExp(`\\s${wanted}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, 'i'));
 
@@ -179,10 +190,10 @@
     /* "password": "…" in JSON, by hand: a pattern would overflow on long values.
        With inner, the same inside a JSON text that is itself a string, where quotes
        are written \" and a quote within a value \\\". */
-    function jsonFields(text, inner, side) {
-      const mark = inner ? '\\"' : '"';
+    function jsonFields(text, inner, side, mark = inner ? '\\"' : '"') {
       // Where the string that starts at "from" ends, or -1.
       const closing = (from, limit) => {
+        if (mark.length > 2) { const at = text.indexOf(mark, from); return at <= limit ? at : -1; }
         for (let at = text.indexOf('"', from); at >= 0 && at <= limit; at = text.indexOf('"', at + 1)) {
           let slashes = 0;
           while (at - slashes - 1 >= from && text[at - slashes - 1] === '\\') slashes += 1;
@@ -262,8 +273,10 @@
         out = jsonFields(out, false, side);
         if (out.includes('\\"')) out = jsonFields(out, true, side);
       }
+      // The same in the text of a script, where quotes are written \x22 or \u0022.
+      for (const mark of ['\\x22', '\\u0022']) if (out.includes(mark)) out = jsonFields(out, true, side, mark);
       if (out.includes('<')) {
-        out = out.replace(XML_FIELD, (whole, start, name, value) => (value.trim() && secretName(name) && !label(name, value, side) ? `${start}${note('fields', value)}` : whole));
+        for (const pattern of [XML_FIELD, XML_DATA]) out = out.replace(pattern, (whole, start, name, value) => (value.trim() && secretName(name) && !label(name, value, side) ? `${start}${note('fields', value)}` : whole));
         out = out.replace(HTML_TAG, (tag) => {
           const name = attribute(tag, 'name');
           const value = attribute(tag, /^<i/i.test(tag) ? 'value' : 'content');
@@ -278,7 +291,7 @@
       return keyForms(out, 'fields');
     }
 
-    return { places, values, distinct, note, drop, header, address, addresses, bodyText };
+    return { places, values, distinct, note, drop, header, address, addresses, bodyText, label };
   }
 
   /* ---------- Base64 bodies ---------- */
@@ -295,7 +308,7 @@
   function toBase64(text) {
     const bytes = new TextEncoder().encode(text);
     let binary = '';
-    for (let at = 0; at < bytes.length; at += 0x8000) binary += String.fromCharCode(...bytes.subarray(at, at + 0x8000));
+    for (let at = 0; at < bytes.length; at += 0x8000) binary += String.fromCharCode.apply(null, bytes.subarray(at, at + 0x8000));
     return btoa(binary);
   }
 
@@ -305,12 +318,16 @@
 
   const ROWS = [[/headers$/i, 'headers'], [/cookies$/i, 'cookies'], [/^querystring$/i, 'query'], [/^params$/i, 'params'], [/websocketmessages$/i, 'messages']];
 
+  // What was found in the long bodies of a recording when it was opened, for its copy.
+  const seen = new WeakMap(); // document -> Map(text -> places)
+
   // Visits every string of the document once. With write, the document is changed in place.
-  async function sweep(root, options, remover, { write, keepGoing }) {
+  async function sweep(root, options, remover, { write, keepGoing, memory = new Map() }) {
     // [node, inside a request or a response, a field already dealt with, the same for the items of a list]
     const waiting = [[root, 'request', null, null]];
     let turn = Date.now();
     let steps = 0;
+    let stopped = false;
     // Only what was cleaned is written, so a value of an unexpected type stays as it was.
     const put = (holder, key, before, after) => { if (write && before !== after) holder[key] = after; };
     while (waiting.length) {
@@ -321,34 +338,65 @@
         turn = Date.now();
       }
       for (const key of Object.keys(node)) {
+        if (stopped) return false;
         if (key === done) continue;
         const value = node[key];
         const here = key === 'request' || key === 'response' ? key : side;
         if (Array.isArray(value)) {
           const kind = (ROWS.find(([name]) => name.test(key)) || [])[1];
-          if (kind) for (const item of value) if (isObject(item)) row(kind, item, here);
+          if (kind) for (const item of value) if (isObject(item)) await row(kind, item, here);
           waiting.push([value, here, null, kind ? (kind === 'messages' ? 'data' : 'value') : null]);
         } else if (isObject(value)) {
           const holdsBody = key === 'postData' || key === 'content';
-          if (holdsBody) body(value, key === 'postData' ? 'request' : 'response');
+          if (holdsBody) await body(value, key === 'postData' ? 'request' : 'response');
           waiting.push([value, here, holdsBody ? 'text' : itemDone, null]);
-        } else if (typeof value === 'string') put(node, key, value, plainField(key, value));
+        } else if (typeof value === 'string') {
+          // Notes, and what browsers and programs add of their own.
+          const own = options.fields && value.length > 5 && (key === 'comment' || (key[0] === '_' && /[\s:=]/.test(value)));
+          const plain = plainField(key, value);
+          put(node, key, value, own ? await text(plain, 'text/plain', here) : plain);
+        }
       }
     }
-    return true;
+    return !stopped;
 
-    function row(kind, item, side) {
-      if (kind === 'messages') { message(item); return; }
+    /* The rules above know fields by the way their format writes them. What is left is looked through once
+       more by the rules of the Sensitive Data Scanner, which also know YAML, GraphQL in JSON, plain text,
+       { "name": "password", "value": "…" } and keys by their own form. */
+    async function text(source, mime, side) {
+      const first = remover.bodyText(source, mime, side);
+      if (first.length < 6 || /^(?:image|font|audio|video)\//i.test(mime)) return first;
+      const { inspect, groupOf } = window.ToolkitSensitive;
+      let hits = memory.get(first);
+      if (!hits) {
+        const found = await inspect(first, { secrets: true, keepGoing });
+        if (!found) { stopped = true; return source; }
+        hits = window.ToolkitPatterns.settle(found.found).filter((hit) => groupOf(hit.kind) === 'secret');
+        if (first.length > 10000) memory.set(first, hits);
+      }
+      const parts = [];
+      let at = 0;
+      for (const hit of hits) {
+        const value = first.slice(hit.from, hit.to);
+        if (value.includes(REMOVED) || (hit.name && remover.label(hit.name, value, side))) continue;
+        parts.push(first.slice(at, hit.from), remover.note('fields', value));
+        at = hit.to;
+      }
+      return at ? parts.join('') + first.slice(at) : first;
+    }
+
+    async function row(kind, item, side) {
+      if (kind === 'messages') { await message(item); return; }
       if (!('value' in item)) return;
-      const text = string(item.value);
+      const before = string(item.value);
       const name = string(item.name);
-      let after = text;
-      if (kind === 'headers') after = remover.header(name, text);
-      else if (kind === 'cookies') after = options.cookies ? remover.note('cookies', text) : text;
-      else if (kind === 'query') after = options.urls ? queryValue(name, text) : text;
-      else if (options.requestBodies) after = text && remover.drop();
-      else if (options.fields) after = secretName(name) ? remover.note('fields', text) : remover.bodyText(text, 'text/plain', side);
-      put(item, 'value', text, after);
+      let after = before;
+      if (kind === 'headers') after = remover.header(name, before);
+      else if (kind === 'cookies') after = options.cookies ? remover.note('cookies', before) : before;
+      else if (kind === 'query') after = options.urls ? queryValue(name, before) : before;
+      else if (options.requestBodies) after = before && remover.drop();
+      else if (options.fields) after = secretName(name) ? remover.note('fields', before) : await text(before, 'text/plain', side);
+      put(item, 'value', before, after);
     }
 
     function queryValue(name, text) {
@@ -364,13 +412,13 @@
       return options.urls ? remover.addresses(value, key) : value;
     }
 
-    function message(item) {
+    async function message(item) {
       if (typeof item.data !== 'string' || !item.data) return;
       const side = item.type === 'receive' ? 'response' : 'request';
-      put(item, 'data', item.data, options[BODY_OF[side]] ? remover.drop() : options.fields ? remover.bodyText(item.data, 'text/plain', side) : item.data);
+      put(item, 'data', item.data, options[BODY_OF[side]] ? remover.drop() : options.fields ? await text(item.data, 'text/plain', side) : item.data);
     }
 
-    function body(holder, side) {
+    async function body(holder, side) {
       if (typeof holder.text !== 'string' || holder.text === '') return;
       if (options[BODY_OF[side]]) {
         remover.drop();
@@ -381,11 +429,11 @@
       if (!options.fields) return;
       const mime = string(holder.mimeType);
       if (holder.encoding === 'base64') {
-        const text = TEXT_TYPE.test(mime) ? fromBase64(holder.text) : null;
-        if (text === null) return;
-        const cleaned = remover.bodyText(text, mime, side);
-        if (cleaned !== text) put(holder, 'text', holder.text, toBase64(cleaned));
-      } else put(holder, 'text', holder.text, remover.bodyText(holder.text, mime, side));
+        const plain = TEXT_TYPE.test(mime) ? fromBase64(holder.text) : null;
+        if (plain === null) return;
+        const cleaned = await text(plain, mime, side);
+        if (cleaned !== plain) put(holder, 'text', holder.text, toBase64(cleaned));
+      } else put(holder, 'text', holder.text, await text(holder.text, mime, side));
     }
   }
 
@@ -624,7 +672,9 @@
   // What the recording holds that should not be passed on, counted without changing anything.
   async function findSecrets(document, keepGoing) {
     const remover = createRemover(DEFAULTS);
-    if (!(await sweep(document, DEFAULTS, remover, { write: false, keepGoing }))) return null;
+    const memory = new Map();
+    if (!(await sweep(document, DEFAULTS, remover, { write: false, keepGoing, memory }))) return null;
+    seen.set(document, memory);
     const bodies = { request: 0, response: 0, messages: 0 };
     for (const entry of document.log.entries) {
       if (!isObject(entry)) continue;
@@ -667,7 +717,7 @@
     const remover = createRemover(chosen);
     let copy;
     try { copy = JSON.parse(JSON.stringify(har.document)); } catch { throw new HarError('too-deep'); }
-    if (!(await sweep(copy, chosen, remover, { write: true, keepGoing }))) return null;
+    if (!(await sweep(copy, chosen, remover, { write: true, keepGoing, memory: seen.get(har.document) }))) return null;
     if (!(await removeElsewhere(copy, remover, { keepGoing }))) return null;
     let text;
     try { text = JSON.stringify(copy, null, 2); } catch { throw new HarError('too-deep'); }
