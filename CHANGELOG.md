@@ -2,6 +2,46 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.28.0] - 2026-12-30
+
+Two new tools in the Analysis category, PCAP Inspector and Executable Inspector, and an important fix for the HAR Inspector, which still left some passwords in its cleaned copies.
+
+### Added
+
+- **PCAP Inspector** (tool 165) opens the network captures that Wireshark, tcpdump and routers save: pcap and pcapng, also packed with gzip, up to two million packets.
+  - It lists the conversations, the addresses with their names, the protocols, the names asked for (DNS), the HTTP requests with their answers, and the encrypted connections with their TLS version. Requests are found and matched with their answers behind lost packets too, and an answer that the capture lost is named so. Names of addresses come from the capture itself; nothing is looked up.
+  - It points out sign-ins sent without encryption (HTTP, forms, FTP, SMTP, POP3, IMAP), keys stored in the file, port and network scans, addresses that two devices answer for, outdated TLS, lost, refused and unanswered connections, and gaps in the recording. Passwords found are counted, but not listed.
+  - The data of a conversation is put back in order, with repeated packets left out and missing parts named, and each side can be saved. Every packet can be opened with its headers and bytes.
+  - Packets can be filtered by address, address with port, network, port, protocol, name and time, on a chart too, and the ones that are left can be saved as a new capture.
+- **Executable Inspector** (tool 166) shows how a program or library is built, without running it: EXE, DLL and SYS files of Windows, ELF files of Linux and other systems, and Mach-O files of macOS, also those for several processors.
+  - It shows the processor, the system, the build date, the compiler, version data, the libraries and functions a program needs and offers, and its sections with their rights and entropy.
+  - It says which protections are on: random addresses, data that does not run, stack guards, read-only link tables, checked calls and the shadow stack.
+  - It points out packed code, memory that may be both written and run, a start outside the code, data after the end of the program, missing parts, unsafe library folders and user names in build paths. It names who signed the file, and says that the signature itself was not checked.
+  - It gives the SHA-256, SHA-1 and MD5 checksums and the import hash. It is not a virus scanner, and never calls a file safe.
+
+### Fixed
+
+- **HAR Inspector**: the cleaned copies of 1.26.0 and 1.27.0 kept passwords and keys in bodies that write them in another way than their format does: `{"name": "password", "value": "..."}`, GraphQL inside JSON or an address, YAML, XML with CDATA, forms of a web page, texts inside scripts, settings, connection strings and plain text. They also kept keys in `Sec-WebSocket-Protocol` and passwords in comments and in the fields that browsers add. If you shared a copy made with one of them, look through it again and change the passwords and keys it holds. Bodies now also pass through the rules of the Sensitive Data Scanner. A word right after a name such as `password:` is taken out even when it may be part of a sentence.
+- **Sensitive Data Scanner**
+  - Finds passwords and keys that are declared with a type, as in Rust, TypeScript, Go, Kotlin, Swift, Python, C and C#, and in `#define`.
+  - Knows more names, among them `psk`, `gizliAnahtar` and `apiAnahtari`, the passwords in `nmcli` commands, codes sent for one use such as `verification code: ...` in seven languages, and names with letters outside English in lists of names and values.
+  - Finds passwords in CDATA, in password fields of web pages, in lists such as `"passwords": ["..."]`, in serialized PHP, in `{"value": "...", "name": "password"}`, in `user%5Bpassword%5D=...`, and those made only of letters in connection strings.
+  - Finds telephone numbers written as they are at home in Türkiye, such as 0532 123 45 67.
+- **IOC Extractor**
+  - Writes a second address inside an address safely as well: `hxxp[://]evil[.]example/?u=hxxp[://]other[.]example`.
+  - Finds `.onion` and `.i2p` names, both ends of a range such as `45.77.10.1-45.77.10.9`, Monero addresses whose check is right, `*.evil.com`, `evil.com[1]`, `evil.com(C2)`, `Evil-C2.COM`, `evil.sh/gate.php`, `C:/Users/...` with its drive and `hxxp:\\evil[.]com`.
+  - Reads addresses written as one number, in octal or in hexadecimal as browsers do: `http://3627734734/` is 216.58.214.206. It was called private before.
+  - Keeps `http://user:p@ss@evil.com/a` whole, no longer takes `main.rs` and `README.md` for domains, and no longer takes the AS400 computer for a network.
+  - Keeps quoted paths with spaces whole, such as `"C:\Program Files\Evil Corp\a b.exe"`, and finds `_evil.com_` and `evil.com->45.9.148.3`.
+
+### Tests
+
+- `tests/analysis-vectors.mjs` has four new groups with more than 23,000 checks. 26 captures, of real traffic between programs and of packets made for the purpose, are compared with tshark: times, addresses, ports, headers, conversations, names, requests, TLS connections and the data of every conversation. 700 random conversations with lost, late, repeated and overlapping packets are compared with a simple model. 500 random web conversations, cut, mixed up or with lost packets, have to give every request with its answer.
+- 35 small programs for eight kinds of processors, made with GCC, Clang, LLD and MinGW, are compared with pyelftools, pefile, LIEF and readelf. The scripts that make the captures, the programs and the answers stand beside them in `tests/fixtures/analysis/`. The programs do nothing and are never run.
+- Thousands of cut and damaged captures and programs have to be read in part or refused, without a crash and in time, and so do captures made to keep a reader busy.
+- `tests/tool-vectors.mjs` checks both pages in Firefox and Chromium, `tests/audit-regressions.mjs` their Turkish pages and the narrowest phone, and the axe audit both with their results on show. Faults were put into the engines on purpose, and checks were added for the ones that went unnoticed.
+- What was missed has tests of its own, with many variations and with texts that look alike and must stay: 30 ways of writing a field in the places of a recording, 27 ways of declaring a value, 1,500 random numeric addresses compared with the address parser of Node, and Keccak compared with Node's SHA-3.
+
 ## [1.27.0] - 2026-12-30
 
 Two new tools in the Analysis category, Sensitive Data Scanner and IOC Extractor, and an important fix for the HAR Inspector, which left some secrets in its cleaned copies.
@@ -1548,6 +1588,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.28.0]: https://github.com/abel0x/toolkit/compare/v1.27.0...v1.28.0
 [1.27.0]: https://github.com/abel0x/toolkit/compare/v1.26.0...v1.27.0
 [1.26.0]: https://github.com/abel0x/toolkit/compare/v1.25.1...v1.26.0
 [1.25.1]: https://github.com/abel0x/toolkit/compare/v1.25.0...v1.25.1
