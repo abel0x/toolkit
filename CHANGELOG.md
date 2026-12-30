@@ -2,7 +2,7 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
-## [1.26.0] - 2026-12-29
+## [1.26.0] - 2026-12-30
 
 Three new tools in the Analysis category: HAR Inspector, HTTP Message Diff and Log Inspector.
 
@@ -33,7 +33,7 @@ Three new tools in the Analysis category: HAR Inspector, HTTP Message Diff and L
 - `tests/analysis-vectors.mjs` has three new groups with more than 12,000 checks. Recordings exported by Chromium and Firefox hold planted secrets, none of which may be left in the cleaned copy while nothing else may change; HTTP messages are compared with Node's HTTP parser and line differences with GNU `diff`; logs written by Python, Go and Ruby, and others in the documented formats of Apache, Nginx and syslog, are read back event by event and searched against `grep` and `wc`. Thousands of inputs are damaged at random, and very long ones have to be read within a time limit.
 - `tests/tool-vectors.mjs` checks the three pages in Firefox and Chromium, `tests/audit-regressions.mjs` their Turkish pages and the narrowest phone, and the axe audit each with its results on show. Faults were put into the engines and pages on purpose, and checks were added for the ones that went unnoticed.
 - The hostile archives are opened in the browser too, where the longest time the page goes without answering is measured. These checks fail on the code of 1.25.1.
-- In Firefox the browser tests now wait for the Turkish page an English address leads to, as they already did in Chromium. On a busy computer they could look at it half loaded.
+- In Firefox the browser tests now wait for the Turkish page an English address leads to, as they already did in Chromium. On a busy computer they could look at it half loaded. The axe audit runs in four processes, because Firefox stops answering a Node 22 process after 4,097 messages.
 
 ## [1.25.1] - 2026-12-29
 

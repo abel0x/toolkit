@@ -65,6 +65,11 @@ async function startServer() {
   return server;
 }
 
+// From a process's 4,098th WebSocket message on, Node 22 masks them all with zeros and Firefox
+// answers none of them, which looks like a frozen browser. The count is for the whole process.
+const MOST_REQUESTS = 4000;
+let requests = 0;
+
 class BidiClient {
   constructor(socket) {
     this.socket = socket;
@@ -89,6 +94,7 @@ class BidiClient {
   call(method, params = {}) {
     return new Promise((resolve, reject) => {
       const id = ++this.sequence;
+      if ((requests += 1) > MOST_REQUESTS && method !== 'session.end') throw new Error(`More than ${MOST_REQUESTS} browser requests in one process: split the test over several processes, as axe-audit.mjs does.`);
       const timeout = setTimeout(() => {
         this.pending.delete(id);
         reject(new Error(`Timed out waiting for WebDriver BiDi: ${method}`));

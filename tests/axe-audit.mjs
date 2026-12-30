@@ -4,6 +4,7 @@
    (or AXE_CORE_PATH pointing at axe.min.js). */
 
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,7 +26,28 @@ const runOptions = {
   resultTypes: ['violations']
 };
 
-await withFirefox(async (page) => {
+const violations = [];
+let audits = 0;
+// One process may not ask the browser for this much (see browser-session.mjs), so each part runs in its own.
+const PARTS = ['graphite', 'mobile', 'midnight', 'states'];
+const part = process.env.AXE_PART;
+if (part) {
+  assert(PARTS.includes(part), `AXE_PART is one of ${PARTS.join(', ')}.`);
+  await withFirefox(inspect);
+  console.log(JSON.stringify({ audits, violations }));
+} else {
+  for (const name of PARTS) {
+    const run = spawnSync(process.execPath, [fileURLToPath(import.meta.url)], { env: { ...process.env, AXE_PART: name }, stdio: ['ignore', 'pipe', 'inherit'], encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    assert.equal(run.status, 0, `The ${name} part of the audit did not finish.`);
+    const result = JSON.parse(run.stdout);
+    assert(result.audits > 0 || onlyPages, `The ${name} part of the audit looked at no page.`);
+    audits += result.audits;
+    violations.push(...result.violations);
+  }
+  report();
+}
+
+async function inspect(page) {
   async function settle(path) {
     for (let attempt = 0; attempt < 250; attempt += 1) {
       try {
@@ -64,8 +86,6 @@ await withFirefox(async (page) => {
     }));
   }, { options: runOptions, label });
 
-  const violations = [];
-  let audits = 0;
   // Midnight is stored the way the theme button stores it; theme.js applies it.
   const setTheme = (theme) => page.evaluate((midnight) => {
     if (midnight) localStorage.setItem('toolkit-theme', 'midnight');
@@ -89,10 +109,11 @@ await withFirefox(async (page) => {
     [1280, 900, 'desktop', [...englishPages, ...turkishPages], 'graphite'],
     [390, 844, 'mobile', englishPages, 'graphite'],
     [1280, 900, 'desktop, Midnight', englishPages, 'midnight']
-  ]) {
+  ].filter((layout) => part === (layout[2] === 'mobile' ? 'mobile' : layout[4]))) {
     await page.viewport(width, height);
     for (const path of list) await visit(path, layout, theme);
   }
+  if (part !== 'states') return;
   await setTheme('graphite');
 
   // Dialogs and notices that only exist after an action. Toasts are fixed
@@ -147,6 +168,8 @@ await withFirefox(async (page) => {
     ['tools/file-comparison.html', 1280, 900, () => { document.querySelector('#fcSample').click(); return true; }, '#fcResult:not([hidden]) .an-hex--match', 'two files compared'],
     ['tools/archive-inspector.html', 1280, 900, () => { document.querySelector('#aiSample').click(); return true; }, '#aiResult:not([hidden]) .an-finding', 'an archive with findings'],
     ['tools/har-inspector.html', 1280, 900, () => {
+      // The message about the saved copy is wanted, not a file in the downloads folder.
+      document.addEventListener('click', (event) => { if (event.target.closest?.('a[download]')) event.preventDefault(); }, true);
       document.querySelector('#hiSample').click();
       setTimeout(() => { document.querySelectorAll('#hiBody button')[4].click(); document.querySelector('#hiSave').click(); }, 150);
       return true;
@@ -176,7 +199,9 @@ await withFirefox(async (page) => {
     violations.push(...await audit(`${path} (${label})`));
     audits += 1;
   }
+}
 
+function report() {
   if (violations.length) {
     const lines = violations.map((violation) =>
       `${violation.page}: [${violation.impact}] ${violation.id}: ${violation.help} (${violation.count}×: ${violation.targets.join(' | ')})`
@@ -184,4 +209,4 @@ await withFirefox(async (page) => {
     throw new Error(`axe-core found ${violations.length} violations:\n${lines.join('\n')}`);
   }
   console.log(`axe audit passed: ${audits} page states (${englishPages.length} English and ${turkishPages.length} Turkish pages on desktop, the English pages on a phone and in the Midnight theme, the tool finder, the recently used tabs in both languages, the shortcut help, both kinds of toast and twelve tool results, in both themes) with no WCAG 2.2 A/AA or best-practice violations.`);
-});
+}

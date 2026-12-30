@@ -2301,8 +2301,10 @@ await withFirefox(async (page) => {
     ];`);
 
   await check('regex-tester', `
-    // The pattern runs in a worker, so results arrive a moment later.
-    const settle = () => wait(150);
+    // The pattern runs in a worker, so results arrive a moment later, on a busy computer much later.
+    const settle = async () => {
+      for (let turn = 0; turn < 250 && !$('#regexStats').textContent && $('#regexError').hidden; turn += 1) await wait(20);
+    };
     set('#regexTest', 'Date: 2024-01-05, 2025-12-31');
     set('#regexPattern', '(?<y>\\\\d{4})-(\\\\d{2})-(\\\\d{2})'); set('#regexFlags', 'g'); set('#regexReplace', '$3/$2/$<y> [$&]'); await settle();
     const all = [value('#regexResult'), text('#regexReplaceCount'), text('#regexStats'), text('.group-value')];
@@ -2320,7 +2322,7 @@ await withFirefox(async (page) => {
     set('#regexPattern', 'a+!'); await settle();
     const recovered = [$('#regexError').hidden, text('#regexStats')];
     // Only the first 5000 matches are drawn, so a huge result cannot freeze the page.
-    set('#regexTest', 'ab'.repeat(6000)); set('#regexFlags', 'g'); set('#regexPattern', 'b'); await wait(400);
+    set('#regexTest', 'ab'.repeat(6000)); set('#regexFlags', 'g'); set('#regexPattern', 'b'); await settle();
     const capped = [text('#regexStats'), document.querySelectorAll('#regexHighlight mark').length, $('#regexHighlight').textContent.length];
     return [
       ['replace every match with groups', all, ['Date: 05/01/2024 [2024-01-05], 31/12/2025 [2025-12-31]', '2 replacement(s) made', '2 matches', '2024']],
