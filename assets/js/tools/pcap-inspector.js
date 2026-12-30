@@ -24,6 +24,7 @@
   const GONE = 'This file could not be read. It may have been moved or changed; choose it again.';
   const FINDINGS = {
     logins: 'Sign-ins sent without encryption: {{count}}. Everyone on the way could read the passwords, and so can everyone who gets this file.', keys: 'The file holds the keys of its encrypted connections. Whoever has it can read them.',
+    'key-in-path': 'Requests with a long random part in their address: {{count}}. It may be a key for one use, such as a link that resets a password. It stays in the list of requests and in the summary; check these addresses before you share them.',
     arp: 'Addresses that more than one device answered for: {{count}}. {{address}} belongs to {{owners}}. A device may have been replaced, or one of them redirects the traffic.',
     'port-scan': '{{address}} tried {{count}} ports of {{target}} without getting through. This is what a port scan looks like.', 'host-scan': '{{address}} tried port {{port}} of {{count}} other devices without getting through. This is what a network scan looks like.',
     telnet: 'Telnet connections: {{count}}. Everything typed in them can be read.', 'old-tls': 'Connections with an outdated version of TLS: {{count}}, the first with {{version}}.', repeated: 'Data sent again: {{count}} packets, {{share}} of those with data. Packets get lost on the way.',

@@ -4224,6 +4224,8 @@ await withFirefox(async (page) => {
     const secret = ['x7y8', 'z9'].join(''); const asking = utf8('GET /l?user=ali&password=' + secret + '&api_key=' + secret + ' HTTP/1.1' + EOL + 'Host: a.example' + EOL + 'Authorization: Bearer ' + secret + EOL + EOL);
     await open('secret.pcap', talkOf([[false, 1, asking]])); add('no password in the list of requests', [view('requests').map((row) => row[2]), text('#piViewNote').includes('[PASSWORD]'), view('logins').map((row) => row.slice(1, 3))], [['a.example/l?user=ali&password=[PASSWORD]&api_key=[SECRET]'], true, [['HTTP access token', '-'], ['Form with a password', 'ali']]]);
     click('#piCopy'); add('none in the summary', copied.at(-1).includes(secret), false);
+    const once = ['3kT9xYz8', '1LmQpR72'].join(''); await open('once.pcap', talkOf([[false, 1, utf8('GET /reset-password/' + once + '?max_tokens=5&key=' + once + ' HTTP/1.1' + EOL + 'Host: a.example' + EOL + EOL)]]));
+    add('a key in the path is pointed out', [view('requests').map((row) => row[2]), [...document.querySelectorAll('#piFindings li')].filter((item) => item.textContent.includes('Requests with a long random part in their address: 1.')).length], [['a.example/reset-password/' + once + '?max_tokens=5&key=[SECRET]'], 1]);
     await open('lost.pcap', talkOf([[false, 1, ask], [true, 1, reply, 1 + ask.length], [false, 1 + ask.length, ask, 1 + reply.length], [false, 1 + 2 * ask.length, ask, 1 + 2 * reply.length], [true, 1 + 2 * reply.length, reply, 1 + 3 * ask.length]]));
     add('an address with its port', [filter('192.0.2.1:1234'), rows().length, filter('192.0.2.1:80'), filter('http 192.0.2.2:80').split(' ')[0]], ['', 5, '0 of 5 packets match', '']); click('#piReset');
 

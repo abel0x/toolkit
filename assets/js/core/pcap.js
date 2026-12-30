@@ -286,7 +286,7 @@
 
   // A whole Ethernet packet inside a UDP packet, as virtual networks send them. The inner addresses count, as with GRE.
   function vxlan(bytes, at) {
-    if (at + 8 > now.end || bytes[at] !== 8 || bytes[at + 1] || bytes[at + 2] || bytes[at + 3] || bytes[at + 7] || now.tunnels >= 4) return;
+    if (at + 8 > now.end || !(bytes[at] & 8) || now.tunnels >= 4) return;
     layer('vxlan', at, at + 8, [['id', (bytes[at + 4] << 16) | u16(bytes, at + 5)]]);
     const { family, source, target, transport: number, sourcePort, targetPort, data, end, length, fragment } = now;
     now.tunnels += 1;
@@ -450,19 +450,28 @@
   const answerAt = (bytes, at) => { if (bytes[at] !== 72) return false; const text = latin(bytes, at, Math.min(bytes.length, at + 2048)); return STATUS.test(text) || (text.startsWith('HTTP/') && beginning(text)); };
   const HEAD_LIMIT = 65536;
   const headerIn = (text, name) => { const match = new RegExp(`\\n${name}:[ \\t]*([^\\r\\n]*)`, 'i').exec(text); return match ? match[1].trim() : ''; };
+  // Text read byte by byte, when its bytes are UTF-8.
+  const inUtf8 = (text) => { try { return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(text, (letter) => letter.charCodeAt(0))); } catch { return text; } };
   const fromBase64 = (text) => { try { return atob(text); } catch { return ''; } };
 
   /* ---------- Passwords and keys ---------- */
 
   const decoded = (value) => { try { return decodeURIComponent(value.replace(/\+/g, ' ')); } catch { return value; } };
   const unquoted = (text) => { try { return JSON.parse(`"${text}"`); } catch { return text; } };
-  const kindOfName = (name) => { const { kindOf, squeeze } = window.ToolkitSecretNames; return kindOf(squeeze(name)) || kindOf(squeeze(name.replace(/\]+$/, '').split(/[[.]/).pop())); };
+  // 'password', 'secret' or null. A name may come with those around it: user[password], login.pin.
+  function kindOfName(name) {
+    const { kindOf, secretName, squeeze } = window.ToolkitSecretNames;
+    for (const one of [name, name.replace(/\]+$/, '').split(/[[.]/).pop()]) if (secretName(one)) return kindOf(squeeze(one)) || 'secret';
+    return null;
+  }
+  // ?code=, ?key= and ?state= carry keys, but also words: only a value that looks like a key is one.
+  const kindInAddress = (name, value) => kindOfName(name) || (window.ToolkitSecretNames.secretName(name, true) && value.length > 5 && !/\s/.test(value) && (/\d/.test(value) || value.length > 15) ? 'secret' : null);
   const sign = (kind) => `[${kind.toUpperCase()}]`;
 
   /* The address of a request without the passwords and keys in it, also those in
      an address or in JSON inside it: /l?user=ali&password=[PASSWORD]. */
   function hideSecrets(address, depth = 0) {
-    const { inPaths } = window.ToolkitSecretNames;
+    const { decodeName, inPaths, KEY_FORMS } = window.ToolkitSecretNames;
     const inside = (value) => {
       if (depth > 3 || value.length < 3) return value;
       const plain = decoded(value);
@@ -475,7 +484,7 @@
       const parts = text.split(';');
       for (const [n, part] of parts.entries()) {
         const at = part.indexOf('=');
-        const kind = at > 0 && kindOfName(decoded(part.slice(0, at)));
+        const kind = at > 0 && kindInAddress(decodeName(part.slice(0, at)), decoded(part.slice(at + 1)));
         if (kind) return [...parts.slice(0, n), at + 1 < part.length || n + 1 < parts.length ? `${part.slice(0, at + 1)}${sign(kind)}` : part].join(';');
         parts[n] = part.slice(0, at + 1) + inside(part.slice(at + 1));
       }
@@ -486,16 +495,36 @@
     const path = split < 0 ? address : address.slice(0, split);
     const rest = split < 0 ? '' : address.slice(split);
     const start = depth && split < 0 && !path.includes('/') && path.includes('=') ? path.split('&').map(field).join('&') : path.split('/').map((part) => { const at = part.indexOf(';'); return at < 0 ? part : `${part.slice(0, at + 1)}${field(part.slice(at + 1))}`; }).join('/');
-    return inPaths(start.replace(/^((?:[a-z][\w+.-]*:)?\/\/[^/@:]*:)[^/]+@/i, `$1${sign('password')}@`), () => sign('secret')) + rest.slice(0, 1) + rest.slice(1).split('&').map(field).join('&');
+    return (inPaths(start.replace(/^((?:[a-z][\w+.-]*:)?\/\/[^/@:]*:)[^/]+@/i, `$1${sign('password')}@`), () => sign('secret')) + rest.slice(0, 1) + rest.slice(1).split('&').map(field).join('&')).replace(KEY_FORMS, sign('secret'));
   }
 
   // The fields of a form, however the page sends it: [name, value].
-  const FORMS = /urlencoded|json|multipart\/form-data/i;
+  // Scripts send JSON as text/plain when nothing else is said, and small programs name no type at all.
+  const FORMS = /urlencoded|json|multipart\/form-data|xml|^text\/plain|^$/i;
   function fieldsOf(type, body) {
-    if (/json/i.test(type)) return Array.from(body.matchAll(/"((?:[^"\\]|\\.){1,200})"\s{0,20}:\s{0,20}(?:"((?:[^"\\]|\\.){0,1000})|(-?\d[\d.]{0,30}))/g), ([, name, text, digits]) => [unquoted(name), digits ?? unquoted(text)]).slice(0, 500);
+    if (/xml/i.test(type) || /^\s{0,20}</.test(body)) return Array.from(body.matchAll(/<(?:[\w.-]{1,60}:)?([\w.-]{1,100})(?:\s[^<>]{0,300})?>([^<>]{1,1000})<\//g), ([, name, text]) => [name, text]).slice(0, 500);
+    if (/json/i.test(type) || /^\s{0,20}[{[]/.test(body)) return Array.from(body.matchAll(/"((?:[^"\\]|\\.){1,200})"\s{0,20}:\s{0,20}(?:"((?:[^"\\]|\\.){0,1000})|(-?\d[\d.]{0,30}))/g), ([, name, text, digits]) => [unquoted(name), digits ?? unquoted(text)]).slice(0, 500);
     if (/multipart/i.test(type)) return Array.from(body.matchAll(/\bname=(?:"([^"\r\n]{1,200})"|([^\s";]{1,200}))[^\r\n]{0,200}(?:\r?\n[^\r\n]{1,200}){0,5}\r?\n\r?\n([^\r\n]{0,1000})/g), ([, quoted, bare, value]) => [quoted ?? bare, value]).slice(0, 500);
-    return pairsOf(body);
+    return /^text\/plain/i.test(type) ? [] : pairsOf(body);
   }
+  /* A body sent in chunks, each after its length in hexadecimal digits: what it
+     says, and where it ends (or null when its end is not there). */
+  function unchunked(text) {
+    let data = '';
+    for (let at = 0; ;) {
+      const [head, digits] = /^([0-9a-f]{1,8})(?:[ \t]*;[^\r\n]{0,200})?[ \t]*\r?\n/i.exec(text.slice(at, at + 220)) || [];
+      const size = parseInt(digits, 16);
+      if (!head) return { data, to: null };
+      at += head.length;
+      // After the last one may come more headers, and then a blank line.
+      if (!size) { const end = /^(?:[^\r\n]{1,1000}\r?\n){0,20}\r?\n/.exec(text.slice(at, at + 21000)); return { data, to: end ? at + end[0].length : null }; }
+      data += text.slice(at, at + size);
+      at += size;
+      if (at >= text.length) return { data, to: null };
+      at += text[at] === '\r' ? 2 : 1;
+    }
+  }
+  const isChunked = (head) => /\bchunked\b/i.test(headerIn(head, 'transfer-encoding'));
   const pairsOf = (text) => text.split('&', 500).map((pair) => { const at = pair.indexOf('='); return at < 1 ? null : [decoded(pair.slice(0, at)), decoded(pair.slice(at + 1))]; }).filter(Boolean);
 
   // One value of BER, the notation of LDAP and SNMP: its tag, and from where to where it goes.
@@ -854,7 +883,7 @@
       const end = /\r?\n\r?\n/.exec(text);
       // A header line that is cut off would give half a name.
       const head = end ? text.slice(0, end.index) : text.slice(0, text.lastIndexOf('\n') + 1);
-      const host = headerIn(head, 'host');
+      const host = headerIn(head, 'host').replace(/^.*@/, '');
       flow.protocol = P.HTTP;
       if (host && !flow.name) flow.name = host.replace(/:\d+$/, '');
       const request = { packet, flow: index, method, host, path: target, status: 0, missed: false };
@@ -863,14 +892,14 @@
       for (const header of ['authorization', 'proxy-authorization']) {
         const [, way, proof] = /^(basic|bearer|token)\s+(\S+)/i.exec(headerIn(head, header)) || [];
         if (!way) continue;
-        const pair = fromBase64(proof);
+        const pair = inUtf8(fromBase64(proof));
         if (!/basic/i.test(way)) login('http-bearer', index, ''); else if (pair.includes(':')) login('http-basic', index, pair.slice(0, pair.indexOf(':')));
       }
       const type = headerIn(head, 'content-type');
-      const pairs = [...pairsOf(target.split('?')[1] || ''), ...(end && FORMS.test(type) ? fieldsOf(type, text.slice(end.index + end[0].length)) : [])].map(([name, value]) => [window.ToolkitSecretNames.squeeze(name), value, kindOfName(name)]);
+      const pairs = [...pairsOf(target.split('?')[1] || ''), ...(end && FORMS.test(type) ? fieldsOf(type, isChunked(head) ? unchunked(text.slice(end.index + end[0].length)).data : text.slice(end.index + end[0].length)) : [])].map(([name, value]) => [window.ToolkitSecretNames.squeeze(name), value, kindOfName(name)]);
       // The name of the user, never the value of a field such as userPassword.
       const user = (words) => pairs.find(([name, value, kind]) => value && !kind && words.test(name) && !/pw|pass|secret|token|key/.test(name))?.[1];
-      if (pairs.some(([, value, kind]) => value && kind === 'password')) login('http-form', index, user(/user|login|mail|kullanici|account/) ?? user(/name/) ?? '');
+      if (pairs.some(([, value, kind]) => value && kind === 'password')) login('http-form', index, user(/user|login|mail|kullanici|account/) ?? user(/name|^(?:log|uid|usr|usuario|utilisateur|identifiant|benutzer|utente|phone|telefon)$/) ?? '');
     }
 
     const joined = ({ parts, size }) => { const all = new Uint8Array(size); let at = 0; for (const part of parts) { all.set(part, at); at += part.length; } return all; };
@@ -914,6 +943,8 @@
       // What follows a message of this many bytes: more of its body, or the next message.
       const go = (length) => { if (length > bytes.length) { state.body = length - bytes.length; state.answer = bytes[0] === 72 && bytes[1] === 84; } else if (length && length < bytes.length) return { part: bytes.subarray(length), start: from + length, reply: next }; return null; };
       const first = bytes[0];
+      // An empty line before a request belongs to the one before.
+      if (flow.protocol === P.HTTP && way === 0 && (first === 13 || first === 10)) return go(bytes.length > 1 && bytes[1] === 10 ? 2 : 1);
       if (first === 22 && !state.told && [P.TCP, P.TLS, P.HTTP, P.LDAP, P.MQTT, ...LINES].includes(flow.protocol)) {
         const message = tls(bytes);
         if (message === 'more') { if (flow.protocol === P.TCP && bytes.length > 5 && (bytes[5] === 1 || bytes[5] === 2)) flow.protocol = P.TLS; keep(); return; }
@@ -960,6 +991,14 @@
         // A form may come after its headers in a packet of its own.
         const size = Number(headerIn(text.slice(0, end.index), 'content-length')) || 0;
         const body = end.index + end[0].length;
+        const head = text.slice(0, end.index);
+        if (isChunked(head) && FORMS.test(headerIn(head, 'content-type'))) {
+          // Its end has to be waited for. A long one is no form.
+          if (text.length < bytes.length && !unchunked(text.slice(body)).to) text = latin(bytes, 0, Math.min(bytes.length, HEAD_LIMIT));
+          if (!/(?:^|\n)0+\r?\n/.test(text.slice(body))) { keep(/\n0+\r?\n/); if (state.kept) return; }
+          takeRequest(text, index, way, from, next);
+          return go(body + (unchunked(text.slice(body)).to ?? bytes.length - body));
+        }
         const wanted = body + Math.min(size, 16384);
         if (size && text.length < wanted && FORMS.test(headerIn(text.slice(0, end.index), 'content-type'))) {
           if (bytes.length < wanted) { keep(null, wanted); if (state.kept) return; }
@@ -985,8 +1024,10 @@
         else if (/^\+OK[^\r\n]*POP3/i.test(text)) flow.protocol = P.POP3;
         else if (/^\* OK[^\r\n]*IMAP/i.test(text)) flow.protocol = P.IMAP;
         else if (way === 0 && /^\*[23]\r\n\$4\r\nAUTH\r\n|^\*\d\r\n\$5\r\nHELLO\r\n/i.test(text)) flow.protocol = P.Redis;
+        // Who greets is the server, also when the capture begins with that.
+        if (way === 0 && [P.SMTP, P.FTP, P.POP3, P.IMAP].includes(flow.protocol)) flow.client = 1;
       }
-      if (way !== 0 || !LINES.includes(flow.protocol)) return;
+      if (way !== (flow.client ?? 0) || !LINES.includes(flow.protocol)) return;
       // Commands, one on each line. The last one may still be on its way.
       const whole = text.lastIndexOf('\n') + 1;
       for (const line of text.slice(0, whole).split('\n', 10000)) if (line.trim()) takeCommand(line.trim(), index);
@@ -1040,6 +1081,10 @@
         else if (/^PASS ./i.test(line)) login(flow.protocol === P.FTP ? 'ftp' : 'pop3', index, flow.user || '');
       }
       if (flow.protocol === P.IMAP) {
+        // A name or a password may follow on the next line, after its length: a1 LOGIN {4}
+        if (flow.literal) { line = `${flow.literal.before}"${line.slice(0, flow.literal.size).replace(/["\\]/g, '\\$&')}"${line.slice(flow.literal.size)}`; flow.literal = null; }
+        const literal = /^(\S+ LOGIN .*)\{(\d{1,4})\+?\}$/i.exec(line);
+        if (literal && line.length < 10000) { flow.literal = { before: literal[1], size: Number(literal[2]) }; return; }
         const match = /^\S+ LOGIN (?:"((?:[^"\\]|\\.)*)"|(\S+)) \S/i.exec(line);
         if (match) login('imap', index, match[1] ?? match[2]);
       }
@@ -1086,7 +1131,7 @@
       state.kept = null;
       if (METHOD.test(text)) takeRequest(text, index, way, kept.from, kept.reply, kept.packet);
       else if (STATUS.test(text)) takeStatus(text, index, way, kept.from);
-      else if (way === 0 && text.trim() && LINES.includes(flows[index].protocol)) { place = kept.packet; takeCommand(text.trim(), index); }
+      else if (way === (flows[index].client ?? 0) && text.trim() && LINES.includes(flows[index].protocol)) { place = kept.packet; takeCommand(text.trim(), index); }
     }
 
     /* ---------- TCP ---------- */
@@ -1303,6 +1348,10 @@
     if (full) add('warning', 'limit', limit);
     if (logins.length) add('danger', 'logins', logins.length);
     add('danger', 'keys', report.keys);
+    // Only after a word that speaks of one: long parts elsewhere are names of files, or questions about certificates.
+    const { hasKey } = window.ToolkitSecretNames;
+    const pathOf = (address) => address.split(/[?#]/, 1)[0];
+    add('warning', 'key-in-path', capture.requests.filter(({ path }) => hasKey(pathOf(path), false) && hasKey(pathOf(hideSecrets(path)), false)).length);
     const shared = [...claims].filter(([, owners]) => owners.length > 1);
     add('warning', 'arp', shared.length, shared.length ? { address: ipv4(shared[0][0]), owners: shared[0][1].join(', ') } : undefined);
 

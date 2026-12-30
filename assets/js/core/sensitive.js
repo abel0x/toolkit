@@ -9,7 +9,7 @@
 (function initSensitive() {
   'use strict';
 
-  const { squeeze, kindOf, PATHS } = window.ToolkitSecretNames;
+  const { squeeze, kindOf, isAbout, PATHS } = window.ToolkitSecretNames;
   const { free, COLON_START, unwrap, MAX_FOUND, createBreather, scan, settle, findValues, luhn, mod97, verhoeff, crc32, parseIPv4, parseIPv6, classOfIPv4, classOfIPv6, classOfDomain, isVersion } = window.ToolkitPatterns;
 
   // In the order the page lists them, with the word that stands for each in a cleaned copy.
@@ -141,12 +141,15 @@
 
   /* ---------- Passwords and keys by their names ---------- */
 
-  // Names that only speak about a secret: token_type, tokenUrl, passwordResetEnabled, max_tokens.
-  const ABOUT = /(?:type|count|limit|url|uri|endpoint|enabled|disabled|length|size|expiry|expires|expiresin|expiresat|ttl|required|policy|hint|label|placeholder|field|name|file|path|error|message|algorithm|format|version|status|strength|reset|(?:max|min|total|prompt|completion|input|output|remaining|limit|used|cached)tokens|tokens|passwords|secrets|credentials|tokenid|secretid)$/;
+  // Words after which a name only speaks about a secret, next to those that isAbout() knows: a file of settings or a program has more.
+  const ABOUT = /(?:ttl|field|name|file|path|error|message|status|reset|tokens|tokenid)$/;
+  // Common names in programs: they count only beside a text that can be nothing but a key.
+  const LOOSE = /^(?:.*(?:passwords|secrets|credentials|secretid)|authorization|(?:.*)signature|jwt)$/;
+  const isKey = (value) => /^[\w+/=.~-]{16,}$/.test(value) && /\d/.test(value) && /[a-z]/.test(value) && (/[A-Z]/.test(value) || /^[0-9a-f-]{32,}$/.test(value));
   function nameKind(name) {
     const plain = squeeze(name);
-    if (ABOUT.test(plain)) return null;
-    return kindOf(plain);
+    if (isAbout(plain) || ABOUT.test(plain)) return null;
+    return kindOf(plain) || (LOOSE.test(plain) ? 'secret' : null);
   }
 
   // Words that stand where a value would: null, string, your-password-here, ${DB_PASSWORD}, [PASSWORD-1].
@@ -164,6 +167,7 @@
   // "line": the value was read to the end of its line.
   function isValue(value, kind, name, quoted, rest, line = false) {
     if (isBlank(value)) return false;
+    if (LOOSE.test(squeeze(name))) return isKey(value);
     // Signs alone are mostly a part of a program or a drawing.
     if (!/[\p{L}\p{N}]/u.test(value)) return quoted && kind === 'password' && value.length > 7 && new Set(value).size > 4;
     if (squeeze(value) === squeeze(name)) return false;
@@ -306,7 +310,9 @@
   const inArray = {
     pattern: /(?<![\p{L}\p{N}_$.-])(["']?)([\p{L}\p{N}_$.-]{2,100})\1\s{0,20}(?::|=(?!=))\s{0,20}\[\s{0,40}(?=["'])/gu, hints: ['['],
     find(match, text, at) {
-      const kind = nameKind(match[2]) || nameKind(match[2].replace(/s$/i, ''));
+      // Many are as good as one: "passwords" as "password".
+      const name = nameKind(match[2].replace(/s$/i, '')) ? match[2].replace(/s$/i, '') : match[2];
+      const kind = nameKind(name);
       if (!kind) return null;
       const hits = [];
       // The tokens of a language model are short pieces of words.
@@ -314,7 +320,7 @@
       const next = /["']\s{0,40},\s{0,40}(?=["'])/y;
       for (let place = at + match[0].length; hits.length < 100;) {
         const { from, to } = readValue(text, place);
-        if (to - from >= least && isValue(text.slice(from, to), kind, match[2], true, '')) hits.push(...named(kind, match[2], from, to));
+        if (to - from >= least && isValue(text.slice(from, to), kind, name, true, '')) hits.push(...named(kind, name, from, to));
         next.lastIndex = to;
         if (!next.test(text)) break;
         place = next.lastIndex;

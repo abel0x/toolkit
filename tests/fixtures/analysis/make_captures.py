@@ -413,7 +413,9 @@ def crafted(work):
     save('made-vxlan', [
         tunnel(42, ether / ip(70) / udp), tunnel(16777215, ether / ip(71) / tcp), tunnel(3, ether / Dot1Q(vlan=7) / IPv6(src='2001:db8::72', dst='2001:db8::1') / udp), tunnel(4, ether / ARP(op=1, hwsrc='02:00:00:00:00:0a', psrc='192.0.2.73', pdst='192.0.2.1')),
         tunnel(5, ether / IP(src='192.0.2.74', dst=b) / UDP(sport=50001, dport=4789) / VXLAN(vni=6, flags=8) / ether / ip(75) / udp), tunnel(7, ether / ip(76) / ICMP(id=5, seq=1) / b'ping'),
-        ether / IP(src=a, dst=b) / UDP(sport=50010, dport=4789) / Raw(b'\x08\0\0'), ether / IP(src=a, dst=b) / UDP(sport=4789, dport=50011) / Raw(b'plain words')
+        ether / IP(src=a, dst=b) / UDP(sport=50010, dport=4789) / Raw(b'\x08\0\0'), ether / IP(src=a, dst=b) / UDP(sport=4789, dport=50011) / Raw(b'plain words'),
+        # A group of Linux and Cisco (0x88), and every reserved bit set, which a reader has to pass over.
+        *[ether / IP(src=a, dst=b) / UDP(sport=50012 + n, dport=4789) / Raw(bytes.fromhex(head)) / ether / ip(77 + n) / udp for n, head in enumerate(['8800000a00000900', '88480fff00000a00', 'ffffffff00000bff'])]
     ])
     # A connection over the end of the sequence numbers, ports used twice, and data that comes twice, late and overlapping.
     def part(way, seq, flags, data=b'', ports=(41000, 9000)):

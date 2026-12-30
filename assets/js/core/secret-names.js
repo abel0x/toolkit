@@ -2,7 +2,7 @@
    window.ToolkitSecretNames: which names say that their value is a password or
    a key, in several languages, which texts beside such a name are only words of
    a page, and the addresses that carry a key in their path. Shared by the HAR
-   Inspector and the Sensitive Data Scanner, so that both know the same names. */
+   Inspector, the PCAP Inspector and the Sensitive Data Scanner, so that all know the same names. */
 (function initSecretNames() {
   'use strict';
 
@@ -16,17 +16,41 @@
 
   // Words that no other word contains. Those that some do, as "hasLocation" does "haslo", have to be the whole name.
   const FOREIGN = ['пароль', 'парол', '密码', '密碼', 'パスワード', '비밀번호'].map(squeeze).join('|');
-  const PASSWORD = new RegExp(`password|passwd|passphrase|passcode|passwort|kennwort|contrasena|wachtwoord|motdepasse|losenord|parola|sifre(?!l)|sifreler(?!ken|se)|motsdepasse|${FOREIGN}|^(?:nova|atual|antiga|confirmar?|repetir)?senha(?:nova|atual)?$|^(?:nueva|actual|confirmar?|repetir)?clave(?:nueva|actual|secreta|acceso)?$|^(?:nowe|stare|powtorz)?haslo$|^(?:nove|stare)?heslo$`);
+  const PASSWORD = new RegExp(`password|passwd|passphrase|passcode|passwort|kennwort|contrasena|wachtwoord|motdepasse|losenord|passwo(?:e)?rter|adgangskode|salasana|kodeord|pwdhash|parola|sifre(?!l)|sifreler(?!ken|se)|motsdepasse|${FOREIGN}|^(?:nova|atual|antiga|confirmar?|repetir)?senhas?(?:nova|atual)?$|^(?:nueva|actual|confirmar?|repetir)?clave(?:nueva|actual|secreta|acceso)?$|^(?:nowe|stare|powtorz)?hasl[oa]$|^(?:nove|stare)?heslo$`);
   const PASSWORD_WHOLE = new Set(['pwd', 'pw', 'passw', 'pswd', 'psw', 'pass', 'pin', 'pincode', 'passe', 'mdp', 'pgpassword', 'mysqlpwd', 'dbpass', 'dbpwd', 'userpass', 'userpwd', 'adminpass', 'sshpass', 'smtppass', 'rootpass', 'psk', 'wpapsk', 'wifipsk', 'wifisecpsk']);
   // Keys by what they are for. "userKeyboard" and "sessionKeyId" are none.
-  const KEYS = '(?:api|access|private|auth)key|(?:session|master|user|encryption|decryption|signing|functions?|shared|account|security|servicerole|anon|deploy|recovery|consumer|client|customer|license|webhook)key(?!board|word|id$)|(?:gizli|ozel|api|erisim|sifreleme|imza|oturum|guvenlik|yetki|servis)anahtari?$';
-  const CODES = '(?:recovery|backup|mfa|2fa|twofactor|otp|sms|security|verification|authenticator|access|onetime)codes?$|(?:dogrulama|onay|guvenlik|kurtarma|yedek|sms)kodu$';
+  const KEYS = '(?:api|access|private|auth|priv|ssh|hmac)key|(?:session|master|user|encryption|decryption|signing|functions?|shared|account|security|servicerole|anon|deploy|recovery|consumer|client|customer|license|webhook)key(?!board|word|id$)|(?:gizli|ozel|api|erisim|sifreleme|imza|oturum|guvenlik|yetki|servis)anahtari?$';
+  const CODES = '(?:recovery|reset|activation|invite|invitation|backup|mfa|2fa|twofactor|otp|sms|security|verification|authenticator|access|onetime)codes?$|(?:dogrulama|onay|guvenlik|kurtarma|yedek|sms)kodu$';
   const SECRET = new RegExp(`secret(?!ar(?:y|ia)|ions?$|e?$(?<=secrete)|ely$)|${KEYS}|token(?!i[sz](?:e|at|er|ing))|credential|sessid|sessionid|${CODES}|securityanswer`);
   const SECRET_WHOLE = new Set(['auth', 'otp', 'totp', 'sid', 'sig', 'hmac', 'cvv', 'cvc', 'bearer', 'subscriptionkey', 'ocpapimsubscriptionkey', 'salt', 'seedphrase', 'mnemonic', 'codeverifier']);
 
   const kindOf = (plain) => (PASSWORD.test(plain) || PASSWORD_WHOLE.has(plain) ? 'password' : SECRET.test(plain) || SECRET_WHOLE.has(plain) ? 'secret' : null);
   const CODE = new RegExp(CODES);
   const isCode = (plain) => CODE.test(plain);
+
+  /* ---------- Which names hold a secret ---------- */
+
+  const PART = /jwt|csrf|xsrf|signature|authorization/;
+  // Names that only speak about a secret: token_type, tokenUrl, passwordResetEnabled, max_tokens.
+  const ABOUT = /(?:type|count|limit|url|uri|endpoint|enabled|disabled|length|size|expiry|expires|expiresin|expiresat|required|policy|hint|label|placeholder|strength|algorithm|format|version|(?:max|min|total|prompt|completion|input|output|remaining|limit|reset|used|cached)tokens)$/;
+  const isAbout = (plain) => ABOUT.test(plain);
+  const WHOLE = new Set(['session', 'sess', 'pass', 'samlresponse', 'samlrequest', 'assertion', 'clientassertion', 'cardnumber', 'dpop', 'authenticationinfo', 'proxyauthenticationinfo', 'cookie', 'setcookie', 'idtokenhint']);
+  // In an address these short names carry keys: ?code= and ?state= of a sign-in, ?key= of an API, ?ticket= of CAS.
+  const IN_ADDRESS = new Set(['code', 'state', 'key', 'ticket', 'nonce', 'policy', 'keypairid', 'relaystate', 'authcode', 'loginhint', 'idtokenhint']);
+
+  function secretName(name, inAddress = false) {
+    if (name.length > 200) return false;
+    const plain = squeeze(name);
+    if (WHOLE.has(plain) || (inAddress && IN_ADDRESS.has(plain))) return true;
+    return !isAbout(plain) && (kindOf(plain) !== null || PART.test(plain));
+  }
+  // A name in a form may also be written in an older encoding: contrase%F1a, and %FEifre in Turkish.
+  const decodeName = (text) => { try { return decodeURIComponent(text.replace(/\+/g, ' ')); } catch { return text.replace(/%([0-9a-f]{2})/gi, (_, code) => String.fromCharCode(parseInt(code, 16))).replace(/[þÞ]/g, 's').replace(/[ýÝ]/g, 'i'); } };
+
+  /* Values that are keys whatever they are called. A JSON Web Token starts only where a word starts
+     or after a percent-encoded character, so that a long row of its first letters is read once. "{8}x*" stands for "{8,}", which
+     overflows the browser's stack on values of many megabytes. */
+  const KEY_FORMS = /(?:(?<![\w-])|(?<=%[0-9A-Fa-f]{2}))(?:eyJ[\w-]{8}[\w-]*\.[\w-]{8}[\w-]*(?:\.[\w-]*){0,3}|gh[oprsu]_[A-Za-z0-9]{30}\w*|github_pat_\w{30}\w*|glpat-[\w-]{18}[\w-]*|[rs]k_(?:live|test)_[A-Za-z0-9]{16}\w*|sk-[\w-]{20}[\w-]*|xox[abeoprs]-[\w-]{10}[\w-]*|(?:AKIA|ASIA)[0-9A-Z]{16}(?![0-9A-Z])|AIza[\w-]{35}|ya29\.[\w-]{20}[\w-]*|npm_[A-Za-z0-9]{36}|SG\.[\w-]{16}[\w-]*\.[\w-]{16}[\w-]*)/g;
 
   /* ---------- Words of a page beside such a name ---------- */
 
@@ -65,5 +89,20 @@
     return out;
   }
 
-  window.ToolkitSecretNames = Object.freeze({ squeeze, kindOf, isCode, isLabel, inPaths, PATHS });
+  /* A key for one use may stand in the path of an address: /reset-password/3kT9…. What it is cannot be known,
+     so it is pointed out and stays. After a word that speaks of one, 16 letters and digits are enough. */
+  const ONCE = /reset|verif|confirm|activat|invit|magic|unsubscribe|token|passw|parola|sifre|signin|login|auth|session|share|recover|dogrula|onay|davet/i;
+  const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+  // "everywhere": long ones also after any other word.
+  function hasKey(path, everywhere = true) {
+    const parts = path.split('/').map(decodeName);
+    return parts.some((part, index) => {
+      if (!/^[\w~+=-]{16}[\w~+=-]*$/.test(part) || !/\d/.test(part) || !/[a-z]/i.test(part)) return false;
+      if (index && ONCE.test(parts[index - 1])) return part.length >= 16;
+      // Elsewhere numbers of things look alike: only long ones with small and capital letters.
+      return everywhere && part.length >= 32 && !UUID.test(part) && /[a-z]/.test(part) && /[A-Z]/.test(part);
+    });
+  }
+
+  window.ToolkitSecretNames = Object.freeze({ squeeze, kindOf, isCode, isLabel, isAbout, inPaths, secretName, decodeName, hasKey, KEY_FORMS, PATHS });
 }());

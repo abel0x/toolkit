@@ -1057,6 +1057,7 @@
       "Modified Text": "Değiştirilmiş Metin",
       "Text Diff Checker Tool": "Metin Farkı Denetleyici Aracı",
       "Diff result": "Fark sonucu",
+      "Requests with a long random part in their address: {{count}}. It may be a key for one use, such as a link that resets a password. It stays in the list of requests and in the summary; check these addresses before you share them.": "Adresinde uzun ve rastgele görünen bir parça olan istekler: {{count}}. Bu, parola sıfırlama bağlantısı gibi tek kullanımlık bir anahtar olabilir. İstek listesinde ve özette kalır; paylaşmadan önce bu adreslere bakın.",
       "HTTP access token": "HTTP erişim anahtarı",
       "Passwords and keys in an address are not shown here, only [PASSWORD] or [SECRET] in their place.": "Adreslerdeki şifre ve anahtarlar burada gösterilmez; yerlerinde yalnızca [PASSWORD] veya [SECRET] yazar.",
       "answer not captured": "yanıt yakalanmamış",
