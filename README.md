@@ -50,17 +50,17 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Media | 28 | Image conversion, redaction, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, screen recording, audio trimming, lossless video trimming, video inspection, video to MP4 without re-encoding, video to GIF, video frames, webcam, microphone, screen, touch screen and speaker tests |
 | Analysis | 10 | Any file as bytes, two files compared byte by byte, what is inside a ZIP, TAR or gzip file and what is wrong with it, HAR recordings read and cleaned of cookies and keys, HTTP messages compared by meaning, large logs, texts cleaned of passwords and personal data, indicators of compromise, network captures, how programs are built |
 
-### Latest release: 1.28.0
+### Latest release: 1.28.1
+
+Fixes for the two new tools. **PCAP Inspector** opens captures with thousands of requests in one packet, no longer shows passwords that stand in an address or in a field such as `userPassword`, looks inside VXLAN tunnels, and finds more sign-ins without encryption: JSON, forms sent in parts, proxies, access tokens, Redis, LDAP, MQTT, IRC and SNMP. **Executable Inspector** no longer holds the page up with large programs or with small ones made for the purpose. The **HAR Inspector** and the **Sensitive Data Scanner** know Turkish plural names of passwords (166 tools).
+
+### 1.28.0
 
 Two new tools in the **Analysis** category. **PCAP Inspector** opens network captures from Wireshark, tcpdump and routers: conversations, names, HTTP requests, TLS versions, the data of a connection put back in order, and every packet. It points out passwords sent in clear text, scans and lost packets, and saves the packets you filter. **Executable Inspector** shows how a Windows, Linux or macOS program is built without running it: its protections, libraries, functions, sections, version data, signature and checksums, and what stands out, such as packed code or hidden data. The **HAR Inspector** left passwords in bodies written as YAML, GraphQL, CDATA, plain text or lists of names and values; it now removes them (166 tools).
 
 ### 1.27.0
 
 Two new tools in the **Analysis** category. **Sensitive Data Scanner** finds passwords, keys of over 40 services, email addresses, phone numbers, payment cards, IBANs and national numbers in a text or file, says why each one was found, and saves a copy without them. **IOC Extractor** lists the web addresses, domains, IP addresses, hashes, files and CVE numbers in a threat report, reads and writes addresses such as `hxxps://evil[.]com`, and exports CSV, JSON and STIX 2.1. The **HAR Inspector** left some keys and passwords in its cleaned copies, among them passwords under names in other languages and keys in webhook addresses; it now removes them (164 tools).
-
-### 1.26.0
-
-Three new tools in the **Analysis** category. **HAR Inspector** opens the network recordings browsers export, points out failed, slow and repeated requests, shows which cookies, keys and passwords the recording holds and saves a copy without them. **HTTP Message Diff** compares two requests or responses by meaning and tells real differences from another order, case or format. **Log Inspector** reads Apache, Nginx, syslog, JSON and application logs of up to five million entries, counts repeated messages together and shows errors over time. The **Archive Inspector** again finds disguised programs whose ending is hidden by an invisible character, and small files made to freeze the page no longer do (162 tools).
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 

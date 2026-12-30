@@ -2,6 +2,27 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.28.1] - 2026-12-30
+
+Fixes for the two tools that came with 1.28.0, PCAP Inspector and Executable Inspector.
+
+### Fixed
+
+- **PCAP Inspector**
+  - A packet with thousands of short HTTP requests kept the whole capture from opening. It now opens at once.
+  - The password itself stood in the list of sign-ins as the name of the user when it was sent in a field such as `userPassword`. Passwords in the address of a request stood in the list of requests; `[PASSWORD]` or `[SECRET]` now stands in their place, also for those in JSON or in an address inside the address.
+  - More sign-ins without encryption are found: passwords in JSON and in forms sent in parts, sign-ins to a proxy, access tokens (`Bearer`), Redis, LDAP, MQTT, IRC and the community names of SNMP 1 and 2.
+  - Looks inside VXLAN tunnels, so that the names, requests and conversations in them are listed.
+- **Executable Inspector**
+  - Small files made for the purpose, with tens of thousands of libraries or thousands of sections, held the page up for many seconds.
+  - Large programs no longer hold the page up: the checksums are made beside it, in a worker. MD5 is about four times faster in Firefox, in File Checksum too.
+- **HAR Inspector** and **Sensitive Data Scanner**: Turkish plural names such as `kullaniciSifreleri` count as names of passwords; `sifreleme` and `sifrelenmis`, which are about encryption, still do not.
+
+### Tests
+
+- Two new groups in `tests/analysis-vectors.mjs`: `hostile`, with captures and programs made to keep a reader busy, and `hidden`, with 4,000 random addresses that hold a password somewhere, encoded up to four times.
+- Two new captures: sign-ins of real programs (curl, ldap3, redis, paho-mqtt and net-snmp) and packets in tunnels, compared with tshark. Sign-ins of nine more kinds are cut at random places.
+
 ## [1.28.0] - 2026-12-30
 
 Two new tools in the Analysis category, PCAP Inspector and Executable Inspector, and an important fix for the HAR Inspector, which still left some passwords in its cleaned copies.
@@ -1588,6 +1609,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.28.1]: https://github.com/abel0x/toolkit/compare/v1.28.0...v1.28.1
 [1.28.0]: https://github.com/abel0x/toolkit/compare/v1.27.0...v1.28.0
 [1.27.0]: https://github.com/abel0x/toolkit/compare/v1.26.0...v1.27.0
 [1.26.0]: https://github.com/abel0x/toolkit/compare/v1.25.1...v1.26.0
