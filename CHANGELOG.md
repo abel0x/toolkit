@@ -2,6 +2,27 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.28.2] - 2026-12-31
+
+Fixes for the tools that look for passwords and keys. PCAP Inspector, HAR Inspector and Sensitive Data Scanner now share one list of names.
+
+### Fixed
+
+- **PCAP Inspector**
+  - The list of requests hid too much: `max_tokens=5` and `token_type=bearer` only speak about a key and are shown again. A field such as `password_hint` is no longer reported as a sign-in.
+  - It also hid too little: keys in `key`, `code`, `state`, `session`, `signature` and `SAMLResponse`, and keys known by their form, such as JSON Web Tokens, stood in the list. `[SECRET]` now stands in their place.
+  - Requests with a long random part in their path, such as `/reset-password/...`, are pointed out, as in the HAR Inspector.
+  - VXLAN packets with a group or with reserved bits set are unpacked, as RFC 7348 asks.
+  - More sign-ins are found: forms sent in chunks, JSON sent as plain text or without a type, passwords in XML, IMAP names sent after their length, and FTP or mail on another port when the capture begins with the greeting. The user is also found in fields such as `log` and `uid`, and names with accents are read correctly.
+- **HAR Inspector**: the cleaned copy kept keys in addresses without a computer's name in headers (`Link`, `report-uri`), in objects such as `"session": {"id": "..."}` and `"password": {"value": "..."}`, and in binary WebSocket messages that hold text.
+- **Sensitive Data Scanner**: long random values beside `secret_id`, `credentials`, `passwords`, `signature` and `authorization` are found.
+- All three know more names, among them `sshKey`, `hmacKey`, `resetCode`, `activationCode`, `pwdHash` and the words for password in Danish, Finnish and the German plural.
+
+### Tests
+
+- The capture with tunnels holds packets with a group and with every reserved bit set, compared with tshark.
+- Forms in chunks of random sizes, several requests in a row, cut at random places; new cases for every fix above, among them programs and settings that must stay as they are.
+
 ## [1.28.1] - 2026-12-30
 
 Fixes for the two tools that came with 1.28.0, PCAP Inspector and Executable Inspector.
@@ -1609,6 +1630,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.28.2]: https://github.com/abel0x/toolkit/compare/v1.28.1...v1.28.2
 [1.28.1]: https://github.com/abel0x/toolkit/compare/v1.28.0...v1.28.1
 [1.28.0]: https://github.com/abel0x/toolkit/compare/v1.27.0...v1.28.0
 [1.27.0]: https://github.com/abel0x/toolkit/compare/v1.26.0...v1.27.0
