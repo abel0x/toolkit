@@ -9,7 +9,7 @@
   const field = (id) => document.getElementById(id);
   const bodyEl = field('piBody');
   if (!bodyEl || !window.ToolkitPcap) return;
-  const { open, find, summary, packet, timeline, follow, extract, PcapError, PROTOCOLS } = window.ToolkitPcap;
+  const { open, find, summary, packet, timeline, follow, extract, hideSecrets, PcapError, PROTOCOLS } = window.ToolkitPcap;
   const { lang, number, size, create, dropZone, readouts, findings, save, saveName, visible, brief } = window.ToolkitAnalysisUi;
   const t = (key, values) => (window.ToolkitI18n ? window.ToolkitI18n.t(key, values) : key.replace(/\{\{(\w+)\}\}/g, (_, name) => values[name]));
 
@@ -34,8 +34,8 @@
     'gzip-damaged': 'The gzip data is damaged or cut short. What came before the damage is shown.', 'unpacked-limit': 'Reading stopped after 2 GB of unpacked data.'
   };
   const SEVERITIES = { danger: 'Danger', warning: 'Warning', info: 'Note' };
-  const LOGINS = { 'http-basic': 'HTTP sign-in', 'http-form': 'Form with a password', ftp: 'FTP', smtp: 'SMTP', pop3: 'POP3', imap: 'IMAP' };
-  const LAYERS = { loopback: 'Loopback', ethernet: 'Ethernet', cooked: 'Linux cooked', vlan: 'VLAN', pppoe: 'PPPoE', wifi: 'Wi-Fi', arp: 'ARP', ipv4: 'IPv4', ipv6: 'IPv6', gre: 'GRE', tcp: 'TCP', udp: 'UDP', icmp: 'ICMP', icmpv6: 'ICMPv6', dns: 'DNS' };
+  const LOGINS = { 'http-basic': 'HTTP sign-in', 'http-form': 'Form with a password', 'http-bearer': 'HTTP access token', ftp: 'FTP', smtp: 'SMTP', pop3: 'POP3', imap: 'IMAP', irc: 'IRC', redis: 'Redis', ldap: 'LDAP', mqtt: 'MQTT', snmp: 'SNMP' };
+  const LAYERS = { loopback: 'Loopback', ethernet: 'Ethernet', cooked: 'Linux cooked', vlan: 'VLAN', pppoe: 'PPPoE', wifi: 'Wi-Fi', arp: 'ARP', ipv4: 'IPv4', ipv6: 'IPv6', gre: 'GRE', tcp: 'TCP', udp: 'UDP', vxlan: 'VXLAN', icmp: 'ICMP', icmpv6: 'ICMPv6', dns: 'DNS' };
   const FIELDS = {
     family: 'Address family', source: 'Sent from', target: 'Sent to', type: 'Type', interface: 'Interface', id: 'Identifier', priority: 'Priority', transmitter: 'Transmitter', receiver: 'Receiver', protected: 'Encrypted', operation: 'Operation', sender: 'Sender', asked: 'Asked for', length: 'Length', ttl: 'Time to live', protocol: 'Protocol number',
     fragment: 'Piece starts at', hops: 'Hops left', sourcePort: 'From port', targetPort: 'To port', flags: 'Flags', sequence: 'Sequence number', acknowledged: 'Acknowledged up to', window: 'Window', data: 'Bytes of data', code: 'Code', answer: 'Answer', question: 'Question', record: 'Record'
@@ -136,7 +136,7 @@
     },
     protocols: { label: 'Protocols', head: ['Protocol', 'Packets', 'Share', 'Bytes'], items: () => capture.protocols, row: (item) => [create('td', {}, show(item.name)), cell(number(item.packets), 'an-number'), cell(percent(item.packets, capture.count), 'an-number'), cell(size(item.bytes), 'an-number')] },
     names: { label: 'Names asked for (DNS)', head: ['Name', 'Type', 'Asked', 'Result', 'Answers'], items: () => capture.lookups, row: (item) => [cell(brief(item.name, 260), 'an-address'), cell(item.type), cell(number(item.asked), 'an-number'), cell(item.code || t('no answer'), item.code && item.code !== 'NOERROR' ? 'an-warn an-nowrap' : 'an-nowrap'), cell(item.answers.map((answer) => brief(answer, 260)).join(', ') || '-', 'an-address')] },
-    requests: { label: 'HTTP requests', head: ['Packet', 'Method', 'Address', 'Status'], items: () => capture.requests, row: (item) => [cell(packetButton(item.packet), 'an-number'), cell(brief(item.method, 20)), cell(brief(/^https?:/i.test(item.path) ? item.path : item.host + item.path, 1000), 'an-address'), cell(item.status ? String(item.status) : t(item.missed ? 'answer not captured' : 'no answer'), item.status >= 400 ? 'an-warn' : null)] },
+    requests: { label: 'HTTP requests', note: 'Passwords and keys in an address are not shown here, only [PASSWORD] or [SECRET] in their place.', head: ['Packet', 'Method', 'Address', 'Status'], items: () => capture.requests, row: (item) => [cell(packetButton(item.packet), 'an-number'), cell(brief(item.method, 20)), cell(brief(hideSecrets(/^https?:/i.test(item.path) ? item.path : item.host + item.path), 1000), 'an-address'), cell(item.status ? String(item.status) : t(item.missed ? 'answer not captured' : 'no answer'), item.status >= 400 ? 'an-warn' : null)] },
     secure: { label: 'Encrypted connections (TLS)', head: ['Packet', 'Name', 'Version', 'Cipher', 'Protocols offered'], items: () => capture.handshakes, row: (item) => [cell(packetButton(item.packet), 'an-number'), cell(brief(item.name, 260) || '-', 'an-address'), cell(item.version || t('no answer'), item.number && item.number < 0x0303 ? 'an-warn an-nowrap' : 'an-nowrap'), cell(item.cipher ? CIPHERS[item.cipher] || `0x${item.cipher.toString(16).toUpperCase().padStart(4, '0')}` : '-', 'an-address'), cell(brief(item.protocols.join(', '), 200) || '-')] },
     logins: { label: 'Sign-ins without encryption', note: 'The passwords themselves are not listed here. They can be seen in the data of the conversation.', head: ['Packet', 'Kind', 'User', 'Conversation'], items: () => capture.logins, row: (item) => [cell(packetButton(item.packet), 'an-number'), cell(t(LOGINS[item.kind])), cell(brief(item.user, 200) || '-', 'an-address'), create('td', { class: 'an-address' }, flowButton(item.flow, sides(capture.flows[item.flow]).join(' → ')))] }
   };
@@ -385,7 +385,7 @@
       conversations: VIEWS.conversations.items().slice(0, 1000).map((index) => { const item = capture.flows[index]; const [a, b] = sides(item); return { a, b, protocol: PROTOCOLS[item.protocol], name: item.name || undefined, packets: item.packets, bytes: item.bytes, start: iso(item.from), end: iso(item.to), repeated: item.repeated, refused: item.refused || undefined, reset: item.reset || undefined }; }),
       addresses: VIEWS.addresses.items().slice(0, 1000).map((index) => { const { address, names, sent, received, sentBytes, receivedBytes } = capture.hosts[index]; return { address, names, sent, received, sentBytes, receivedBytes }; }),
       names: capture.lookups.slice(0, 1000).map(({ name, type, asked, code, answers }) => ({ name, type, asked, result: code || undefined, answers })),
-      requests: capture.requests.slice(0, 1000).map((item) => ({ packet: item.packet + 1, method: item.method, host: item.host, path: item.path.split('?')[0], status: item.status || undefined })),
+      requests: capture.requests.slice(0, 1000).map((item) => ({ packet: item.packet + 1, method: item.method, host: item.host, path: hideSecrets(item.path).split('?')[0], status: item.status || undefined })),
       encrypted: capture.handshakes.slice(0, 1000).map((item) => ({ packet: item.packet + 1, name: item.name, version: item.version || undefined })), signIns: capture.logins.map((item) => ({ packet: item.packet + 1, kind: item.kind }))
     }, null, 2);
   }

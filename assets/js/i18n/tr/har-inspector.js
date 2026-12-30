@@ -42,7 +42,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "server error": "sunucu hatası",
     "no answer": "yanıt yok",
     "not encrypted": "şifresiz",
-    "slow": "yavaş",
     "not compressed": "sıkıştırılmamış",
     "repeated": "yinelenen",
     "Audio or video": "Ses veya video",

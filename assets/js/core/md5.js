@@ -12,19 +12,22 @@
   'use strict';
 
   const SHIFTS = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];
-  const CONSTANTS = new Uint32Array(64).map((_, index) => Math.floor(Math.abs(Math.sin(index + 1)) * 2 ** 32) >>> 0);
+  const CONSTANTS = new Int32Array(64).map((_, index) => Math.floor(Math.abs(Math.sin(index + 1)) * 2 ** 32) | 0);
+  const TURNS = new Uint8Array(64).map((_, step) => SHIFTS[(step >> 4) * 4 + (step % 4)]);
+  const PLACES = new Uint8Array(64).map((_, step) => [step, 5 * step + 1, 3 * step + 5, 7 * step][step >> 4] % 16);
 
   function create() {
-    const state = Uint32Array.of(0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476);
-    const words = new Uint32Array(16);
+    const state = Int32Array.of(0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476);
+    const words = new Int32Array(16);
     const pending = new Uint8Array(64);
     let pendingLength = 0;
     let total = 0;
 
+    // Whole numbers of 32 bits with a sign throughout: engines are several times slower with larger ones.
     function compress(bytes, offset) {
       for (let index = 0; index < 16; index += 1) {
         const at = offset + index * 4;
-        words[index] = (bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16) | (bytes[at + 3] << 24)) >>> 0;
+        words[index] = bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16) | (bytes[at + 3] << 24);
       }
       let a = state[0];
       let b = state[1];
@@ -32,17 +35,16 @@
       let d = state[3];
       for (let step = 0; step < 64; step += 1) {
         let mix;
-        let word;
-        if (step < 16) { mix = (b & c) | (~b & d); word = step; }
-        else if (step < 32) { mix = (d & b) | (~d & c); word = (5 * step + 1) % 16; }
-        else if (step < 48) { mix = b ^ c ^ d; word = (3 * step + 5) % 16; }
-        else { mix = c ^ (b | ~d); word = (7 * step) % 16; }
-        const shift = SHIFTS[(step >> 4) * 4 + (step % 4)];
-        const sum = (a + mix + CONSTANTS[step] + words[word]) >>> 0;
+        if (step < 16) mix = (b & c) | (~b & d);
+        else if (step < 32) mix = (d & b) | (~d & c);
+        else if (step < 48) mix = b ^ c ^ d;
+        else mix = c ^ (b | ~d);
+        const shift = TURNS[step];
+        const sum = (a + mix + CONSTANTS[step] + words[PLACES[step]]) | 0;
         a = d;
         d = c;
         c = b;
-        b = (b + ((sum << shift) | (sum >>> (32 - shift)))) >>> 0;
+        b = (b + ((sum << shift) | (sum >>> (32 - shift)))) | 0;
       }
       state[0] += a;
       state[1] += b;

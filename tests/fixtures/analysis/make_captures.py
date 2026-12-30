@@ -5,9 +5,10 @@ them.
 
     python3 tests/fixtures/analysis/make_captures.py
     python3 tests/fixtures/analysis/make_captures.py layers   (layers.json, from the captures already there)
+    python3 tests/fixtures/analysis/make_captures.py only NAME...   (just these real- and made- captures, the others stay)
 
 Needs Linux with user namespaces, tcpdump, tshark, editcap, dnsmasq, openssl,
-curl, iproute2 and Python's scapy. The traffic is real, between programs in
+curl, iproute2, net-snmp and Python's scapy, ldap3, redis and paho-mqtt. The traffic is real, between programs in
 two network namespaces of their own that reach nothing outside, or written by
 scapy. The captures stay in the repository: every run gives other ones.
 """
@@ -120,13 +121,42 @@ def imap():
     return b'* OK IMAP4rev1 server ready\r\n', reply
 
 
+def irc():
+    def reply(line):
+        return b':irc.example 001 mira :Welcome\r\n' if line.upper().startswith('USER ') else b'AUTHENTICATE +\r\n' if line.upper() == 'AUTHENTICATE PLAIN' else b''
+    return b':irc.example NOTICE * :Looking up your name\r\n', reply
+
+
+def packets(answer):
+    """A server that gives answer(data) to whatever arrives at once."""
+    class Handler(socketserver.BaseRequestHandler):
+        def handle(self):
+            while data := self.request.recv(65536):
+                self.request.sendall(answer(data))
+    return Handler
+
+
+def ldap(data):
+    # BindResponse: success, for the number of the message; nothing for "unbind".
+    data = data[2 + (data[1] & 0x7f if data[1] & 0x80 else 0):]
+    return b'\x30\x0c\x02\x01' + data[2:3] + b'\x61\x07\x0a\x01\x00\x04\x00\x04\x00' if data[3] == 0x60 else b''
+
+
+def redis(data):
+    return b'%1\r\n$5\r\nproto\r\n:3\r\n' if b'HELLO' in data else b'+OK\r\n' * max(1, data.count(b'*'))
+
+
+def mqtt(data):
+    return (b'\x20\x03\0\0\0' if data[8] == 5 else b'\x20\x02\0\0') if data[0] == 0x10 else b''
+
+
 class Server(socketserver.ThreadingTCPServer):
     allow_reuse_address = True
     daemon_threads = True
 
 
 def serve(work):
-    for port, handler in [(80, Web), (21, talk(ftp)), (25, talk(smtp)), (110, talk(pop3)), (143, talk(imap))]:
+    for port, handler in [(80, Web), (21, talk(ftp)), (25, talk(smtp)), (110, talk(pop3)), (143, talk(imap)), (3128, Web), (389, packets(ldap)), (6379, packets(redis)), (1883, packets(mqtt)), (6667, talk(irc))]:
         threading.Thread(target=Server((SERVER, port), handler).serve_forever, daemon=True).start()
     six = type('Six', (Server,), {'address_family': socket.AF_INET6})
     threading.Thread(target=six(('fd09::1', 80), Web).serve_forever, daemon=True).start()
@@ -207,6 +237,47 @@ def traffic_mail(work):
     client.logout()
 
 
+def traffic_signins(work):
+    import ldap3
+    import paho.mqtt.client as paho
+    import redis as store
+    login = json.dumps({'email': 'mira@json.example', 'password': SECRET}).encode()
+    get(f'http://{SERVER}/api/login', data=login, headers={'Content-Type': 'application/json'})
+    get(f'http://{SERVER}/api/login', data=json.dumps({'user': 'nobody', 'password': ''}).encode(), headers={'Content-Type': 'application/json'})
+    get(f'http://{SERVER}/api', headers={'Authorization': 'Bearer ' + 'made-up-' * 4})
+    sh(f'curl -s -F user=mira-parts -F "password={SECRET}" -F "file=@{work}/ready" http://{SERVER}/upload -o /dev/null')
+    sh(f'curl -s -x http://{SERVER}:3128 -U mira-proxy:{SECRET} http://shop.example/through -o /dev/null')
+    server = ldap3.Server(SERVER, get_info=ldap3.NONE)
+    for options in ({'user': 'cn=mira,dc=example', 'password': SECRET}, {'user': 'cn=long,dc=' + 'x' * 300, 'password': SECRET}, {}, {'authentication': ldap3.SASL, 'sasl_mechanism': 'PLAIN', 'sasl_credentials': (None, 'mira-sasl', SECRET)}):
+        client = ldap3.Connection(server, **options)
+        client.bind()
+        client.unbind()
+    for options in ({'password': SECRET}, {'username': 'mira', 'password': SECRET}, {'username': 'mira-three', 'password': SECRET, 'protocol': 3}, {}):
+        client = store.Redis(SERVER, **options)
+        try:
+            client.set('AUTH', 'x')
+        except store.RedisError:
+            pass
+        client.close()
+    for version, user, will in ((paho.MQTTv311, 'mira', False), (paho.MQTTv31, 'mira-old', True), (paho.MQTTv5, 'mira-five', True), (paho.MQTTv311, None, False)):
+        client = paho.Client(paho.CallbackAPIVersion.VERSION2, client_id='sensor', protocol=version)
+        if user:
+            client.username_pw_set(user, SECRET)
+        if will:
+            client.will_set('state', 'gone')
+        client.connect(SERVER)
+        for _ in range(3):
+            client.loop(0.1)
+        client.disconnect()
+    for options in ('-v 1 -c ' + SECRET, '-v 2c -c ' + SECRET, f'-v 3 -l authNoPriv -u mira -a SHA -A {SECRET}'):
+        subprocess.run(f'snmpget -r 0 -t 0.3 {options} {SERVER} 1.3.6.1.2.1.1.1.0', shell=True, capture_output=True)
+    for lines in ([f'PASS {SECRET}', 'NICK mira', 'USER mira 0 * :Mira'], ['NICK mira-late', 'USER mira 0 * :Mira', f'PRIVMSG NickServ :IDENTIFY {SECRET}', 'PRIVMSG #a :PASS the salt'], ['NICK nobody', 'USER nobody 0 * :x', 'PRIVMSG #a :my PASS word']):
+        with socket.create_connection((SERVER, 6667)) as sock:
+            for line in lines:
+                sock.sendall(line.encode() + b'\r\n')
+                time.sleep(0.03)
+
+
 def traffic_lossy(work):
     sh('tc qdisc add dev c0 root netem loss 4% delay 2ms 1ms reorder 20% 50%')
     sh('nsenter -t $(cat %s/server.pid) -n tc qdisc add dev s0 root netem loss 4%% delay 2ms 1ms reorder 20%% 50%%' % work)
@@ -229,6 +300,8 @@ def traffic_scan(work):
 
 
 def record(name, work, action, interface='c0', extra=()):
+    if os.environ.get('ONLY') and f'{name}.pcap' not in os.environ['ONLY'].split():
+        return None
     target = f'{work}/{name}.pcap'
     dump = subprocess.Popen(['tcpdump', '-i', interface, '-U', '-B', '8192', '-w', target, *extra], stderr=subprocess.PIPE)
     dump.stderr.readline()
@@ -263,6 +336,7 @@ def inside(work):
         record('real-scan', work, traffic_scan)
         record('real-any', work, traffic_dns, 'any')
         record('real-short', work, traffic_web, extra=('-s', '96'))
+        record('real-signins', work, traffic_signins)
         record('real-lossy', work, traffic_lossy)
     finally:
         server.terminate()
@@ -274,6 +348,7 @@ def crafted(work):
     from scapy.all import (ARP, BOOTP, DHCP, DNS, DNSQR, DNSRR, GRE, ICMP, IP, IPv6, IPv6ExtHdrDestOpt, IPv6ExtHdrFragment, IPv6ExtHdrHopByHop, LLC, SNAP, STP, TCP, UDP, Dot1AD, Dot1Q, Dot3, Ether, PPP, PPPoE,
                            ICMPv6EchoRequest, ICMPv6ND_NS, RadioTap, Dot11, Dot11QoS, Dot11Beacon, Dot11Elt, Raw, fragment, fragment6, wrpcap)
     from scapy.contrib.mpls import MPLS
+    from scapy.layers.vxlan import VXLAN
     start = 1767225600.123456
     a, b = '192.0.2.10', '198.51.100.20'
     ether = Ether(src='02:00:00:00:00:0a', dst='02:00:00:00:00:0b')
@@ -332,6 +407,14 @@ def crafted(work):
     save('made-loop', [Raw(b'\0\0\0\2') / inner[0], Raw(b'\0\0\0\x18') / inner[1]], linktype=108)
     save('made-ppp', [PPP(proto=0x21) / inner[0], Raw(b'\xff\3') / PPP(proto=0x57) / inner[1]], linktype=9)
     save('made-usb', [Raw(bytes(range(80)))], linktype=220)
+    # Whole Ethernet packets inside UDP, as virtual networks send them: also one inside the other, and what only looks like it.
+    def tunnel(n, inner, port=4789, **options):
+        return ether / IP(src=a, dst=b) / UDP(sport=50000 + n % 100, dport=port) / VXLAN(vni=n, flags=8, **options) / inner
+    save('made-vxlan', [
+        tunnel(42, ether / ip(70) / udp), tunnel(16777215, ether / ip(71) / tcp), tunnel(3, ether / Dot1Q(vlan=7) / IPv6(src='2001:db8::72', dst='2001:db8::1') / udp), tunnel(4, ether / ARP(op=1, hwsrc='02:00:00:00:00:0a', psrc='192.0.2.73', pdst='192.0.2.1')),
+        tunnel(5, ether / IP(src='192.0.2.74', dst=b) / UDP(sport=50001, dport=4789) / VXLAN(vni=6, flags=8) / ether / ip(75) / udp), tunnel(7, ether / ip(76) / ICMP(id=5, seq=1) / b'ping'),
+        ether / IP(src=a, dst=b) / UDP(sport=50010, dport=4789) / Raw(b'\x08\0\0'), ether / IP(src=a, dst=b) / UDP(sport=4789, dport=50011) / Raw(b'plain words')
+    ])
     # A connection over the end of the sequence numbers, ports used twice, and data that comes twice, late and overlapping.
     def part(way, seq, flags, data=b'', ports=(41000, 9000)):
         end = [('192.0.2.60', ports[0]), ('192.0.2.61', ports[1])]
@@ -389,6 +472,10 @@ def describe(path):
     found['client'] = rows(path, ['tcp.stream', 'tls.handshake.extensions_server_name', 'tls.handshake.extensions_alpn_str'], 'tls.handshake.type==1', whole + ('-E', 'occurrence=a'))
     found['server'] = rows(path, ['tcp.stream', 'tls.handshake.version', 'tls.handshake.extensions.supported_version', 'tls.handshake.ciphersuite'], 'tls.handshake.type==2', whole)
     found['again'] = [int(row[0]) for row in rows(path, ['frame.number'], 'tcp.analysis.retransmission or tcp.analysis.out_of_order')]
+    # Who signed in without encryption, by what tshark knows of each protocol.
+    found['signins'] = []
+    for kind, user, only in (('http-basic', 'http.authbasic', 'http.authbasic'), ('ldap', 'ldap.name', 'ldap.simple != ""'), ('mqtt', 'mqtt.username', 'mqtt.passwd'), ('snmp', 'snmp.community', 'snmp.community')):
+        found['signins'] += [[kind, int(row[0]), '' if kind == 'snmp' else row[1].split(':')[0]] for row in rows(path, ['frame.number', user], only)]
     streams = {row[9] for row in found['packets'] if row[9]}
     found['streams'] = {}
     for number in sorted(streams, key=int)[:60]:
@@ -402,7 +489,7 @@ def describe(path):
 # The headers of every packet, from the outside in: names as tshark gives them.
 LAYERS = ['eth.src', 'eth.dst', 'eth.type', 'eth.len', 'ieee8021ad.id', 'vlan.id', 'vlan.priority', 'pppoe.session_id', 'wlan.ta', 'wlan.ra', 'wlan.fc.protected', 'arp.opcode', 'arp.src.hw_mac', 'arp.src.proto_ipv4', 'arp.dst.proto_ipv4',
           'ip.src', 'ip.dst', 'ip.len', 'ip.ttl', 'ip.proto', 'ip.id', 'ip.flags.mf', 'ip.frag_offset', 'ipv6.src', 'ipv6.dst', 'ipv6.plen', 'ipv6.hlim', 'ipv6.nxt',
-          'tcp.srcport', 'tcp.dstport', 'tcp.flags', 'tcp.seq_raw', 'tcp.ack_raw', 'tcp.window_size_value', 'tcp.len', 'udp.srcport', 'udp.dstport', 'udp.length', 'icmp.type', 'icmp.code', 'icmpv6.type', 'icmpv6.code', 'sll.etype', 'sll.ifindex']
+          'tcp.srcport', 'tcp.dstport', 'tcp.flags', 'tcp.seq_raw', 'tcp.ack_raw', 'tcp.window_size_value', 'tcp.len', 'udp.srcport', 'udp.dstport', 'udp.length', 'icmp.type', 'icmp.code', 'icmpv6.type', 'icmpv6.code', 'sll.etype', 'sll.ifindex', 'vxlan.vni']
 
 
 def layers():
@@ -434,19 +521,24 @@ def main():
     if len(sys.argv) > 2 and sys.argv[1] == 'describe':
         print(json.dumps(describe(sys.argv[2])))
         return
+    only = sys.argv[2:] if sys.argv[1:2] == ['only'] else None
     with tempfile.TemporaryDirectory() as work:
-        subprocess.run(['unshare', '-rn', '--fork', '--kill-child', '--pid', '--mount-proc', sys.executable, os.path.abspath(__file__), 'inside', work], check=True)
+        subprocess.run(['unshare', '-rn', '--fork', '--kill-child', '--pid', '--mount-proc', sys.executable, os.path.abspath(__file__), 'inside', work], check=True, env={**os.environ, 'ONLY': ' '.join(only or [])})
         crafted(work)
-        forms(work)
+        if not only:
+            forms(work)
         os.makedirs(OUT, exist_ok=True)
         answers = {}
+        if only:
+            with open(os.path.join(HERE, 'captures.json'), encoding='utf-8') as handle:
+                answers = json.load(handle)
         for name in sorted(os.listdir(work)):
-            if name.startswith(('real-', 'made-', 'form-')):
+            if name.startswith(('real-', 'made-', 'form-')) and (not only or name in only):
                 shutil.copyfile(f'{work}/{name}', f'{OUT}/{name}')
                 answers[name] = describe(f'{work}/{name}')
                 print(name, os.path.getsize(f'{work}/{name}'), len(answers[name]['packets']))
         with open(os.path.join(HERE, 'captures.json'), 'w', encoding='utf-8') as handle:
-            json.dump(answers, handle, ensure_ascii=False, separators=(',', ':'))
+            json.dump(dict(sorted(answers.items())), handle, ensure_ascii=False, separators=(',', ':'))
     layers()
 
 

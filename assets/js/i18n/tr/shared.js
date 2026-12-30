@@ -202,6 +202,7 @@
     "Filter": "Süzgeç",
     "Entries": "Kayıtlar",
     "refused": "geri çevrildi",
+    "slow": "yavaş",
     "large": "büyük",
     "redirect": "yönlendirme",
     "Script": "Betik",

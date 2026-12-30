@@ -19,6 +19,7 @@
   const MAX_LETTERS = 32 * 1024 * 1024; // in all names together
   const MAX_PLACES = 2048; // sections looked through for an address
   const TURN = 40;
+  const PART = 1024 * 1024; // an even number, for the checksum
 
   /* ---------- Reading ---------- */
 
@@ -52,12 +53,17 @@
     return text;
   }
   const hexOf = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  // Compares from the last letter on, and goes on by as much as the byte there allows (Horspool).
   function indexOf(bytes, words, from = 0, to = bytes.length) {
-    const first = words.charCodeAt(0);
-    for (let at = bytes.indexOf(first, from); at >= 0 && at + words.length <= to; at = bytes.indexOf(first, at + 1)) {
-      let n = 1;
-      while (n < words.length && bytes[at + n] === words.charCodeAt(n)) n += 1;
-      if (n === words.length) return at;
+    const letters = Uint8Array.from(words, (letter) => letter.charCodeAt(0));
+    const last = letters.length - 1;
+    const steps = new Uint8Array(256).fill(letters.length);
+    for (let n = 0; n < last; n += 1) steps[letters[n]] = last - n;
+    const end = Math.min(to, bytes.length) - letters.length;
+    for (let at = Math.max(0, from); at <= end; at += steps[bytes[at + last]]) {
+      let n = last;
+      while (n >= 0 && bytes[at + n] === letters[n]) n -= 1;
+      if (n < 0) return at;
     }
     return -1;
   }
@@ -159,7 +165,10 @@
     const flag = (tag) => Number(tags.get(tag) ?? 0n);
     const strings = tags.has(5) ? place(tags.get(5)) : -1;
     const named = (offset) => (strings < 0 ? '' : textAt(bytes, strings + Number(offset)));
-    const libraries = needed.map((offset) => ({ name: named(offset), functions: [], delayed: false }));
+    const libraries = [];
+    const byName = new Map(); // the first library of each name
+    const library = (name) => { const item = { name, functions: [], delayed: false }; libraries.push(item); if (!byName.has(name)) byName.set(name, item); return item; };
+    for (const offset of needed) { const name = named(offset); if (!hasRoom(result, name)) break; library(name); }
 
     /* Symbols, and which version of which library each belongs to. */
     const dynamicSymbols = sections.find((section) => section.type === 11);
@@ -190,11 +199,11 @@
     if (tags.has(0x6ffffffe)) {
       let at = place(tags.get(0x6ffffffe));
       for (let n = 0; at >= 0 && n < Math.min(flag(0x6fffffff), 4096); n += 1) {
-        const library = named(u32(at + 4));
+        const owner = named(u32(at + 4));
         let item = at + u32(at + 8);
         for (let m = 0; m < u16(at + 2) && versions.size < 4096 && (looked += 1) < 20000 && file.inside(item, 16); m += 1) {
           const version = named(u32(item + 8));
-          versions.set(u16(item + 6) & 0x7fff, [version, library]);
+          versions.set(u16(item + 6) & 0x7fff, [version, owner]);
           const match = /^GLIBC_(\d+(?:\.\d+)+)$/.exec(version);
           if (match && (!highestGlibc || newer(match[1], highestGlibc))) [, highestGlibc] = match;
           if (!u32(item + 12)) break;
@@ -225,9 +234,8 @@
     }
     const loose = { name: '', functions: [], delayed: false };
     for (const { name, from } of imports) {
-      let library = from && libraries.find((item) => item.name === from[1]);
-      if (from && !library) { library = { name: from[1], functions: [], delayed: false }; libraries.push(library); }
-      (library || loose).functions.push(from ? `${name}@${from[0]}` : name);
+      const owner = from && (byName.get(from[1]) || library(from[1]));
+      (owner || loose).functions.push(from ? `${name}@${from[0]}` : name);
     }
     if (loose.functions.length) libraries.push(loose);
     result.libraries = libraries;
@@ -376,8 +384,19 @@
     // Windows rounds the start of a section down to 512 bytes.
     const start = (section) => (fileAlign >= 512 ? section.offset - (section.offset % 512) : section.offset);
     const places = result.sections.slice(0, MAX_PLACES);
+    /* Sections may lie on top of one another, and the first one counts. Between two
+       borders the answer is always the same one, so it is looked for only once. */
+    const borders = [...new Set(places.flatMap((section) => [section.rva, section.rva + Math.max(section.size, section.stored)]))].sort((a, b) => a - b);
+    const owners = new Map();
+    const sectionAt = (rva) => {
+      let low = 0;
+      for (let high = borders.length; low < high;) { const middle = (low + high) >> 1; if (borders[middle] <= rva) low = middle + 1; else high = middle; }
+      if (!owners.has(low)) owners.set(low, places.find((section) => rva >= section.rva && rva < section.rva + Math.max(section.size, section.stored)));
+      return owners.get(low);
+    };
     const place = (rva) => {
-      for (const section of places) if (rva >= section.rva && rva < section.rva + Math.max(section.size, section.stored)) { const away = rva - section.rva; return away < section.stored ? start(section) + away : -1; }
+      const section = sectionAt(rva);
+      if (section) { const away = rva - section.rva; return away < section.stored ? start(section) + away : -1; }
       return rva < Math.min(headerSize || bytes.length, bytes.length) ? rva : -1;
     };
     const directories = Math.min(u32(optional + (wide ? 108 : 92)), 16);
@@ -526,7 +545,8 @@
     for (const section of result.sections) if (section.stored && start(section) + section.stored > bytes.length) { issue(result, 'warning', 'cut', { what: 'data' }); break; }
     if (security.rva && security.rva + security.size > bytes.length) issue(result, 'warning', 'cut', { what: 'signature' });
     const written = u32(optional + 64);
-    if (written && written !== checksum(bytes, optional + 64)) issue(result, 'info', 'checksum');
+    // Adding up a large file takes long, so open() does it in parts.
+    if (written) result.checksum = { written, at: optional + 64 };
     const end = Math.max(headerSize, sectionsAt + count * 40, ...result.sections.map((section) => (section.stored ? section.offset + section.stored : 0)), symbolTable ? longNames + Math.max(4, u32(longNames)) : 0);
     // What follows the last section: first any data of the program's own, then the signature.
     const until = security.rva >= end && security.rva + security.size <= bytes.length ? security.rva : bytes.length;
@@ -537,14 +557,17 @@
   }
 
   // The sum Windows checks for drivers: 16-bit words with carry, without the field itself, plus the size.
-  function checksum(bytes, at) {
+  async function checksum(bytes, at, keepGoing) {
     let sum = 0;
     const even = bytes.length & ~1;
-    for (let place = 0; place < even; place += 2) {
-      if (place === at || place === at + 2) continue;
-      sum += bytes[place] | (bytes[place + 1] << 8);
-      if (sum > 0xffff) sum = (sum & 0xffff) + 1;
-    }
+    const done = await inParts(even, (from, to) => {
+      for (let place = from; place < to; place += 2) {
+        if (place === at || place === at + 2) continue;
+        sum += bytes[place] | (bytes[place + 1] << 8);
+        if (sum > 0xffff) sum = (sum & 0xffff) + 1;
+      }
+    }, keepGoing);
+    if (!done) return null;
     if (even < bytes.length) { sum += bytes[even]; if (sum > 0xffff) sum = (sum & 0xffff) + 1; }
     return (sum + bytes.length) >>> 0;
   }
@@ -831,13 +854,28 @@
 
   const PACKERS = [[/^UPX[0-9!]|^\.?upx/i, 'UPX'], [/^\.aspack|^\.adata$/i, 'ASPack'], [/^\.themida|^\.winlice/i, 'Themida'], [/^\.vmp\d/i, 'VMProtect'], [/^\.petite/i, 'Petite'], [/^\.MPRESS/i, 'MPRESS'], [/^\.enigma/i, 'Enigma'], [/^PEC2|^pec\d?$/i, 'PECompact'], [/^\.nsp\d/i, 'NsPack']];
 
+  // Goes through a large file without holding the page up. False when keepGoing() says to stop.
+  async function inParts(length, work, keepGoing) {
+    let turn = Date.now();
+    for (let at = 0; at < length; at += PART) {
+      work(at, Math.min(length, at + PART));
+      if (Date.now() - turn < TURN) continue;
+      await new Promise((resolve) => { setTimeout(resolve); });
+      if (!keepGoing()) return false;
+      turn = Date.now();
+    }
+    return true;
+  }
+
   async function digest(name, bytes) {
     return hexOf(new Uint8Array(await crypto.subtle.digest(name, bytes)));
   }
 
   /* Takes the file apart. part chooses one of the programs in a universal
-     file. Resolves to null when keepGoing() says to stop. */
-  async function open(file, { part = 0, keepGoing = () => true } = {}) {
+     file. hash(buffer) may give the checksums of the whole file; it takes the
+     bytes away, and gives null when it cannot. Resolves to null when
+     keepGoing() says to stop. */
+  async function open(file, { part = 0, keepGoing = () => true, hash = null } = {}) {
     if (!file.size) throw new ExecutableError('empty');
     if (file.size > MAX_BYTES) throw new ExecutableError('too-large');
     const whole = new Uint8Array(await file.arrayBuffer());
@@ -867,6 +905,12 @@
     result.parts = parts;
     result.part = parts.length ? Math.min(part, parts.length - 1) : 0;
     result.size = bytes.length;
+
+    if (result.checksum) {
+      const right = await checksum(bytes, result.checksum.at, keepGoing);
+      if (right === null) return null;
+      if (right !== result.checksum.written) issue(result, 'info', 'checksum');
+    }
 
     // How random each section is: over 7.2 of 8 bits is packed, encrypted or a picture.
     let turn = Date.now();
@@ -900,13 +944,21 @@
     if (paths) issue(result, 'info', 'user-name', { name: paths[1] });
     result.abilities = abilities(result);
 
-    result.hashes = { 'SHA-256': await digest('SHA-256', whole), 'SHA-1': await digest('SHA-1', whole), MD5: window.ToolkitMD5.hex(whole) };
+    result.hashes = hash ? await hash(whole.buffer) : null;
+    if (!keepGoing()) return null;
+    if (!result.hashes) {
+      const all = whole.length ? whole : new Uint8Array(await file.arrayBuffer());
+      const md5 = window.ToolkitMD5.create();
+      if (!(await inParts(all.length, (from, to) => md5.update(all.subarray(from, to)), keepGoing))) return null;
+      result.hashes = { 'SHA-256': await digest('SHA-256', all), 'SHA-1': await digest('SHA-1', all), MD5: md5.hex() };
+    }
     /* The hash of the imports, by which kin are found. Functions given by
        number have names in that hash which only the library knows. */
     if (result.order?.length && !result.limited && !result.order.some((library) => library.functions.some((name) => name[0] === '#' && /^(?:ws2_32|wsock32|oleaut32)\.dll$/i.test(library.name)))) {
       const list = result.order.flatMap((library) => { const name = library.name.toLowerCase().replace(/\.(?:dll|ocx|sys)$/, ''); return library.functions.map((item) => `${name}.${item[0] === '#' ? `ord${item.slice(1)}` : item.toLowerCase()}`); });
       if (list.length) result.hashes.Imphash = window.ToolkitMD5.hex(new TextEncoder().encode(list.join(',')));
     }
+    delete result.checksum;
     delete result.order;
     delete result.names;
     delete result.letters;

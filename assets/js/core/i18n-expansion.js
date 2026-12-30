@@ -1057,6 +1057,8 @@
       "Modified Text": "Değiştirilmiş Metin",
       "Text Diff Checker Tool": "Metin Farkı Denetleyici Aracı",
       "Diff result": "Fark sonucu",
+      "HTTP access token": "HTTP erişim anahtarı",
+      "Passwords and keys in an address are not shown here, only [PASSWORD] or [SECRET] in their place.": "Adreslerdeki şifre ve anahtarlar burada gösterilmez; yerlerinde yalnızca [PASSWORD] veya [SECRET] yazar.",
       "answer not captured": "yanıt yakalanmamış",
       "PCAP Inspector Tool": "PCAP İnceleyici aracı",
       "Choose a network capture to inspect": "İncelenecek ağ kaydını seçin",

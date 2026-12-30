@@ -20,7 +20,7 @@ import zlib from 'node:zlib';
 
 // The groups are independent: a full run gives each its own process, two at a time.
 if (!process.env.ANALYSIS_ONLY) {
-  const waiting = ['damage', 'inflate', 'compare', 'binary', 'archive,types', 'har', 'har-secrets', 'http', 'log', 'patterns,ioc', 'sensitive', 'formats', 'patterns-slow', 'pcap', 'pcap-tcp', 'pcap-talk', 'programs'];
+  const waiting = ['hostile', 'hidden', 'damage', 'inflate', 'compare', 'binary', 'archive,types', 'har', 'har-secrets', 'http', 'log', 'patterns,ioc', 'sensitive', 'formats', 'patterns-slow', 'pcap', 'pcap-tcp', 'pcap-talk', 'programs'];
   // A group missing here would never be run.
   const listed = new Set(waiting.join().split(','));
   const written = [...readFileSync(fileURLToPath(import.meta.url), 'utf8').matchAll(/^await run\('([\w-]+)'/gm)].map((match) => match[1]);
@@ -1041,7 +1041,7 @@ await run('har-secrets', async () => {
   }
 
   // Names of fields.
-  const NAMES = ['sifre', 'şifre', 'ŞİFRE', 'Şifre', 's\u0327ifre', 'yeniSifre', 'yeni_şifre', 'sifreTekrar', 'kullaniciSifresi', 'parola', 'yeniParola', 'passwort', 'neuesPasswort', 'kennwort', 'contraseña', 'contrasena', 'nuevaContraseña', 'clave', 'senha', 'novaSenha', 'motDePasse', 'mdp', 'wachtwoord', 'hasło', 'heslo', 'lösenord', 'пароль', '密码', 'パスワード', '비밀번호',
+  const NAMES = ['sifre', 'şifre', 'ŞİFRE', 'Şifre', 's\u0327ifre', 'yeniSifre', 'yeni_şifre', 'sifreTekrar', 'kullaniciSifresi', 'kullaniciSifreleri', 'eskiŞifreler', 'parola', 'yeniParola', 'passwort', 'neuesPasswort', 'kennwort', 'contraseña', 'contrasena', 'nuevaContraseña', 'clave', 'senha', 'novaSenha', 'motDePasse', 'mdp', 'wachtwoord', 'hasło', 'heslo', 'lösenord', 'пароль', '密码', 'パスワード', '비밀번호',
     'encryptionKey', 'encryption_key', 'signingKey', 'sessionKey', 'masterKey', 'userKey', 'functionsKey', 'recoveryCode', 'recovery-code', 'backupCode', 'mfaCode', 'twoFactorCode', 'otpCode', 'smsCode', 'securityCode', 'securityAnswer', 'recoveryKey', 'pinCode', 'authKey', 'accountKey', 'client_secret', 'password', 'password2', 'passwordConfirm', 'accessTokenV2'];
   const latin = (name) => [...name].map((letter) => (letter.charCodeAt(0) < 128 ? letter : `%${letter.charCodeAt(0).toString(16).toUpperCase()}`)).join('');
   for (const name of NAMES) {
@@ -1058,7 +1058,7 @@ await run('har-secrets', async () => {
   }
   for (const name of ['contraseña', 'şifre']) await gone(`${name}, a form in an older encoding`, asked(`a=1&${name === 'şifre' ? '%FEifre' : latin(name)}=${V}`, 'application/x-www-form-urlencoded'));
   for (const name of ['mfaCode', 'recoveryCode', 'smsCode', 'otp', 'sifre', 'password']) equal(`${name}, a number`, (await cleaned(answered(`{"a":1,"${name}":48213377,"b":2}`))).entry.response.content.text, `{"a":1,"${name}":"REMOVED","b":2}`);
-  for (const [name, value] of Object.entries({ token_type: 'Bearer', max_tokens: 4096, total_tokens: '4096x', prompt_tokens: 17, passwordStrength: 'strong1', passwordHint: 'dog name', sifreleme: 'AES-256', sifrelemeTuru: 'AES-GCM', keyboard: 'qwerty-tr1', monkey: 'banana1', userKeyboard: 'tr-q1', author: 'mira k1', passenger: 'mira k1', compass: 'north1', tokenizer: 'bpe-100k', secretary: 'mira k1', primaryKey: 'id_1234567', sortKey: 'date_12345', cacheKey: 'home_12345', publicKey: 'BFq1Kx7Qm2Vb9T', code: 'ERR_12345', hasLocation: 'yes, 1', storageKey: 'toolkit-theme-v1', expiresIn: '3600s1' })) {
+  for (const [name, value] of Object.entries({ token_type: 'Bearer', max_tokens: 4096, total_tokens: '4096x', prompt_tokens: 17, passwordStrength: 'strong1', passwordHint: 'dog name', sifreleme: 'AES-256', sifrelemeTuru: 'AES-GCM', sifrelerken: 'bekle12', sifrelenmis: 'evet12', keyboard: 'qwerty-tr1', monkey: 'banana1', userKeyboard: 'tr-q1', author: 'mira k1', passenger: 'mira k1', compass: 'north1', tokenizer: 'bpe-100k', secretary: 'mira k1', primaryKey: 'id_1234567', sortKey: 'date_12345', cacheKey: 'home_12345', publicKey: 'BFq1Kx7Qm2Vb9T', code: 'ERR_12345', hasLocation: 'yes, 1', storageKey: 'toolkit-theme-v1', expiresIn: '3600s1' })) {
     await stays(`field ${name}`, answered(JSON.stringify({ [name]: value })));
     await stays(`field ${name} sent`, asked(JSON.stringify({ [name]: value })));
   }
@@ -1828,6 +1828,136 @@ await run('ioc', async () => {
     "[file:name = 'it.exe' AND file:parent_directory_ref.path = 'C:\\\\dir']", "[file:name = 'y' AND file:parent_directory_ref.path = '/tmp/x']", "[windows-registry-key:key = 'HKEY_LOCAL_MACHINE\\\\Software\\\\a']", '[autonomous-system:number = 64500]', "[mac-addr:value = '00:1a:2b:3c:4d:5e']"]);
 });
 
+/* ---------- Addresses without their passwords and keys ---------- */
+
+await run('hidden', async () => {
+  const { hideSecrets } = pcap;
+  const E = encodeURIComponent;
+  const V = ['x7y8', 'z9QQ'].join('');
+  for (const [address, wanted] of [
+    [`/l?user=ali&password=${V}`, '/l?user=ali&password=[PASSWORD]'], [`/l?password=${V}&user=ali`, '/l?password=[PASSWORD]&user=ali'], [`/l?user%5Bpassword%5D=${V}`, '/l?user%5Bpassword%5D=[PASSWORD]'], [`/l?user[pwd]=${V}`, '/l?user[pwd]=[PASSWORD]'], [`/?%70assword=${V}`, '/?%70assword=[PASSWORD]'],
+    [`/?sifre=${V}&kullanici=ali`, '/?sifre=[PASSWORD]&kullanici=ali'], [`/?password=${V}?${V}`, '/?password=[PASSWORD]'], [`/?password=${V}=${V};${V}`, '/?password=[PASSWORD]'], [`/?a=1;password=${V};b=2`, '/?a=1;password=[PASSWORD]'], ['/?password=%E0%A4%A&x=1', '/?password=[PASSWORD]&x=1'],
+    [`/a;jsessionid=${V}/b?x=1`, '/a;jsessionid=[SECRET]/b?x=1'], [`http://ali:${V}@a.example/b?c=d`, 'http://ali:[PASSWORD]@a.example/b?c=d'], [`http://ali:${V}@@a.example/b`, 'http://ali:[PASSWORD]@a.example/b'], [`/bot123456789:${V.repeat(5)}/send`, '/bot123456789:[SECRET]/send'],
+    [`/r?next=${E(`https://a.example/?token=${V}&x=1`)}`, `/r?next=${E('https://a.example/?token=')}[SECRET]${E('&x=1')}`], [`/g?variables={"password":"${V}"}`, '/g?variables={"password":"[PASSWORD]"}'], [`/g?v=${E('{"pin":481516}')}`, `/g?v=${E('{"pin":"')}[PASSWORD]${E('"}')}`],
+    ...['/', '', '*', 'a.example:443', '/a/b.html?x=1&y=&z', '/?password=', '/s?q=50%25+off&w=a%20b', '/?e=ali%40a.example&t=12:30', '/?u=https%3A%2F%2Fa.example%2Fb%3Fc%3Dd', '/?j=%7B%22page%22%3A2%7D', '/a=b/c@d', 'http://a.example:8080/x', '/?&&=&=x', '/?a=%', '/wiki/Password_reset?x={y}', '/?q=a;b;c', '/reset-password/form'].map((address) => [address, address])
+  ]) equal(`hidden: ${address}`, hideSecrets(address), wanted);
+
+  // One password in random fields, in JSON and in addresses inside addresses: no part of it may be left.
+  const pick = (list) => list[below(list.length)];
+  for (let round = 0; round < 4000; round += 1) {
+    const secret = `Q${Array.from({ length: 6 + below(8) }, () => pick([...'abcXYZ019._~!$*()+,:@/?-=;%"\\ '])).join('')}Z9`;
+    const name = pick(['password', 'passwd', 'sifre', 'api_key', 'access_token', 'client_secret', 'user[password]', 'pin', 'pwd', 'credentials[pass]']);
+    const fields = Array.from({ length: below(4) }, () => `${pick(['q', 'page', 'id', 'lang', 'user'])}=${E(pick(['1', 'a b', 'x=y', 'c&d', 'ç']))}`);
+    fields.splice(below(fields.length + 1), 0, below(3) ? `${below(2) ? E(name) : name}=${below(4) ? E(secret) : secret.replace(/[&%# ]/g, '_')}` : `v=${E(JSON.stringify({ a: 1, b: { [name]: secret } }))}`);
+    let address = `/p?${fields.join('&')}`;
+    for (let n = below(4); n; n -= 1) address = `/go?${below(2) ? 'z=1&' : ''}next=${E((below(2) ? 'https://a.example' : '') + address)}`;
+    const hidden = hideSecrets(address);
+    let plain = hidden;
+    for (let n = 0; n < 6; n += 1) try { plain = decodeURIComponent(plain); } catch { break; }
+    if (plain.includes(secret.slice(0, 5)) || !/\[(?:PASSWORD|SECRET)\]/.test(hidden)) equal(`random address ${address}`, hidden, 'without the secret');
+    else equal('random address', true, true);
+  }
+  for (const long of ['?a='.repeat(30000), '%25'.repeat(30000), `/?a={"${'\\'.repeat(60000)}`, `/?a=${'"x":'.repeat(20000)}`, ';'.repeat(60000), `/?a=${';b=1'.repeat(20000)}`]) {
+    const began = performance.now();
+    hideSecrets(long);
+    equal(`a long address in time: ${long.slice(0, 10)}`, performance.now() - began < 1000, true);
+  }
+});
+
+/* ---------- Files made to keep a reader busy ---------- */
+
+await run('hostile', async () => {
+  // One TCP packet from a client to port 80 for each text, after the opening one.
+  const captureOf = (...texts) => {
+    const parts = [Buffer.from('d4c3b2a1020004000000000000000000ffff000001000000', 'hex')];
+    let sequence = 1000;
+    for (const text of [null, ...texts]) {
+      const data = Buffer.from(text ?? '', 'latin1');
+      const packet = Buffer.alloc(54 + data.length);
+      packet.writeUInt16BE(0x0800, 12); packet[14] = 0x45; packet.writeUInt16BE(40 + data.length, 16); packet[22] = 64; packet[23] = 6;
+      packet.set([192, 168, 1, 20, 45, 77, 10, 1], 26); packet.writeUInt16BE(40000, 34); packet.writeUInt16BE(80, 36); packet.writeUInt32BE(sequence, 38); packet[46] = 0x50; packet[47] = text === null ? 2 : 0x18; packet.writeUInt16BE(65535, 48);
+      data.copy(packet, 54);
+      sequence += text === null ? 1 : data.length;
+      const head = Buffer.alloc(16); head.writeUInt32LE(1, 0); head.writeUInt32LE(packet.length, 8); head.writeUInt32LE(packet.length, 12);
+      parts.push(head, packet);
+    }
+    return new File(parts, 'a.pcap');
+  };
+  const many = await pcap.open(captureOf('GET / HTTP/1.1\n\n'.repeat(4000)));
+  equal('thousands of requests in one packet', [many.count, many.requests.length], [2, 4000]);
+  const post = (type, body, more = '') => `POST /login HTTP/1.1\r\nHost: evil.test\r\n${more}Content-Type: ${type}\r\nContent-Length: ${body.length}\r\n\r\n${body}`;
+  for (const [what, text, wanted] of [
+    ['a form', post('application/x-www-form-urlencoded', 'user=mira&password=x7y8z9'), ['http-form mira']], ['JSON', post('application/json', '{"email": "mira@evil.test", "password": "x7y8z9"}'), ['http-form mira@evil.test']],
+    ['a form in parts', post('multipart/form-data; boundary=b', '--b\r\nContent-Disposition: form-data; name="user"\r\n\r\nmira\r\n--b\r\nContent-Disposition: form-data; name="password"\r\n\r\nx7y8z9\r\n--b--'), ['http-form mira']],
+    ['a proxy', post('text/plain', 'x', `Proxy-Authorization: Basic ${Buffer.from('mira:x7y8z9').toString('base64')}\r\n`), ['http-basic mira']], ['JSON without a password', post('application/json', '{"user": "mira", "password": ""}'), []]
+  ]) equal(`a sign-in with ${what}`, (await pcap.open(captureOf(text))).logins.map(({ kind, user }) => `${kind} ${user}`), wanted);
+
+  // The value of a field that names both a user and a password is the password.
+  for (const [body, user] of [['userPassword=x7y8z9', ''], ['loginPassword=x7y8z9&login=mira', 'mira'], ['account_pwd=x7y8z9&password=a&username=mira', 'mira'], ['user%5Bpassword%5D=x7y8z9&user%5Bname%5D=mira', 'mira'], ['csrf_name=abc&password=x7y8z9&email=mira%40evil.test', 'mira@evil.test'], ['userToken=x7y8z9&password=a', '']])
+    equal(`the user of ${body}`, (await pcap.open(captureOf(post('application/x-www-form-urlencoded', body)))).logins.map((item) => item.user), [user]);
+  for (const [body, wanted] of [['{"password": 778899, "user": "mira"}', ['mira']], ['{"pass\\u0077ord": "a\\"b", "email": "mira"}', ['mira']], ['{"a": {"credentials": {"username": "mira", "passwd": "x"}}}', ['mira']], ['{"passwordHint": "", "user": "mira"}', []], ['["password", "x"]', []]]) equal(`JSON ${body}`, (await pcap.open(captureOf(post('application/json; charset=utf-8', body)))).logins.map((item) => item.user), wanted);
+  equal('a part without quotes, with a type', (await pcap.open(captureOf(post('multipart/form-data; boundary=b', '--b\r\nContent-Disposition: form-data; name=login\r\n\r\nmira\r\n--b\r\nContent-Disposition: form-data; name=password\r\nContent-Type: text/plain\r\n\r\nx7y8z9\r\n--b--')))).logins.map((item) => item.user), ['mira']);
+  equal('a file is no password', (await pcap.open(captureOf(post('multipart/form-data; boundary=b', '--b\r\nContent-Disposition: form-data; name="file"; filename="password"\r\n\r\nx7y8z9\r\n--b--')))).logins, []);
+
+  // Captures that would keep a slow reader busy for long.
+  const packed = (text, count) => captureOf(...Array.from({ length: count }, () => text));
+  const small = post('application/json', '{"password":"x"}');
+  for (const [what, file, test] of [
+    ['requests with JSON', packed(small.repeat(Math.floor(60000 / small.length)), 20), (item) => item.requests.length === 20 * Math.floor(60000 / small.length)], ['long bodies of JSON', packed(post('application/json', `{"a":"${'b'.repeat(9000)}","user":"mira","password":"x"}`).repeat(6), 20), (item) => item.requests.length === 120 && item.logins[0].count === 120], ['a long body of quotes', packed(post('application/json', '"'.repeat(16000)), 60), (item) => item.requests.length === 60], ['a long body of names', packed(post('multipart/form-data', 'name=a\r\n'.repeat(1700)), 60), (item) => item.requests.length === 60],
+    ['many users', packed('GET / HTTP/1.1\r\nAuthorization: Basic bTp4\r\n\r\n'.repeat(1300), 20), (item) => item.logins[0].count === 26000]
+  ]) {
+    const began = performance.now();
+    equal(`${what}: all of it read`, test(await pcap.open(file)), true);
+    const took = performance.now() - began;
+    equal(`${what}: in time`, took < 3000 || took, true);
+  }
+
+  // A library that needs one other thousands of times, and as many functions of a third.
+  const count = 40000;
+  const names = Buffer.from('\0L\0libz.so\0GLIBC_2.5\0f\0');
+  const tags = [...Array.from({ length: count }, () => [1, 1])];
+  const namesAt = 176 + (count + 8) * 16;
+  const symbolsAt = (namesAt + names.length + 7) & ~7;
+  const versionsAt = symbolsAt + (count + 1) * 24;
+  const needsAt = (versionsAt + (count + 1) * 2 + 7) & ~7;
+  const sectionsAt = needsAt + 32;
+  tags.push([5, namesAt], [6, symbolsAt], [10, names.length], [0x6ffffff0, versionsAt], [0x6ffffffe, needsAt], [0x6fffffff, 1]);
+  const elf = Buffer.alloc(sectionsAt + 192);
+  const longs = (at, ...values) => values.forEach((value, n) => elf.writeBigUInt64LE(BigInt(value), at + n * 8));
+  elf.set([0x7f, 0x45, 0x4c, 0x46, 2, 1, 1]); elf.writeUInt16LE(3, 16); elf.writeUInt16LE(62, 18); elf.writeUInt32LE(1, 20); longs(32, 64, sectionsAt);
+  [64, 56, 2, 64, 3, 2].forEach((value, n) => elf.writeUInt16LE(value, 52 + n * 2));
+  elf.writeUInt32LE(1, 64); elf.writeUInt32LE(5, 68); longs(72, 0, 0, 0, elf.length, elf.length, 4096);
+  elf.writeUInt32LE(2, 120); elf.writeUInt32LE(6, 124); longs(128, 176, 176, 176, tags.length * 16, tags.length * 16, 8);
+  tags.forEach((tag, n) => longs(176 + n * 16, ...tag));
+  names.copy(elf, namesAt);
+  for (let n = 1; n <= count; n += 1) { elf.writeUInt32LE(21, symbolsAt + n * 24); elf[symbolsAt + n * 24 + 4] = 0x12; elf.writeUInt16LE(2, versionsAt + n * 2); }
+  elf.writeUInt16LE(1, needsAt); elf.writeUInt16LE(1, needsAt + 2); elf.writeUInt32LE(3, needsAt + 4); elf.writeUInt32LE(16, needsAt + 8); elf.writeUInt16LE(2, needsAt + 22); elf.writeUInt32LE(11, needsAt + 24);
+  for (const [n, type, at, size, link, entry] of [[1, 11, symbolsAt, (count + 1) * 24, 2, 24], [2, 3, namesAt, names.length, 0, 0]]) { const to = sectionsAt + n * 64; elf.writeUInt32LE(type, to + 4); longs(to + 24, at, size); elf.writeUInt32LE(link, to + 40); longs(to + 56, entry); }
+  // A Windows program of 2,048 sections, the last of which names 200,000 functions; and Go's mark almost everywhere.
+  const sectionsOf = 2048;
+  const table = 0x188 + sectionsOf * 40;
+  const listAt = table + 72;
+  const windows = Buffer.alloc(listAt + 200002 * 8);
+  windows.write('MZ'); windows.writeUInt32LE(0x80, 60); windows.write('PE', 0x80); windows.writeUInt16LE(0x8664, 0x84); windows.writeUInt16LE(sectionsOf, 0x86); windows.writeUInt16LE(240, 0x94); windows.writeUInt16LE(0x22, 0x96); windows.writeUInt16LE(0x20b, 0x98); windows.writeUInt32LE(16, 0x104);
+  for (let n = 0; n < sectionsOf; n += 1) { const last = n === sectionsOf - 1; [last ? windows.length : 1, last ? 0x10000000 : 0x1000 * (n + 1), last ? windows.length : 1, 0].forEach((value, m) => windows.writeUInt32LE(value, 0x188 + n * 40 + 8 + m * 4)); }
+  windows.writeUInt32LE(0x10000000 + table + 32, 0x110); windows.writeUInt32LE(40, 0x114); windows.write('a.dll\0\0\0\0\0fn', table);
+  windows.writeUInt32LE(0x10000000 + listAt, table + 32); windows.writeUInt32LE(0x10000000 + table, table + 44); windows.writeUInt32LE(0x10000000 + listAt, table + 48);
+  for (let n = 0; n < 200000; n += 1) windows.writeUInt32LE(0x10000000 + table + 8, listAt + n * 8);
+  const full = Buffer.alloc(40 * 1024 * 1024, 0xff);
+  elf.copy(full, 0, 0, 64); full.fill(0, 32, 64); full.writeUInt16LE(64, 52); full.writeUInt16LE(56, 54); full.writeUInt16LE(64, 58);
+  for (const [what, bytes, test] of [['many sections', windows, (item) => item.libraries[0].functions.length >= 199000], ['the first letter everywhere', full, (item) => item.format === 'ELF']]) {
+    const started = performance.now();
+    equal(`${what}: read`, test(await executable.open(new File([bytes], 'a'))), true);
+    const took = performance.now() - started;
+    equal(`${what}: in time`, took < 1500 || took, true);
+  }
+
+  const began = performance.now();
+  const library = await executable.open(new File([elf], 'a.so'));
+  equal('libraries and functions', [library.libraries.length, library.libraries.at(-1).name, library.libraries.at(-1).functions.length, library.libraries.at(-1).functions[0]], [count + 1, 'libz.so', count, 'f@GLIBC_2.5']);
+  equal('many libraries in time', performance.now() - began < 3000, true);
+});
+
 /* ---------- The same text in other clothes ---------- */
 
 const eachLine = (write) => (text) => text.split('\n').map(write).join('\n');
@@ -2012,25 +2142,27 @@ await run('pcap', async () => {
   const answers = JSON.parse(fixture('captures.json'));
   equal('every capture has answers', readdirSync(new URL('captures/', fixtures)).sort(), Object.keys(answers).sort());
   // The same protocol under another name.
-  const NAMES = { SSL: 'TLS', TLSv1: 'TLS', 'TLSv1.2': 'TLS', 'TLSv1.3': 'TLS', POP: 'POP3', '802.11': 'Wi-Fi', MDNS: 'mDNS', USB: 'Unknown' };
+  const NAMES = { SSL: 'TLS', TLSv1: 'TLS', 'TLSv1.2': 'TLS', 'TLSv1.3': 'TLS', POP: 'POP3', '802.11': 'Wi-Fi', MDNS: 'mDNS', USB: 'Unknown', RESP: 'Redis', 'HTTP/JSON': 'HTTP' };
   for (const [name, answer] of Object.entries(answers)) {
     const capture = await openCapture(fixture(`captures/${name}`));
     const packets = everyPacket(capture);
+    // tshark also gives the ports of a UDP packet around ARP and ICMP, or quoted by ICMP.
+    const portless = (row) => /^(?:ARP|ICMP)/.test(row[13]);
     const withKeys = name === 'form-keys.pcapng'; // tshark reads what these keys unlock
     const shortened = name === 'real-short.pcap'; // and takes no request whose end is missing
     equal(`${name}: times and sizes`, packets.map((item) => [`${item.seconds}.${String(item.nanos).padStart(9, '0')}`, String(item.length), String(item.captured)]), answer.packets.map((row) => row.slice(0, 3)));
-    equal(`${name}: ports`, packets.map((item) => [item.sourcePort, item.targetPort]), answer.packets.map((row) => (row[5] ? [Number(row[5]), Number(row[6])] : [Number(row[7]), Number(row[8])])));
+    equal(`${name}: ports`, packets.map((item) => [item.sourcePort, item.targetPort]), answer.packets.map((row) => (portless(row) ? [0, 0] : row[5] ? [Number(row[5]), Number(row[6])] : [Number(row[7]), Number(row[8])])));
     // tshark names the network cards for ARP, and a USB device.
     const addressed = answer.packets.map((row, index) => [index, row]).filter(([, row]) => !['ARP', 'USB'].includes(row[13]) && (/^\d+\.\d+\.\d+\.\d+$/.test(row[3]) || row[3].includes('::')));
     equal(`${name}: addresses`, addressed.map(([index]) => [packets[index].source, packets[index].target]), addressed.map(([, row]) => [row[3], row[4]]));
     const flows = new Map();
-    answer.packets.forEach((row, index) => { const key = row[9] ? `t${row[9]}` : row[10] ? `u${row[10]}` : null; if (key) flows.set(key, (flows.get(key) || new Set()).add(packets[index].flow)); });
+    answer.packets.forEach((row, index) => { const key = portless(row) ? null : row[9] ? `t${row[9]}` : row[10] ? `u${row[10]}` : null; if (key) flows.set(key, (flows.get(key) || new Set()).add(packets[index].flow)); });
     equal(`${name}: each conversation is one conversation`, [...flows.values()].every((set) => set.size === 1 && !set.has(null)), true);
     const flowOf = (stream) => [...flows.get(`t${stream}`)][0];
     const streams = [...flows].filter(([key]) => key[0] === 't').map(([, set]) => [...set][0]);
     equal(`${name}: no two conversations are one`, new Set(streams).size, streams.length);
     if (!withKeys) {
-      equal(`${name}: protocols`, packets.flatMap((item, index) => { const wanted = answer.packets[index][13]; return (NAMES[wanted] || wanted) === item.protocol || (wanted === 'TCP' && item.flow !== null) || (wanted === 'UDP' && item.protocol === 'QUIC' && item.targetPort === 443) || (shortened && wanted === 'HTTP' && item.protocol === 'TCP') ? [] : [[index + 1, item.protocol, wanted]]; }), []);
+      equal(`${name}: protocols`, packets.flatMap((item, index) => { const wanted = answer.packets[index][13]; return (NAMES[wanted] || wanted) === item.protocol || (wanted === 'TCP' && item.flow !== null) || (wanted === 'UDP' && item.protocol === 'QUIC' && item.targetPort === 443) || (shortened && wanted === 'HTTP' && item.protocol === 'TCP') || (name === 'made-vxlan.pcap' && index > 5 && item.protocol === 'UDP') /* no tunnels, only its port */ ? [] : [[index + 1, item.protocol, wanted]]; }), []);
       if (!shortened) equal(`${name}: requests`, capture.requests.map((item) => [String(item.packet + 1), item.method, item.host, item.path]), answer.requests);
       const statuses = new Map();
       for (const [stream, status] of answer.answers) statuses.set(flowOf(stream), [...(statuses.get(flowOf(stream)) || []), Number(status)]);
@@ -2078,7 +2210,7 @@ await run('pcap', async () => {
   const FIELDS = {
     ethernet: { source: 'eth.src', target: 'eth.dst', type: 'eth.type', length: 'eth.len' }, vlan: { id: 'vlan.id' }, pppoe: { id: 'pppoe.session_id' }, wifi: { transmitter: 'wlan.ta', receiver: 'wlan.ra', protected: 'wlan.fc.protected' }, arp: { operation: 'arp.opcode', sender: 'arp.sender', asked: 'arp.dst.proto_ipv4' },
     cooked: { type: 'sll.etype', interface: 'sll.ifindex' }, ipv4: { source: 'ip.src', target: 'ip.dst', length: 'ip.len', ttl: 'ip.ttl', protocol: 'ip.proto', id: 'ip.id', fragment: 'ip.frag_offset' }, ipv6: { source: 'ipv6.src', target: 'ipv6.dst', length: 'ipv6.plen', hops: 'ipv6.hlim', protocol: 'ipv6.nxt' },
-    tcp: { sourcePort: 'tcp.srcport', targetPort: 'tcp.dstport', flags: 'tcp.flags', sequence: 'tcp.seq_raw', acknowledged: 'tcp.ack_raw', window: 'tcp.window_size_value', data: 'tcp.len' }, udp: { sourcePort: 'udp.srcport', targetPort: 'udp.dstport', data: 'udp.length' }, icmp: { type: 'icmp.type', code: 'icmp.code' }, icmpv6: { type: 'icmpv6.type', code: 'icmpv6.code' }
+    tcp: { sourcePort: 'tcp.srcport', targetPort: 'tcp.dstport', flags: 'tcp.flags', sequence: 'tcp.seq_raw', acknowledged: 'tcp.ack_raw', window: 'tcp.window_size_value', data: 'tcp.len' }, udp: { sourcePort: 'udp.srcport', targetPort: 'udp.dstport', data: 'udp.length' }, vxlan: { id: 'vxlan.vni' }, icmp: { type: 'icmp.type', code: 'icmp.code' }, icmpv6: { type: 'icmpv6.type', code: 'icmpv6.code' }
   };
   const FLAGS = ['FIN', 'SYN', 'RST', 'PSH', 'ACK', 'URG', 'ECE', 'CWR'];
   const written = { // tshark's way of writing a value, in ours
@@ -2091,6 +2223,8 @@ await run('pcap', async () => {
       const ours = {};
       for (const layer of one.layers) for (const [code, value] of layer.fields) { const field = FIELDS[layer.name]?.[code]; if (field) (ours[field] ??= []).push(field === 'tcp.flags' ? value.split(', ').sort().join(', ') : String(value)); }
       const theirs = { ...wantedLayers[index] };
+      // tshark takes any packet from this port for a tunnel, whatever it holds.
+      if (theirs['udp.srcport']?.[0] === '4789') delete theirs['vxlan.vni'];
       if (theirs['ieee8021ad.id']) theirs['vlan.id'] = [...theirs['ieee8021ad.id'], ...(theirs['vlan.id'] || [])];
       if (theirs['arp.src.hw_mac']) theirs['arp.sender'] = [`${theirs['arp.src.hw_mac'][0]} ${theirs['arp.src.proto_ipv4'][0]}`];
       if (theirs['ip.flags.mf'] && !theirs['ip.flags.mf'].includes('True') && theirs['ip.frag_offset'].every((value) => value === '0')) delete theirs['ip.frag_offset'];
@@ -2134,6 +2268,17 @@ await run('pcap', async () => {
   const dns = await read('real-dns.pcap');
   equal('answers about names', dns.lookups.map((item) => [item.name, item.type, item.answers]).slice(0, 3), [['shop.example', 'A', ['10.9.0.1']], ['www.shop.example', 'A', dns.lookups[1].answers], ['shop.example', 'AAAA', dns.lookups[2].answers]]);
   equal('names of addresses', dns.hosts.find((host) => host.address === '10.9.0.1').names.includes('shop.example'), true);
+
+  /* Sign-ins of real programs, against tshark where it knows the protocol. */
+  const signins = (await openCapture(fixture('captures/real-signins.pcap'))).logins;
+  const byShark = answers['real-signins.pcap'].signins.filter(([, number]) => answers['real-signins.pcap'].packets[number - 1][7] || answers['real-signins.pcap'].packets[number - 1][5]);
+  equal('sign-ins, as tshark says', signins.filter((item) => ['http-basic', 'ldap', 'mqtt'].includes(item.kind) && item.user !== 'mira-sasl').map((item) => [item.kind, item.packet + 1, item.user]), byShark.filter(([kind]) => kind !== 'snmp').map(([kind, number, user]) => [kind, number, user.slice(0, 200)]));
+  equal('names of communities', signins.filter((item) => item.kind === 'snmp').map((item) => [item.packet + 1, item.user, item.count]), [[byShark.find(([kind]) => kind === 'snmp')[1], '', 2]]);
+  equal('sign-ins of every kind', signins.filter((item) => !['http-basic', 'snmp'].includes(item.kind) && !item.user.startsWith('cn=')).map((item) => `${item.kind} ${item.user}`), ['http-form mira@json.example', 'http-bearer ', 'http-form mira-parts', 'ldap mira-sasl', 'redis default', 'redis mira', 'redis mira-three', 'mqtt mira', 'mqtt mira-old', 'mqtt mira-five', 'irc mira', 'irc mira-late']);
+  equal('without the passwords', JSON.stringify(signins).includes('-capture'), false);
+  const tunnels = await openCapture(fixture('captures/made-vxlan.pcap'));
+  equal('inside a tunnel', [tunnels.lookups.map((item) => [item.name, item.asked]), tunnels.requests.map((item) => item.host + item.path)], [[['deep.example', 3]], ['inner.example/inside']]);
+  equal('numbers of virtual networks', (await Promise.all([0, 1, 4].map((index) => pcap.packet(tunnels, index)))).map(({ layers }) => layers.filter((item) => item.name === 'vxlan').map((item) => Object.fromEntries(item.fields).id)), [[42], [16777215], [5, 6]]);
 
   /* Finding packets, against a filter over what tshark says. */
   const rows = answers['real-web.pcap'].packets;
@@ -2573,6 +2718,15 @@ await run('pcap-talk', async () => {
     smtp: [587, [[1, '220 mail ESMTP\r\n'], [0, 'EHLO x\r\n'], [1, '250 AUTH LOGIN PLAIN\r\n'], [0, `AUTH PLAIN ${base64('\0mira\0made-up')}\r\n`]]],
     'smtp in steps': [587, [[1, '220 mail ESMTP\r\n'], [0, 'AUTH LOGIN\r\n'], [1, '334 VXNlcm5hbWU6\r\n'], [0, `${base64('mira')}\r\n`], [1, '334 UGFzc3dvcmQ6\r\n'], [0, `${base64('made-up')}\r\n`]]],
     'smtp all at once': [25, [[1, '220 mail ESMTP\r\n'], [0, `EHLO x\r\nAUTH LOGIN\r\n${base64('mira')}\r\n${base64('made-up')}\r\nMAIL FROM:<a@example.com>\r\n`]]],
+    irc: [6667, [[0, 'PASS made-up\r\nNICK mira\r\nUSER mira 0 * :Mira\r\n'], [1, ':irc.example 001 mira :Welcome\r\n'], [0, 'PRIVMSG #a :PASS the salt\r\n']]],
+    'irc in two steps': [6667, [[0, 'NICK x\r\nAUTHENTICATE PLAIN\r\n'], [1, 'AUTHENTICATE +\r\n'], [0, `AUTHENTICATE ${base64('\0mira\0made-up')}\r\n`]]],
+    'irc to a service': [6667, [[0, 'NICK mira\r\nPRIVMSG NickServ :IDENTIFY made-up\r\n']]],
+    redis: [6379, [[0, '*3\r\n$4\r\nAUTH\r\n$4\r\nmira\r\n$7\r\nmade-up\r\n'], [1, '+OK\r\n'], [0, '*3\r\n$3\r\nSET\r\n$4\r\nAUTH\r\n$0\r\n\r\n*2\r\n$3\r\nGET\r\n$4\r\nAUTH\r\n']]],
+    'redis on a line': [6379, [[0, 'PING\r\nAUTH mira made-up\r\n'], [1, '+OK\r\n']]],
+    'redis with a greeting': [6380, [[0, '*5\r\n$5\r\nHELLO\r\n$1\r\n3\r\n$4\r\nAUTH\r\n$4\r\nmira\r\n$7\r\nmade-up\r\n']]],
+    ldap: [389, [[0, '\x30\x0c\x02\x01\x01\x60\x07\x02\x01\x03\x04\0\x80\0'], [1, '\x30\x0c\x02\x01\x01\x61\x07\x0a\x01\0\x04\0\x04\0'], [0, '\x30\x81\x17\x02\x01\x02\x60\x12\x02\x01\x03\x04\x04mira\x80\x07made-up\x30\x05\x02\x01\x03\x42\0']]],
+    mqtt: [1883, [[0, '\x10\x20\0\x04MQTT\x04\xc2\0\x3c\0\x05probe\0\x04mira\0\x07made-up\x31\x06\0\x01amade\xc0\0'], [1, '\x20\x02\0\0']]],
+    'mqtt on another port': [9001, [[0, '\x10\x26\0\x06MQIsdp\x03\xc6\0\x3c\0\x01p\0\x01w\0\x03off\0\x04mira\0\x07made-up']]],
     'imap in two steps': [143, [[1, '* OK IMAP4rev1\r\n'], [0, 'a1 AUTHENTICATE PLAIN\r\n'], [1, '+\r\n'], [0, `${base64('\0mira\0made-up')}\r\n`]]]
   };
   for (const [name, [port, lines]] of Object.entries(sessions)) {

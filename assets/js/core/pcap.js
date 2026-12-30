@@ -25,11 +25,11 @@
   /* ---------- Names ---------- */
 
   const PROTOCOLS = ['Unknown', 'Ethernet', 'ARP', 'IPv4', 'IPv6', 'ICMP', 'ICMPv6', 'IGMP', 'TCP', 'UDP', 'SCTP', 'GRE', 'ESP', 'AH', 'OSPF', 'PIM', 'VRRP', 'LLDP', 'EAPOL', 'STP', 'LLC', 'PPPoE', 'PPP', 'Wi-Fi', 'MPLS',
-    'DNS', 'mDNS', 'LLMNR', 'NBNS', 'DHCP', 'DHCPv6', 'NTP', 'SNMP', 'Syslog', 'SSDP', 'TFTP', 'QUIC', 'WireGuard', 'SIP', 'HTTP', 'TLS', 'SSH', 'FTP', 'SMTP', 'POP3', 'IMAP', 'Telnet', 'SMB', 'RDP', 'LDAP', 'Kerberos', 'MySQL', 'PostgreSQL', 'Redis', 'MQTT', 'IPsec', 'STUN'];
+    'DNS', 'mDNS', 'LLMNR', 'NBNS', 'DHCP', 'DHCPv6', 'NTP', 'SNMP', 'Syslog', 'SSDP', 'TFTP', 'QUIC', 'WireGuard', 'SIP', 'HTTP', 'TLS', 'SSH', 'FTP', 'SMTP', 'POP3', 'IMAP', 'Telnet', 'SMB', 'RDP', 'LDAP', 'Kerberos', 'MySQL', 'PostgreSQL', 'Redis', 'MQTT', 'IPsec', 'STUN', 'IRC', 'VXLAN'];
   const P = Object.fromEntries(PROTOCOLS.map((name, index) => [name, index]));
   const IP_NUMBERS = { 1: P.ICMP, 2: P.IGMP, 6: P.TCP, 17: P.UDP, 47: P.GRE, 50: P.ESP, 51: P.AH, 58: P.ICMPv6, 89: P.OSPF, 103: P.PIM, 112: P.VRRP, 132: P.SCTP };
   const UDP_PORTS = { 53: P.DNS, 5353: P.mDNS, 5355: P.LLMNR, 137: P.NBNS, 67: P.DHCP, 68: P.DHCP, 546: P.DHCPv6, 547: P.DHCPv6, 123: P.NTP, 161: P.SNMP, 162: P.SNMP, 514: P.Syslog, 1900: P.SSDP, 69: P.TFTP, 5060: P.SIP, 88: P.Kerberos, 389: P.LDAP, 500: P.IPsec, 4500: P.IPsec, 3478: P.STUN };
-  const TCP_PORTS = { 53: P.DNS, 21: P.FTP, 22: P.SSH, 23: P.Telnet, 25: P.SMTP, 587: P.SMTP, 110: P.POP3, 143: P.IMAP, 445: P.SMB, 139: P.SMB, 3389: P.RDP, 389: P.LDAP, 88: P.Kerberos, 3306: P.MySQL, 5432: P.PostgreSQL, 6379: P.Redis, 1883: P.MQTT, 5060: P.SIP };
+  const TCP_PORTS = { 53: P.DNS, 21: P.FTP, 22: P.SSH, 23: P.Telnet, 25: P.SMTP, 587: P.SMTP, 110: P.POP3, 143: P.IMAP, 445: P.SMB, 139: P.SMB, 3389: P.RDP, 389: P.LDAP, 88: P.Kerberos, 3306: P.MySQL, 5432: P.PostgreSQL, 6379: P.Redis, 1883: P.MQTT, 5060: P.SIP, 3268: P.LDAP, 6660: P.IRC, 6661: P.IRC, 6662: P.IRC, 6663: P.IRC, 6664: P.IRC, 6665: P.IRC, 6666: P.IRC, 6667: P.IRC, 6668: P.IRC, 6669: P.IRC };
   const LINKS = { 0: 'null', 1: 'ethernet', 9: 'ppp', 12: 'raw', 14: 'raw', 50: 'ppp', 51: 'pppoe', 101: 'raw', 105: 'wifi', 108: 'null', 113: 'sll', 127: 'radiotap', 228: 'raw', 229: 'raw', 276: 'sll2' };
   const LINK_NAMES = { 0: 'Loopback (BSD)', 1: 'Ethernet', 9: 'PPP', 12: 'IP', 14: 'IP', 50: 'PPP', 51: 'PPPoE', 101: 'IP', 105: 'Wi-Fi (802.11)', 108: 'Loopback (OpenBSD)', 113: 'Linux cooked', 127: 'Wi-Fi (radiotap)', 189: 'USB', 220: 'USB', 249: 'USB', 201: 'Bluetooth', 187: 'Bluetooth', 195: 'IEEE 802.15.4', 228: 'IPv4', 229: 'IPv6', 276: 'Linux cooked v2' };
   const DNS_TYPES = { 1: 'A', 2: 'NS', 5: 'CNAME', 6: 'SOA', 12: 'PTR', 15: 'MX', 16: 'TXT', 28: 'AAAA', 33: 'SRV', 35: 'NAPTR', 39: 'DNAME', 41: 'OPT', 43: 'DS', 46: 'RRSIG', 47: 'NSEC', 48: 'DNSKEY', 52: 'TLSA', 64: 'SVCB', 65: 'HTTPS', 251: 'IXFR', 252: 'AXFR', 255: 'ANY', 257: 'CAA' };
@@ -64,14 +64,14 @@
      the innermost IP packet ends, "length" how much data was on the wire. */
   const now = {
     protocol: 0, family: 0, source: 0, target: 0, transport: 0, sourcePort: 0, targetPort: 0, flags: 0, sequence: 0, acknowledged: 0, window: 0,
-    data: 0, end: 0, length: 0, fragment: false, arp: 0, layers: null, whole: true
+    data: 0, end: 0, length: 0, fragment: false, arp: 0, layers: null, whole: true, tunnels: 0
   };
 
   const layer = (name, from, to, fields) => { if (now.layers) now.layers.push({ name, from, to, fields }); };
 
   function decode(bytes, link, layers = null) {
     now.protocol = P.Unknown; now.family = 0; now.transport = 0; now.sourcePort = 0; now.targetPort = 0; now.flags = 0; now.sequence = 0; now.acknowledged = 0; now.window = 0;
-    now.data = 0; now.end = bytes.length; now.length = 0; now.fragment = false; now.arp = 0; now.layers = layers; now.whole = true;
+    now.data = 0; now.end = bytes.length; now.length = 0; now.fragment = false; now.arp = 0; now.layers = layers; now.whole = true; now.tunnels = 0;
     const kind = LINKS[link];
     if (kind === 'ethernet') ethernet(bytes, 0);
     else if (kind === 'raw') internet(bytes, 0, 0);
@@ -275,12 +275,25 @@
       now.length = Math.max(0, stop - at - 8);
       layer('udp', at, at + 8, [['sourcePort', now.sourcePort], ['targetPort', now.targetPort], ['data', now.length]]);
       now.protocol = udpProtocol(bytes);
+      if (now.targetPort === 4789 || now.targetPort === 8472) vxlan(bytes, now.data);
     } else if (number === 1 || number === 58) {
       if (at + 4 > now.end) return;
       now.data = at;
       now.length = end - at;
       layer(number === 1 ? 'icmp' : 'icmpv6', at, Math.min(at + 8, now.end), [['type', bytes[at]], ['code', bytes[at + 1]]]);
     }
+  }
+
+  // A whole Ethernet packet inside a UDP packet, as virtual networks send them. The inner addresses count, as with GRE.
+  function vxlan(bytes, at) {
+    if (at + 8 > now.end || bytes[at] !== 8 || bytes[at + 1] || bytes[at + 2] || bytes[at + 3] || bytes[at + 7] || now.tunnels >= 4) return;
+    layer('vxlan', at, at + 8, [['id', (bytes[at + 4] << 16) | u16(bytes, at + 5)]]);
+    const { family, source, target, transport: number, sourcePort, targetPort, data, end, length, fragment } = now;
+    now.tunnels += 1;
+    Object.assign(now, { family: 0, transport: 0, sourcePort: 0, targetPort: 0, data: 0, length: 0 });
+    ethernet(bytes, at + 8);
+    now.fragment ||= fragment;
+    if (!now.family) Object.assign(now, { protocol: P.VXLAN, family, source, target, transport: number, sourcePort, targetPort, data, end, length });
   }
 
   const FLAGS = ['FIN', 'SYN', 'RST', 'PSH', 'ACK', 'URG', 'ECE', 'CWR'];
@@ -433,11 +446,116 @@
   const beginning = (text) => text.length < 220 && (FIRST_WORDS.some((word) => word.startsWith(text)) || /^HTTP\/1\.[01] (?:\d{0,2}|\d{3}[^\r\n]{0,200}\r?)$/.test(text));
   const METHOD_START = /^(?:GET|POST|PUT|HEAD|DELETE|PATCH|OPTIONS|CONNECT|TRACE|PROPFIND|PROPPATCH|MKCOL|COPY|MOVE|LOCK|UNLOCK|SEARCH|REPORT) [^\r\n]*\r?$/;
   const STATUS = /^HTTP\/1\.[01] (\d{3})(?: [^\r\n]*)?\r?\n/;
-  const LINES = [P.FTP, P.SMTP, P.POP3, P.IMAP]; // a command on each line
+  const LINES = [P.FTP, P.SMTP, P.POP3, P.IMAP, P.IRC, P.Redis]; // a command on each line
   const answerAt = (bytes, at) => { if (bytes[at] !== 72) return false; const text = latin(bytes, at, Math.min(bytes.length, at + 2048)); return STATUS.test(text) || (text.startsWith('HTTP/') && beginning(text)); };
   const HEAD_LIMIT = 65536;
   const headerIn = (text, name) => { const match = new RegExp(`\\n${name}:[ \\t]*([^\\r\\n]*)`, 'i').exec(text); return match ? match[1].trim() : ''; };
   const fromBase64 = (text) => { try { return atob(text); } catch { return ''; } };
+
+  /* ---------- Passwords and keys ---------- */
+
+  const decoded = (value) => { try { return decodeURIComponent(value.replace(/\+/g, ' ')); } catch { return value; } };
+  const unquoted = (text) => { try { return JSON.parse(`"${text}"`); } catch { return text; } };
+  const kindOfName = (name) => { const { kindOf, squeeze } = window.ToolkitSecretNames; return kindOf(squeeze(name)) || kindOf(squeeze(name.replace(/\]+$/, '').split(/[[.]/).pop())); };
+  const sign = (kind) => `[${kind.toUpperCase()}]`;
+
+  /* The address of a request without the passwords and keys in it, also those in
+     an address or in JSON inside it: /l?user=ali&password=[PASSWORD]. */
+  function hideSecrets(address, depth = 0) {
+    const { inPaths } = window.ToolkitSecretNames;
+    const inside = (value) => {
+      if (depth > 3 || value.length < 3) return value;
+      const plain = decoded(value);
+      let clean = plain.replace(/("((?:[^"\\]|\\.){1,200})"\s{0,20}:\s{0,20})("(?:[^"\\]|\\.)*"?|-?\d[\w.+-]*)/g, (whole, before, name, old) => { const kind = old !== '""' && kindOfName(unquoted(name)); return kind ? `${before}"${sign(kind)}"` : whole; });
+      if (/[=@/%]/.test(clean)) clean = hideSecrets(clean, depth + 1);
+      return clean === plain ? value : plain === value ? clean : encodeURIComponent(clean).replaceAll('%5BPASSWORD%5D', '[PASSWORD]').replaceAll('%5BSECRET%5D', '[SECRET]');
+    };
+    // name=value;name=value: the value of a secret goes on to the end of all that.
+    const field = (text) => {
+      const parts = text.split(';');
+      for (const [n, part] of parts.entries()) {
+        const at = part.indexOf('=');
+        const kind = at > 0 && kindOfName(decoded(part.slice(0, at)));
+        if (kind) return [...parts.slice(0, n), at + 1 < part.length || n + 1 < parts.length ? `${part.slice(0, at + 1)}${sign(kind)}` : part].join(';');
+        parts[n] = part.slice(0, at + 1) + inside(part.slice(at + 1));
+      }
+      return parts.join(';');
+    };
+    const split = address.search(/[?#]/);
+    if (depth && split < 0 && address.includes('%') && !/[=/]/.test(address)) return inside(address); // encoded twice
+    const path = split < 0 ? address : address.slice(0, split);
+    const rest = split < 0 ? '' : address.slice(split);
+    const start = depth && split < 0 && !path.includes('/') && path.includes('=') ? path.split('&').map(field).join('&') : path.split('/').map((part) => { const at = part.indexOf(';'); return at < 0 ? part : `${part.slice(0, at + 1)}${field(part.slice(at + 1))}`; }).join('/');
+    return inPaths(start.replace(/^((?:[a-z][\w+.-]*:)?\/\/[^/@:]*:)[^/]+@/i, `$1${sign('password')}@`), () => sign('secret')) + rest.slice(0, 1) + rest.slice(1).split('&').map(field).join('&');
+  }
+
+  // The fields of a form, however the page sends it: [name, value].
+  const FORMS = /urlencoded|json|multipart\/form-data/i;
+  function fieldsOf(type, body) {
+    if (/json/i.test(type)) return Array.from(body.matchAll(/"((?:[^"\\]|\\.){1,200})"\s{0,20}:\s{0,20}(?:"((?:[^"\\]|\\.){0,1000})|(-?\d[\d.]{0,30}))/g), ([, name, text, digits]) => [unquoted(name), digits ?? unquoted(text)]).slice(0, 500);
+    if (/multipart/i.test(type)) return Array.from(body.matchAll(/\bname=(?:"([^"\r\n]{1,200})"|([^\s";]{1,200}))[^\r\n]{0,200}(?:\r?\n[^\r\n]{1,200}){0,5}\r?\n\r?\n([^\r\n]{0,1000})/g), ([, quoted, bare, value]) => [quoted ?? bare, value]).slice(0, 500);
+    return pairsOf(body);
+  }
+  const pairsOf = (text) => text.split('&', 500).map((pair) => { const at = pair.indexOf('='); return at < 1 ? null : [decoded(pair.slice(0, at)), decoded(pair.slice(at + 1))]; }).filter(Boolean);
+
+  // One value of BER, the notation of LDAP and SNMP: its tag, and from where to where it goes.
+  function ber(bytes, at, end) {
+    if (at + 2 > end) return null;
+    let from = at + 2;
+    let size = bytes[at + 1];
+    if (size & 0x80) {
+      const count = size & 0x7f;
+      if (!count || count > 4 || from + count > end) return null;
+      size = 0;
+      for (let n = 0; n < count; n += 1) size = size * 256 + bytes[from + n];
+      from += count;
+    }
+    return { tag: bytes[at], from, to: from + size };
+  }
+  // The values that follow each other from here on, as many as asked for, or null.
+  function bers(bytes, from, end, count) {
+    const found = [];
+    for (let at = from; found.length < count; at = found.at(-1).to) { const item = ber(bytes, at, end); if (!item || item.to > end) return null; found.push(item); }
+    return found;
+  }
+  // Who signs in with an LDAP message, or null.
+  function ldapUser(bytes, from, end) {
+    const [id, bind] = bers(bytes, from, end, 2) || [];
+    if (id?.tag !== 2 || bind.tag !== 0x60) return null;
+    const [, name, proof] = bers(bytes, bind.from, bind.to, 3) || [];
+    if (name?.tag !== 4 || proof.to === proof.from) return null;
+    if (proof.tag === 0x80) return utf8(bytes, name.from, name.to);
+    const [way, words] = (proof.tag === 0xa3 && bers(bytes, proof.from, proof.to, 2)) || [];
+    return way && latin(bytes, way.from, way.to) === 'PLAIN' ? utf8(bytes, words.from, words.to).split('\0')[1] ?? '' : null;
+  }
+  const utf8 = (bytes, from, to) => new TextDecoder().decode(bytes.subarray(from, to));
+  // MQTT: a number of 7 bits a byte, { value, next }.
+  function mqttNumber(bytes, at) {
+    let value = 0;
+    for (let n = 0; n < 4; n += 1) {
+      if (at + n >= bytes.length) return null;
+      value += (bytes[at + n] & 0x7f) * 128 ** n;
+      if (!(bytes[at + n] & 0x80)) return { value, next: at + n + 1 };
+    }
+    return { value: -1, next: at + 4 };
+  }
+  // Who signs in with a CONNECT message of MQTT 3 or 5, or null without a password.
+  function mqttUser(bytes, from) {
+    let at = from;
+    const text = () => { const start = at + 2; at = start + u16(bytes, at); return at <= bytes.length ? [start, at] : [0, 0]; };
+    const skipList = () => { const size = mqttNumber(bytes, at); at = size ? size.next + size.value : bytes.length; };
+    text();
+    const [version, flags] = bytes.subarray(at, at + 2);
+    if ((flags & 0xc0) !== 0xc0 && (flags & 0xc0) !== 0x40) return null;
+    at += 4;
+    if (version === 5) skipList();
+    text();
+    if (flags & 4) { if (version === 5) skipList(); text(); text(); }
+    const user = flags & 0x80 ? utf8(bytes, ...text()) : '';
+    const [start, stop] = text();
+    return stop > start ? user : null;
+  }
+  const isMqtt = (bytes) => bytes[0] === 0x10 && /^\x10[^]{1,4}?\0(?:\x04MQTT[\x04\x05]|\x06MQIsdp\x03)/.test(latin(bytes, 0, Math.min(bytes.length, 16)));
 
   /* ---------- Reading the file ---------- */
 
@@ -718,10 +836,16 @@
       if (name && address) nameHost(ipv4(address), name);
     }
 
-    const login = (kind, flow, user) => {
-      const known = logins.find((item) => item.kind === kind && item.flow === flow && item.user === user);
-      if (known) { known.count += 1; return; }
-      if (logins.length < 1000) logins.push({ kind, flow, user: user.slice(0, 200), packet: place, count: 1 }); else totals.untold += 1;
+    // "among" is what one sign-in is counted in: the conversation, or the two computers.
+    const known = new Map();
+    const login = (kind, flow, user, among = flow) => {
+      const key = `${kind} ${among} ${user}`;
+      const item = known.get(key);
+      if (item) { item.count += 1; return item; }
+      if (logins.length >= 1000) { totals.untold += 1; return null; }
+      logins.push({ kind, flow, user: user.slice(0, 200), packet: place, count: 1 });
+      known.set(key, logins.at(-1));
+      return logins.at(-1);
     };
 
     function takeRequest(text, index, way, at, reply, packet = place) {
@@ -736,13 +860,17 @@
       const request = { packet, flow: index, method, host, path: target, status: 0, missed: false };
       if (requests.length < MAX_LIST) requests.push(request); else totals.untold += 1;
       if (flow.asked.length < 1000) { const other = flow.ways[1 - way]; flow.asked.push({ request, way, at, reply: other ? position(other, reply) : null, number: reply }); }
-      const signIn = /^basic\s+(\S+)/i.exec(headerIn(head, 'authorization'));
-      if (signIn) { const pair = fromBase64(signIn[1]); if (pair.includes(':')) login('http-basic', index, pair.slice(0, pair.indexOf(':'))); }
-      const { kindOf, squeeze } = window.ToolkitSecretNames;
-      const fields = `${target.split('?')[1] || ''}&${end && /urlencoded/i.test(headerIn(head, 'content-type')) ? text.slice(end.index + end[0].length) : ''}`;
-      const words = (value) => { try { return decodeURIComponent(value.replace(/\+/g, ' ')); } catch { return value; } };
-      const pairs = fields.split('&', 500).map((pair) => { const at = pair.indexOf('='); return at < 1 ? null : [squeeze(words(pair.slice(0, at))), words(pair.slice(at + 1))]; }).filter(Boolean);
-      if (pairs.some(([name, value]) => value && kindOf(name) === 'password')) login('http-form', index, (pairs.find(([name]) => /user|login|email|mail|kullanici|account|name/.test(name)) || ['', ''])[1]);
+      for (const header of ['authorization', 'proxy-authorization']) {
+        const [, way, proof] = /^(basic|bearer|token)\s+(\S+)/i.exec(headerIn(head, header)) || [];
+        if (!way) continue;
+        const pair = fromBase64(proof);
+        if (!/basic/i.test(way)) login('http-bearer', index, ''); else if (pair.includes(':')) login('http-basic', index, pair.slice(0, pair.indexOf(':')));
+      }
+      const type = headerIn(head, 'content-type');
+      const pairs = [...pairsOf(target.split('?')[1] || ''), ...(end && FORMS.test(type) ? fieldsOf(type, text.slice(end.index + end[0].length)) : [])].map(([name, value]) => [window.ToolkitSecretNames.squeeze(name), value, kindOfName(name)]);
+      // The name of the user, never the value of a field such as userPassword.
+      const user = (words) => pairs.find(([name, value, kind]) => value && !kind && words.test(name) && !/pw|pass|secret|token|key/.test(name))?.[1];
+      if (pairs.some(([, value, kind]) => value && kind === 'password')) login('http-form', index, user(/user|login|mail|kullanici|account/) ?? user(/name/) ?? '');
     }
 
     const joined = ({ parts, size }) => { const all = new Uint8Array(size); let at = 0; for (const part of parts) { all.set(part, at); at += part.length; } return all; };
@@ -751,6 +879,11 @@
     /* The next bytes of one side of a TCP conversation, in order: "start" is
        their place in it, "reply" the number of the other side's next byte. */
     function feed(index, way, part, start, reply) {
+      // One packet may hold thousands of messages, so one after the other and not one within the other.
+      for (let rest = { part, start, reply }; rest;) rest = readNext(index, way, rest.part, rest.start, rest.reply);
+    }
+    // Reads one message. Gives what follows it, or nothing.
+    function readNext(index, way, part, start, reply) {
       const flow = flows[index];
       const state = flow.ways[way];
       let bytes = part;
@@ -779,9 +912,9 @@
       }
       const keep = (until = null, least = 0) => { if (bytes.length < HEAD_LIMIT) state.kept = { parts: [bytes.slice()], size: bytes.length, packet: place, from, reply: next, until, least, tail: latin(bytes, Math.max(0, bytes.length - 3), bytes.length) }; };
       // What follows a message of this many bytes: more of its body, or the next message.
-      const go = (length) => { if (length > bytes.length) { state.body = length - bytes.length; state.answer = bytes[0] === 72 && bytes[1] === 84; } else if (length && length < bytes.length) feed(index, way, bytes.subarray(length), from + length, next); };
+      const go = (length) => { if (length > bytes.length) { state.body = length - bytes.length; state.answer = bytes[0] === 72 && bytes[1] === 84; } else if (length && length < bytes.length) return { part: bytes.subarray(length), start: from + length, reply: next }; return null; };
       const first = bytes[0];
-      if (first === 22 && !state.told && [P.TCP, P.TLS, P.HTTP, ...LINES].includes(flow.protocol)) {
+      if (first === 22 && !state.told && [P.TCP, P.TLS, P.HTTP, P.LDAP, P.MQTT, ...LINES].includes(flow.protocol)) {
         const message = tls(bytes);
         if (message === 'more') { if (flow.protocol === P.TCP && bytes.length > 5 && (bytes[5] === 1 || bytes[5] === 2)) flow.protocol = P.TLS; keep(); return; }
         if (message) {
@@ -793,6 +926,24 @@
           return;
         }
       }
+      if (flow.protocol === P.TCP && way === 0) {
+        // MQTT and Redis on a port of their own choice are known by their first words, which may come in pieces.
+        if (from === 0 && bytes.length < 16 && (first === 0x10 || first === 42)) { keep(null, 16); return null; }
+        if (isMqtt(bytes)) flow.protocol = P.MQTT;
+      }
+      if (flow.protocol === P.LDAP || flow.protocol === P.MQTT) {
+        if (state.told || way !== 0 || (flow.protocol === P.LDAP ? first !== 0x30 : first < 16)) return null;
+        // One message after the other, by the length each one tells.
+        const size = flow.protocol === P.LDAP ? ber(bytes, 0, bytes.length) : mqttNumber(bytes, 1);
+        if (!size) { if (bytes.length < 8) keep(); return null; }
+        const start = size.from ?? size.next;
+        const whole = size.to ?? size.next + size.value;
+        if (whole < start) return null;
+        if (bytes.length < whole && whole <= 16384 && (flow.protocol === P.LDAP || first === 0x10)) { keep(null, whole); return null; }
+        const user = bytes.length < whole ? null : flow.protocol === P.LDAP ? ldapUser(bytes, start, whole) : first === 0x10 ? mqttUser(bytes.subarray(0, whole), start) : null;
+        if (user !== null) login(flow.protocol === P.LDAP ? 'ldap' : 'mqtt', index, user);
+        return go(whole);
+      }
       if (state.told || (first < 32 && flow.protocol !== P.DNS && !LINES.includes(flow.protocol))) return;
       if (flow.protocol === P.DNS) {
         let at = 0;
@@ -800,17 +951,22 @@
         if (at < bytes.length) { bytes = bytes.subarray(at); keep(); }
         return;
       }
-      const text = latin(bytes, 0, Math.min(bytes.length, HEAD_LIMIT));
+      // Mostly the headers are short. Reading all that follows for every message of a packet takes long.
+      let text = latin(bytes, 0, Math.min(bytes.length, 4096));
+      if (bytes.length > 4096 && (!(METHOD.test(text) || STATUS.test(text)) || !BLANK.test(text))) text = latin(bytes, 0, Math.min(bytes.length, HEAD_LIMIT));
       if (METHOD.test(text)) {
         const end = /\r?\n\r?\n/.exec(text);
         if (!end) { keep(BLANK); if (!state.kept) takeRequest(text, index, way, from, next); return; }
         // A form may come after its headers in a packet of its own.
         const size = Number(headerIn(text.slice(0, end.index), 'content-length')) || 0;
         const body = end.index + end[0].length;
-        if (size && /urlencoded/i.test(headerIn(text.slice(0, end.index), 'content-type')) && text.length < body + Math.min(size, 16384)) { keep(null, body + Math.min(size, 16384)); if (state.kept) return; }
+        const wanted = body + Math.min(size, 16384);
+        if (size && text.length < wanted && FORMS.test(headerIn(text.slice(0, end.index), 'content-type'))) {
+          if (bytes.length < wanted) { keep(null, wanted); if (state.kept) return; }
+          text = latin(bytes, 0, Math.min(bytes.length, wanted));
+        }
         takeRequest(text.slice(0, body + size), index, way, from, next);
-        go(body + size);
-        return;
+        return go(body + size);
       }
       if ((METHOD_START.test(text) && text.length < 16384) || ((flow.protocol === P.TCP || flow.protocol === P.HTTP) && beginning(text))) { keep(); return; }
       if (STATUS.test(text)) {
@@ -820,8 +976,7 @@
         if (!end || size < 0) return;
         // After HEAD the size is told, but no body comes.
         const head = end.index + end[0].length;
-        go(answerAt(bytes, head) ? head : head + size);
-        return;
+        return go(answerAt(bytes, head) ? head : head + size);
       }
       if (flow.protocol === P.TCP) {
         if (text.startsWith('SSH-')) flow.protocol = P.SSH;
@@ -829,6 +984,7 @@
         else if (/^220[ -][^\r\n]*FTP/i.test(text)) flow.protocol = P.FTP;
         else if (/^\+OK[^\r\n]*POP3/i.test(text)) flow.protocol = P.POP3;
         else if (/^\* OK[^\r\n]*IMAP/i.test(text)) flow.protocol = P.IMAP;
+        else if (way === 0 && /^\*[23]\r\n\$4\r\nAUTH\r\n|^\*\d\r\n\$5\r\nHELLO\r\n/i.test(text)) flow.protocol = P.Redis;
       }
       if (way !== 0 || !LINES.includes(flow.protocol)) return;
       // Commands, one on each line. The last one may still be on its way.
@@ -870,6 +1026,14 @@
     // What a client says to a mail or file server: only sign-ins matter.
     function takeCommand(line, index) {
       const flow = flows[index];
+      if (flow.protocol === P.Redis) { takeRedis(line, index); return; }
+      if (flow.protocol === P.IRC) {
+        // The name comes after the password: PASS, NICK, USER.
+        const [, word, value] = /^(PASS|NICK|OPER) :?(\S+)/i.exec(line) || [];
+        if (/pass/i.test(word)) flow.pass = login('irc', index, flow.user || '');
+        else if (/nick/i.test(word)) { flow.user = value; if (flow.pass && !flow.pass.user) flow.pass.user = value.slice(0, 200); } else if (word && / \S+ \S/.test(line)) login('irc', index, value);
+        if (/^(?:PRIVMSG NickServ(?:@\S+)? :|NICKSERV :?|NS :?)IDENTIFY \S/i.test(line)) login('irc', index, flow.user || '');
+      }
       if (flow.protocol === P.FTP || flow.protocol === P.POP3) {
         const user = /^USER (.*)/i.exec(line);
         if (user) flow.user = user[1];
@@ -880,11 +1044,38 @@
         if (match) login('imap', index, match[1] ?? match[2]);
       }
       if (flow.protocol === P.FTP) return;
-      const kind = flow.protocol === P.SMTP ? 'smtp' : flow.protocol === P.POP3 ? 'pop3' : 'imap';
+      const kind = { [P.SMTP]: 'smtp', [P.POP3]: 'pop3', [P.IRC]: 'irc' }[flow.protocol] || 'imap';
       const asked = /^(?:\S+ )?(?:AUTH|AUTHENTICATE) (PLAIN|LOGIN)(?:\s+(\S+))?$/i.exec(line);
       const { expect } = flow;
       flow.expect = '';
-      if (asked?.[1].toUpperCase() === 'PLAIN') { if (asked[2]) login(kind, index, fromBase64(asked[2]).split('\0')[1] || ''); else flow.expect = 'plain'; } else if (asked) { flow.user = fromBase64(asked[2] || ''); flow.expect = flow.user ? 'password' : 'user'; } else if (expect === 'plain') { const pair = fromBase64(line).split('\0'); if (pair.length === 3) login(kind, index, pair[1]); } else if (expect === 'user') { flow.user = fromBase64(line); flow.expect = 'password'; } else if (expect === 'password' && fromBase64(line)) login(kind, index, flow.user || '');
+      if (asked?.[1].toUpperCase() === 'PLAIN') { if (asked[2]) login(kind, index, fromBase64(asked[2]).split('\0')[1] || ''); else flow.expect = 'plain'; } else if (asked) { flow.user = fromBase64(asked[2] || ''); flow.expect = flow.user ? 'password' : 'user'; } else if (expect === 'plain') { const pair = fromBase64(line.replace(/^AUTHENTICATE /i, '')).split('\0'); if (pair.length === 3) login(kind, index, pair[1]); } else if (expect === 'user') { flow.user = fromBase64(line); flow.expect = 'password'; } else if (expect === 'password' && fromBase64(line)) login(kind, index, flow.user || '');
+    }
+
+    // Redis: "AUTH secret" on a line, or its words one by one, "*2 $4 AUTH $6 secret".
+    function takeRedis(line, index) {
+      const flow = flows[index];
+      const count = /^\*(\d{1,7})$/.exec(line);
+      if (count && !flow.sized) { flow.words = []; flow.left = Number(count[1]); return; }
+      let words = null;
+      if (flow.left > 0) {
+        if (!flow.sized && /^\$\d+$/.test(line)) { flow.sized = line !== '$0'; if (flow.sized) return; }
+        if (flow.words.length < 8) flow.words.push(flow.sized ? line : '');
+        flow.sized = false;
+        flow.left -= 1;
+        if (flow.left) return;
+        ({ words } = flow);
+      } else words = line.split(/\s+/, 8);
+      const at = /^auth$/i.test(words[0]) ? 0 : /^hello$/i.test(words[0]) ? words.findIndex((word, n) => n && /^auth$/i.test(word)) : -1;
+      if (at >= 0 && words[at + 1]) login('redis', index, words.length > at + 2 ? words[at + 1] : '');
+    }
+
+    // The community of SNMP 1 and 2 is a password that every packet carries.
+    function takeSnmp(bytes, from, to, index) {
+      const message = ber(bytes, from, to);
+      const [version, community] = (message?.tag === 0x30 && bers(bytes, message.from, to, 2)) || [];
+      if (version?.tag !== 2 || version.to - version.from !== 1 || bytes[version.from] > 1 || community.tag !== 4 || community.to === community.from) return;
+      const { a, b } = flows[index];
+      login('snmp', index, '', `${a} ${b}`);
     }
 
     // A request whose headers the capture does not hold to their end still counts.
@@ -1053,6 +1244,7 @@
       if (now.transport === 17 && now.data) {
         if (protocol === P.DNS || protocol === P.mDNS || protocol === P.LLMNR) takeDns(bytes, now.data, now.end, protocol);
         else if (protocol === P.DHCP) takeDhcp(bytes, now.data, now.end);
+        else if (protocol === P.SNMP && index !== NONE) takeSnmp(bytes, now.data, now.end, index);
       }
       columns.offsets[count] = record.offset;
       columns.captured[count] = record.captured;
@@ -1374,5 +1566,5 @@
     return { blob: new Blob(parts, { type: 'application/x-pcapng' }), extension: 'pcapng' };
   }
 
-  window.ToolkitPcap = Object.freeze({ open, find, summary, packet, timeline, follow, extract, PcapError, PROTOCOLS, MAX_PACKETS });
+  window.ToolkitPcap = Object.freeze({ open, find, summary, packet, timeline, follow, extract, hideSecrets, PcapError, PROTOCOLS, MAX_PACKETS });
 }());

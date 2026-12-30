@@ -176,14 +176,30 @@
 
   /* ---------- Opening ---------- */
 
+  // The checksums are made in a worker, so that a large program does not hold the page up.
+  const workerUrl = new URL('executable-inspector.worker.js', document.currentScript?.src || window.location.href);
+  let stopHash = () => {};
+  const hash = (buffer) => new Promise((resolve) => {
+    let worker;
+    const done = (sums) => { worker?.terminate(); resolve(sums); };
+    stopHash = () => done(null);
+    try {
+      worker = new Worker(workerUrl);
+      worker.addEventListener('message', ({ data }) => done(data));
+      worker.addEventListener('error', (event) => { event.preventDefault(); done(null); });
+      worker.postMessage(buffer, [buffer]);
+    } catch { done(null); }
+  });
+
   async function load(next, part = 0) {
     const ticket = (opening += 1);
+    stopHash();
     showError('');
     if (!part) resultEl.hidden = true;
     program = null;
     field('eiStatus').textContent = t('Reading the program…');
     let read;
-    try { read = await open(next, { part, keepGoing: () => ticket === opening }); } catch (error) {
+    try { read = await open(next, { part, keepGoing: () => ticket === opening, hash }); } catch (error) {
       if (ticket !== opening) return;
       resultEl.hidden = true;
       field('eiStatus').textContent = '';

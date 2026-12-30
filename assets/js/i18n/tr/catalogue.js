@@ -232,7 +232,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Find passwords, keys and personal data in a text or file, and save a copy without them.": "Bir metinde ya da dosyada parolaları, anahtarları ve kişisel verileri bulun, bunların çıkarıldığı bir kopya kaydedin.",
     "Images": "Görseller",
     "What": "Ne",
-    "slow": "yavaş",
     "repeated": "yinelenen",
     "Info": "Bilgi",
     "Log Inspector": "Log İnceleyici",

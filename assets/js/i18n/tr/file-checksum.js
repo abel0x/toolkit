@@ -12,7 +12,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Checksum": "Sağlama toplamı",
     "Checksums": "Sağlama toplamları",
     "big-endian": "büyük uçlu (big-endian)",
-    "slow": "yavaş",
     "at least": "en az",
     "Drop": "Damla",
     "ISO": "ISO",
