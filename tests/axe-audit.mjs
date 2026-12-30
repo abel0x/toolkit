@@ -162,7 +162,7 @@ async function inspect(page) {
     // The Analysis tools show their results only once a file is open.
     ['tools/binary-inspector.html', 1280, 900, () => {
       document.querySelector('#biSample').click();
-      setTimeout(() => { document.querySelector('#biSearch').value = '6B 69 74'; document.querySelector('#biFind').click(); document.querySelector('#biStrings').click(); }, 150);
+      whenShown('#biResult:not([hidden])', () => { document.querySelector('#biSearch').value = '6B 69 74'; document.querySelector('#biFind').click(); document.querySelector('#biStrings').click(); });
       return true;
     }, '#biResult:not([hidden]) #biStringsResult:not([hidden])', 'a file shown as bytes'],
     ['tools/file-comparison.html', 1280, 900, () => { document.querySelector('#fcSample').click(); return true; }, '#fcResult:not([hidden]) .an-hex--match', 'two files compared'],
@@ -171,7 +171,7 @@ async function inspect(page) {
       // The message about the saved copy is wanted, not a file in the downloads folder.
       document.addEventListener('click', (event) => { if (event.target.closest?.('a[download]')) event.preventDefault(); }, true);
       document.querySelector('#hiSample').click();
-      setTimeout(() => { document.querySelectorAll('#hiBody button')[4].click(); document.querySelector('#hiSave').click(); }, 150);
+      whenShown('#hiResult:not([hidden]) #hiBody tr:nth-child(5)', () => { document.querySelectorAll('#hiBody button')[4].click(); document.querySelector('#hiSave').click(); });
       return true;
     }, '#hiDetails:not([hidden]) .an-body', 'a recording with one request open'],
     ['tools/http-message-diff.html', 1280, 900, () => { document.querySelector('#hdSample').click(); return true; }, '#hdBody tr', 'two messages compared'],
@@ -180,7 +180,7 @@ async function inspect(page) {
     ['tools/ioc-extractor.html', 1280, 900, () => { document.querySelector('#icSample').click(); return true; }, '#icBody tr', 'a report with its indicators'],
     ['tools/pcap-inspector.html', 1280, 900, () => {
       document.querySelector('#piSample').click();
-      setTimeout(() => { document.querySelector('#piViewBody button[aria-label^="Show the data"]').click(); document.querySelector('#piBody tr:nth-child(6) button').click(); }, 300);
+      whenShown('#piResult:not([hidden]) #piBody tr:nth-child(6) button', () => { document.querySelector('#piViewBody button[aria-label^="Show the data"]').click(); document.querySelector('#piBody tr:nth-child(6) button').click(); });
       return true;
     }, '#piPacket:not([hidden]) #piLayers div', 'a capture with a conversation and a packet open'],
     ['tools/executable-inspector.html', 1280, 900, () => { document.querySelector('#eiSample').click(); return true; }, '#eiHashes tr', 'a program taken apart'],
@@ -200,9 +200,20 @@ async function inspect(page) {
     await page.evaluate(() => { localStorage.removeItem('toolkit-language'); localStorage.removeItem('toolkit-recent-tools-v1'); sessionStorage.clear(); return true; }).catch(() => {});
     await page.navigate(`/${path}`);
     await settle(`/${path}`);
+    // A sample opens in its own time, and a busy computer needs more of it.
+    await page.evaluate(() => {
+      window.whenShown = (selector, then) => { const timer = setInterval(() => { if (document.querySelector(selector)) { clearInterval(timer); then(); } }, 20); };
+      return true;
+    });
     await page.evaluate(action);
     await sleep(300);
-    const open = await page.evaluate((selector) => Boolean(document.querySelector(selector)), shown);
+    const isOpen = () => page.evaluate((selector) => Boolean(document.querySelector(selector)), shown);
+    let open = await isOpen();
+    for (let attempt = 0; !open && attempt < 100; attempt += 1) {
+      await sleep(100);
+      open = await isOpen();
+      if (open) await sleep(300);
+    }
     assert(open, `${path}: the ${label} state did not appear.`);
     violations.push(...await audit(`${path} (${label})`));
     audits += 1;
