@@ -51,7 +51,7 @@
     'Project license': 'Proje lisansı',
     'Toolkit is made available under the Apache License 2.0.': 'Toolkit, Apache License 2.0 kapsamında sunulmaktadır.',
     'Apache License 2.0': 'Apache Lisansı 2.0',
-    'Copyright 2024-2026 abel0x.': 'Telif hakkı 2024-2026 abel0x.',
+    'Copyright 2024-2027 abel0x.': 'Telif hakkı 2024-2027 abel0x.',
     'Download LICENSE': 'LICENSE dosyasını indir',
     "This page is a readable copy of the project's canonical LICENSE file.": 'Bu sayfa, projenin asıl LICENSE dosyasının okunabilir kopyasıdır.',
     'Third-party notices': 'Üçüncü taraf bildirimleri',

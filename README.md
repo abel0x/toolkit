@@ -306,7 +306,7 @@ Contributions are welcome if they keep tool input local, the site usable offline
 
 ## License
 
-Copyright © 2024-2026 abel0x. Toolkit is licensed under the [Apache License 2.0](LICENSE). The published copy is available at [/license/](https://abel0x.github.io/toolkit/license/).
+Copyright © 2024-2027 abel0x. Toolkit is licensed under the [Apache License 2.0](LICENSE). The published copy is available at [/license/](https://abel0x.github.io/toolkit/license/).
 
 <div align="center">
 
