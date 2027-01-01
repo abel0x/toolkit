@@ -2,6 +2,34 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.28.3] - 2027-01-01
+
+Fixes for CSV that lost or changed data, and for results that stayed on the page after a failed run.
+
+### Fixed
+
+- **CSV to JSON**
+  - A row with more cells than the header lost the extra cells without a word. They are now kept under names such as `column_3`.
+  - Two columns with the same header kept only the last one. The second is now called `name_2`, as in CSV to SQL.
+  - Spaces at the end of the last cell were removed, and in tab-separated text an empty first header was lost, which joined two columns.
+  - A quote that is never closed, or text after a closing quote, was read as if it were right. It is now an error that names the line. A quote inside an unquoted cell, as in `5" pipe`, stays as it is.
+- **CSV to SQL** had the same two faults with spaces and with an empty first header.
+- **CSV Viewer** reads semicolon, tab and pipe separated text too; it opened `.tsv` files but put each row in one cell. A quote inside a cell no longer swallows the rows after it.
+- **Markdown Table Generator** reports a quote that is not closed instead of putting the rest of the text in one cell.
+- **Old results:** 46 tools, among them HMAC, Base32, Random Number, JSON Formatter, AES-GCM and the cURL Builder, left the last result on the page when a run failed, ready to be copied for the new input. A failed run now clears it.
+- **Copy buttons** said "copied" even when the browser refused the older way of copying.
+- **Home page:** a search that finds nothing says so; the message was there but never shown.
+- **SVG Optimizer:** Download without a result no longer saves an empty file.
+
+### Added
+
+- The licence of JetBrains Mono (SIL Open Font License 1.1) is published beside the font.
+
+### Tests
+
+- One CSV reader, `core/csv.js`, serves all four tools. It agreed with Python's strict `csv` module on 120,000 random texts.
+- 52 runs in 44 tools check that a failed run leaves no result; refused copies and the empty home page search have their own checks.
+
 ## [1.28.2] - 2026-12-31
 
 Fixes for the tools that look for passwords and keys. PCAP Inspector, HAR Inspector and Sensitive Data Scanner now share one list of names.
@@ -1630,6 +1658,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.28.3]: https://github.com/abel0x/toolkit/compare/v1.28.2...v1.28.3
 [1.28.2]: https://github.com/abel0x/toolkit/compare/v1.28.1...v1.28.2
 [1.28.1]: https://github.com/abel0x/toolkit/compare/v1.28.0...v1.28.1
 [1.28.0]: https://github.com/abel0x/toolkit/compare/v1.27.0...v1.28.0
