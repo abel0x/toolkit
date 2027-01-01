@@ -2988,14 +2988,17 @@ await withFirefox(async (page) => {
     const one = text('#brCode');
     click('[data-br-preset="leaf"]'); await wait(20);
     const leaf = [text('#brCode'), $('#brUnit').value];
-    click('[data-br-preset="blob"]'); await wait(20);
-    const blob = text('#brCode');
+    // A blob is drawn at random: with chosen numbers its CSS is known, also when a side has a shorter form.
+    const random = window.secureRandInt;
+    const blob = async (...picks) => { window.secureRandInt = () => picks.shift(); click('[data-br-preset="blob"]'); await wait(20); return text('#brCode'); };
+    const blobs = [await blob(5, 45, 25, 25), await blob(5, 15, 25, 45)];
+    window.secureRandInt = random;
     const applied = getComputedStyle($('#brPreview')).borderTopLeftRadius;
     set('#brEllipse', false, 'change'); click('[data-br-preset="rounded"]'); set('#brUnit', '%', 'change'); await wait(20);
     const percent = text('#brCode');
     return [['default', start, 'border-radius: 24px;'], ['one corner', one, 'border-radius: 24px 40px 24px 24px;'],
       ['three-value form', api.shorthand(['1px', '2px', '3px', '2px']), ['1px', '2px', '3px']], ['two-value form', api.shorthand(['1px', '2px', '1px', '2px']), ['1px', '2px']],
-      ['leaf', leaf, ['border-radius: 0 50%;', '%']], ['blob is elliptical in %', /^border-radius: (\\d+% ){3}\\d+% \\/ (\\d+% ){3}\\d+%;$/.test(blob), true],
+      ['leaf', leaf, ['border-radius: 0 50%;', '%']], ['blobs are elliptical in %', blobs, ['border-radius: 30% 70% / 50%;', 'border-radius: 30% 70% 60% 40% / 50% 70% 30% 50%;']],
       ['blob applied', applied.includes('%'), true], ['px to % against the preview width', percent, 'border-radius: 7%;']];`);
 
   await check('flexbox-playground', `
