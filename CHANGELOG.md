@@ -2,6 +2,18 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.28.6] - 2027-01-01
+
+CSV to SQL no longer holds the page while it shows a long result.
+
+### Changed
+
+- **CSV to SQL:** of a result longer than 2,000 lines or 200,000 characters, the page shows the beginning and says so. Laying out all of it took the browser up to four seconds for 100,000 rows, after every change of an option. Copy, Download and selecting everything in the box still give the whole SQL.
+
+### Tests
+
+- Known answers for what is shown, copied and downloaded, at the limits and for very long lines.
+
 ## [1.28.5] - 2027-01-01
 
 Fixes for CSV and SQL with large or unusual input, for keys that stayed in a cleaned recording, and for sign-ins that were missed in a capture.
@@ -1698,6 +1710,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.28.6]: https://github.com/abel0x/toolkit/compare/v1.28.5...v1.28.6
 [1.28.5]: https://github.com/abel0x/toolkit/compare/v1.28.4...v1.28.5
 [1.28.4]: https://github.com/abel0x/toolkit/compare/v1.28.3...v1.28.4
 [1.28.3]: https://github.com/abel0x/toolkit/compare/v1.28.2...v1.28.3
