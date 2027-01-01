@@ -2,6 +2,31 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.28.5] - 2027-01-01
+
+Fixes for CSV and SQL with large or unusual input, for keys that stayed in a cleaned recording, and for sign-ins that were missed in a capture.
+
+### Fixed
+
+- **CSV to SQL**
+  - With "CREATE TABLE" on, 200,000 rows failed without a message and the SQL of the input before stayed on the page. Long input works now, and any error clears the result and is shown.
+  - A column called `user.name` was written as `"user"."name"`, which is an error in SQL. Only the name of the table is divided at its dots now, as in `public.users`.
+  - A column called `constructor` got the type `undefined`, and in JSON a row without that field got the text of a function.
+- **CSV in every tool**
+  - Without a header, `1,5;2,5` was divided at the commas. Beside another delimiter, commas that stand only within numbers are now decimal signs.
+  - The line `sep=;` that Excel writes names the delimiter and is no longer a row.
+  - Thousands of columns with the same header froze the page.
+- **HAR Inspector:** the cleaned copy kept keys deeper inside an object with a secret name, such as `{"token": {"access": {"value": "…"}}}`, those after an inner object, as in `{"password": {"policy": {}, "old": "…"}}`, those in a list of objects, and numbers such as `{"pin": {"value": 482913}}`.
+- **PCAP Inspector**
+  - Sign-ins are found in forms and JSON of up to 64 KB, in CDATA sections of XML and in the arguments of a GraphQL query.
+  - In a capture whose packets are out of order, the answer to a `HEAD` request could hide the next answer, and later requests got the wrong status.
+- **Markdown Table Generator**, **HTML to Markdown** and **JSONPath Tester** failed in Chrome on input with about 200,000 rows or items.
+- **JSON Schema Generator** failed on a field called `constructor` that not every sample had.
+
+### Tests
+
+- Known answers for all of these, among them lists of 200,000 items, and random conversations no longer fail by chance.
+
 ## [1.28.4] - 2027-01-01
 
 Fixes for the Regex Tester when its background worker is late or missing.
@@ -1673,6 +1698,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.28.5]: https://github.com/abel0x/toolkit/compare/v1.28.4...v1.28.5
 [1.28.4]: https://github.com/abel0x/toolkit/compare/v1.28.3...v1.28.4
 [1.28.3]: https://github.com/abel0x/toolkit/compare/v1.28.2...v1.28.3
 [1.28.2]: https://github.com/abel0x/toolkit/compare/v1.28.1...v1.28.2
