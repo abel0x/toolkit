@@ -95,38 +95,41 @@
 
   function compactCss(source) {
     const tokens = tokenize(source);
-    let out = '';
+    // Pieces, not one growing text: Chromium copies all of such a text each time its end is read.
+    const out = [];
+    const write = (text) => { if (text) out.push(text); };
+    const ending = () => last(out[out.length - 1] || '');
     let statement = [];
     let depth = 0;
-    const kindOf = (ending) => {
+    const kindOf = (mark) => {
       const text = statement.map((token) => token.text).join('').trim();
       if (text.startsWith('@')) return 'atrule';
-      if (ending === '{') return 'selector';
+      if (mark === '{') return 'selector';
       return depth > 0 ? 'declaration' : 'atrule';
     };
-    const flush = (ending) => {
-      out += render(statement, kindOf(ending));
+    const flush = (mark) => {
+      write(render(statement, kindOf(mark)));
       statement = [];
     };
     for (const token of tokens) {
       if (token.type === 'char' && token.text === '{') {
         flush('{');
-        out += '{';
+        write('{');
         depth += 1;
       } else if (token.type === 'char' && token.text === ';') {
         flush(';');
-        if (!out.endsWith('{') && !out.endsWith(';')) out += ';';
+        if (ending() !== '{' && ending() !== ';') write(';');
       } else if (token.type === 'char' && token.text === '}') {
         flush('}');
-        if (out.endsWith(';')) out = out.slice(0, -1);
-        out += '}';
+        if (ending() === ';') out.push(out.pop().slice(0, -1));
+        write('}');
         depth = Math.max(0, depth - 1);
       } else {
         statement.push(token);
       }
     }
     flush('');
-    return out;
+    return out.join('');
   }
 
   function minify() {

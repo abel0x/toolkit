@@ -208,6 +208,7 @@
     "Script": "Betik",
     "{{count}} s": "{{count}} sn",
     "none": "yok",
+    "Only the first {{count}} characters are shown.": "Yalnızca ilk {{count}} karakter gösteriliyor.",
     "Body": "Gövde",
     "The same": "Aynı",
     "no name": "adsız",
@@ -308,6 +309,9 @@
     "Database": "Veritabanı",
     "A quoted field is not closed.": "Tırnaklı bir alan kapatılmamış.",
     "There is text after a closing quote.": "Kapanan tırnaktan sonra metin var.",
+    "Only the first {{count}} of {{total}} lines are shown.": "{{total}} satırın yalnızca ilk {{count}} satırı gösteriliyor.",
+    "Copy and Download give the whole result.": "Kopyala ve İndir, sonucun tamamını verir.",
+    "Copy gives the whole result.": "Kopyala, sonucun tamamını verir.",
     "Values": "Değerler",
     "Address range": "Adres aralığı",
     "Inside": "İçinde:",
@@ -556,12 +560,12 @@
     "hours": "saat",
     "minute": "dakika",
     "minutes": "dakika",
+    "second": "saniye",
+    "seconds": "saniye",
     "Hidden": "Gizli",
     "years": "yıl",
     "months": "ay",
     "days": "gün",
-    "second": "saniye",
-    "seconds": "saniye",
     "Fail": "Başarısız"
   });
 

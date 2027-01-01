@@ -1755,6 +1755,7 @@
       "io": {"inputs": {"#xmlJsonInput": ".xml,text/xml,application/xml"}, "outputs": {"#xmlJsonOutput": {"copy": true, "save": "data.json"}}},
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M8 7l-5 5 5 5\"/><path d=\"M13 12h8\"/><path d=\"M18 9l3 3-3 3\"/></svg>",
       "shell": "expansion",
+      "coreScripts": ["long-output"],
       "exampleStarter": true
     },
     {
@@ -1825,6 +1826,7 @@
       "tags": ["sitemap", "seo", "xml", "urls"],
       "related": ["robots-generator", "meta-tags", "xml-formatter", "url-parser"],
       "io": {"inputs": {"#sitemapUrls": ".txt,.csv,text/plain"}, "outputs": {"#sitemapOutput": {"copy": true, "beside": "#sitemapDownload"}}},
+      "coreScripts": ["long-output"],
       "icon": "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"5\" rx=\"1\"/><rect x=\"3\" y=\"16\" width=\"6\" height=\"5\" rx=\"1\"/><rect x=\"15\" y=\"16\" width=\"6\" height=\"5\" rx=\"1\"/><path d=\"M12 8v4M6 16v-4h12v4\"/></svg>",
       "shell": "expansion"
     },

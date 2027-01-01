@@ -750,25 +750,26 @@
   }
 
   function xmlNodeToObject(node) {
-    const object = {};
+    const object = Object.create(null); // an element may be named constructor or __proto__
     if (node.attributes?.length) for (const attribute of node.attributes) object[`@${attribute.name}`] = attribute.value;
     const children = [...node.children];
     // Text and CDATA sections (<![CDATA[x<y]]>) are both text; CDATA keeps its spaces.
     const text = [...node.childNodes]
       .filter((child) => child.nodeType === Node.TEXT_NODE || child.nodeType === Node.CDATA_SECTION_NODE)
       .map((child) => (child.nodeType === Node.TEXT_NODE ? child.nodeValue.trim() : child.nodeValue)).filter(Boolean).join(' ');
-    children.forEach((child) => { const value = xmlNodeToObject(child); if (object[child.nodeName] === undefined) object[child.nodeName] = value; else object[child.nodeName] = Array.isArray(object[child.nodeName]) ? [...object[child.nodeName], value] : [object[child.nodeName], value]; });
+    children.forEach((child) => { const value = xmlNodeToObject(child); const there = object[child.nodeName]; if (there === undefined) object[child.nodeName] = value; else if (Array.isArray(there)) there.push(value); else object[child.nodeName] = [there, value]; });
     if (text) object['#text'] = text;
     return Object.keys(object).length ? object : '';
   }
 
   function initXmlJson() {
     render(`<label class="form-label" for="xmlJsonInput">XML input</label><textarea id="xmlJsonInput" class="form-control font-mono" rows="12" placeholder="<person id=\"1\"><name>Ada</name></person>"></textarea><button class="btn btn-primary ix-dab43f" id="xmlJsonRun">Convert XML to JSON</button>${outputArea('xmlJsonOutput', 14)}`, () => {
+      const output = window.ToolkitLongOutput.attach($('#xmlJsonOutput'), 'JSON');
       $('#xmlJsonRun').addEventListener('click', () => {
-        $('#xmlJsonOutput').value = '';
+        output.show('');
         const parsed = new DOMParser().parseFromString($('#xmlJsonInput').value, 'application/xml');
         const error = parsed.querySelector('parsererror'); if (error) return toast('Invalid XML input.', 'error');
-        $('#xmlJsonOutput').value = JSON.stringify({ [parsed.documentElement.nodeName]: xmlNodeToObject(parsed.documentElement) }, null, 2);
+        output.show(JSON.stringify({ [parsed.documentElement.nodeName]: xmlNodeToObject(parsed.documentElement) }, null, 2));
       });
     });
   }
@@ -1041,8 +1042,9 @@
 
   function initSitemapGenerator() {
     render(`<label class="form-label" for="sitemapUrls">URLs (one per line)</label><textarea id="sitemapUrls" class="form-control font-mono" rows="11" placeholder="https://example.com/\nhttps://example.com/about"></textarea><div class="tool-split ix-dab43f"><div><label class="form-label" for="sitemapFreq">Change frequency</label><select id="sitemapFreq" class="form-control form-select"><option value="weekly">weekly</option><option value="monthly">monthly</option><option value="daily">daily</option></select></div><div><label class="form-label" for="sitemapPriority">Priority</label><select id="sitemapPriority" class="form-control form-select"><option>0.8</option><option>1.0</option><option>0.5</option></select></div></div><div class="btn-row ix-dab43f"><button class="btn btn-primary" id="sitemapRun">Generate sitemap.xml</button><button class="btn btn-secondary" id="sitemapDownload">Download</button></div>${outputArea('sitemapOutput', 14)}`, () => {
+      const output = window.ToolkitLongOutput.attach($('#sitemapOutput'), 'XML');
       $('#sitemapRun').addEventListener('click', () => {
-        $('#sitemapOutput').value = '';
+        output.show('');
         try {
           const urls = [...new Set($('#sitemapUrls').value.split('\n').map((line) => line.trim()).filter(Boolean).map((value) => {
             let url;
@@ -1052,10 +1054,10 @@
           }))];
           if (!urls.length) throw new Error('Enter at least one absolute URL.');
           const escapeXml = (value) => value.replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&apos;', '"': '&quot;' }[character]));
-          $('#sitemapOutput').value = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url>\n    <loc>${escapeXml(url)}</loc>\n    <changefreq>${$('#sitemapFreq').value}</changefreq>\n    <priority>${$('#sitemapPriority').value}</priority>\n  </url>`).join('\n')}\n</urlset>`;
+          output.show(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url>\n    <loc>${escapeXml(url)}</loc>\n    <changefreq>${$('#sitemapFreq').value}</changefreq>\n    <priority>${$('#sitemapPriority').value}</priority>\n  </url>`).join('\n')}\n</urlset>`);
         } catch (error) { toast(error.message || 'Sitemap generation failed.', 'error'); }
       });
-      $('#sitemapDownload').addEventListener('click', () => $('#sitemapOutput').value ? download('sitemap.xml', $('#sitemapOutput').value, 'application/xml;charset=utf-8') : toast('Generate a sitemap first.', 'error'));
+      $('#sitemapDownload').addEventListener('click', () => output.text() ? download('sitemap.xml', output.text(), 'application/xml;charset=utf-8') : toast('Generate a sitemap first.', 'error'));
     });
   }
 

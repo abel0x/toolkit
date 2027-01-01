@@ -8,6 +8,7 @@
   const inputEl = document.getElementById('j2y-input');
   const outputEl = document.getElementById('j2y-output');
   if (!inputEl) return;
+  const output = window.ToolkitLongOutput.attach(outputEl, 'YAML');
   const exact = () => window.ToolkitJsonExact;
 
   const parts = (node) => (node.type === 'array'
@@ -26,11 +27,11 @@
   }
 
   function convert() {
-    outputEl.value = '';
+    output.show('');
     const raw = inputEl.value.trim();
     if (!raw) { showToast('Please enter JSON.', 'error'); return; }
     try {
-      outputEl.value = toYaml(exact().parse(raw), 0);
+      output.show(toYaml(exact().parse(raw), 0));
       showToast('Converted to YAML!', 'success');
     } catch (error) {
       showToast('Invalid JSON: ' + error.message, 'error');
@@ -39,7 +40,7 @@
 
   document.getElementById('j2y-btn').addEventListener('click', convert);
   document.getElementById('j2y-copy').addEventListener('click', () => {
-    if (outputEl.value) copyToClipboard(outputEl.value, 'YAML');
+    if (output.text()) copyToClipboard(output.text(), 'YAML');
     else showToast('Nothing to copy.', 'error');
   });
 }());

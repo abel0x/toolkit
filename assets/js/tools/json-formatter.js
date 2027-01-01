@@ -19,6 +19,7 @@
   const expandBtn   = document.getElementById('jsonExpandBtn');
   const collapseBtn = document.getElementById('jsonCollapseBtn');
   if (!input) return;
+  const result = window.ToolkitLongOutput.attach(output, 'JSON');
 
   // Levels open when the tree is drawn; deeper ones are drawn when opened.
   const OPEN_DEPTH = 2;
@@ -41,7 +42,7 @@
 
   function clearResult() {
     clearState();
-    output.value = '';
+    result.show('');
     hasParsed = false;
     tree.replaceChildren();
   }
@@ -74,7 +75,7 @@
 
   function showValid(text, value) {
     clearState();
-    output.value = text;
+    result.show(text);
     parsed = value;
     hasParsed = true;
     statusEl.textContent = '✓ Valid JSON';
@@ -215,37 +216,37 @@
   /* Actions */
 
   beatifyBtn.addEventListener('click', () => {
-    const result = parseJSON(); if (!result) return;
+    const read = parseJSON(); if (!read) return;
     lastMode = 'beautify';
-    showValid(exact.stringify(result.value, indent()), result.value);
+    showValid(exact.stringify(read.value, indent()), read.value);
   });
 
   minifyBtn.addEventListener('click', () => {
-    const result = parseJSON(); if (!result) return;
+    const read = parseJSON(); if (!read) return;
     lastMode = 'minify';
-    showValid(exact.stringify(result.value), result.value);
+    showValid(exact.stringify(read.value), read.value);
   });
 
   validateBtn.addEventListener('click', () => {
-    const result = parseJSON(); if (!result) return;
+    const read = parseJSON(); if (!read) return;
     // The output shows this input, in the last layout chosen (beautified unless Minify was used).
-    showValid(lastMode === 'minify' ? exact.stringify(result.value) : exact.stringify(result.value, indent()), result.value);
+    showValid(lastMode === 'minify' ? exact.stringify(read.value) : exact.stringify(read.value, indent()), read.value);
     showToast(t('JSON is valid ✓'), 'success');
   });
 
   // A new indent re-formats beautified output at once.
   indentEl.addEventListener('change', () => {
-    if (lastMode === 'beautify' && hasParsed) output.value = exact.stringify(parsed, indent());
+    if (lastMode === 'beautify' && hasParsed) result.show(exact.stringify(parsed, indent()));
   });
 
   document.querySelectorAll('input[name="jsonView"]').forEach((radio) => radio.addEventListener('change', applyView));
   expandBtn.addEventListener('click', expandAll);
   collapseBtn.addEventListener('click', collapseAll);
 
-  copyBtn.addEventListener('click', () => copyToClipboard(output.value, 'JSON'));
+  copyBtn.addEventListener('click', () => copyToClipboard(result.text(), 'JSON'));
   clearBtn.addEventListener('click', () => {
     input.value = '';
-    output.value = '';
+    result.show('');
     hasParsed = false;
     lastMode = null;
     tree.replaceChildren();

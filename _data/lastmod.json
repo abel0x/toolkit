@@ -56,8 +56,8 @@
     "sha256": "ae8483014a4175d974d9e1b28a2d3c4c636eb9d7a00098387b5a69620decf990"
   },
   "tools/binary-text.html": {
-    "date": "2026-12-30",
-    "sha256": "bdfe986517d24ba4969e15d1682e8e047221d9796d21b0af3750f79fb94e757a"
+    "date": "2027-01-01",
+    "sha256": "2e90f2ab34d130d66f60b828fb771d776f00f42fb85a15fef0360c979c35e01b"
   },
   "tools/border-radius-generator.html": {
     "date": "2026-12-30",
@@ -84,15 +84,15 @@
     "sha256": "d2eca4b348614a5533900bb3d03aa12a99a4fa57afbd4379626d71830e76452d"
   },
   "tools/code-beautifier.html": {
-    "date": "2026-12-30",
-    "sha256": "e43addba52d0159c0cdb26c6f5155b0b410cec69a39147e8a787a1f638c87cdf"
+    "date": "2027-01-01",
+    "sha256": "84ab7eda4d898c78e1e32b598c8c06f43d0eb0cd0730623a49961475dc915614"
   },
   "tools/color-blindness.html": {
     "date": "2026-12-30",
     "sha256": "94f5988ca60896beacdcc4486788382d57e79b8c8072d8d685124a3c603d711f"
   },
   "tools/color-contrast.html": {
-    "date": "2026-12-30",
+    "date": "2027-01-01",
     "sha256": "49aa53a930183d00a86cf3d97a33ac8c6ce2cd95bb919b2dcd4578c86d065bc2"
   },
   "tools/color-converter.html": {
@@ -137,11 +137,11 @@
   },
   "tools/csv-to-json.html": {
     "date": "2027-01-01",
-    "sha256": "ca3013f23497ba96270ac9a797346aaebc0eacba30c9f19f9bb82dd115d48a94"
+    "sha256": "7077e7cc52e9c2cce46c3fb7a11d4482a51eb9dd31608214649c0316c432a1d7"
   },
   "tools/csv-to-sql.html": {
     "date": "2027-01-01",
-    "sha256": "cc9f260f682702be5bee13f7ac19b930ae0711f88b65e117585cd824e09bd064"
+    "sha256": "4c7800ba0e0c4ae5904604a81661694d73798563c28f219ffb101cd6c66ddc5d"
   },
   "tools/csv-viewer.html": {
     "date": "2027-01-01",
@@ -304,8 +304,8 @@
     "sha256": "6ba269ae6a9fc0e65717e565e230a50d856cc898d69593c34153dfa2e37278e9"
   },
   "tools/json-formatter.html": {
-    "date": "2026-12-30",
-    "sha256": "73ce4619a763c2e5bc90a2f44deeb9e5cf4e366c9c760bcffff0f63aaebe4332"
+    "date": "2027-01-01",
+    "sha256": "ffa3de5e801f5aad89a3e53938b1d32fe63a1b36982132c2bfbfd4b7fc0d1221"
   },
   "tools/json-minifier.html": {
     "date": "2026-12-30",
@@ -316,8 +316,8 @@
     "sha256": "e911f3346d7dbe8bb1ea9af1568ccf1c8c0037815a172bc231e74fb4d7d905f7"
   },
   "tools/json-sorter.html": {
-    "date": "2026-12-30",
-    "sha256": "9b332eb53cdb1842341b0a7679c9928646005b8ce4ca2c8df03dc12f59819a37"
+    "date": "2027-01-01",
+    "sha256": "1f52e69a843805429dc3ac3708374bee34339ece9fc1a9f12b2d538035539766"
   },
   "tools/json-to-csharp.html": {
     "date": "2026-12-30",
@@ -356,8 +356,8 @@
     "sha256": "e489fa7ea3f44b74b2ba7c379fd11ec728159e0dac215b3c8aaca04a180db56f"
   },
   "tools/json-to-yaml.html": {
-    "date": "2026-12-30",
-    "sha256": "4422b2e1e4be7f23c4903ef0b78e9e1273d6d8d0dc6314b4597246a510966ebc"
+    "date": "2027-01-01",
+    "sha256": "78bca381dd8355ca38dc9a1a6ecaec77f300a37a442b4e1e432f468419189743"
   },
   "tools/json-validator.html": {
     "date": "2026-12-30",
@@ -532,8 +532,8 @@
     "sha256": "48fb7885c16a20b3205f0f53d6515aacab3facba1ef5caff4b381216330d7235"
   },
   "tools/sitemap-generator.html": {
-    "date": "2026-12-30",
-    "sha256": "1bd876f63853128a5985ac3f2b11d1516d7eb1ca17e9713c6cd526c884e62c72"
+    "date": "2027-01-01",
+    "sha256": "6ccdd24ff4f7a3914bc0ffd36edfcecd94ca2e50f00715f043d0baae8441fdd2"
   },
   "tools/slug.html": {
     "date": "2026-12-30",
@@ -544,8 +544,8 @@
     "sha256": "1055f536d01fc13f2dca89728acd240399730601a59dbb3cc429b679fa389bf4"
   },
   "tools/sql-formatter.html": {
-    "date": "2026-12-30",
-    "sha256": "bbbf3bed7781c6a4ecbf4848f3a94c1629e00713612f38218b2628864c966eae"
+    "date": "2027-01-01",
+    "sha256": "ff59d024ca67333bfc9fe0b313b74767d51d954aaf618902bc5f15bc2815363d"
   },
   "tools/string-escape.html": {
     "date": "2026-12-30",
@@ -588,8 +588,8 @@
     "sha256": "d5889b7f9fa9439a0a7a42ebada3ab9331c15962b74ba73ea39a532961ac4b32"
   },
   "tools/toml-json-converter.html": {
-    "date": "2026-12-30",
-    "sha256": "57156e07ebb43a744d52d36e44d437d150684e74ceb86ff38816a4368aa85977"
+    "date": "2027-01-01",
+    "sha256": "735070f9d5872e684d371f2121cb74ad2efaec531ac16879e97a3c69427218c2"
   },
   "tools/totp.html": {
     "date": "2026-12-30",
@@ -664,16 +664,16 @@
     "sha256": "adc182657b659f64b2080572da08222ad3fdb53363a6a2b4f8e4940251692161"
   },
   "tools/xml-formatter.html": {
-    "date": "2026-12-30",
-    "sha256": "50cf2fdfeb9b144a0574c0d2cf39b8ceff410315859c800476f4308bdbd8d1e3"
+    "date": "2027-01-01",
+    "sha256": "3d8aec6b173028ab5ca235a7eb6ec4bfdeae715e94638b76741c122e58af03c1"
   },
   "tools/xml-to-json.html": {
-    "date": "2026-12-30",
-    "sha256": "473d18d908888f66c8ba8f8dbfd1927caa52b5452e2f811017cb79290c7f18ff"
+    "date": "2027-01-01",
+    "sha256": "2034c170f3b119aec7d1346052ee967f10bcc78465c3e9bf209d029764d85e25"
   },
   "tools/yaml-to-json.html": {
-    "date": "2026-12-30",
-    "sha256": "7638fbd9b148717b60f5080e08b4405949bedfa5ea093fc03b915058d1d877a3"
+    "date": "2027-01-01",
+    "sha256": "d8166b4d1bf5f240c1340a0353698759fd2f1e70d9f17557fe7689b0e073f3f4"
   },
   "tr/index.html": {
     "date": "2026-12-30",
@@ -732,8 +732,8 @@
     "sha256": "5968a740e39e2fd68a6f809cdb9a1f5f5566fb9c2fde06075bc3db869a040281"
   },
   "tr/tools/binary-text.html": {
-    "date": "2026-12-30",
-    "sha256": "c59e2bd096820494ec4dae99d23c5e43176811278e7b8c65c8d467bb530e9dfa"
+    "date": "2027-01-01",
+    "sha256": "738fd3d05612f1403eea83e633915c53e21d08035f3195b7bf0bc54f18076b4b"
   },
   "tr/tools/border-radius-generator.html": {
     "date": "2026-12-30",
@@ -760,15 +760,15 @@
     "sha256": "a6daccb901e2eef882d78467484ccfa8280592c6a2d165804b2b43d52f3f53c1"
   },
   "tr/tools/code-beautifier.html": {
-    "date": "2026-12-30",
-    "sha256": "bd6421d5f23138b0dec79920bb476b3de104510d3c43777f00fb3a6408237eb4"
+    "date": "2027-01-01",
+    "sha256": "6ec9ecc0e0885fb3ecb94da440d8c2a50be6a3fc6fa40f7d7ca646b28718509a"
   },
   "tr/tools/color-blindness.html": {
     "date": "2026-12-30",
     "sha256": "0a4fdb452b9fa418d5e932ed114e20ad46685f2b63a23cf2d85a4ab9b9ee217e"
   },
   "tr/tools/color-contrast.html": {
-    "date": "2026-12-30",
+    "date": "2027-01-01",
     "sha256": "40a536180793c9e75fb6bab1e8da75d634b4861d20cdd23be9210c4af3821f46"
   },
   "tr/tools/color-converter.html": {
@@ -813,11 +813,11 @@
   },
   "tr/tools/csv-to-json.html": {
     "date": "2027-01-01",
-    "sha256": "476426a9d2dda8cb5e1ae3edc140b7ce34777a80b6db177bf886c8e778a2be87"
+    "sha256": "4202cbeaf6240a9e4aa4d4d42cd206ac615ae037602e224bb5c9411365b2b3c8"
   },
   "tr/tools/csv-to-sql.html": {
     "date": "2027-01-01",
-    "sha256": "75bb29fcc1a91f10d41abef975ea2809067ca5ee9ac4e6a1be76dfd01b0f117e"
+    "sha256": "e6f6c95e1fb463e4d336190902eaad39d69b585d2ef7af9a1d921c76a78f35eb"
   },
   "tr/tools/csv-viewer.html": {
     "date": "2027-01-01",
@@ -980,8 +980,8 @@
     "sha256": "429f8c8ecaed85c87521f86566940718b2b853c7878226ad341282437c5bdea4"
   },
   "tr/tools/json-formatter.html": {
-    "date": "2026-12-30",
-    "sha256": "672355b8334d8357143b09916e79ce33f348ceb5991859032743ea1dc37809b1"
+    "date": "2027-01-01",
+    "sha256": "b7a636cb1c8604f33ffbd617b67f90374eb63f197dd275e033958fe51526c489"
   },
   "tr/tools/json-minifier.html": {
     "date": "2026-12-30",
@@ -992,8 +992,8 @@
     "sha256": "b1ae16e615b531e255c09b0d03b7fcacb39cf622b61320f1473805687e132441"
   },
   "tr/tools/json-sorter.html": {
-    "date": "2026-12-30",
-    "sha256": "cf930d1e4725e2b12d24ed8d63f7185c3cd181bcc74e5cbd9fd77bae8a848bb0"
+    "date": "2027-01-01",
+    "sha256": "da10417ba77b5bf9bef0eb35a4176428d06f4b2081a3727c12794d12405bc62d"
   },
   "tr/tools/json-to-csharp.html": {
     "date": "2026-12-30",
@@ -1032,8 +1032,8 @@
     "sha256": "268f6f78560024541c2986bf7fb5f1e8c71a821b2fa2fc485eea008a38455c68"
   },
   "tr/tools/json-to-yaml.html": {
-    "date": "2026-12-30",
-    "sha256": "ef196253dd7e2c29c6ce1cb3f9732beb49aaf37df7ac27748a9c501603efaee9"
+    "date": "2027-01-01",
+    "sha256": "8f43af2c187de57393d2622b43253391422c9bb7a244ed60e198776ffdae0bee"
   },
   "tr/tools/json-validator.html": {
     "date": "2026-12-30",
@@ -1208,8 +1208,8 @@
     "sha256": "a045e116fc971c65b003d6ea6cba189170492961b37cbb87b8b51ff639412b08"
   },
   "tr/tools/sitemap-generator.html": {
-    "date": "2026-12-30",
-    "sha256": "4e0bb2791f3bb466a26edd017b10439e8ca46cb18dcd7e8e5cf8d413f5fdcd5e"
+    "date": "2027-01-01",
+    "sha256": "2550a140c1513d03697556d4d256980a2cd1bbe2fbf84d09005f1d8462ecadbe"
   },
   "tr/tools/slug.html": {
     "date": "2026-12-30",
@@ -1220,8 +1220,8 @@
     "sha256": "34934861dec340e9c15683862a06d54d36830c91b72426fcd5c3a1916ac8d64d"
   },
   "tr/tools/sql-formatter.html": {
-    "date": "2026-12-30",
-    "sha256": "4c6bf536720873bf1d2eebef74d28559e783c3293431bb2ca9258219bf69e957"
+    "date": "2027-01-01",
+    "sha256": "4a5d74166a3bd4c79e19423a6565794728924daf925dc87e24c13ee6e46fde44"
   },
   "tr/tools/string-escape.html": {
     "date": "2026-12-30",
@@ -1264,8 +1264,8 @@
     "sha256": "6a042961346d0f6c76580534fa9f09187f4b9a575de2a9e8e0730bfbba8bae25"
   },
   "tr/tools/toml-json-converter.html": {
-    "date": "2026-12-30",
-    "sha256": "c8ce7f6eb803065e178fdd51ee139afbc3f443dd5d6d5480611539e506fbd2f0"
+    "date": "2027-01-01",
+    "sha256": "4281cb276448b4dd5f70662efbe4b9e5094555d36fad060ca0f4db0c805a6754"
   },
   "tr/tools/totp.html": {
     "date": "2026-12-30",
@@ -1340,15 +1340,15 @@
     "sha256": "3f71edf0c0ec557747eafd37ba51c0f2fe042933aff97ab10bfd50c78b0cf298"
   },
   "tr/tools/xml-formatter.html": {
-    "date": "2026-12-30",
-    "sha256": "c716ceec62d75f05e54423574ef43db90069f18d6f4b37f7d8f1bdd104875465"
+    "date": "2027-01-01",
+    "sha256": "50fe0d23602691c6c5dbdfdcbe6edbe44f8e23c960ca522df3332dc6b2cdec96"
   },
   "tr/tools/xml-to-json.html": {
-    "date": "2026-12-30",
-    "sha256": "9bb6ec3b11779b258b6a670add6396e8b6df7c98c1a440f5b00ddeb6d778e973"
+    "date": "2027-01-01",
+    "sha256": "42890ede478a3f82eb83def89413239fc918ce9057d437e6952a64508e392085"
   },
   "tr/tools/yaml-to-json.html": {
-    "date": "2026-12-30",
-    "sha256": "28bd05c08e75e553f8eca504bf3fc9a06b79fd7fc9c18eee00c0129c5bb12b0e"
+    "date": "2027-01-01",
+    "sha256": "7b2b7d031798303bb34fa8e5e049b04f98801ce9ed2ede689a460cc697f18b48"
   }
 }

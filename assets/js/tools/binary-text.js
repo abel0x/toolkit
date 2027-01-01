@@ -11,6 +11,7 @@
   var copyBtn   = document.getElementById('binCopyBtn');
 
   if (!inputEl) return;
+  var output = window.ToolkitLongOutput.attach(outputEl, 'Binary output', { download: false });
 
   var encoder = new TextEncoder();
   var decoder = new TextDecoder('utf-8', { fatal: true });
@@ -58,19 +59,19 @@
 
   // Events
   encodeBtn.addEventListener('click', function() {
-    outputEl.value = '';
+    output.show('');
     var val = inputEl.value;
     if (!val) { showToast('Input is empty.', 'error'); return; }
-    outputEl.value = textToBinary(val);
+    output.show(textToBinary(val));
     showToast('Encoded to binary!', 'success');
   });
 
   decodeBtn.addEventListener('click', function() {
-    outputEl.value = '';
+    output.show('');
     var val = inputEl.value.trim();
     if (!val) { showToast('Input is empty.', 'error'); return; }
     try {
-      outputEl.value = binaryToText(val);
+      output.show(binaryToText(val));
       showToast('Decoded from binary!', 'success');
     } catch (e) {
       showToast(e.message, 'error');
@@ -79,11 +80,11 @@
 
   clearBtn.addEventListener('click', function() {
     inputEl.value  = '';
-    outputEl.value = '';
+    output.show('');
   });
 
   copyBtn.addEventListener('click', function() {
-    if (!outputEl.value) { showToast('Nothing to copy.', 'error'); return; }
-    copyToClipboard(outputEl.value, 'Binary output');
+    if (!output.text()) { showToast('Nothing to copy.', 'error'); return; }
+    copyToClipboard(output.text(), 'Binary output');
   });
 })();

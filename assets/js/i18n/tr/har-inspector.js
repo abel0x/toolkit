@@ -66,7 +66,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "from cache": "önbellekten",
     "{{shown}} of {{total}} requests shown": "{{total}} istekten {{shown}} tanesi gösteriliyor",
     "This body is not text.": "Bu gövde metin değil.",
-    "Only the first {{count}} characters are shown.": "Yalnızca ilk {{count}} karakter gösteriliyor.",
     "Request {{index}}": "{{index}}. istek",
     "Content type": "İçerik türü",
     "Size of the content": "İçeriğin boyutu",

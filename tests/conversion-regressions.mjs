@@ -8,13 +8,13 @@ function tool(slug, prefix, unchecked = []) {
   const elements = new Map();
   const notices = [];
   const document = { getElementById(id) {
-    if (!elements.has(id)) elements.set(id, { value: '', checked: !unchecked.includes(id), style: {}, addEventListener(event, callback) { this[event] = callback; } });
+    if (!elements.has(id)) elements.set(id, { value: '', checked: !unchecked.includes(id), style: {}, after() {}, addEventListener(event, callback) { this[event] = callback; } });
     return elements.get(id);
-  } };
+  }, createElement: () => ({ setAttribute() {} }), documentElement: { lang: 'en' } };
   const context = { document, TextEncoder, showToast: (...args) => notices.push(args), copyToClipboard() {}, formatBytes: String };
   context.window = context;
   // A tool page loads its shared engines first, as the page's script tags do.
-  const scripts = { 'yaml-to-json': ['core/yaml.js'], 'json-to-yaml': ['core/json-exact.js'], 'json-to-csv': ['core/json-exact.js'] }[slug] || [];
+  const scripts = { 'yaml-to-json': ['core/yaml.js', 'core/long-output.js'], 'json-to-yaml': ['core/json-exact.js', 'core/long-output.js'], 'json-to-csv': ['core/json-exact.js'], 'sql-formatter': ['core/long-output.js'] }[slug] || [];
   for (const script of [...scripts, `tools/${slug}.js`]) {
     runInNewContext(readFileSync(new URL('../assets/js/' + script, import.meta.url), 'utf8'), context);
   }

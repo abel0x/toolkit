@@ -7,6 +7,7 @@
   const copyBtn = document.getElementById('sql-copy');
   const upperEl = document.getElementById('sql-upper');
   if (!inputEl) return;
+  const output = window.ToolkitLongOutput.attach(outputEl, 'SQL');
 
   const KEYWORDS = new Set(('SELECT DISTINCT FROM WHERE JOIN LEFT RIGHT INNER OUTER FULL CROSS NATURAL ON USING ORDER GROUP BY ' +
     'HAVING LIMIT OFFSET FETCH NEXT ROWS ONLY INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE INDEX VIEW DROP ALTER ADD ' +
@@ -141,16 +142,16 @@
 
   function doFormat() {
     const raw = inputEl.value.trim();
-    outputEl.value = '';
+    output.show('');
     if (!raw) { showToast('Please enter SQL.', 'error'); return; }
     const uppercase = upperEl ? upperEl.checked : true;
-    outputEl.value = formatSql(raw, uppercase);
+    output.show(formatSql(raw, uppercase));
     showToast('SQL formatted!', 'success');
   }
 
   formatBtn.addEventListener('click', doFormat);
   copyBtn.addEventListener('click', () => {
-    if (outputEl.value) copyToClipboard(outputEl.value, 'SQL');
+    if (output.text()) copyToClipboard(output.text(), 'SQL');
     else showToast('Nothing to copy.', 'error');
   });
 })();

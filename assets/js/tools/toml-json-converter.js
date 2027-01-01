@@ -12,6 +12,7 @@
   const noteEl = document.getElementById('tjNote');
   const nullsEl = document.getElementById('tjSkipNulls');
   if (!leftEl || !rightEl) return;
+  const right = window.ToolkitLongOutput.attach(rightEl, 'Result', { download: false });
 
   const t = (key) => (window.ToolkitI18n ? window.ToolkitI18n.t(key) : key);
 
@@ -517,20 +518,21 @@
     noteEl.textContent = '';
     const toJsonMode = direction() === 'toml';
     const source = leftEl.value;
-    if (!source.trim()) { rightEl.value = ''; return; }
+    if (!source.trim()) { right.show(''); return; }
     try {
       if (toJsonMode) {
         const data = parse(source);
-        rightEl.value = toJson(data);
-        if (/"(-?inf|nan)"/.test(rightEl.value)) noteEl.textContent = t('JSON has no inf or nan; they are written as strings.');
+        const json = toJson(data);
+        right.show(json);
+        if (/"(-?inf|nan)"/.test(json)) noteEl.textContent = t('JSON has no inf or nan; they are written as strings.');
       } else {
         let data;
         try { data = JSON.parse(source); } catch (error) { throw new TomlError(`${t('The JSON is not valid:')} ${error.message}`); }
-        rightEl.value = stringify(data, { skipNulls: nullsEl.checked });
+        right.show(stringify(data, { skipNulls: nullsEl.checked }));
       }
     } catch (error) {
       if (!(error instanceof TomlError)) throw error;
-      rightEl.value = '';
+      right.show('');
       errorEl.textContent = error.line ? `${t(error.message)} (${t('line')} ${error.line}, ${t('column')} ${error.column})` : t(error.message);
       errorEl.hidden = false;
     }
@@ -547,12 +549,12 @@
   nullsEl.addEventListener('change', render);
   document.querySelectorAll('input[name="tjDirection"]').forEach((radio) => radio.addEventListener('change', () => {
     // Switching direction carries the current result over as the new input.
-    if (rightEl.value) leftEl.value = rightEl.value;
+    if (right.text()) leftEl.value = right.text();
     setLabels();
     render();
   }));
   document.getElementById('tjCopy').addEventListener('click', () => {
-    if (rightEl.value) copyToClipboard(rightEl.value, 'Result');
+    if (right.text()) copyToClipboard(right.text(), 'Result');
     else showToast(t('Nothing to copy.'), 'error');
   });
 

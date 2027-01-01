@@ -5,6 +5,7 @@
   const minifyBtn = document.getElementById('xml-minify-btn');
   const copyBtn = document.getElementById('xml-copy');
   if (!inputEl) return;
+  const output = window.ToolkitLongOutput.attach(outputEl, 'XML');
 
   function indentXml(xml, indent) {
     const pad = ' '.repeat(indent);
@@ -38,7 +39,7 @@
 
   function format() {
     const raw = inputEl.value.trim();
-    outputEl.value = '';
+    output.show('');
     if (!raw) { showToast('Please enter XML.', 'error'); return; }
     try {
       const parser = new DOMParser();
@@ -47,7 +48,7 @@
       if (err) { showToast('XML parse error: ' + err.textContent.split('\n')[0], 'error'); return; }
       const serializer = new XMLSerializer();
       const str = serializer.serializeToString(doc);
-      outputEl.value = indentXml(str, 2);
+      output.show(indentXml(str, 2));
       showToast('XML formatted!', 'success');
     } catch (e) {
       showToast('Error: ' + e.message, 'error');
@@ -56,7 +57,7 @@
 
   function minify() {
     const raw = inputEl.value.trim();
-    outputEl.value = '';
+    output.show('');
     if (!raw) { showToast('Please enter XML.', 'error'); return; }
     try {
       const parser = new DOMParser();
@@ -64,7 +65,7 @@
       const err = doc.querySelector('parsererror');
       if (err) { showToast('XML parse error: ' + err.textContent.split('\n')[0], 'error'); return; }
       const serializer = new XMLSerializer();
-      outputEl.value = serializer.serializeToString(doc).replace(/>\s+</g, '><').trim();
+      output.show(serializer.serializeToString(doc).replace(/>\s+</g, '><').trim());
       showToast('XML minified!', 'success');
     } catch (e) {
       showToast('Error: ' + e.message, 'error');
@@ -74,7 +75,7 @@
   formatBtn.addEventListener('click', format);
   minifyBtn.addEventListener('click', minify);
   copyBtn.addEventListener('click', () => {
-    if (outputEl.value) copyToClipboard(outputEl.value, 'XML');
+    if (output.text()) copyToClipboard(output.text(), 'XML');
     else showToast('Nothing to copy.', 'error');
   });
 })();

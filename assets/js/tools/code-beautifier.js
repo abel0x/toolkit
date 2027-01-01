@@ -87,6 +87,7 @@
 
   window.ToolkitCodeBeautifier = Object.freeze({ detect, options, format });
   if (!inputEl || !outputEl) return;
+  const output = window.ToolkitLongOutput.attach(outputEl, 'Formatted code');
 
   const countLines = (text) => (text ? text.split('\n').length : 0);
 
@@ -94,14 +95,14 @@
     errorEl.hidden = true;
     statsEl.textContent = '';
     if (!inputEl.value.trim()) {
-      outputEl.value = '';
+      output.show('');
       outputEl.dataset.saveAs = 'formatted.html';
       return;
     }
     try {
       const input = inputEl.value.replace(/\r\n?/g, '\n');
       const result = format(input, languageEl.value, indentEl.value, wrapEl.value, blankEl.value);
-      outputEl.value = `${result.text}\n`;
+      output.show(`${result.text}\n`);
       // tool-io.js names the download after this.
       outputEl.dataset.saveAs = `formatted.${result.language}`;
       const name = t(NAMES[result.language]);
@@ -110,7 +111,7 @@
       statsEl.textContent = languageEl.value === 'auto' ? `${name} (${t('detected')}), ${summary}` : `${name}, ${summary}`;
     } catch (error) {
       if (!(error instanceof FormatError)) throw error;
-      outputEl.value = '';
+      output.show('');
       errorEl.textContent = t(error.message);
       errorEl.hidden = false;
     }
@@ -120,7 +121,7 @@
   inputEl.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(render, 120); });
   for (const select of [languageEl, indentEl, wrapEl, blankEl]) select.addEventListener('change', render);
   copyBtn.addEventListener('click', () => {
-    if (outputEl.value) copyToClipboard(outputEl.value, 'Formatted code');
+    if (output.text()) copyToClipboard(output.text(), 'Formatted code');
     else showToast(t('Nothing to copy.'), 'error');
   });
   render();

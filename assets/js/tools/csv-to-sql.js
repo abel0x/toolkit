@@ -11,11 +11,10 @@
   const errorEl = field('c2sError');
   const statsEl = field('c2sStats');
   const copyBtn = field('c2sCopy');
-  const cutEl = field('c2sCut');
   if (!inputEl || !outputEl) return;
+  const output = window.ToolkitLongOutput.attach(outputEl, 'SQL');
 
-  const t = (key, values) => (window.ToolkitI18n ? window.ToolkitI18n.t(key, values) : key.replace(/\{\{(\w+)\}\}/g, (_, name) => values[name]));
-  const number = (value) => value.toLocaleString(document.documentElement.lang || 'en');
+  const t = (key) => (window.ToolkitI18n ? window.ToolkitI18n.t(key) : key);
 
   class InputError extends Error {}
 
@@ -269,40 +268,21 @@
     });
   }
 
-  /* Browsers take seconds to lay out a text of 100,000 lines, so of a long result only the beginning is
-     shown, up to the end of a line. wholeText then has all of it, for Copy, Download and Select all. */
-  const SHOW_LINES = 2000;
-  const SHOW_LENGTH = 200000;
-  function show(sql) {
-    let lines = 0;
-    let end = 0; // where the last line that fits ends
-    for (let at = sql.indexOf('\n'); at >= 0; at = sql.indexOf('\n', at + 1)) {
-      lines += 1;
-      if (lines <= SHOW_LINES && at <= SHOW_LENGTH) end = at;
-    }
-    const isCut = lines >= SHOW_LINES || sql.length > SHOW_LENGTH;
-    const shown = isCut ? sql.slice(0, end || SHOW_LENGTH) : sql;
-    outputEl.wholeText = isCut ? sql : null;
-    outputEl.value = shown;
-    cutEl.hidden = !isCut;
-    cutEl.textContent = !isCut ? '' : `${end ? t('Only the first {{count}} of {{total}} lines are shown.', { count: number(shown.split('\n').length), total: number(lines + 1) }) : t('Only the first {{count}} characters are shown.', { count: number(SHOW_LENGTH) })} ${t('Copy and Download give the whole SQL.')}`;
-  }
-
   function render() {
     errorEl.hidden = true;
     statsEl.textContent = '';
-    if (!inputEl.value.trim()) { show(''); return; }
+    if (!inputEl.value.trim()) { output.show(''); return; }
     try {
       const data = readCached(inputEl.value, field('c2sFormat').value, field('c2sHeader').checked);
       if (!data.rows.length) throw new InputError('There are no data rows, only a header.');
       syncColumns(data);
       const result = generate(data, options());
-      show(result.sql);
+      output.show(result.sql);
       showInferred(result.kinds);
       statsEl.textContent = t(`${data.rows.length} rows, ${data.columns.length} columns`);
     } catch (error) {
       // Whatever went wrong, the result of the run before must not stay.
-      show('');
+      output.show('');
       errorEl.textContent = error instanceof InputError ? t(error.message) : `${t('The SQL could not be written:')} ${error.message}`;
       errorEl.hidden = false;
     }
@@ -312,18 +292,9 @@
   field('c2sTable').addEventListener('input', later(inputEl, render));
   ['c2sFormat', 'c2sDialect', 'c2sBatch', 'c2sCreate', 'c2sEmptyNull', 'c2sHeader', 'c2sTransaction', 'c2sConflict', 'c2sKey'].forEach((id) => field(id).addEventListener('change', render));
   copyBtn.addEventListener('click', () => {
-    const sql = outputEl.wholeText ?? outputEl.value;
-    if (sql) copyToClipboard(sql, 'SQL');
+    if (output.text()) copyToClipboard(output.text(), 'SQL');
     else showToast(t('Nothing to copy.'), 'error');
   });
-  // Select all and copy means all of it, also what is not shown.
-  outputEl.addEventListener('copy', (event) => {
-    if (cutEl.hidden || outputEl.selectionStart > 0 || outputEl.selectionEnd < outputEl.value.length) return;
-    event.preventDefault();
-    event.clipboardData.setData('text/plain', outputEl.wholeText);
-    showToast('SQL copied!', 'success');
-  });
-
   // Exposed for the tests.
   window.ToolkitCsvToSql = Object.freeze({ readInput, generate });
   render();

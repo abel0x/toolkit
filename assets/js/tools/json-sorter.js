@@ -8,6 +8,7 @@
   const inputEl = document.getElementById('jsort-input');
   const outputEl = document.getElementById('jsort-output');
   if (!inputEl) return;
+  const output = window.ToolkitLongOutput.attach(outputEl, 'Sorted JSON');
 
   function sortKeys(node, desc) {
     if (node.type === 'array') return { type: 'array', items: node.items.map((item) => sortKeys(item, desc)) };
@@ -19,11 +20,11 @@
 
   function sort() {
     const raw = inputEl.value.trim();
-    outputEl.value = '';
+    output.show('');
     if (!raw) { showToast('Please enter JSON.', 'error'); return; }
     try {
       const desc = document.querySelector('input[name="jsort-dir"]:checked')?.value === 'desc';
-      outputEl.value = window.ToolkitJsonExact.stringify(sortKeys(window.ToolkitJsonExact.parse(raw), desc), 2);
+      output.show(window.ToolkitJsonExact.stringify(sortKeys(window.ToolkitJsonExact.parse(raw), desc), 2));
       showToast('Keys sorted!', 'success');
     } catch (e) {
       showToast('Invalid JSON: ' + e.message, 'error');
@@ -32,7 +33,7 @@
 
   document.getElementById('jsort-btn').addEventListener('click', sort);
   document.getElementById('jsort-copy').addEventListener('click', () => {
-    if (outputEl.value) copyToClipboard(outputEl.value, 'Sorted JSON');
+    if (output.text()) copyToClipboard(output.text(), 'Sorted JSON');
     else showToast('Nothing to copy.', 'error');
   });
 }());

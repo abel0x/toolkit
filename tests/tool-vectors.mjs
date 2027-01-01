@@ -3248,7 +3248,7 @@ await withFirefox(async (page) => {
     set('#c2sTable', 'people'); await wait(400);
     const people = value('#c2sOutput');
     // A long result: the page shows its beginning; Copy, Download and Select all give everything.
-    const out = $('#c2sOutput'); const note = () => [$('#c2sCut').hidden, text('#c2sCut')];
+    const out = $('#c2sOutput'); const note = () => [$('.long-output-note').hidden, text('.long-output-note')];
     const whole = window.ToolkitCsvToSql.generate(window.ToolkitCsvToSql.readInput(rows.join('\\n'), 'csv', true), { table: 'people', dialect: 'postgresql', batch: 100, create: true, emptyIsNull: true }).sql;
     const cut = [out.value === whole.split('\\n').slice(0, 2000).join('\\n'), ...note()];
     const taken = []; const realCopy = window.copyToClipboard; window.copyToClipboard = (copied) => taken.push(copied === whole); click('#c2sCopy'); window.copyToClipboard = realCopy;
@@ -3263,13 +3263,64 @@ await withFirefox(async (page) => {
     const exact = await sized(2000, '1', 'x'); const over = await sized(2001, '1', 'x'); const wide = await sized(1, '1', 'x'.repeat(300000)); const wideRows = await sized(50, '1', 'x'.repeat(9000));
     set('#c2sInput', 'a\\n"b'); await wait(20); const failed = [out.value, out.wholeText, ...note()];
     set('#c2sCreate', true, 'change'); set('#c2sBatch', '100', 'change');
-    return [['the first 2,000 lines are shown', cut, [true, false, 'Only the first 2,000 of 30,305 lines are shown. Copy and Download give the whole SQL.']], ['Copy and Download give everything', taken, [true, true]],
+    return [['the first 2,000 lines are shown', cut, [true, false, 'Only the first 2,000 of 30,305 lines are shown. Copy and Download give the whole result.']], ['Copy and Download give everything', taken, [true, true]],
       ['so does copying all that is selected, but not a part', [all, some], [[true, true], [false, false]]],
-      ['2,000 lines are not cut, 2,001 are', [exact, over], [[2000, true, true, ''], [2000, false, false, 'Only the first 2,000 of 2,001 lines are shown. Copy and Download give the whole SQL.']]],
-      ['one line of 300,000 letters', [out.maxLength, ...wide], [-1, 1, false, false, 'Only the first 200,000 characters are shown. Copy and Download give the whole SQL.']],
-      ['long lines are cut at the end of one', wideRows, [22, false, false, 'Only the first 22 of 50 lines are shown. Copy and Download give the whole SQL.']],
+      ['2,000 lines are not cut, 2,001 are', [exact, over], [[2000, true, true, ''], [2000, false, false, 'Only the first 2,000 of 2,001 lines are shown. Copy and Download give the whole result.']]],
+      ['one line of 300,000 letters', [out.maxLength, ...wide], [-1, 1, false, false, 'Only the first 200,000 characters are shown. Copy and Download give the whole result.']],
+      ['long lines are cut at the end of one', wideRows, [22, false, false, 'Only the first 22 of 50 lines are shown. Copy and Download give the whole result.']],
       ['an error leaves nothing to copy', failed, ['', null, true, '']],
       ['nothing done while typing', right, ''], ['done after the pause', later.startsWith('CREATE TABLE "my_table"'), true], ['table name applied', people.startsWith('CREATE TABLE "people"'), true]];`);
+
+  // The other tools with long results show their beginning in the same way (core/long-output.js).
+  const LONG = {
+    'csv-to-json': ['#csv2j-input', '#csv2j-btn', '#csv2j-output', '#csv2j-copy', "'id,name\\n' + lines((i) => i + ',n' + i)", "'id,name\\n1,a'", '12002', '"n2999"'],
+    'yaml-to-json': ['#y2j-input', '#y2j-btn', '#y2j-output', '#y2j-copy', "lines((i) => '- id: ' + i + '\\n  name: n' + i)", "'a: 1'", '12002', '"n2999"'],
+    'json-to-yaml': ['#j2y-input', '#j2y-btn', '#j2y-output', '#j2y-copy', "JSON.stringify(list)", "'[1]'", '9000', '"n2999"'],
+    'json-sorter': ['#jsort-input', '#jsort-btn', '#jsort-output', '#jsort-copy', "JSON.stringify(list)", "'[1]'", '12002', '"n2999"'],
+    'json-formatter': ['#jsonInput', '#jsonBeautifyBtn', '#jsonOutput', '#jsonCopyBtn', "JSON.stringify(list)", "'[1]'", '12002', '"n2999"'],
+    'xml-formatter': ['#xml-input', '#xml-format-btn', '#xml-output', '#xml-copy', "'<r>' + lines((i) => '<a>n' + i + '</a>') + '</r>'", "'<r/>'", '3002', '<a>n2999</a>'],
+    'xml-to-json': ['#xmlJsonInput', '#xmlJsonRun', '#xmlJsonOutput', '[data-tool-io="copy"]', "'<r>' + lines((i) => '<a>n' + i + '</a>') + '</r>'", "'<r/>'", '9006', '"n2999"'],
+    'sitemap-generator': ['#sitemapUrls', '#sitemapRun', '#sitemapOutput', '[data-tool-io="copy"]', "lines((i) => 'https://example.com/n' + i)", "'https://example.com/'", '15003', '<loc>https://example.com/n2999</loc>'],
+    'toml-json-converter': ['#tjToml', '', '#tjJson', '#tjCopy', "lines((i) => '[[row]]\\nid = ' + i + '\\nname = \"n' + i + '\"')", "'a = 1'", '12004', '"n2999"'],
+    'code-beautifier': ['#cbInput', '', '#cbOutput', '#cbCopy', "lines((i) => 'function n' + i + '() { return 1; }')", "'let a = 1;'", '', 'function n2999('],
+    'sql-formatter': ['#sql-input', '#sql-btn', '#sql-output', '#sql-copy', "lines((i) => \"SELECT a FROM n\" + i + \";\")", "'SELECT 1'", '', 'n2999'],
+    'binary-text': ['#binInput', '#binEncodeBtn', '#binOutput', '#binCopyBtn', "'a'.repeat(30000) + 'b'", "'a'", '', '01100010']
+  };
+  for (const [slug, [input, run, output, copyButton, long, short, total, end]] of Object.entries(LONG)) {
+    await check(slug, `
+      const list = Array.from({ length: 3000 }, (_, id) => ({ id, name: 'n' + id })); const lines = (make) => list.map((_, i) => make(i)).join('\\n');
+      const out = $('${output}'); const note = $('.long-output-note'); const go = async (text) => { set('${input}', text); ${run ? `click('${run}');` : ''} await wait(${slug === 'code-beautifier' ? 900 : 60}); };
+      const taken = []; const write = navigator.clipboard?.writeText; const realCopy = window.copyToClipboard;
+      window.copyToClipboard = (text) => taken.push(text); if (navigator.clipboard) Object.defineProperty(navigator.clipboard, 'writeText', { configurable: true, value: async (text) => { taken.push(text); } });
+      const copied = async () => { taken.length = 0; click('${copyButton}'); await wait(20); return taken[0]; };
+      await go(${long}); const shown = out.value; const message = note.textContent; const hidden = note.hidden; const whole = await copied();
+      const saveButton = document.querySelector('[data-tool-io="save"]') || $('#sitemapDownload'); const saved = []; const createObjectURL = URL.createObjectURL; const anchorClick = HTMLAnchorElement.prototype.click;
+      URL.createObjectURL = (blob) => { saved.push(blob); return createObjectURL.call(URL, blob); }; HTMLAnchorElement.prototype.click = () => {};
+      saveButton?.click(); URL.createObjectURL = createObjectURL; HTMLAnchorElement.prototype.click = anchorClick;
+      const file = saved[0] ? await saved[0].text() : whole;
+      ${slug === 'json-formatter' ? `set('#jsonIndent', 'tab', 'change'); const tabs = (await copied()).includes('\\t\\t"name": "n2999"'); set('#jsonIndent', '2', 'change');
+      const radio = (view) => { const button = $('input[name="jsonView"][value="' + view + '"]'); button.checked = true; button.dispatchEvent(new Event('change', { bubbles: true })); return getComputedStyle(note).display === 'none'; };
+      const views = [radio('tree'), radio('text')];` : ''}
+      ${slug === 'toml-json-converter' ? `const json = $('input[name="tjDirection"][value="json"]'); json.checked = true; json.dispatchEvent(new Event('change', { bubbles: true })); await wait(50);
+      const carried = [$('#tjToml').value === whole, (await copied()).includes('name = "n2999"')]; const toml = $('input[name="tjDirection"][value="toml"]'); toml.checked = true; toml.dispatchEvent(new Event('change', { bubbles: true }));` : ''}
+      await go(${short}); const after = [note.hidden, note.textContent, out.wholeText, await copied() === out.value];
+      window.copyToClipboard = realCopy; if (write) delete navigator.clipboard.writeText;
+      return [['only the beginning is shown', [hidden, shown.split('\\n').length <= 2000, shown.length <= 200000, whole.length > shown.length, whole.startsWith(shown)], [false, true, true, true, true]],
+        ['Copy gives everything', whole.trimEnd().slice(-200).includes('${end}'), true], ['Download gives everything', file === whole, true],
+        ['the note', message, ${slug === 'binary-text' ? "'Only the first 200,000 characters are shown. Copy gives the whole result.'" : `'Only the first 2,000 of ' + (${total || "whole.split('\\n').length"}).toLocaleString('en') + ' lines are shown. ${slug === 'toml-json-converter' ? 'Copy gives' : 'Copy and Download give'} the whole result.'`}],
+        ${slug === 'json-formatter' ? "['a new indent is in the whole result', tabs, true], ['the tree has no note', views, [true, false]]," : ''}${slug === 'toml-json-converter' ? "['turning round carries all of it over', carried, [true, true]]," : ''}
+        ['a short result has no note', after, [true, '', null, true]]];`);
+  }
+
+  await check('xml-to-json', `
+    set('#xmlJsonInput', '<r><constructor>1</constructor><toString/><__proto__>2</__proto__><a>1</a><a>2</a><a>3</a></r>'); click('#xmlJsonRun'); await wait(20);
+    return [['names JavaScript objects already have', value('#xmlJsonOutput').replace(/\\s+/g, ''), '{"r":{"constructor":{"#text":"1"},"toString":"","__proto__":{"#text":"2"},"a":[{"#text":"1"},{"#text":"2"},{"#text":"3"}]}}']];`);
+
+  await check('css-minifier', `
+    // Its time once grew with the square of the length: 1 MB took Chromium 13 seconds.
+    const rules = []; for (let i = 0; i < 27000; i += 1) rules.push('.c' + i + ' { color: red; margin: 0 1px; }');
+    set('#cssmin-input', rules.join('\\n')); const start = performance.now(); click('#cssmin-btn'); const took = performance.now() - start;
+    return [['the whole style sheet', value('#cssmin-output') === rules.map((_, i) => '.c' + i + '{color:red;margin:0 1px}').join(''), true], ['1 MB within five seconds', took < 5000, true]];`);
 
   await check('dotenv-checker', `
     set('#envInput', 'A=1\\nPRICE="costs $5"\\nKEY="line1\\nline2"\\nmy-var=x'); await wait(20);

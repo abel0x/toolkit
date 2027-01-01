@@ -12,9 +12,10 @@
   const indentSel = document.getElementById('csv2j-indent');
   const delimiterSel = document.getElementById('csv2j-delimiter');
   if (!inputEl) return;
+  const output = window.ToolkitLongOutput.attach(outputEl, 'JSON');
 
   function convert() {
-    outputEl.value = '';
+    output.show('');
     if (!inputEl.value.trim()) { showToast('Please enter CSV.', 'error'); return; }
     try {
       const chosen = delimiterSel ? delimiterSel.value : 'auto';
@@ -30,7 +31,7 @@
         items: rows.map((row) => ({ type: 'object', entries: columns.map((index) => [names[index], { type: 'string', value: row[index] ?? '' }]) }))
       };
       const indent = parseInt(indentSel ? indentSel.value : '2', 10);
-      outputEl.value = window.ToolkitJsonExact.stringify(result, Number.isNaN(indent) ? 2 : indent);
+      output.show(window.ToolkitJsonExact.stringify(result, Number.isNaN(indent) ? 2 : indent));
       showToast('Converted to JSON!', 'success');
     } catch (e) {
       showToast(e.message, 'error');
@@ -39,7 +40,7 @@
 
   convertBtn.addEventListener('click', convert);
   copyBtn.addEventListener('click', () => {
-    if (outputEl.value) copyToClipboard(outputEl.value, 'JSON');
+    if (output.text()) copyToClipboard(output.text(), 'JSON');
     else showToast('Nothing to copy.', 'error');
   });
 })();
