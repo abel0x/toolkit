@@ -50,17 +50,17 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Media | 28 | Image conversion, redaction, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, screen recording, audio trimming, lossless video trimming, video inspection, video to MP4 without re-encoding, video to GIF, video frames, webcam, microphone, screen, touch screen and speaker tests |
 | Analysis | 10 | Any file as bytes, two files compared byte by byte, what is inside a ZIP, TAR or gzip file and what is wrong with it, HAR recordings read and cleaned of cookies and keys, HTTP messages compared by meaning, large logs, texts cleaned of passwords and personal data, indicators of compromise, network captures, how programs are built |
 
-### Latest release: 1.28.6
+### Latest release: 1.28.7
+
+**Large input:** twelve more converters and formatters show the first 2,000 lines of a long result and no longer hold the page, while Copy and Download give everything; the CSS Minifier no longer stalls on large style sheets (166 tools).
+
+### 1.28.6
 
 **CSV to SQL** stays quick with long results: the page shows the first 2,000 lines and says so, while Copy, Download and Select all give the whole SQL (166 tools).
 
 ### 1.28.5
 
 Fixes for large and unusual input. **CSV to SQL** handles hundreds of thousands of rows, columns with a dot in their name and decimal commas, and shows every error; all CSV tools understand Excel's `sep=;` line. The **HAR Inspector** also removes keys deep inside objects with secret names, and the **PCAP Inspector** finds sign-ins in larger forms, in CDATA and in GraphQL queries (166 tools).
-
-### 1.28.4
-
-Fixes for the **Regex Tester**. A worker that is slow to load no longer makes a harmless pattern look too slow, and a pattern that backtracks without end can no longer freeze the tab when that worker is missing: the page says so and tries again at the next change. A single match is now shown in Turkish too (166 tools).
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 
@@ -201,7 +201,7 @@ CHROMIUM_BINARY=/absolute/path/to/chrome node tests/typing-regressions.mjs
 # Guard audit fixes: Turkish İ search and folding, palette copy, Markdown parsing, Base64 image, checksum ordering, blob cleanup, CSP-safe copy buttons, and keyboard access to the QR Reader drop zone.
 node tests/audit-regressions.mjs
 
-# Check the output of 122 tools against independently computed known answers (hashes and MD5, bcrypt under every prefix, JWT signatures Node signed with HS/RS/PS/ES/EdDSA keys, UUID v7, OKLCH, passphrases, a QR code shown to the camera, text diffs, JSON trees, regex replacement, Markdown as HTML, encodings, conversions, XML, SQL, videos converted and cut, compared packet by packet with ffprobe …).
+# Check the output of 126 tools against independently computed known answers (hashes and MD5, bcrypt under every prefix, JWT signatures Node signed with HS/RS/PS/ES/EdDSA keys, UUID v7, OKLCH, passphrases, a QR code shown to the camera, text diffs, JSON trees, regex replacement, Markdown as HTML, encodings, conversions, XML, SQL, videos converted and cut, compared packet by packet with ffprobe …).
 node tests/tool-vectors.mjs
 
 # Optional: smoke-test every page in WebKit (Safari's engine). Needs Playwright, which is test-only and never a site dependency; CI runs it on every push, and a failure stops the deploy.

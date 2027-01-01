@@ -2,6 +2,25 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.28.7] - 2027-01-01
+
+Long results no longer hold the page in twelve more tools, and the CSS Minifier handles large style sheets.
+
+### Fixed
+
+- **CSS Minifier:** its time grew with the square of the length in Chromium, so 1 MB took 13 seconds. It now takes under two seconds for 2 MB, with the same result.
+- **XML to JSON**
+  - Many elements of the same name in one parent took seconds; they no longer do.
+  - Elements called `constructor`, `toString` or `__proto__` were written wrongly or left out.
+
+### Changed
+
+- **Long results:** of a result longer than 2,000 lines or 200,000 characters, the page shows the beginning and says so, as CSV to SQL already did. Copying and downloading still give everything. With 2 MB of input the wait in Chromium went from between 4 and 24 seconds to under one. This covers CSV to JSON, XML to JSON, YAML to JSON, JSON to YAML, the TOML / JSON Converter, the JSON, XML and SQL Formatters, the JSON Key Sorter, the Code Beautifier, the Sitemap Generator and the Binary Text Converter.
+
+### Tests
+
+- Known answers in each of these tools for what is shown, copied and downloaded, and a time limit for the CSS Minifier.
+
 ## [1.28.6] - 2027-01-01
 
 CSV to SQL no longer holds the page while it shows a long result.
@@ -1710,6 +1729,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.28.7]: https://github.com/abel0x/toolkit/compare/v1.28.6...v1.28.7
 [1.28.6]: https://github.com/abel0x/toolkit/compare/v1.28.5...v1.28.6
 [1.28.5]: https://github.com/abel0x/toolkit/compare/v1.28.4...v1.28.5
 [1.28.4]: https://github.com/abel0x/toolkit/compare/v1.28.3...v1.28.4
