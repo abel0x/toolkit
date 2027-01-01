@@ -9,6 +9,8 @@
               data-save-as, when set, names the file instead)
        beside an existing button to sit next to, in its own style;
               without it the buttons go to the right of the label.
+   A tool that shows only the beginning of a long result keeps all of it in
+   the output field's wholeText property; the buttons then take that.
    Files are read in this browser and never leave it.
  */
 
@@ -101,6 +103,7 @@
   }
 
   function contents(element) {
+    if (typeof element.wholeText === 'string') return element.wholeText;
     return 'value' in element && !(element instanceof HTMLButtonElement) ? element.value : element.innerText;
   }
 

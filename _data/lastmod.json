@@ -141,7 +141,7 @@
   },
   "tools/csv-to-sql.html": {
     "date": "2027-01-01",
-    "sha256": "be055ca83b5a2170f2551d1f50afc1412b7bcc15609243009979efd0ae3dde6a"
+    "sha256": "cc9f260f682702be5bee13f7ac19b930ae0711f88b65e117585cd824e09bd064"
   },
   "tools/csv-viewer.html": {
     "date": "2027-01-01",
@@ -817,7 +817,7 @@
   },
   "tr/tools/csv-to-sql.html": {
     "date": "2027-01-01",
-    "sha256": "23a15ca83b56f0745ed437ee8f17374fa520b2d6dacaa92b594a7dced9f7f7f0"
+    "sha256": "75bb29fcc1a91f10d41abef975ea2809067ca5ee9ac4e6a1be76dfd01b0f117e"
   },
   "tr/tools/csv-viewer.html": {
     "date": "2027-01-01",

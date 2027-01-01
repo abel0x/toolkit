@@ -3246,7 +3246,30 @@ await withFirefox(async (page) => {
     await wait(400);
     const later = value('#c2sOutput');
     set('#c2sTable', 'people'); await wait(400);
-    return [['nothing done while typing', right, ''], ['done after the pause', later.startsWith('CREATE TABLE "my_table"'), true], ['table name applied', value('#c2sOutput').startsWith('CREATE TABLE "people"'), true]];`);
+    const people = value('#c2sOutput');
+    // A long result: the page shows its beginning; Copy, Download and Select all give everything.
+    const out = $('#c2sOutput'); const note = () => [$('#c2sCut').hidden, text('#c2sCut')];
+    const whole = window.ToolkitCsvToSql.generate(window.ToolkitCsvToSql.readInput(rows.join('\\n'), 'csv', true), { table: 'people', dialect: 'postgresql', batch: 100, create: true, emptyIsNull: true }).sql;
+    const cut = [out.value === whole.split('\\n').slice(0, 2000).join('\\n'), ...note()];
+    const taken = []; const realCopy = window.copyToClipboard; window.copyToClipboard = (copied) => taken.push(copied === whole); click('#c2sCopy'); window.copyToClipboard = realCopy;
+    const saved = []; const createObjectURL = URL.createObjectURL; const anchorClick = HTMLAnchorElement.prototype.click;
+    URL.createObjectURL = (blob) => { saved.push(blob); return createObjectURL.call(URL, blob); }; HTMLAnchorElement.prototype.click = () => {};
+    document.querySelector('[data-tool-io="save"][data-tool-io-for="#c2sOutput"]').click();
+    URL.createObjectURL = createObjectURL; HTMLAnchorElement.prototype.click = anchorClick;
+    taken.push(await saved[0].text() === whole);
+    const selected = (from, to) => { out.focus(); out.setSelectionRange(from, to); const event = new ClipboardEvent('copy', { clipboardData: new DataTransfer(), bubbles: true, cancelable: true }); out.dispatchEvent(event); return [event.defaultPrevented, event.clipboardData.getData('text/plain') === whole]; };
+    const all = selected(0, out.value.length); const some = selected(0, 10);
+    const sized = async (count, batch, line) => { set('#c2sCreate', false, 'change'); set('#c2sBatch', batch, 'change'); set('#c2sInput', 'a\\n' + (line + '\\n').repeat(count)); await wait(500); return [out.value.split('\\n').length, out.wholeText === null, ...note()]; };
+    const exact = await sized(2000, '1', 'x'); const over = await sized(2001, '1', 'x'); const wide = await sized(1, '1', 'x'.repeat(300000)); const wideRows = await sized(50, '1', 'x'.repeat(9000));
+    set('#c2sInput', 'a\\n"b'); await wait(20); const failed = [out.value, out.wholeText, ...note()];
+    set('#c2sCreate', true, 'change'); set('#c2sBatch', '100', 'change');
+    return [['the first 2,000 lines are shown', cut, [true, false, 'Only the first 2,000 of 30,305 lines are shown. Copy and Download give the whole SQL.']], ['Copy and Download give everything', taken, [true, true]],
+      ['so does copying all that is selected, but not a part', [all, some], [[true, true], [false, false]]],
+      ['2,000 lines are not cut, 2,001 are', [exact, over], [[2000, true, true, ''], [2000, false, false, 'Only the first 2,000 of 2,001 lines are shown. Copy and Download give the whole SQL.']]],
+      ['one line of 300,000 letters', [out.maxLength, ...wide], [-1, 1, false, false, 'Only the first 200,000 characters are shown. Copy and Download give the whole SQL.']],
+      ['long lines are cut at the end of one', wideRows, [22, false, false, 'Only the first 22 of 50 lines are shown. Copy and Download give the whole SQL.']],
+      ['an error leaves nothing to copy', failed, ['', null, true, '']],
+      ['nothing done while typing', right, ''], ['done after the pause', later.startsWith('CREATE TABLE "my_table"'), true], ['table name applied', people.startsWith('CREATE TABLE "people"'), true]];`);
 
   await check('dotenv-checker', `
     set('#envInput', 'A=1\\nPRICE="costs $5"\\nKEY="line1\\nline2"\\nmy-var=x'); await wait(20);
