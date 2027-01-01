@@ -3,7 +3,8 @@
    that backtracks for ever (such as (a+)+$) cannot freeze the tab: the page
    ends this worker when it takes too long. Every error, including one thrown
    by the engine itself (a replacement too long for a string), is sent back as
-   a message; the page treats only a worker that never loads as missing. */
+   a message; the page treats only a worker that never loads as missing, and
+   starts its clock when this one says it is ready. */
 'use strict';
 
 // Matches past this many are counted but not sent: the page could not draw them all.

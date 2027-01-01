@@ -1230,6 +1230,81 @@ await withFirefox(async (page) => {
     assert.equal(seen.after, '', `${slug} ${button}: an old result stayed after "${seen.error}".`);
   }
 
+  // Regex Tester: the time a pattern gets starts when the worker is ready, and no pattern runs without the worker,
+  // where nothing could stop it. The page's script is started again with a worker that is late, missing or refused.
+  for (const [path, language, lost] of [['/tools/regex-tester.html', 'en', 'The part that runs patterns could not be loaded.'], ['/tr/tools/regex-tester.html', 'tr', 'Desenleri çalıştıran bölüm yüklenemedi.']]) {
+    await open(path, language);
+    const regex = await page.evaluate(async () => {
+      const Real = window.Worker;
+      const pause = (time) => new Promise((resolve) => setTimeout(resolve, time));
+      let mode = '';
+      let started = 0;
+      window.Worker = class extends EventTarget {
+        constructor(url) {
+          super();
+          started += 1;
+          if (mode === 'refused') throw new DOMException('refused', 'SecurityError');
+          this.queue = [];
+          const start = () => {
+            if (this.ended) return;
+            this.real = new Real(mode === 'missing' ? new URL('no-such.worker.js', url) : url);
+            this.real.addEventListener('message', (event) => this.dispatchEvent(new MessageEvent('message', { data: event.data })));
+            this.real.addEventListener('error', (event) => { event.preventDefault(); this.dispatchEvent(new Event('error', { cancelable: true })); });
+            this.queue.forEach((message) => this.real.postMessage(message));
+          };
+          if (mode === 'late') setTimeout(start, 900); else start();
+        }
+        postMessage(message) { if (this.real) this.real.postMessage(message); else this.queue.push(message); }
+        terminate() { this.ended = true; this.real?.terminate(); }
+      };
+      const source = document.querySelector('script[src*="tools/regex-tester.js"]').src;
+      const load = async (next) => {
+        mode = next;
+        const main = document.querySelector('main');
+        main.replaceWith(main.cloneNode(true)); // without the listeners of the script before
+        document.getElementById('regexError').hidden = true;
+        document.getElementById('regexPattern').value = '';
+        const script = document.createElement('script');
+        script.src = source;
+        await new Promise((resolve) => { script.onload = resolve; document.body.append(script); });
+      };
+      const $ = (id) => document.getElementById(id);
+      const type = (pattern, text) => {
+        $('regexTest').value = text; $('regexFlags').value = 'g'; $('regexPattern').value = pattern;
+        const start = performance.now();
+        $('regexPattern').dispatchEvent(new Event('input', { bubbles: true }));
+        return performance.now() - start < 200;
+      };
+      const settle = async () => { for (let turn = 0; turn < 300 && !$('regexStats').textContent && $('regexError').hidden; turn += 1) await pause(20); await pause(150); return [$('regexStats').textContent, $('regexError').hidden ? '' : $('regexError').textContent]; };
+      const seen = {};
+      await load('late');
+      started = 0;
+      type('a+', 'xaay'); await pause(600); type('a', 'xaay');
+      seen.late = [...await settle(), started];
+      type('(a+)+$', `${'a'.repeat(40)}!`);
+      seen.stopped = (await settle())[1];
+      for (const next of ['missing', 'refused']) {
+        await load(next);
+        await pause(150);
+        const quiet = $('regexError').hidden;
+        const quick = type('(a+)+$', `${'a'.repeat(26)}!`); // seconds on the page, not for ever
+        const error = (await settle())[1];
+        mode = '';
+        type('a+', 'xaay');
+        seen[next] = { quiet, quick, error, again: await settle() };
+      }
+      return seen;
+    });
+    const [one, two, slow] = language === 'tr' ? ['1 eşleşme', '2 eşleşme', 'Desen bu metinde yarım saniyeden uzun sürdü'] : ['1 match', '2 matches', 'The pattern took longer than half a second'];
+    assert.deepEqual(regex.late, [two, '', 0], `${path}: a late worker: ${regex.late}`);
+    assert(regex.stopped.startsWith(slow), `${path}: a pattern without end was not stopped: ${regex.stopped}`);
+    for (const state of ['missing', 'refused']) {
+      const { quiet, quick, error, again } = regex[state];
+      assert(quiet && quick && error.startsWith(lost), `${path}: a ${state} worker: ${JSON.stringify(regex[state])}`);
+      assert.deepEqual(again, [one, ''], `${path}: after a ${state} worker came back: ${again}`);
+    }
+  }
+
   // A copy the browser refuses is not reported as done: execCommand says so by returning false.
   await open('/tools/json-formatter.html');
   const refusedCopy = await page.evaluate(async () => {
@@ -1265,9 +1340,9 @@ await withFirefox(async (page) => {
   }
   await open('/tools/hash.html');
 
-  // Firefox logs the broken XML given to the XML tools above; that is the input, not a script.
-  const errors = page.errors().filter((event) => !event.params.text?.startsWith('XML Parsing Error'));
+  // Firefox logs the broken XML given to the XML tools above and the worker that is missing on purpose; neither is a fault.
+  const errors = page.errors().filter((event) => !event.params.text?.startsWith('XML Parsing Error') && !event.params.text?.includes('/no-such.worker.js'));
   assert.deepEqual(errors, [], `Browser errors: ${JSON.stringify(errors).slice(0, 500)}`);
 });
 
-console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt), the CSS generators, the data and media tools, the PEM / JWK Converter, File Checksum in parts, the User Agent Parser, Fake Data contacts, the Turkish leftovers, dates in the page language, the Video Trimmer, Video Inspector, Video to MP4 and the Analysis tools in Turkish, old results cleared by a failed run, refused copies and the empty home page search.');
+console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt), the CSS generators, the data and media tools, the PEM / JWK Converter, File Checksum in parts, the User Agent Parser, Fake Data contacts, the Turkish leftovers, dates in the page language, the Video Trimmer, Video Inspector, Video to MP4 and the Analysis tools in Turkish, old results cleared by a failed run, the Regex Tester without its worker, refused copies and the empty home page search.');

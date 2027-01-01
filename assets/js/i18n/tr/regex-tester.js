@@ -5,8 +5,8 @@
 window.TOOLKIT_I18N_EXTRA = Object.freeze({
   tr: Object.freeze(Object.assign({}, window.TOOLKIT_I18N_EXTRA && window.TOOLKIT_I18N_EXTRA.tr, {
     "Replace": "Değiştir",
-    "What": "Ne",
     "The pattern could not be run on this text:": "Desen bu metinde çalıştırılamadı:",
+    "The part that runs patterns could not be loaded. Check your connection, then change the pattern to try again.": "Desenleri çalıştıran bölüm yüklenemedi. Bağlantınızı kontrol edin, sonra yeniden denemek için deseni değiştirin.",
     "Only the first 5000 matches are highlighted.": "Yalnızca ilk 5000 eşleşme vurgulanır.",
     "The pattern took longer than half a second on this text and was stopped. It probably backtracks too much: nested repeats such as (a+)+ try every way to split the text.": "Desen bu metinde yarım saniyeden uzun sürdü ve durduruldu. Büyük olasılıkla çok fazla geri izleme yapıyor: (a+)+ gibi iç içe tekrarlar metni bölmenin her yolunu dener.",
     "Left": "Sol",

@@ -21,17 +21,14 @@
   // The pattern runs in a worker, stopped after LIMIT ms, so a pattern that
   // backtracks for ever (such as (a+)+$) cannot freeze the tab.
   const LIMIT = 500;
-  // Drawing a mark for every match could freeze the tab as well: only the
-  // first SHOW_AT_MOST are highlighted (the worker sends no more than that).
-  const SHOW_AT_MOST = 5000;
   const workerUrl = new URL('regex-tester.worker.js', document.currentScript?.src || window.location.href);
   let worker = null;
-  let loaded = false;
+  let loaded = false; // the worker is ready to run patterns
+  let waiting = null; // the run to send once it is
   let job = 0;
   let busy = false;
   let timer = 0;
   let pending = { flags: '', text: '' };
-  let noWorker = false;
 
   function showError(message) {
     errorEl.textContent = message;
@@ -41,20 +38,6 @@
   }
 
   const runError = (message) => `${t('The pattern could not be run on this text:')} ${message}`;
-
-  // What the worker does, for browsers without workers.
-  function search(pattern, flags, text, replacement) {
-    const rx = new RegExp(pattern, flags.includes('g') ? flags : flags + 'g');
-    const matches = [];
-    let count = 0;
-    let found = null;
-    for (const m of text.matchAll(rx)) {
-      count += 1;
-      if (matches.length < SHOW_AT_MOST) matches.push([m.index, m[0].length]);
-      if (!found) found = m.slice(1);
-    }
-    return { matches, count, groups: found, result: text.replace(new RegExp(pattern, flags), replacement) };
-  }
 
   function render(flags, text, data) {
     const count = data.count ?? data.matches.length;
@@ -95,30 +78,34 @@
     }
   }
 
+  // A pattern cannot be stopped on the page itself, so without the worker none runs.
+  // The next change tries to load it again.
+  function workerMissing() {
+    stopWorker();
+    if (!waiting) return;
+    waiting = null;
+    showError(t('The part that runs patterns could not be loaded. Check your connection, then change the pattern to try again.'));
+  }
+
   function startWorker() {
-    const current = new Worker(workerUrl);
+    let current;
+    // Chromium refuses workers for a page opened from the disk.
+    try { current = new Worker(workerUrl); } catch { workerMissing(); return; }
     worker = current;
-    loaded = false;
     current.addEventListener('error', (event) => {
       event.preventDefault();
       if (worker !== current) return;
-      if (!loaded) {
-        // The worker never loaded (an old cached page, a file:// copy): run on the page instead.
-        noWorker = true;
-        stopWorker();
-        runRegex();
-        return;
-      }
+      if (!loaded) { workerMissing(); return; }
       // The worker sends its own errors back, so this is unexpected: report
-      // it and start a fresh worker next time, keeping the protection.
-      clearTimeout(timer);
+      // it and start a fresh worker next time.
       stopWorker();
       showError(runError(event.message || 'unknown error'));
     });
     current.addEventListener('message', (event) => {
       const data = event.data;
-      if (data.ready) { loaded = true; return; }
-      if (worker !== current || data.id !== job) return;
+      if (worker !== current) return;
+      if (data.ready) { loaded = true; if (waiting) send(); return; }
+      if (data.id !== job) return;
       busy = false;
       clearTimeout(timer);
       if (data.error) showError(data.invalid ? 'Invalid regex: ' + data.error : runError(data.error));
@@ -126,7 +113,23 @@
     });
   }
 
+  // The time starts here and not before: loading the worker on a slow
+  // connection says nothing about the pattern.
+  function send() {
+    const message = waiting;
+    waiting = null;
+    busy = true;
+    // The worker's reply carries the matches; the page keeps what it needs to draw them.
+    pending = { flags: message.flags, text: message.text };
+    worker.postMessage(message);
+    timer = setTimeout(() => {
+      stopWorker();
+      showError(t('The pattern took longer than half a second on this text and was stopped. It probably backtracks too much: nested repeats such as (a+)+ try every way to split the text.'));
+    }, LIMIT);
+  }
+
   function stopWorker() {
+    clearTimeout(timer);
     worker?.terminate();
     worker = null;
     loaded = false;
@@ -134,7 +137,9 @@
   }
 
   function runRegex() {
-    clearTimeout(timer);
+    // A run still going may be stuck; start afresh rather than queue behind it.
+    if (busy) stopWorker();
+    waiting = null;
     errorEl.hidden = true;
     highlight.textContent = '';
     stats.innerHTML = '';
@@ -160,33 +165,14 @@
       return;
     }
 
-    if (!window.Worker || noWorker) {
-      let data;
-      try {
-        data = search(pattern, flags, text, replacement);
-      } catch (e) {
-        showError(runError(e.message));
-        return;
-      }
-      render(flags, text, data);
-      return;
-    }
-    // A run still going may be stuck; start afresh rather than queue behind it.
-    if (busy) stopWorker();
+    waiting = { id: ++job, pattern, flags, text, replacement };
+    if (loaded) { send(); return; }
+    resultArea.value = '';
+    replaceCount.textContent = '';
     if (!worker) startWorker();
-    const id = ++job;
-    busy = true;
-    // The worker's reply carries the matches; the page keeps what it needs to draw them.
-    pending = { flags, text };
-    worker.postMessage({ id, pattern, flags, text, replacement });
-    timer = setTimeout(() => {
-      if (id !== job || !busy) return;
-      stopWorker();
-      showError(t('The pattern took longer than half a second on this text and was stopped. It probably backtracks too much: nested repeats such as (a+)+ try every way to split the text.'));
-    }, LIMIT);
   }
 
-  if (window.Worker) startWorker();
+  startWorker();
   patternInput.addEventListener('input', runRegex);
   flagsInput.addEventListener('input', runRegex);
   testArea.addEventListener('input', runRegex);

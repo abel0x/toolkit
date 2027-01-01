@@ -2531,6 +2531,7 @@
       "Keyboard Test": "Klavye Testi",
       "Check a keyboard: every key on a diagram, rollover and ghosting, chatter and key repeat.": "Klavyeyi denetleyin: şemada her tuş, rollover ve ghosting, tuş çiftlemesi ve tuş tekrarı.",
       "The pattern could not be run on this text:": "Desen bu metinde çalıştırılamadı:",
+      "The part that runs patterns could not be loaded. Check your connection, then change the pattern to try again.": "Desenleri çalıştıran bölüm yüklenemedi. Bağlantınızı kontrol edin, sonra yeniden denemek için deseni değiştirin.",
       "Only the first 5000 matches are highlighted.": "Yalnızca ilk 5000 eşleşme vurgulanır.",
       "The camera was not started because the tab was hidden while the browser asked. Press Start camera to try again.": "Tarayıcı izin isterken sekme gizlendiği için kamera başlatılmadı. Yeniden denemek için Kamerayı başlat düğmesine basın.",
       "The microphone was not started because the tab was hidden while the browser asked. Press Start microphone to try again.": "Tarayıcı izin isterken sekme gizlendiği için mikrofon başlatılmadı. Yeniden denemek için Mikrofonu başlat düğmesine basın.",

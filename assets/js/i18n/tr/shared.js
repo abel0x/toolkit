@@ -1001,7 +1001,7 @@
     if (match) return `Buton ${match[1]}`;
     match = key.match(/^Axis (\d+)$/);
     if (match) return `Eksen ${match[1]}`;
-    match = key.match(/^(\d+) matches?$/);
+    match = key.match(/^(\d+) match(?:es)?$/);
     if (match) return `${match[1]} eşleşme`;
     match = key.match(/^Group (\d+)$/);
     if (match) return `Grup ${match[1]}`;
