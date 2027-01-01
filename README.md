@@ -50,17 +50,17 @@ The [live site](https://abel0x.github.io/toolkit/) is the complete, searchable c
 | Media | 28 | Image conversion, redaction, colour picking, metadata, compression, images to PDF and back, PDF merge and page editing, SVG, favicon, screen recording, audio trimming, lossless video trimming, video inspection, video to MP4 without re-encoding, video to GIF, video frames, webcam, microphone, screen, touch screen and speaker tests |
 | Analysis | 10 | Any file as bytes, two files compared byte by byte, what is inside a ZIP, TAR or gzip file and what is wrong with it, HAR recordings read and cleaned of cookies and keys, HTTP messages compared by meaning, large logs, texts cleaned of passwords and personal data, indicators of compromise, network captures, how programs are built |
 
-### Latest release: 1.28.3
+### Latest release: 1.28.4
+
+Fixes for the **Regex Tester**. A worker that is slow to load no longer makes a harmless pattern look too slow, and a pattern that backtracks without end can no longer freeze the tab when that worker is missing: the page says so and tries again at the next change. A single match is now shown in Turkish too (166 tools).
+
+### 1.28.3
 
 Fixes for lost data and old results. **CSV to JSON** keeps cells past the last header, repeated headers and spaces, and reports broken quotes with their line; **CSV to SQL**, the **CSV Viewer** and the **Markdown Table Generator** now share its reader. In 46 tools a failed run no longer leaves the result of the run before it ready to be copied, copy buttons no longer claim a copy the browser refused, and the home page says when a search finds nothing (166 tools).
 
 ### 1.28.2
 
 Fixes for the tools that look for passwords and keys. The **PCAP Inspector** hides keys such as `code`, `signature` and JSON Web Tokens in the list of requests, but no longer harmless fields such as `max_tokens`; it points out keys in the path of an address, unpacks every VXLAN packet, and finds sign-ins in forms sent in chunks, in XML and in JSON without a type. The **HAR Inspector** takes keys out of four more places, and the **Sensitive Data Scanner** knows more names (166 tools).
-
-### 1.28.1
-
-Fixes for the two new tools. **PCAP Inspector** opens captures with thousands of requests in one packet, no longer shows passwords that stand in an address or in a field such as `userPassword`, looks inside VXLAN tunnels, and finds more sign-ins without encryption: JSON, forms sent in parts, proxies, access tokens, Redis, LDAP, MQTT, IRC and SNMP. **Executable Inspector** no longer holds the page up with large programs or with small ones made for the purpose. The **HAR Inspector** and the **Sensitive Data Scanner** know Turkish plural names of passwords (166 tools).
 
 Earlier releases are described in the [changelog](CHANGELOG.md).
 

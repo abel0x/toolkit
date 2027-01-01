@@ -2,6 +2,21 @@
 
 All notable changes to Toolkit are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and releases follow [Semantic Versioning](https://semver.org/).
 
+## [1.28.4] - 2027-01-01
+
+Fixes for the Regex Tester when its background worker is late or missing.
+
+### Fixed
+
+- **Regex Tester**
+  - A harmless pattern was stopped with "took longer than half a second" when the worker that runs patterns was slow to load, for example from a shared link on a slow connection. The half second now starts when the worker is ready.
+  - When the worker could not be loaded, patterns ran on the page itself, where nothing could stop them: `(a+)+$` on a short text froze the tab. No pattern runs without the worker now; the page says so and tries again at the next change.
+  - In Turkish, a single match was shown as "1 match".
+
+### Tests
+
+- `tests/audit-regressions.mjs` starts the Regex Tester with a worker that is late, missing or refused, in English and Turkish.
+
 ## [1.28.3] - 2027-01-01
 
 Fixes for CSV that lost or changed data, and for results that stayed on the page after a failed run.
@@ -1658,6 +1673,7 @@ Completes the maintenance pass begun in 1.2.1: 1.2.1 fixed what the build and de
 - A Service Worker for offline support, self-hosted fonts, locally vendored QR libraries, canonical and social metadata, responsive layouts, live search, category filters, a mega menu, and a PWA manifest.
 - The stdlib-only `build.py` helper, a shared navigation partial, and browser smoke-test coverage.
 
+[1.28.4]: https://github.com/abel0x/toolkit/compare/v1.28.3...v1.28.4
 [1.28.3]: https://github.com/abel0x/toolkit/compare/v1.28.2...v1.28.3
 [1.28.2]: https://github.com/abel0x/toolkit/compare/v1.28.1...v1.28.2
 [1.28.1]: https://github.com/abel0x/toolkit/compare/v1.28.0...v1.28.1
