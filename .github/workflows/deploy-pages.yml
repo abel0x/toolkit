@@ -130,10 +130,35 @@ jobs:
         with:
           path: _site
 
+  # Runs beside the build job and is the shorter of the two, so waiting for it
+  # does not delay a deploy. If it fails for a reason outside the site, "Re-run
+  # failed jobs" repeats only this one and then deploys.
+  webkit:
+    name: Smoke-test every page in WebKit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Test-only tooling; the published site never loads it.
+      - name: Install Playwright with WebKit
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps webkit
+
+      - name: Run the WebKit smoke test
+        run: node tests/webkit-smoke.mjs
+
   deploy:
     name: Deploy to GitHub Pages
     if: github.event_name != 'pull_request'
-    needs: build
+    needs: [build, webkit]
     runs-on: ubuntu-latest
     permissions:
       pages: write

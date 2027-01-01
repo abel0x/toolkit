@@ -159,8 +159,8 @@ Then open [http://127.0.0.1:8000/toolkit/](http://127.0.0.1:8000/toolkit/); any 
 The repository includes a GitHub Actions deployment workflow at `.github/workflows/deploy-pages.yml`. Pull requests run the same build and tests without deploying. Every push to `main` and every manual workflow dispatch will:
 
 1. fail if any generated file (registries, navigation, tool counts, Turkish pages, precache lists, sitemap, cache version) is out of date;
-2. run the static, localisation and accessibility audits, axe-core on every page, the browser-function suites, and the installed-offline test; and
-3. assemble only the published files in `_site/`, then upload and deploy that verified artifact to GitHub Pages.
+2. run the static, localisation and accessibility audits, axe-core on every page, the browser-function suites, and the installed-offline test, and beside them open every page in WebKit, Safari's engine; and
+3. assemble only the published files in `_site/` and, when everything above has passed, deploy that verified artifact to GitHub Pages.
 
 To enable it once in GitHub, open **Settings → Pages**, choose **GitHub Actions** as the publishing source, then push or run **Deploy Toolkit to GitHub Pages** from the Actions tab. The deployment environment reports the resulting site URL; for this repository it is `https://abel0x.github.io/toolkit/`.
 
@@ -204,7 +204,7 @@ node tests/audit-regressions.mjs
 # Check the output of 122 tools against independently computed known answers (hashes and MD5, bcrypt under every prefix, JWT signatures Node signed with HS/RS/PS/ES/EdDSA keys, UUID v7, OKLCH, passphrases, a QR code shown to the camera, text diffs, JSON trees, regex replacement, Markdown as HTML, encodings, conversions, XML, SQL, videos converted and cut, compared packet by packet with ffprobe …).
 node tests/tool-vectors.mjs
 
-# Optional: smoke-test every page in WebKit (Safari's engine). Needs Playwright, which is test-only and never a site dependency; CI runs it in .github/workflows/webkit.yml.
+# Optional: smoke-test every page in WebKit (Safari's engine). Needs Playwright, which is test-only and never a site dependency; CI runs it on every push, and a failure stops the deploy.
 npm install --no-save playwright && npx playwright install --with-deps webkit
 node tests/webkit-smoke.mjs
 
@@ -270,7 +270,7 @@ toolkit/
   _scripts/*.py, *.sh, *.mjs    # Maintainer helpers (new tool, translations, release)
   .github/social-preview.png    # Repository social preview (upload in Settings)
   .githooks/pre-commit          # Optional generated-file check
-  .github/workflows/            # Build, test and deploy; WebKit smoke test; vendor audit; copyright year
+  .github/workflows/            # Build, test (WebKit too) and deploy; vendor audit; copyright year
   assets/
       css/
           core.css              # Tokens, reset, base rules
