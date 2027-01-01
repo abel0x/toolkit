@@ -52,6 +52,7 @@
 
   function lookup() {
     const val = inputEl.value.trim().toLowerCase();
+    resultEl.style.display = 'none';
     if (!val) { showToast('Please enter a value to look up.', 'error'); return; }
     const isExtMode = modeExt && modeExt.checked;
     let html = '';

@@ -327,7 +327,8 @@ await withFirefox(async (page) => {
     document.getElementById('curlBuild').click();
     return { built, after: document.getElementById('curlOutput').value };
   });
-  assert.equal(curl.after, curl.built, 'An @file header line should be refused, leaving the last command.');
+  assert(curl.built.startsWith('curl --request POST'), 'The cURL Builder made no command.');
+  assert.equal(curl.after, '', 'An @file header line should be refused, leaving no command to copy.');
   const shell = spawnSync('bash', ['-c', curl.built.replace(/^curl /, "printf '%s\\0' ")], { encoding: 'utf8' });
   assert.equal(shell.status, 0, `The cURL command does not parse: ${shell.stderr}`);
   assert.deepEqual(shell.stdout.split('\0').slice(0, -1), ['--request', 'POST', "https://example.com/a?b=c&d='e'", '--header', "X-Note: it's; touch PWNED #", '--header', 'Accept: */*', '--data-raw', "@/etc/passwd' $(id) `id`"],
@@ -1171,10 +1172,102 @@ await withFirefox(async (page) => {
     'Bu dosyada imza yok.', ['Ağı kullanmak|WSAStartup, connect', 'Başka programları başlatmak|CreateProcessW', 'İncelendiğini fark etmek|IsDebuggerPresent'], ['Bölümler (2)', 'Gerekli kitaplıklar (2)', 'Gerekli işlevler (5)'], 'Ad Adres Bellekteki boyut Dosyadaki boyut Haklar Entropi', '.rdata|0x140002000|512 bayt|512 bayt|r--|2,32', 'SHA-256 kopyala',
     'KERNEL32.dll|3|başlangıçta', 'Bu bir program değil. Windows (EXE, DLL), Linux (ELF) ve macOS (Mach-O) dosyaları okunur.'
   ]);
+
+  // A run that fails takes the result of the run before it off the page, so it cannot be copied for the new input.
+  const JSON_BAD = '{"a":';
+  const STALE = [
+    // tool, button, where the result is, fields to spoil (false unticks a box), and fields to fill first when there is no sample
+    ['csv-to-json', '#csv2j-btn', '#csv2j-output', { '#csv2j-input': 'a,b\n"x' }], ['hmac', '#hmacBtn', '#hmacOutput', { '#hmacKey': '' }],
+    ['base32', '#base32EncodeBtn', '#base32Output', { '#base32Input': '' }], ['base32', '#base32DecodeBtn', '#base32Output', { '#base32Input': '1' }, { '#base32Input': 'JBSWY3DP' }],
+    ['hex-codec', '#hexEncodeBtn', '#hexOutput', { '#hexInput': '' }], ['hex-codec', '#hexDecodeBtn', '#hexOutput', { '#hexInput': 'x' }, { '#hexInput': '4142' }],
+    ['html-codec', '#htmlEncodeBtn', '#htmlOutput', { '#htmlInput': '' }], ['html-codec', '#htmlDecodeBtn', '#htmlOutput', { '#htmlInput': '' }, { '#htmlInput': '&lt;' }],
+    ['binary-text', '#binEncodeBtn', '#binOutput', { '#binInput': '' }], ['binary-text', '#binDecodeBtn', '#binOutput', { '#binInput': '2' }, { '#binInput': '01000001' }],
+    ['random-number', '#rn-generate-btn', '#rn-output', { '#rn-min': '9', '#rn-max': '1' }, {}], ['random-string', '#rs-generate-btn', '#rs-output', { '#rs-upper': false, '#rs-lower': false, '#rs-numbers': false, '#rs-symbols': false }, {}],
+    ['password', '#pwdGenBtn', '#pwdOutput', { '#optUpper': false, '#optLower': false, '#optNumbers': false, '#optSymbols': false }, {}],
+    ['fake-data', '#fd-generate-btn', '#fd-output', Object.fromEntries(['name', 'email', 'phone', 'address', 'company', 'job', 'age', 'gender'].map((name) => [`#fd-${name}`, false])), {}],
+    ['json-formatter', '#jsonBeautifyBtn', '#jsonOutput, #jsonStatus', { '#jsonInput': '' }], ['json-minifier', '#jmin-btn', '#jmin-output', { '#jmin-input': '' }],
+    ['json-validator', '#jval-btn', '#jval-result', { '#jval-input': '' }], ['json-diff', '#jdiff-btn', '#jdiff-results', { '#jdiff-a': JSON_BAD }], ['json-sorter', '#jsort-btn', '#jsort-output', { '#jsort-input': JSON_BAD }],
+    ['sql-formatter', '#sql-btn', '#sql-output', { '#sql-input': '' }], ['xml-formatter', '#xml-format-btn', '#xml-output', { '#xml-input': '<a>' }], ['xml-formatter', '#xml-minify-btn', '#xml-output', { '#xml-input': '<a>' }],
+    ['html-minifier', '#hmin-btn', '#hmin-output', { '#hmin-input': '' }], ['css-minifier', '#cssmin-btn', '#cssmin-output', { '#cssmin-input': '' }], ['js-minifier', '#jsmin-btn', '#jsmin-output', { '#jsmin-input': "'x" }],
+    ['svg-optimizer', '#svgOptimizeBtn', '#svgOutput, #svgStats', { '#svgInput': '<svg' }, { '#svgInput': '<svg xmlns="http://www.w3.org/2000/svg"><!-- x --></svg>' }],
+    ['text-sorter', '#ts-sort-btn', '#ts-output', { '#ts-input': '' }], ['text-diff', '#diffCompareBtn', '#diffSummary, #diffOutput', { '#diffA': '', '#diffB': '' }], ['find-replace', '#fr-replace-btn', '#fr-output', { '#fr-find': '' }],
+    ['timestamp', '#tsToDateBtn', '#tsUnixResult', { '#tsUnixInput': 'x' }, { '#tsUnixInput': '1767225600' }], ['timestamp', '#tsToUnixBtn', '#tsDateResult', { '#tsDateInput': '' }, { '#tsDateInput': '2026-01-15T09:00' }],
+    ['uuid-validator', '#validateBtn', '#uuidResults', { '#uuidInput': '' }, { '#uuidInput': '00000000-0000-0000-0000-000000000000' }], ['ascii', '#asciiConvertBtn', '#asciiTableWrap', { '#asciiInput': '' }, { '#asciiInput': 'A' }], ['ascii', '#asciiReverseBtn', '#asciiReverseResult', { '#asciiCodeInput': 'zz' }, { '#asciiCodeInput': '65' }],
+    ['mime-lookup', '#mime-btn', '#mime-result', { '#mime-input': '' }, { '#mime-input': 'pdf' }], ['jwt-decoder', '#jwtDecodeBtn', '#jwtResults', { '#jwtInput': '' }], ['qr-batch', '#qrbGenerate', '#qrbGrid', { '#qrbValues': '' }, { '#qrbValues': 'one' }],
+    ['aes-gcm', '#aesEncrypt', '#aesOutput', { '#aesPass': '' }, { '#aesText': 'x', '#aesPass': 'y' }], ['aes-gcm', '#aesDecrypt', '#aesOutput', { '#aesText': '{}' }, { '#aesText': 'x', '#aesPass': 'y' }, '#aesEncrypt'],
+    ['certificate-inspector', '#certInspect', '#certOutput', { '#certInput': '' }, { '#certInput': '-----BEGIN CERTIFICATE-----\nMAMCAQE=\n-----END CERTIFICATE-----' }],
+    ['pem-jwk', '#pemConvert', '#pemOutput', { '#pemInput': 'x' }, { '#pemInput': '{"kty":"OKP","crv":"Ed25519","x":"11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo"}' }],
+    ['csp-generator', '#cspBuild', '#cspOutput', { '#cspDirectives': '{' }, {}], ['curl-builder', '#curlBuild', '#curlOutput', { '#curlUrl': 'x' }, { '#curlUrl': 'https://example.com/' }],
+    ['cron-assistant', '#cronRun', '#cronResult', { '#cronInput': 'x' }, {}], ['css-specificity', '#specificityRun', '#specificityResult', { '#specificityInput': '' }, { '#specificityInput': '#a' }], ['css-clamp', '#clampRun', '#clampOutput', { '#clampMin': '99' }, {}],
+    ['json-to-markdown', '#markdownJsonRun', '#markdownJsonOutput', { '#markdownJsonInput': JSON_BAD }, { '#markdownJsonInput': '[{"a":1}]' }], ['xml-to-json', '#xmlJsonRun', '#xmlJsonOutput', { '#xmlJsonInput': '<a>' }, { '#xmlJsonInput': '<a>1</a>' }],
+    ['csv-viewer', '#csvViewerRun', '#csvViewerResult', { '#csvViewerInput': '' }, { '#csvViewerInput': 'a,b' }], ['time-zone-converter', '#zoneRun', '#zoneResult', { '#zoneDate': '' }, {}], ['date-duration', '#durationRun', '#durationResult', { '#durationEnd': '' }, {}],
+    ['sitemap-generator', '#sitemapRun', '#sitemapOutput', { '#sitemapUrls': 'x' }, { '#sitemapUrls': 'https://example.com/' }]
+  ];
+  for (const [slug, button, result, spoil, fill, first] of STALE) {
+    await open(`/tools/${slug}.html`);
+    const seen = await page.evaluate(async ([button, result, spoil, fill, first]) => {
+      const soon = async (test) => { for (let tries = 0; tries < 200 && !test(); tries += 1) await new Promise((resolve) => setTimeout(resolve, 20)); };
+      const put = (fields) => Object.entries(fields).forEach(([selector, value]) => {
+        const field = document.querySelector(selector);
+        if (typeof value === 'boolean') field.checked = value; else field.value = value;
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        field.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      const shown = () => [...document.querySelectorAll(result)].filter((node) => node.getClientRects().length).map((node) => (node.value ?? node.innerText).trim()).join('');
+      const press = (selector) => document.querySelector(selector).click();
+      if (fill) put(fill); else press('[data-example-group]');
+      press(first || button);
+      await soon(shown);
+      const before = shown();
+      document.querySelectorAll('.toast').forEach((toast) => toast.remove());
+      put(spoil);
+      press(button);
+      await soon(() => document.querySelector('.toast--error'));
+      return { before, error: document.querySelector('.toast--error .toast-msg')?.textContent, after: shown() };
+    }, [button, result, spoil, fill ?? null, first ?? null]);
+    assert(seen.before, `${slug} ${button}: the first run made no result.`);
+    assert(seen.error, `${slug} ${button}: the failed run showed no error.`);
+    assert.equal(seen.after, '', `${slug} ${button}: an old result stayed after "${seen.error}".`);
+  }
+
+  // A copy the browser refuses is not reported as done: execCommand says so by returning false.
+  await open('/tools/json-formatter.html');
+  const refusedCopy = await page.evaluate(async () => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: () => Promise.reject(new Error('denied')) } });
+    const results = [];
+    for (const outcome of [() => false, () => { throw new Error('blocked'); }, () => true]) {
+      document.querySelectorAll('.toast').forEach((toast) => toast.remove());
+      document.execCommand = outcome;
+      await copyToClipboard('text', 'JSON');
+      results.push([...document.querySelectorAll('.toast')].map((toast) => [toast.classList.contains('toast--error'), toast.querySelector('.toast-msg').textContent]));
+    }
+    return [results, document.querySelectorAll('body > textarea').length];
+  });
+  assert.deepEqual(refusedCopy, [[[[true, 'Copy failed, please copy manually']], [[true, 'Copy failed, please copy manually']], [[false, 'JSON copied!']]], 0]);
+
+  // The home page says so when a search finds nothing, and takes the message back.
+  for (const [path, message] of [['/index.html', 'No tools match'], ['/tr/index.html', 'araç']]) {
+    await open(path, path.startsWith('/tr/') ? 'tr' : 'en');
+    const empty = await page.evaluate(async () => {
+      const search = document.getElementById('hubSearch');
+      const note = document.getElementById('hubNoResults');
+      const states = [note.getClientRects().length > 0];
+      for (const query of ['nonexistentzzzz', '']) {
+        search.value = query;
+        search.dispatchEvent(new Event('input', { bubbles: true }));
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        states.push(note.getClientRects().length > 0);
+      }
+      return [states, note.textContent];
+    });
+    assert.deepEqual(empty[0], [false, true, false], `${path}: the message for a search without results: ${empty[0]}`);
+    assert(empty[1].toLocaleLowerCase('tr').includes(message.toLocaleLowerCase('tr')), `${path}: ${empty[1]}`);
+  }
   await open('/tools/hash.html');
 
-  const errors = page.errors();
+  // Firefox logs the broken XML given to the XML tools above; that is the input, not a script.
+  const errors = page.errors().filter((event) => !event.params.text?.startsWith('XML Parsing Error'));
   assert.deepEqual(errors, [], `Browser errors: ${JSON.stringify(errors).slice(0, 500)}`);
 });
 
-console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt), the CSS generators, the data and media tools, the PEM / JWK Converter, File Checksum in parts, the User Agent Parser, Fake Data contacts, the Turkish leftovers, dates in the page language, the Video Trimmer, Video Inspector, Video to MP4 and the Analysis tools in Turkish.');
+console.log('Audit regressions passed: Turkish search and folding, palette copy, Markdown, Base64 image, checksum ordering, blob cleanup, reverser copy, delegated copy buttons, typing case/skip accuracy, keyboard access to the QR Reader drop zone, cURL Builder quoting, Random Number ranges, Random String counts, Random Color ranges and exact numbers and key order in the JSON tools, and the text tools (cleaner, literal replace, line numbers, slugs, ASCII, binary, empty hashes, Markdown emphasis), Docker Run to Compose dollars and paths, cURL Converter encoding, and the developer tools (specificity, permissions, cron, URLs, robots.txt), the CSS generators, the data and media tools, the PEM / JWK Converter, File Checksum in parts, the User Agent Parser, Fake Data contacts, the Turkish leftovers, dates in the page language, the Video Trimmer, Video Inspector, Video to MP4 and the Analysis tools in Turkish, old results cleared by a failed run, refused copies and the empty home page search.');

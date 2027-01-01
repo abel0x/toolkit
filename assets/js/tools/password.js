@@ -64,7 +64,16 @@
     return charset;
   }
 
+  // A password made with other choices must not pass for a new one.
+  function clearPassword() {
+    output.textContent = '';
+    bars.forEach((bar) => { bar.className = 'strength-bar'; });
+    strengthLabel.className = 'strength-label';
+    strengthLabel.textContent = '';
+  }
+
   function generatePassword() {
+    clearPassword();
     const charset = buildCharset();
     if (!charset.length) {
       showToast('Select at least one character type', 'error');
@@ -121,6 +130,7 @@
     try {
       words = await loadWords(language);
     } catch {
+      clearPassword();
       showToast(t('The word list could not be loaded.'), 'error');
       return;
     }

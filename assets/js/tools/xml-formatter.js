@@ -38,6 +38,7 @@
 
   function format() {
     const raw = inputEl.value.trim();
+    outputEl.value = '';
     if (!raw) { showToast('Please enter XML.', 'error'); return; }
     try {
       const parser = new DOMParser();
@@ -55,6 +56,7 @@
 
   function minify() {
     const raw = inputEl.value.trim();
+    outputEl.value = '';
     if (!raw) { showToast('Please enter XML.', 'error'); return; }
     try {
       const parser = new DOMParser();

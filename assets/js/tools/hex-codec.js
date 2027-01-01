@@ -49,6 +49,7 @@
 
   // Events
   encodeBtn.addEventListener('click', function() {
+    outputEl.value = '';
     var val = inputEl.value;
     if (!val) { showToast('Input is empty.', 'error'); return; }
     outputEl.value = textToHex(val);
@@ -56,14 +57,13 @@
   });
 
   decodeBtn.addEventListener('click', function() {
+    outputEl.value = '';
     var val = inputEl.value.trim();
     if (!val) { showToast('Input is empty.', 'error'); return; }
     try {
       outputEl.value = hexToText(val);
       showToast('Decoded from hex!', 'success');
     } catch (e) {
-      // The previous result does not belong to this input.
-      outputEl.value = '';
       showToast(e.message, 'error');
     }
   });

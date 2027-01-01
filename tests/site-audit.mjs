@@ -394,6 +394,8 @@ assert.equal(
   '6f139698c4ccab1764764600cc6d1baf12fa00f00ee4b8781e36ed337e0fda07',
   'The pinned jsQR 1.4.0 distribution has changed unexpectedly.'
 );
+// The SIL Open Font License asks for its text and the copyright notice beside every copy of the font.
+assert.match(readFileSync(join(root, 'assets/fonts/JetBrainsMono.LICENSE.txt'), 'utf8'), /^Copyright 2020 The JetBrains Mono Project Authors[\s\S]*SIL OPEN FONT LICENSE Version 1\.1/, 'The JetBrains Mono licence is missing.');
 assert(existsSync(join(root, 'assets/js/vendor/bcryptjs.umd.js')), 'The self-hosted bcrypt library is missing.');
 assert(!existsSync(join(root, 'assets/js/vendor/bcrypt.min.js')), 'The retired bcrypt.js 2.4.3 build is still published.');
 assert(existsSync(join(root, 'assets/js/vendor/bcrypt.LICENSE.txt')), 'The bcrypt library licence is missing.');

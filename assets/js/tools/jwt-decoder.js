@@ -52,6 +52,7 @@
 
   decodeBtn.addEventListener('click', () => {
     const token = input.value.trim();
+    results.innerHTML = '';
     if (!token) { showToast('Please enter a JWT token', 'error'); return; }
 
     const parts = token.split('.');

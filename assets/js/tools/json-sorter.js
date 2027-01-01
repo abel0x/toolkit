@@ -19,6 +19,7 @@
 
   function sort() {
     const raw = inputEl.value.trim();
+    outputEl.value = '';
     if (!raw) { showToast('Please enter JSON.', 'error'); return; }
     try {
       const desc = document.querySelector('input[name="jsort-dir"]:checked')?.value === 'desc';

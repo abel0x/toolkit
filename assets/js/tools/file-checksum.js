@@ -268,6 +268,7 @@
 
   async function processFile(file) {
     const algos = getSelectedAlgos();
+    results.style.display = 'none';
     if (!algos.length) {
       showToast('Select at least one algorithm.', 'error');
       return;
@@ -275,7 +276,6 @@
 
     const run = ++latestRun;
     progress.style.display = 'block';
-    results.style.display = 'none';
     setProgress(0);
     progressLabel.textContent = file.size > STREAM_ABOVE ? 'Hashing a large file in parts…' : 'Computing hashes…';
 

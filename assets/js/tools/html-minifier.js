@@ -82,6 +82,8 @@
 
   function minify() {
     let html = inputEl.value;
+    outputEl.value = '';
+    savingsEl.style.display = 'none';
     if (!html.trim()) { showToast('Please enter HTML.', 'error'); return; }
     const origBytes = new TextEncoder().encode(html).length;
 

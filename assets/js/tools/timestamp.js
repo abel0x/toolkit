@@ -51,6 +51,7 @@
   }
 
   toDateBtn.addEventListener('click', () => {
+    unixResult.innerHTML = '';
     const raw = unixInput.value.trim();
     if (!raw || isNaN(raw)) { showToast('Enter a valid Unix timestamp', 'error'); return; }
     // A value too long for the chosen unit is read in the unit its length
@@ -64,7 +65,6 @@
     else if (unit === 's' && size >= 1e11) { ms = value; readAs = 'Read as milliseconds'; }
     const d   = new Date(ms);
     if (isNaN(d.getTime())) { showToast('Invalid timestamp', 'error'); return; }
-    unixResult.innerHTML = '';
     if (readAs) {
       const note = document.createElement('p');
       note.className = 'ts-read-as';
@@ -80,13 +80,13 @@
   });
 
   toUnixBtn.addEventListener('click', () => {
+    dateResult.innerHTML = '';
     const val = dateInput.value;
     if (!val) { showToast('Select a date and time', 'error'); return; }
     const d = new Date(val);
     if (isNaN(d.getTime())) { showToast('Invalid date', 'error'); return; }
     const sec = Math.floor(d.getTime() / 1000);
     const ms  = d.getTime();
-    dateResult.innerHTML = '';
     dateResult.appendChild(resultRow('Seconds', String(sec)));
     dateResult.appendChild(resultRow('Milliseconds', String(ms)));
   });

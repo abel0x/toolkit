@@ -201,6 +201,7 @@
 
   function validate() {
     const raw = inputEl.value.trim();
+    resultEl.style.display = 'none';
     if (!raw) { showToast(t('Please enter JSON to validate.'), 'error'); return; }
     resultEl.style.display = 'block';
     showErrors([]);

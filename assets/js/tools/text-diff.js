@@ -199,6 +199,8 @@
     const a = textA.value;
     const b = textB.value;
     if (!a && !b) {
+      summary.hidden = true;
+      diffOut.innerHTML = '';
       if (fromButton) showToast(t('Both fields are empty'), 'error');
       return;
     }

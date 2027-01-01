@@ -39,23 +39,27 @@
     statusEl.className = 'status-badge';
   }
 
+  function clearResult() {
+    clearState();
+    output.value = '';
+    hasParsed = false;
+    tree.replaceChildren();
+  }
+
   // Returns { value } or null: 0, false, null and "" are valid JSON too.
   function parseJSON() {
     const raw = input.value.trim();
-    if (!raw) { showToast(t('Please enter JSON to process'), 'error'); return null; }
+    if (!raw) { clearResult(); showToast(t('Please enter JSON to process'), 'error'); return null; }
     try {
       return { value: exact.parse(raw) };
     } catch (e) {
-      clearState();
+      clearResult();
       const msg = e.message.replace(/^JSON\.parse: /, '').replace(/^Unexpected token /, 'Unexpected token: ');
       errorEl.textContent = msg;
       errorEl.hidden = false;
       statusEl.textContent = '✕ Invalid JSON';
       statusEl.className = 'status-badge status-badge--invalid';
       statusEl.hidden = false;
-      output.value = '';
-      hasParsed = false;
-      tree.replaceChildren();
       return null;
     }
   }

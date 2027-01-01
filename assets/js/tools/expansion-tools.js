@@ -75,10 +75,14 @@
         <label class="form-label ix-dab43f" for="aesPass">Passphrase</label><input id="aesPass" type="password" class="form-control" autocomplete="new-password" placeholder="A strong passphrase" />
         <div class="btn-row ix-dab43f"><button class="btn btn-primary" id="aesEncrypt">Encrypt</button><button class="btn btn-secondary" id="aesDecrypt">Decrypt</button></div>
       </div><div class="tool-col">${outputArea('aesOutput', 14)}<p class="form-hint">Uses PBKDF2-SHA-256 (150,000 iterations) and AES-256-GCM. Nothing leaves this browser.</p></div></div>`, () => {
-      async function run(mode) {
+      let latest = 0;
+      async function start(mode) {
         const value = $('#aesText').value;
         const passphrase = $('#aesPass').value;
         const output = $('#aesOutput');
+        // Deriving the key takes a moment: only the last run may write its result.
+        const run = latest += 1;
+        output.value = '';
         if (!value || !passphrase) return toast('Enter text and a passphrase.', 'error');
         if (!crypto?.subtle) return toast('Web Crypto is unavailable in this browser.', 'error');
         try {
@@ -87,18 +91,18 @@
             const iv = crypto.getRandomValues(new Uint8Array(12));
             const key = await deriveAesKey(passphrase, salt);
             const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoder.encode(value));
-            output.value = JSON.stringify({ v: 1, alg: 'AES-256-GCM', salt: base64(salt), iv: base64(iv), data: base64(encrypted) }, null, 2);
+            if (run === latest) output.value = JSON.stringify({ v: 1, alg: 'AES-256-GCM', salt: base64(salt), iv: base64(iv), data: base64(encrypted) }, null, 2);
           } else {
             const payload = JSON.parse(value);
             if (!payload?.salt || !payload?.iv || !payload?.data) throw new Error('This is not a valid Toolkit AES payload.');
             const key = await deriveAesKey(passphrase, fromBase64(payload.salt));
             const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromBase64(payload.iv) }, key, fromBase64(payload.data));
-            output.value = decoder.decode(decrypted);
+            if (run === latest) output.value = decoder.decode(decrypted);
           }
-        } catch (error) { toast(error.message || 'Encryption operation failed.', 'error'); }
+        } catch (error) { if (run === latest) toast(error.message || 'Encryption operation failed.', 'error'); }
       }
-      $('#aesEncrypt').addEventListener('click', () => run('encrypt'));
-      $('#aesDecrypt').addEventListener('click', () => run('decrypt'));
+      $('#aesEncrypt').addEventListener('click', () => start('encrypt'));
+      $('#aesDecrypt').addEventListener('click', () => start('decrypt'));
     });
   }
 
@@ -299,6 +303,7 @@
       ${outputArea('pemOutput', 13)}<p class="form-hint">Reads RSA, EC (P-256, P-384, P-521), Ed25519 and X25519 keys. PEM input can be SPKI, PKCS #8, PKCS #1 (BEGIN RSA PUBLIC KEY, RSA PRIVATE KEY) or SEC 1 (BEGIN EC PRIVATE KEY); PEM output is always SPKI or PKCS #8. A JWKS gives one PEM per key. The JWK output holds only the key itself, without alg, use or key_ops.</p>`, () => {
       $('#pemConvert').addEventListener('click', async () => {
         const input = $('#pemInput').value.trim();
+        $('#pemOutput').value = '';
         if (!input) return toast('Paste a PEM or JWK key first.', 'error');
         try {
           $('#pemOutput').value = await convertKey(input);
@@ -395,6 +400,7 @@
   function initCertificateInspector() {
     render(`<label class="form-label" for="certInput">X.509 PEM certificate</label><textarea id="certInput" class="form-control font-mono" rows="12" placeholder="-----BEGIN CERTIFICATE-----"></textarea><div class="btn-row ix-dab43f"><button class="btn btn-primary" id="certInspect">Inspect certificate</button><button class="btn btn-secondary" id="certDownload">Download report</button></div>${outputArea('certOutput', 18)}<p class="form-hint">Reads the certificate locally as DER/ASN.1. It does not validate trust or revocation.</p>`, () => {
       $('#certInspect').addEventListener('click', () => {
+        $('#certOutput').value = '';
         try {
           const input = $('#certInput').value;
           if (!/BEGIN CERTIFICATE/.test(input)) throw new Error('Paste a PEM certificate.');
@@ -410,6 +416,7 @@
   function initCspGenerator() {
     render(`<label class="form-label" for="cspDirectives">One directive per line</label><textarea id="cspDirectives" class="form-control font-mono" rows="10">default-src 'self'\nbase-uri 'self'\nobject-src 'none'\nframe-ancestors 'none'\nimg-src 'self' data:\nstyle-src 'self' 'unsafe-inline'\nscript-src 'self'</textarea><div class="btn-row ix-dab43f"><button class="btn btn-primary" id="cspBuild">Build CSP header</button><button class="btn btn-secondary" id="cspCopy">Copy header</button></div>${outputArea('cspOutput', 6)}<p class="form-hint">Review each source before deploying. This tool does not make security policy decisions for you.</p>`, () => {
       $('#cspBuild').addEventListener('click', () => {
+        $('#cspOutput').value = '';
         const directives = $('#cspDirectives').value.split('\n').map((line) => line.trim().replace(/\s+/g, ' ')).filter(Boolean);
         const invalid = directives.find((line) => !/^[a-z-]+(?:\s+.+)?$/i.test(line));
         if (invalid) return toast(`Invalid directive: ${invalid}`, 'error');
@@ -426,6 +433,7 @@
   function initCurlBuilder() {
     render(`<div class="tool-split"><div class="tool-col"><label class="form-label" for="curlMethod">Method</label><select id="curlMethod" class="form-control form-select"><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select><label class="form-label ix-dab43f" for="curlUrl">URL</label><input id="curlUrl" type="url" class="form-control font-mono" placeholder="https://api.example.com/v1/items" /><label class="form-label ix-dab43f" for="curlHeaders">Headers (one per line)</label><textarea id="curlHeaders" class="form-control font-mono" rows="5" placeholder="Authorization: Bearer token\nContent-Type: application/json"></textarea><label class="form-label ix-dab43f" for="curlBody">Request body</label><textarea id="curlBody" class="form-control font-mono" rows="5" placeholder='{"name":"Toolkit"}'></textarea><button class="btn btn-primary ix-dab43f" id="curlBuild">Build cURL command</button></div><div class="tool-col">${outputArea('curlOutput', 18)}<button class="btn btn-secondary" id="curlCopy">Copy command</button></div></div>`, () => {
       $('#curlBuild').addEventListener('click', () => {
+        $('#curlOutput').value = '';
         const url = $('#curlUrl').value.trim();
         if (!url) return toast('Enter a URL.', 'error');
         try { new URL(url); } catch { return toast('Enter a valid URL.', 'error'); }
@@ -524,6 +532,7 @@
   function initCronAssistant() {
     render(`<label class="form-label" for="cronInput">Five-field cron expression</label><input id="cronInput" class="form-control font-mono" value="*/15 9-17 * * 1-5" placeholder="minute hour day-of-month month day-of-week" /><p class="form-hint">Supports numbers, *, lists, ranges and steps. Uses your browser’s local time zone.</p><button class="btn btn-primary" id="cronRun">Explain and find next runs</button><div id="cronResult" class="expansion-results ix-dab43f"></div>`, () => {
       $('#cronRun').addEventListener('click', () => {
+        const result = $('#cronResult'); result.textContent = '';
         const expressions = $('#cronInput').value.trim().split(/\s+/);
         if (expressions.length !== 5 || expressions.some((field) => !/^[\d,*/-]+$/.test(field))) return toast('Use a valid five-field numeric cron expression.', 'error');
         try {
@@ -534,7 +543,6 @@
           const start = new Date(); start.setSeconds(0, 0); start.setMinutes(start.getMinutes() + 1);
           const runs = [];
           for (let i = 0, date = new Date(start); i < 527040 && runs.length < 5; i++, date.setMinutes(date.getMinutes() + 1)) if (cronMatches(date, fields)) runs.push(new Date(date));
-          const result = $('#cronResult'); result.textContent = '';
           const summary = document.createElement('p');
           summary.textContent = t('Fields: minute={{minute}}, hour={{hour}}, day={{day}}, month={{month}}, weekday={{weekday}}.', {
             minute: expressions[0], hour: expressions[1], day: expressions[2], month: expressions[3], weekday: expressions[4]
@@ -685,13 +693,13 @@
   function initCssSpecificity() {
     render(`<label class="form-label" for="specificityInput">CSS selector</label><textarea id="specificityInput" class="form-control font-mono" rows="5" placeholder="#app .card:hover > h2::before"></textarea><button class="btn btn-primary ix-dab43f" id="specificityRun">Calculate specificity</button><div id="specificityResult" class="expansion-results ix-dab43f"></div>`, () => {
       $('#specificityRun').addEventListener('click', () => {
+        $('#specificityResult').replaceChildren();
         const selector = $('#specificityInput').value.trim(); if (!selector) return toast('Enter a selector.', 'error');
         const legend = t('IDs - classes/attributes/pseudo-classes - elements/pseudo-elements');
         let results;
         try {
           results = splitTopLevel(selector, ',').filter(Boolean).map((part) => [part, selectorSpecificity(part)]);
         } catch (error) {
-          $('#specificityResult').replaceChildren();
           return toast(t('The selector is not valid.'), 'error');
         }
         const line = (text) => { const p = document.createElement('p'); p.textContent = text; return p; };
@@ -714,6 +722,7 @@
   function initCssClamp() {
     render(`<div class="tool-split"><div class="tool-col"><label class="form-label" for="clampMin">Minimum size (px)</label><input id="clampMin" type="number" class="form-control" value="16" /><label class="form-label ix-dab43f" for="clampMax">Maximum size (px)</label><input id="clampMax" type="number" class="form-control" value="24" /></div><div class="tool-col"><label class="form-label" for="clampVmin">Minimum viewport (px)</label><input id="clampVmin" type="number" class="form-control" value="320" /><label class="form-label ix-dab43f" for="clampVmax">Maximum viewport (px)</label><input id="clampVmax" type="number" class="form-control" value="1280" /></div></div><button class="btn btn-primary ix-dab43f" id="clampRun">Generate clamp()</button>${outputArea('clampOutput', 4)}`, () => {
       $('#clampRun').addEventListener('click', () => {
+        $('#clampOutput').value = '';
         const min = Number($('#clampMin').value), max = Number($('#clampMax').value), vmin = Number($('#clampVmin').value), vmax = Number($('#clampVmax').value);
         if (![min, max, vmin, vmax].every(Number.isFinite) || min > max || vmin >= vmax) return toast('Use valid ascending size and viewport ranges.', 'error');
         const slope = ((max - min) / (vmax - vmin)) * 100; const intercept = min - (slope / 100) * vmin;
@@ -726,6 +735,7 @@
   function initJsonMarkdown() {
     render(`<label class="form-label" for="markdownJsonInput">JSON array of objects</label><textarea id="markdownJsonInput" class="form-control font-mono" rows="12" placeholder='[{"name":"Ada","role":"Engineer"}]'></textarea><button class="btn btn-primary ix-dab43f" id="markdownJsonRun">Convert to Markdown table</button>${outputArea('markdownJsonOutput', 14)}`, () => {
       $('#markdownJsonRun').addEventListener('click', () => {
+        $('#markdownJsonOutput').value = '';
         try {
           let rows;
           try { rows = JSON.parse($('#markdownJsonInput').value); } catch { throw new Error('The JSON is not valid.'); }
@@ -755,6 +765,7 @@
   function initXmlJson() {
     render(`<label class="form-label" for="xmlJsonInput">XML input</label><textarea id="xmlJsonInput" class="form-control font-mono" rows="12" placeholder="<person id=\"1\"><name>Ada</name></person>"></textarea><button class="btn btn-primary ix-dab43f" id="xmlJsonRun">Convert XML to JSON</button>${outputArea('xmlJsonOutput', 14)}`, () => {
       $('#xmlJsonRun').addEventListener('click', () => {
+        $('#xmlJsonOutput').value = '';
         const parsed = new DOMParser().parseFromString($('#xmlJsonInput').value, 'application/xml');
         const error = parsed.querySelector('parsererror'); if (error) return toast('Invalid XML input.', 'error');
         $('#xmlJsonOutput').value = JSON.stringify({ [parsed.documentElement.nodeName]: xmlNodeToObject(parsed.documentElement) }, null, 2);
@@ -762,23 +773,13 @@
     });
   }
 
-  function parseCsv(input) {
-    const rows = []; let row = []; let value = ''; let quoted = false;
-    for (let index = 0; index < input.length; index++) {
-      const character = input[index]; const next = input[index + 1];
-      if (character === '"' && quoted && next === '"') { value += '"'; index++; }
-      else if (character === '"') quoted = !quoted;
-      else if (character === ',' && !quoted) { row.push(value); value = ''; }
-      else if ((character === '\n' || character === '\r') && !quoted) { if (character === '\r' && next === '\n') index++; row.push(value); if (row.some((cell) => cell !== '')) rows.push(row); row = []; value = ''; }
-      else value += character;
-    }
-    row.push(value); if (row.some((cell) => cell !== '')) rows.push(row); return rows;
-  }
-
   function initCsvViewer() {
     render(`<label class="form-label" for="csvViewerInput">CSV input</label><textarea id="csvViewerInput" class="form-control font-mono" rows="9" placeholder="name,role\nAda,Engineer"></textarea><button class="btn btn-primary ix-dab43f" id="csvViewerRun">Preview CSV</button><div id="csvViewerResult" class="expansion-table-wrap ix-dab43f"></div>`, () => {
       $('#csvViewerRun').addEventListener('click', () => {
-        const rows = parseCsv($('#csvViewerInput').value); if (!rows.length) return toast('Enter CSV data.', 'error');
+        $('#csvViewerResult').replaceChildren();
+        let rows;
+        try { rows = window.ToolkitCsv.parse($('#csvViewerInput').value).filter((row) => row.some((cell) => cell !== '')); } catch (error) { return toast(error.message, 'error'); }
+        if (!rows.length) return toast('Enter CSV data.', 'error');
         const table = document.createElement('table'); table.className = 'expansion-table';
         rows.forEach((row, index) => { const tr = document.createElement('tr'); row.forEach((cell) => { const cellEl = document.createElement(index ? 'td' : 'th'); cellEl.textContent = cell; tr.appendChild(cellEl); }); table.appendChild(tr); });
         table.dataset.i18nSkip = ''; // the cells are data, not words of the page
@@ -801,8 +802,9 @@
     render(`<label class="form-label" for="zoneDate">Date and time</label><input id="zoneDate" type="datetime-local" class="form-control" /><label class="form-label ix-dab43f" for="zoneList">Time zones (one per line)</label><textarea id="zoneList" class="form-control font-mono" rows="7">UTC\nEurope/Istanbul\nEurope/London\nAmerica/New_York\nAmerica/Los_Angeles\nAsia/Tokyo\nAustralia/Sydney</textarea><button class="btn btn-primary ix-dab43f" id="zoneRun">Convert time zones</button><div id="zoneResult" class="expansion-results ix-dab43f" data-i18n-skip></div>`, () => {
       const local = new Date(); local.setMinutes(local.getMinutes() - local.getTimezoneOffset()); $('#zoneDate').value = local.toISOString().slice(0, 16);
       $('#zoneRun').addEventListener('click', () => {
+        const result = $('#zoneResult'); result.textContent = '';
         const date = new Date($('#zoneDate').value); if (Number.isNaN(date.getTime())) return toast('Choose a date and time.', 'error');
-        const zones = $('#zoneList').value.split('\n').map((zone) => zone.trim()).filter(Boolean); const result = $('#zoneResult'); result.textContent = '';
+        const zones = $('#zoneList').value.split('\n').map((zone) => zone.trim()).filter(Boolean);
         zones.forEach((zone) => { const row = document.createElement('p'); try { row.textContent = `${zone}: ${new Intl.DateTimeFormat(locale(), { dateStyle: 'full', timeStyle: 'long', timeZone: zone }).format(date)}`; } catch { row.textContent = `${zone}: ${t('unsupported time zone')}`; } result.appendChild(row); });
       });
       $('#zoneRun').click();
@@ -815,6 +817,7 @@
       const now = new Date(); now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
       const today = now.toISOString().slice(0, 10); $('#durationStart').value = today; $('#durationEnd').value = today;
       $('#durationRun').addEventListener('click', () => {
+        $('#durationResult').textContent = '';
         const start = new Date(`${$('#durationStart').value}T00:00:00Z`), end = new Date(`${$('#durationEnd').value}T00:00:00Z`); if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return toast('Choose both dates.', 'error');
         const days = Math.abs(Math.round((end - start) / 86400000));
         $('#durationResult').textContent = t('{{days}} day{{daySuffix}} • {{weeks}} weeks • {{months}} whole average months', {
@@ -1039,6 +1042,7 @@
   function initSitemapGenerator() {
     render(`<label class="form-label" for="sitemapUrls">URLs (one per line)</label><textarea id="sitemapUrls" class="form-control font-mono" rows="11" placeholder="https://example.com/\nhttps://example.com/about"></textarea><div class="tool-split ix-dab43f"><div><label class="form-label" for="sitemapFreq">Change frequency</label><select id="sitemapFreq" class="form-control form-select"><option value="weekly">weekly</option><option value="monthly">monthly</option><option value="daily">daily</option></select></div><div><label class="form-label" for="sitemapPriority">Priority</label><select id="sitemapPriority" class="form-control form-select"><option>0.8</option><option>1.0</option><option>0.5</option></select></div></div><div class="btn-row ix-dab43f"><button class="btn btn-primary" id="sitemapRun">Generate sitemap.xml</button><button class="btn btn-secondary" id="sitemapDownload">Download</button></div>${outputArea('sitemapOutput', 14)}`, () => {
       $('#sitemapRun').addEventListener('click', () => {
+        $('#sitemapOutput').value = '';
         try {
           const urls = [...new Set($('#sitemapUrls').value.split('\n').map((line) => line.trim()).filter(Boolean).map((value) => {
             let url;

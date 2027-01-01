@@ -15,7 +15,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Pick the key column that identifies existing rows.": "Var olan satırları tanıyan anahtar sütunu seçin.",
     "Pick": "Seç",
     "CSV or JSON": "CSV ya da JSON",
-    "A quoted CSV field is not closed.": "Tırnaklı bir CSV alanı kapatılmamış.",
     "The JSON array is empty.": "JSON dizisi boş.",
     "Use a JSON object or an array of objects: one object per row.": "Bir JSON nesnesi ya da nesnelerden oluşan bir dizi kullanın: her satır için bir nesne.",
     "There are no rows.": "Hiç satır yok.",

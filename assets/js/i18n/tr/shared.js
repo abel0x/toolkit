@@ -306,6 +306,8 @@
     "Payload": "Yük",
     "Secret": "Gizli anahtar",
     "Database": "Veritabanı",
+    "A quoted field is not closed.": "Tırnaklı bir alan kapatılmamış.",
+    "There is text after a closing quote.": "Kapanan tırnaktan sonra metin var.",
     "Values": "Değerler",
     "Address range": "Adres aralığı",
     "Inside": "İçinde:",

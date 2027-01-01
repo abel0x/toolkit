@@ -35,6 +35,7 @@
   }
 
   generateBtn.addEventListener('click', () => {
+    outputEl.value = '';
     const min = numberOf('rn-min', 1);
     const max = numberOf('rn-max', 100);
     if (Number.isNaN(min) || Number.isNaN(max)) { showToast('Enter numbers for the minimum and maximum.', 'error'); return; }

@@ -9,7 +9,6 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Please enter CSV.": "Lütfen CSV girin.",
     "JSON array of objects": "JSON nesne dizisi",
     "at least": "en az",
-    "Blank lines": "Boş satırlar",
-    "Quotes": "Alıntılar"
+    "Column": "Sütun"
   }))
 });

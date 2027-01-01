@@ -131,6 +131,8 @@
 
   function minify() {
     let css = inputEl.value;
+    outputEl.value = '';
+    savingsEl.style.display = 'none';
     if (!css.trim()) { showToast('Please enter CSS.', 'error'); return; }
     const origBytes = new TextEncoder().encode(css).length;
 

@@ -136,16 +136,16 @@
     "sha256": "4635950e6069835f5c8c55f9c8ac6a3c7d2b10cbf8ccac6013e99d31680d56f8"
   },
   "tools/csv-to-json.html": {
-    "date": "2026-12-30",
-    "sha256": "8657380bef0cfc130259189f99607558658a1df5e52c7a3fadc9be51917fe9e3"
+    "date": "2027-01-01",
+    "sha256": "ca3013f23497ba96270ac9a797346aaebc0eacba30c9f19f9bb82dd115d48a94"
   },
   "tools/csv-to-sql.html": {
-    "date": "2026-12-30",
-    "sha256": "f9fc243d5ce98aa4a8b12fa11c7e591fa0eca8ba995b7e8dd82cb1a5cef645ed"
+    "date": "2027-01-01",
+    "sha256": "be055ca83b5a2170f2551d1f50afc1412b7bcc15609243009979efd0ae3dde6a"
   },
   "tools/csv-viewer.html": {
-    "date": "2026-12-30",
-    "sha256": "873e8192ecb600e9916cdfe033e22cbb65178a0e923cb2668fb83861f0d772ca"
+    "date": "2027-01-01",
+    "sha256": "6af30e142256eab206f19880c12d90a00681a3899aab3cd047ab844ed9c3e1a9"
   },
   "tools/cubic-bezier.html": {
     "date": "2026-12-30",
@@ -396,8 +396,8 @@
     "sha256": "49132b56582fb86bd3469d6794ea531d363c14fa3a0c4f82f61397cfcb6d748f"
   },
   "tools/markdown-table.html": {
-    "date": "2026-12-30",
-    "sha256": "28ea07553277b89d3fffebfc6b733884f30b430aae137c120545182f99f4fcf1"
+    "date": "2027-01-01",
+    "sha256": "d552ccedab62b865bf8753b53abf9bf027fb45599ba1200bfbcdc5a277dba9d8"
   },
   "tools/markdown.html": {
     "date": "2026-12-30",
@@ -812,16 +812,16 @@
     "sha256": "d1412257b7290e6c8ae5d33e5a5e8e0858cdc1a83693bf6f7a810a4df0df1d80"
   },
   "tr/tools/csv-to-json.html": {
-    "date": "2026-12-30",
-    "sha256": "3cd426ee12832616ac0f2a1bb1f00bc4fc5850a24f6d444564a240d3cc87486d"
+    "date": "2027-01-01",
+    "sha256": "476426a9d2dda8cb5e1ae3edc140b7ce34777a80b6db177bf886c8e778a2be87"
   },
   "tr/tools/csv-to-sql.html": {
-    "date": "2026-12-30",
-    "sha256": "d0849f531cd070b392a264f15e7e89035513f37f745e044708a467a0944cf7d9"
+    "date": "2027-01-01",
+    "sha256": "23a15ca83b56f0745ed437ee8f17374fa520b2d6dacaa92b594a7dced9f7f7f0"
   },
   "tr/tools/csv-viewer.html": {
-    "date": "2026-12-30",
-    "sha256": "eddda1a03db043451a0926232202b86e08bba2c17f51c62cdc9eaf7d618ef923"
+    "date": "2027-01-01",
+    "sha256": "4b704435ef8545b4fdc7bc44de1016a951b5bbfba4eb387423af6f0d430b802e"
   },
   "tr/tools/cubic-bezier.html": {
     "date": "2026-12-30",
@@ -1072,8 +1072,8 @@
     "sha256": "e9a8b9241d55cf6b425dd8297f627b7fbe0802c57e8a7ba0717318aef2eb1b8a"
   },
   "tr/tools/markdown-table.html": {
-    "date": "2026-12-30",
-    "sha256": "8bd690f81db5ff771be577cc7829dee08805004d7db019c511f26397c8d07dfb"
+    "date": "2027-01-01",
+    "sha256": "801b81a33bffe4c1dd4bb0fe3f01da698ee24b66c3d948fb06d818e13bad7a24"
   },
   "tr/tools/markdown.html": {
     "date": "2026-12-30",

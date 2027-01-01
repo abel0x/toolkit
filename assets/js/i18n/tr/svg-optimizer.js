@@ -10,6 +10,7 @@ window.TOOLKIT_I18N_EXTRA = Object.freeze({
     "Reader": "Okuyucu",
     "Optimizer": "İyileştirici",
     "Invalid SVG": "Geçersiz SVG",
+    "Nothing to download.": "İndirilecek bir şey yok.",
     "Paste or upload an SVG first": "Önce bir SVG yapıştırın veya yükleyin",
     "No file selected": "Dosya seçilmedi",
     ".svg": ".svg",

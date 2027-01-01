@@ -107,7 +107,7 @@ def _io_problems(io):
             problems.append(f'io output {selector} sits beside something that is not an #id')
     return problems
 _ID_SELECTOR = re.compile(r'#[A-Za-z][\w-]*')
-_TOOL_KEYS = {'slug', 'name', 'cat', 'desc', 'meta', 'tags', 'related', 'share', 'io', 'icon', 'shell', 'exampleStarter', 'added'}
+_TOOL_KEYS = {'slug', 'name', 'cat', 'desc', 'meta', 'tags', 'related', 'share', 'io', 'icon', 'shell', 'exampleStarter', 'coreScripts', 'added'}
 _REGISTRY = None
 
 
@@ -161,6 +161,9 @@ def _registry():
             errors.extend(f'{label}: {problem}' for problem in _io_problems(io))
         if entry.get('exampleStarter') and not expansion:
             errors.append(f'{label}: exampleStarter applies only to expansion tools')
+        for name in entry.get('coreScripts', ()):
+            if not expansion or not os.path.isfile(os.path.join(ROOT, 'assets', 'js', 'core', f'{name}.js')):
+                errors.append(f'{label}: coreScripts names files of assets/js/core/ (without .js) for an expansion tool')
         tools.append(dict(entry, catLabel=categories.get(entry.get('cat'), '')))
     known = {tool.get('slug') for tool in tools}
     for tool in tools:
@@ -255,6 +258,7 @@ def _expansion_page(tool):
     example_script = ''
     if tool.get('exampleStarter'):
         example_script = '  <script src="../assets/js/core/example-starters.js" defer></script>\n'
+    core_scripts = ''.join(f'  <script src="../assets/js/core/{name}.js" defer></script>\n' for name in tool.get('coreScripts', ()))
     header = _tool_header(tool, f'<h1 class="section-title">{safe_title}</h1>',
                           f'<p class="section-desc">{safe_desc}</p>',
                           slug if tool.get('exampleStarter') else None, '        ')
@@ -331,7 +335,7 @@ def _expansion_page(tool):
   <script src="../assets/js/core/nav.js" defer></script>
   <script src="../assets/js/core/i18n.js" defer></script>
   <script src="../assets/js/core/command-palette.js" defer></script>
-  <script src="../assets/js/tools/expansion-tools.js" defer></script>
+{core_scripts}  <script src="../assets/js/tools/expansion-tools.js" defer></script>
 {example_script}</body>
 </html>
 '''

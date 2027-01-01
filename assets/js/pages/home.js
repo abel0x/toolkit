@@ -61,9 +61,7 @@
       if (show) visible++;
     });
 
-    if (noResults) {
-      noResults.style.display = visible === 0 ? 'block' : 'none';
-    }
+    if (noResults) noResults.hidden = visible > 0;
   }
 
   /* Filter buttons */

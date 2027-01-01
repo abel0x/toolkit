@@ -59,13 +59,12 @@ async function copyToClipboard(text, label = 'Text') {
     ta.style.cssText = 'position:fixed;opacity:0;left:-9999px;';
     document.body.appendChild(ta);
     ta.select();
-    try {
-      document.execCommand('copy');
-      showToast(`${label} copied!`, 'success');
-    } catch {
-      showToast('Copy failed, please copy manually', 'error');
-    }
-    document.body.removeChild(ta);
+    // execCommand reports a refused copy by returning false, not by throwing.
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch {}
+    ta.remove();
+    if (copied) showToast(`${label} copied!`, 'success');
+    else showToast('Copy failed, please copy manually', 'error');
   }
 }
 

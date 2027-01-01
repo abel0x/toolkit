@@ -49,6 +49,8 @@
 
   function minify() {
     const raw = inputEl.value.trim();
+    outputEl.value = '';
+    savingsEl.hidden = true;
     if (!raw) { showToast('Please enter JSON to minify.', 'error'); return; }
     try {
       const parsed = window.ToolkitJsonExact.parse(commentsEl && commentsEl.checked ? stripJsonc(raw) : raw);
@@ -63,8 +65,6 @@
       savingsEl.hidden = false;
       showToast('JSON minified!', 'success');
     } catch (e) {
-      outputEl.value = '';
-      savingsEl.hidden = true;
       showToast('Invalid JSON: ' + e.message, 'error');
     }
   }

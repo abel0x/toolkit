@@ -2420,6 +2420,48 @@ await withFirefox(async (page) => {
     set('#ts-input', 'şeker\\nsu\\nırmak\\nİnci\\nfile10\\nfile2\\nçay\\ncam'); click('#ts-sort-btn');
     return [['Turkish alphabet and natural numbers', value('#ts-output'), 'cam\\nçay\\nfile2\\nfile10\\nırmak\\nİnci\\nsu\\nşeker']];`);
 
+  // Every CSV tool reads through core/csv.js. Nothing in a cell may be lost or changed without an error.
+  await check('csv-to-json', `
+    const C = window.ToolkitCsv;
+    let said = '';
+    window.showToast = (message) => { said = message; };
+    const convert = (text, delimiter = 'auto') => {
+      set('#csv2j-delimiter', delimiter, 'change'); set('#csv2j-input', text); click('#csv2j-btn');
+      return [value('#csv2j-output') ? JSON.parse(value('#csv2j-output')) : null, said];
+    };
+    const done = 'Converted to JSON!';
+    return [
+      ['a row wider than the header keeps every cell', convert('a,b\\nx,y,z\\n1,2'), [[{ a: 'x', b: 'y', column_3: 'z' }, { a: '1', b: '2', column_3: '' }], done]],
+      ['a delimiter at the end of every line makes no column', convert('a,b,\\n1,2,\\n3,,'), [[{ a: '1', b: '2' }, { a: '3', b: '' }], done]],
+      ['two headers with one name keep both columns', convert('a,a,a_2,\\n1,2,3,4'), [[{ a: '1', a_3: '2', a_2: '3', column_4: '4' }], done]],
+      ['spaces at either end of a cell stay', convert('a,b\\n x ,tail \\n'), [[{ a: ' x ', b: 'tail ' }], done]],
+      ['tab-separated text whose first header is empty', convert('\\tb\\n1\\t2'), [[{ column_1: '1', b: '2' }], done]],
+      ['last cells of a tab-separated row are empty', convert('a\\tb\\tc\\n1\\t\\t', 'tab'), [[{ a: '1', b: '', c: '' }], done]],
+      ['a quote inside an unquoted cell', convert('size,part\\n5" pipe,x"y'), [[{ size: '5" pipe', part: 'x"y' }], done]],
+      ['spaces around a quoted cell', convert('name, "full, name" \\nx, "y, z"'), [[{ name: 'x', 'full, name': 'y, z' }], done]],
+      ['an unclosed quote', convert('a,b\\n\\n"x,y'), [null, 'Line 3: A quoted field is not closed.']],
+      ['text after a closing quote', convert('a,b\\n"x"y,z'), [null, 'Line 2: There is text after a closing quote.']],
+      ['only a header', convert('a,b'), [null, 'CSV needs at least a header and one data row.']],
+      ['rows of delimiters at the end, a byte order mark and empty lines', convert('\\uFEFF\\n \\na,b\\r\\n1,"2\\r\\n3"\\r\\n,\\r\\n'), [[{ a: '1', b: '2\\n3' }], done]],
+      ['delimiters inside quotes are not counted', C.detect('"a;b;c",d\\n'), ','], ['a quote in a header does not hide the delimiter', C.detect('5" pipe;b\\n1,2,3'), ';'],
+      ['names that differ only in case', C.columnNames(['ID', 'id', 'column_4'], 4, (name) => name.toLowerCase()), ['ID', 'id_2', 'column_4', 'column_4_2']]];`);
+  await check('csv-to-sql', `
+    const api = window.ToolkitCsvToSql;
+    const read = (text) => { const { columns, rows } = api.readInput(text, 'auto', true); return [columns, rows]; };
+    return [['spaces at the end of the last cell', read('a,b\\nx,tail '), [['a', 'b'], [['x', 'tail ']]]],
+      ['tab-separated text whose first header is empty', read('\\tb\\n1\\t2'), [['column_1', 'b'], [['1', '2']]]],
+      ['more cells than headers', read('a, a\\n1,2,3'), [['a', 'a_2', 'column_3'], [['1', '2', '3']]]]];`);
+  await check('csv-viewer', `
+    let said = '';
+    window.showToast = (message) => { said = message; };
+    const show = (text) => { set('#csvViewerInput', text); click('#csvViewerRun'); return [...document.querySelectorAll('#csvViewerResult tr')].map((row) => [...row.cells].map((cell) => cell.textContent)); };
+    return [['tab-separated', show('a\\tb\\n1\\t 2 '), [['a', 'b'], ['1', ' 2 ']]], ['a quote inside a cell', show('a,b\\n5" pipe,x\\n6" pipe,y'), [['a', 'b'], ['5" pipe', 'x'], ['6" pipe', 'y']]],
+      ['an unclosed quote', [show('a,b\\n"x,y'), said], [[], 'Line 2: A quoted field is not closed.']]];`);
+  await check('markdown-table', `
+    const kept = value('#mtOutput');
+    set('#mtInput', 'a,b\\n"x,y'); click('#mtImport'); await wait(50);
+    return [['an unclosed quote is refused and the table stays', [text('#mtNote'), $('#mtNote').dataset.kind, value('#mtOutput') === kept], ['Line 2: A quoted field is not closed.', 'error', true]],
+      ['a quote inside a cell', window.ToolkitMarkdownTable.parse('a,b\\n5" pipe,x').rows, [['a', 'b'], ['5" pipe', 'x']]]];`);
   await check('csv-to-json', `
     set('#csv2j-input', 'ad;yaş;şehir\\nAli;30;"İzmir; Karşıyaka"'); click('#csv2j-btn');
     return [['semicolon CSV is detected', JSON.parse(value('#csv2j-output')), [{ ad: 'Ali', 'yaş': '30', 'şehir': 'İzmir; Karşıyaka' }]]];`);
@@ -2865,7 +2907,7 @@ await withFirefox(async (page) => {
     return [['PostgreSQL CREATE TABLE', pg, { includes: 'CREATE TABLE "products" (\\n  "id" INTEGER,\\n  "name" TEXT,\\n  "price" NUMERIC,\\n  "in_stock" BOOLEAN\\n);' }],
       ['PostgreSQL rows', pg, { includes: "(1, 'Tea, green', 4.5, TRUE),\\n  (2, 'O''Brien', 7, FALSE),\\n  (3, NULL, 3, NULL);" }], ['stats', stats, '3 rows, 4 columns'],
       ['SQL Server one row per INSERT', ms.split('\\n').filter((line) => line.startsWith('INSERT')).length, 3], ['SQL Server names and BIT', ms, { includes: "INSERT INTO [products] ([id], [name], [price], [in_stock]) VALUES (1, 'Tea, green', 4.5, 1);" }],
-      ['unclosed quote', bad, [false, 'A quoted CSV field is not closed.', '']],
+      ['unclosed quote', bad, [false, 'Line 2: A quoted field is not closed.', '']],
       ['MySQL JSON, backslashes, transaction', [json.startsWith('START TRANSACTION;'), json.includes('\`db\`.\`t\`'), json.includes("'[\\"x\\"]'"), json.includes("'C:\\\\\\\\tmp'"), json.trim().endsWith('COMMIT;')], [true, true, true, true, true]],
       ['leading zeros stay text, semicolon CSV', sqlite, { includes: '"zip" TEXT,\\n  "n" INTEGER' }], ['zip value quoted', sqlite, { includes: "('007', 1)" }]];`);
 

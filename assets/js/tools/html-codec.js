@@ -38,6 +38,7 @@
 
   // Events
   encodeBtn.addEventListener('click', function() {
+    outputEl.value = '';
     var val = inputEl.value;
     if (!val) { showToast('Input is empty.', 'error'); return; }
     outputEl.value = htmlEncode(val);
@@ -45,6 +46,7 @@
   });
 
   decodeBtn.addEventListener('click', function() {
+    outputEl.value = '';
     var val = inputEl.value;
     if (!val) { showToast('Input is empty.', 'error'); return; }
     outputEl.value = htmlDecode(val);

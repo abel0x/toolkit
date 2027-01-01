@@ -104,14 +104,14 @@
       .map((line) => (named ? splitNamed(line) : { name: '', value: line })).filter((entry) => entry.value);
     const names = fileNames(entries.map((entry) => entry.name));
     const size = Number.parseInt(sizeInput.value, 10) || 150;
+    grid.replaceChildren();
+    made = [];
+    if (zipButton) zipButton.hidden = true;
+    count.textContent = '';
     if (!entries.length) {
       showToast('Enter at least one value', 'error');
       return;
     }
-
-    grid.replaceChildren();
-    made = [];
-    if (zipButton) zipButton.hidden = true;
     count.textContent = entries.length === 1
       ? t('Generating one QR code…')
       : t('Generating {{count}} QR codes…', { count: entries.length });

@@ -41,6 +41,8 @@
 
   optimizeBtn.addEventListener('click', () => {
     const raw = inputEl.value.trim();
+    outputEl.value = '';
+    statsEl.textContent = '';
     if (!raw) { showToast('Paste or upload an SVG first', 'error'); return; }
 
     const parser = new DOMParser();
@@ -99,6 +101,7 @@
 
   document.getElementById('copysvgBtn').addEventListener('click', () => copyToClipboard(outputEl.value, 'SVG'));
   document.getElementById('downloadSvgBtn').addEventListener('click', () => {
+    if (!outputEl.value) { showToast('Nothing to download.', 'error'); return; }
     const blob = new Blob([outputEl.value], { type: 'image/svg+xml' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);

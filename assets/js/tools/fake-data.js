@@ -65,6 +65,7 @@
     }
 
     generateBtn.addEventListener('click', function () {
+      outputEl.value = '';
       var count = parseInt(document.getElementById('fd-count').value, 10) || 10;
       var fieldChecked = ['fd-name','fd-email','fd-phone','fd-address','fd-company','fd-job','fd-age','fd-gender']
         .some(function (id) { return document.getElementById(id).checked; });

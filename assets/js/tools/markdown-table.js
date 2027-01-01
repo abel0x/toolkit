@@ -13,52 +13,6 @@
 
   /* Parsing */
 
-  // CSV or TSV as RFC 4180: quoted fields may hold the delimiter, quotes ("") and line breaks.
-  function parseDelimited(text, delimiter) {
-    const rows = [];
-    let row = [];
-    let field = '';
-    let quoted = false;
-    let index = 0;
-    while (index < text.length) {
-      const char = text[index];
-      if (quoted) {
-        if (char === '"' && text[index + 1] === '"') { field += '"'; index += 2; continue; }
-        if (char === '"') { quoted = false; index += 1; continue; }
-        field += char;
-        index += 1;
-        continue;
-      }
-      if (char === '"' && field === '') { quoted = true; index += 1; continue; }
-      if (char === delimiter) { row.push(field); field = ''; index += 1; continue; }
-      if (char === '\r' || char === '\n') {
-        row.push(field);
-        rows.push(row);
-        row = [];
-        field = '';
-        index += char === '\r' && text[index + 1] === '\n' ? 2 : 1;
-        continue;
-      }
-      field += char;
-      index += 1;
-    }
-    if (field !== '' || row.length) { row.push(field); rows.push(row); }
-    return rows;
-  }
-
-  // The delimiter that occurs most often, outside quotes, in the first line.
-  function guessDelimiter(text) {
-    if (text.includes('\t')) return '\t';
-    const counts = { ',': 0, ';': 0, '|': 0 };
-    let quoted = false;
-    for (const char of text) {
-      if (char === '"') quoted = !quoted;
-      else if (!quoted && (char === '\n' || char === '\r')) break;
-      else if (!quoted && char in counts) counts[char] += 1;
-    }
-    return Object.keys(counts).reduce((best, key) => (counts[key] > counts[best] ? key : best), ',');
-  }
-
   const DELIMITER_ROW = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
 
   // A Markdown row into cells: pipes inside code spans or escaped as \| stay in the cell.
@@ -133,7 +87,7 @@
     let format = '';
     if (/<table[\s>]/i.test(source)) { result = parseHtml(source); format = 'html'; }
     if (!result && source.includes('|')) { result = parseMarkdown(source); format = 'markdown'; }
-    if (!result) { format = guessDelimiter(source); result = { rows: parseDelimited(source, format), align: [] }; }
+    if (!result) { format = source.includes('\t') ? '\t' : window.ToolkitCsv.detect(source); result = { rows: window.ToolkitCsv.parse(source, format), align: [] }; }
     const rows = result.rows.filter((row) => row.some((cell) => cell.trim() !== ''));
     const width = Math.min(MAX_COLUMNS, Math.max(1, ...rows.map((row) => row.length)));
     return {
@@ -198,7 +152,7 @@
     return { rows: result.slice(0, MAX_ROWS).map((row) => row.slice(0, MAX_COLUMNS)), align: Array.from({ length: Math.min(MAX_COLUMNS, rows.length) }, (_, index) => (index === 0 ? align[0] || '' : '')) };
   }
 
-  window.ToolkitMarkdownTable = Object.freeze({ parse, parseDelimited, parseMarkdown, splitMarkdownRow, toMarkdown, toHtml, displayWidth, transpose });
+  window.ToolkitMarkdownTable = Object.freeze({ parse, parseMarkdown, splitMarkdownRow, toMarkdown, toHtml, displayWidth, transpose });
 
   /* Page */
 
@@ -328,7 +282,8 @@
 
   function load(text) {
     if (!text.trim()) { note(t('Paste or type some data to import.'), 'error'); return; }
-    const result = parse(text);
+    let result;
+    try { result = parse(text); } catch (error) { note(t(error.message), 'error'); return; }
     if (!result.rows.length) { note(t('No rows were found in this text.'), 'error'); return; }
     rows = result.rows;
     align = result.align;

@@ -14,6 +14,7 @@
     }
 
     sortBtn.addEventListener('click', function () {
+      outputEl.value = '';
       var text = inputEl.value;
       if (!text.trim()) {
         showToast('Input is empty', 'error');

@@ -58,6 +58,7 @@
 
   // Events
   encodeBtn.addEventListener('click', function() {
+    outputEl.value = '';
     var val = inputEl.value;
     if (!val) { showToast('Input is empty.', 'error'); return; }
     outputEl.value = textToBinary(val);
@@ -65,13 +66,13 @@
   });
 
   decodeBtn.addEventListener('click', function() {
+    outputEl.value = '';
     var val = inputEl.value.trim();
     if (!val) { showToast('Input is empty.', 'error'); return; }
     try {
       outputEl.value = binaryToText(val);
       showToast('Decoded from binary!', 'success');
     } catch (e) {
-      outputEl.value = '';
       showToast(e.message, 'error');
     }
   });

@@ -66,6 +66,8 @@
   function compare() {
     const rawA = aEl.value.trim();
     const rawB = bEl.value.trim();
+    resultsEl.hidden = true;
+    resultsEl.replaceChildren();
     if (!rawA || !rawB) { showToast('Please fill both JSON inputs.', 'error'); return; }
     let parsedA;
     let parsedB;

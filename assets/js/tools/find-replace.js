@@ -79,6 +79,8 @@
     if (addBtn) addBtn.addEventListener('click', function () { addRule('', ''); });
 
     replaceBtn.addEventListener('click', function () {
+      outputEl.value = '';
+      if (statsEl) statsEl.textContent = '';
       var list = rules();
       var text = inputEl.value;
       if (!list[0].find && list.length === 1) {

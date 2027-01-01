@@ -141,6 +141,7 @@
 
   function doFormat() {
     const raw = inputEl.value.trim();
+    outputEl.value = '';
     if (!raw) { showToast('Please enter SQL.', 'error'); return; }
     const uppercase = upperEl ? upperEl.checked : true;
     outputEl.value = formatSql(raw, uppercase);

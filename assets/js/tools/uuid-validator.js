@@ -57,6 +57,7 @@
 
   function validate() {
     var lines = input.value.split('\n').map(function(l) { return l.trim(); }).filter(Boolean);
+    results.style.display = 'none';
     if (!lines.length) {
       showToast('Enter at least one UUID.', 'error');
       return;

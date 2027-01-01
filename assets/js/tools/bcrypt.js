@@ -56,6 +56,8 @@
 
   async function generate() {
     const password = inputEl.value;
+    outputEl.value = '';
+    timeEl.textContent = '';
     if (!password) {
       showToast('Enter a password first', 'error');
       return;
@@ -66,8 +68,6 @@
     }
 
     setBusy(genBtn, true, 'Hashing…', 'Generate Hash');
-    outputEl.value = '';
-    timeEl.textContent = '';
     try {
       const startedAt = performance.now();
       const hash = await hashPassword(password, Number.parseInt(costEl.value, 10));
@@ -87,6 +87,7 @@
   async function verify() {
     const password = verifyPasswordEl.value;
     const hash = verifyHashEl.value.trim();
+    verifyResult.textContent = '';
     if (!password || !hash) {
       showToast('Enter both password and hash', 'error');
       return;
@@ -101,7 +102,6 @@
     }
 
     setBusy(verifyBtn, true, 'Verifying…', 'Verify');
-    verifyResult.textContent = '';
     try {
       const matches = await comparePassword(password, hash);
       const message = matches ? 'Password matches' : 'Password does not match';

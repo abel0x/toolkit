@@ -19,64 +19,6 @@
 
   /* Reading */
 
-  // The delimiter that appears most often outside quotes on the first line.
-  function detectDelimiter(text) {
-    const line = [];
-    let quoted = false;
-    for (const char of text) {
-      if (char === '"') quoted = !quoted;
-      else if (!quoted && (char === '\n' || char === '\r')) break;
-      if (!quoted) line.push(char);
-    }
-    const counts = [',', ';', '\t', '|'].map((delimiter) => [delimiter, line.filter((char) => char === delimiter).length]);
-    counts.sort((a, b) => b[1] - a[1]);
-    return counts[0][1] ? counts[0][0] : ',';
-  }
-
-  // RFC 4180: quoted fields may hold delimiters, quotes ("") and line breaks.
-  function parseCsv(text, delimiter) {
-    const rows = [];
-    let row = [];
-    let value = '';
-    let quoted = false;
-    let at = 0;
-    while (at < text.length) {
-      const char = text[at];
-      if (quoted) {
-        if (char === '"' && text[at + 1] === '"') { value += '"'; at += 2; continue; }
-        if (char === '"') { quoted = false; at += 1; continue; }
-        value += char;
-        at += 1;
-        continue;
-      }
-      if (char === '"' && value === '') { quoted = true; at += 1; continue; }
-      if (char === delimiter) { row.push(value); value = ''; at += 1; continue; }
-      if (char === '\r' || char === '\n') {
-        row.push(value);
-        rows.push(row);
-        row = [];
-        value = '';
-        at += char === '\r' && text[at + 1] === '\n' ? 2 : 1;
-        continue;
-      }
-      value += char;
-      at += 1;
-    }
-    if (quoted) throw new InputError('A quoted CSV field is not closed.');
-    if (value !== '' || row.length) { row.push(value); rows.push(row); }
-    return rows.filter((cells) => cells.length > 1 || cells[0] !== '');
-  }
-
-  function uniqueNames(names) {
-    const seen = new Map();
-    return names.map((name, index) => {
-      const base = name.trim() || `column_${index + 1}`;
-      const count = seen.get(base.toLowerCase()) || 0;
-      seen.set(base.toLowerCase(), count + 1);
-      return count ? `${base}_${count + 1}` : base;
-    });
-  }
-
   // { columns: [...], rows: [[...]], source: 'csv' | 'json' }; CSV cells stay strings.
   function readInput(text, format, header) {
     const trimmed = text.trim();
@@ -97,10 +39,11 @@
       for (const item of list) for (const key of Object.keys(item)) if (!columns.includes(key)) columns.push(key);
       return { source: 'json', columns, rows: list.map((item) => columns.map((key) => (key in item ? item[key] : undefined))) };
     }
-    const rows = parseCsv(trimmed, detectDelimiter(trimmed));
+    let rows;
+    try { rows = window.ToolkitCsv.parse(text); } catch (error) { throw new InputError(error.message); }
     if (!rows.length) throw new InputError('There are no rows.');
-    const width = Math.max(...rows.map((row) => row.length));
-    const columns = header ? uniqueNames(Array.from({ length: width }, (_, index) => rows[0][index] || '')) : Array.from({ length: width }, (_, index) => `column_${index + 1}`);
+    const width = rows.reduce((widest, row) => Math.max(widest, row.length), 1);
+    const columns = header ? window.ToolkitCsv.columnNames(rows[0].map((name) => name.trim()), width, (name) => name.toLowerCase()) : Array.from({ length: width }, (_, index) => `column_${index + 1}`);
     const body = (header ? rows.slice(1) : rows).map((row) => Array.from({ length: width }, (_, index) => row[index]));
     return { source: 'csv', columns, rows: body };
   }
@@ -352,6 +295,6 @@
   });
 
   // Exposed for the tests.
-  window.ToolkitCsvToSql = Object.freeze({ readInput, generate, parseCsv });
+  window.ToolkitCsvToSql = Object.freeze({ readInput, generate });
   render();
 }());

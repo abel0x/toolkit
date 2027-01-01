@@ -15,6 +15,7 @@
     const msgStr  = msgInput.value;
     const algo    = algoSelect ? algoSelect.value : 'SHA-256';
 
+    if (outputField) outputField.value = '';
     if (!keyStr) { showToast('Please enter a secret key.', 'error'); return; }
     // An empty message is valid; its HMAC depends on the key alone.
 

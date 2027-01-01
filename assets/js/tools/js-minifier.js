@@ -160,6 +160,8 @@
 
   function minify() {
     const code = inputEl.value;
+    outputEl.value = '';
+    savingsEl.style.display = 'none';
     if (!code.trim()) { showToast('Please enter JavaScript.', 'error'); return; }
     const origBytes = new TextEncoder().encode(code).length;
     try {

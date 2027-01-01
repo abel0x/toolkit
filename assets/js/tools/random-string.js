@@ -38,6 +38,7 @@
   }
 
   generateBtn.addEventListener('click', () => {
+    outputEl.value = '';
     const length = Number.parseInt(lengthEl ? lengthEl.value : '16', 10) || 16;
     // The field allows 1-100; typed values outside it are brought back in.
     const typed = Number.parseInt(countEl ? countEl.value : '1', 10);

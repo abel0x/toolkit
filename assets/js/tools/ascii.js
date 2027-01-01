@@ -53,7 +53,7 @@
   }
 
   document.getElementById('asciiConvertBtn').addEventListener('click', () => {
-    if (!inputEl.value) { showToast('Enter some text first.', 'error'); return; }
+    if (!inputEl.value) { tableWrap.hidden = true; showToast('Enter some text first.', 'error'); return; }
     renderTable(inputEl.value);
   });
   inputEl.addEventListener('input', () => {
@@ -78,6 +78,7 @@
   }
 
   reverseBtn.addEventListener('click', () => {
+    reverseResult.hidden = true;
     const raw = codeInputEl.value.trim();
     if (!raw) { showToast('Enter a code point value.', 'error'); return; }
     const code = readCode(raw, Number.parseInt(baseSelect.value, 10));
