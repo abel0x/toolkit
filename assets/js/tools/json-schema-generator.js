@@ -87,7 +87,7 @@
     if (a.type === 'object') {
       const properties = { ...a.properties };
       for (const [key, schema] of Object.entries(b.properties)) {
-        properties[key] = key in properties ? merge(properties[key], schema, options) : schema;
+        properties[key] = Object.hasOwn(properties, key) ? merge(properties[key], schema, options) : schema;
       }
       // Required: only keys that every sample had.
       const required = a.required.filter((key) => b.required.includes(key));

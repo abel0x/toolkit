@@ -169,7 +169,11 @@
     const attribute = (tag, wanted) => tag.match(new RegExp(`\\s${wanted}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, 'i'));
 
     // The fields of an object called "password" or "session" that hold the thing itself.
-    const isInside = (name, value) => { const plain = squeeze(name); return /^(?:value|raw|plain|plaintext|current|new|old|hash)$/.test(plain) || (/^(?:id|text|data|content)$/.test(plain) && value.length > 7 && /\d/.test(value)); };
+    const DEEP_INSIDE = /^(?:value|raw|plain|plaintext)$/;
+    const INSIDE = /^(?:value|raw|plain|plaintext|current|new|old|hash)$/;
+    const isInside = (name, value) => { const plain = squeeze(name); return INSIDE.test(plain) || (/^(?:id|text|data|content)$/.test(plain) && value.length > 7 && /\d/.test(value)); };
+    // The tokens of a language model are short pieces of words.
+    const leastOf = (name) => (/tokens$/.test(squeeze(name)) ? 16 : 1);
     const digits = /-?\d[\d.eE+-]*/y;
     const space = (text, from) => { let at = from; while (at < text.length && /\s/.test(text[at])) at += 1; return at; };
 
@@ -188,9 +192,39 @@
         }
         return -1;
       };
-      // "token": { "value": "…" }: the innermost object with such a name ends at "stop".
-      let owned = false;
-      let stop = -1;
+      /* "token": { "value": "…" }, "accessTokens": [{ "value": "…" }]: the objects and lists with secret names
+         around the place reached so far, the innermost last. "depth" counts the brackets since the outermost. */
+      const around = [];
+      let depth = 0;
+      let seen = 0;
+      const reach = (place) => {
+        while (around.length && seen < place) {
+          const letter = text[seen];
+          if (text.startsWith(mark, seen)) { const last = closing(seen + mark.length, Infinity); seen = last < 0 ? text.length : last + mark.length; continue; }
+          // In JSON within JSON a bare quote is where the inner text ends, cut off or not.
+          if (letter === '"' && mark === '\\"') around.length = 0;
+          else if (letter === '{' || letter === '[') depth += 1;
+          else if (letter === '}' || letter === ']') { depth -= 1; if (depth < around.at(-1).depth) around.pop(); }
+          seen += 1;
+        }
+      };
+      const enter = (place, name, isList) => {
+        reach(place);
+        if (!around.length) { depth = 0; seen = place; }
+        if (seen > place) return;
+        depth += 1;
+        seen = place + 1;
+        around.push({ depth, fields: depth + (isList ? 1 : 0), isList, least: leastOf(name), isNumber: isNumber(name) });
+      };
+      // Whether a field of such an object is the thing itself. Further in, only names such as "value" say so: session.user.id is kept.
+      const holds = (at, name, value, asNumber = false) => {
+        reach(at);
+        const nearest = around.at(-1);
+        if (!nearest || value.length < nearest.least) return false;
+        const isNear = depth === nearest.fields;
+        if (asNumber) return isNear && nearest.isNumber && INSIDE.test(squeeze(name));
+        return DEEP_INSIDE.test(squeeze(name)) || (isNear && (nearest.isList ? INSIDE.test(squeeze(name)) : isInside(name, value)));
+      };
       const parts = [];
       let done = 0;
       const change = (from, to, value) => { parts.push(text.slice(done, from), value); done = to; };
@@ -207,14 +241,14 @@
             const last = closing(from, Infinity);
             const to = last < 0 ? text.length : last;
             const value = text.slice(from, to);
-            if (value && (secretName(name) || (owned && at < stop && isInside(name, value))) && !label(name, value, side)) change(from, to, note('fields', value));
+            if (value && (secretName(name) || holds(at, name, value)) && !label(name, value, side)) change(from, to, note('fields', value));
             next = to + mark.length;
           } else if (text[place] === '{') {
-            owned = secretName(name);
-            if (owned && stop < place) { stop = text.indexOf('}', place); if (stop < 0) stop = Infinity; }
-          } else if (text[place] === '[' && secretName(name)) {
-            // A list of them: "recoveryCodes": ["…", "…"]. The tokens of a language model are short pieces of words.
-            const least = /tokens$/.test(squeeze(name)) ? 16 : 1;
+            if (secretName(name)) enter(place, name, false);
+          } else if (text[place] === '[' && (secretName(name) || holds(at, name, 'x'.repeat(16)))) {
+            // A list of them: "recoveryCodes": ["…", "…"].
+            const least = secretName(name) ? leastOf(name) : around.at(-1).least;
+            if (secretName(name)) enter(place, name, true);
             next = place + 1;
             for (let item = space(text, next); text.startsWith(mark, item);) {
               const from = item + mark.length;
@@ -227,7 +261,7 @@
               if (text[item] !== ',') break;
               item = space(text, item + 1);
             }
-          } else if (!inner && isNumber(name)) {
+          } else if (!inner && (isNumber(name) || holds(at, name, '0'.repeat(16), true))) {
             digits.lastIndex = place;
             const number = digits.exec(text);
             if (number) { change(place, place + number[0].length, `"${note('fields', number[0])}"`); next = place + number[0].length; }

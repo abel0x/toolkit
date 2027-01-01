@@ -89,7 +89,7 @@
     if (!result && source.includes('|')) { result = parseMarkdown(source); format = 'markdown'; }
     if (!result) { format = source.includes('\t') ? '\t' : window.ToolkitCsv.detect(source); result = { rows: window.ToolkitCsv.parse(source, format), align: [] }; }
     const rows = result.rows.filter((row) => row.some((cell) => cell.trim() !== ''));
-    const width = Math.min(MAX_COLUMNS, Math.max(1, ...rows.map((row) => row.length)));
+    const width = Math.min(MAX_COLUMNS, rows.reduce((widest, row) => Math.max(widest, row.length), 1));
     return {
       rows: rows.slice(0, MAX_ROWS).map((row) => Array.from({ length: width }, (_, index) => (row[index] ?? '').trim())),
       align: Array.from({ length: width }, (_, index) => result.align[index] || ''),

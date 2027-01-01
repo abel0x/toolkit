@@ -288,7 +288,7 @@
 
   function descendants(node) {
     const out = [node];
-    for (const child of children(node)) out.push(...descendants(child));
+    for (const child of children(node)) for (const one of descendants(child)) out.push(one);
     return out;
   }
 
@@ -337,7 +337,7 @@
       const next = [];
       for (const node of nodes) {
         for (const target of segment.descendant ? descendants(node) : [node]) {
-          for (const selectorNode of segment.selectors) next.push(...select(selectorNode, target, root));
+          for (const selectorNode of segment.selectors) for (const found of select(selectorNode, target, root)) next.push(found);
         }
       }
       nodes = next;

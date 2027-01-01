@@ -3558,6 +3558,7 @@
       "A quoted field is not closed.": "Tırnaklı bir alan kapatılmamış.",
       "There is text after a closing quote.": "Kapanan tırnaktan sonra metin var.",
       "The JSON array is empty.": "JSON dizisi boş.",
+      "The SQL could not be written:": "SQL yazılamadı:",
       "Use a JSON object or an array of objects: one object per row.": "Bir JSON nesnesi ya da nesnelerden oluşan bir dizi kullanın: her satır için bir nesne.",
       "There are no rows.": "Hiç satır yok.",
       "There are no data rows, only a header.": "Veri satırı yok, yalnızca başlık var.",

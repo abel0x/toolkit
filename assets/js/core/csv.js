@@ -18,6 +18,8 @@
     let quoted = false;
     let start = true;
     let blank = true;
+    let decimals = 0;
+    let inCell = 0; // commas since the last other delimiter
     for (let at = 0; at < text.length; at += 1) {
       const char = text[at];
       if (char === '\n' || char === '\r') { if (quoted || blank) continue; break; }
@@ -25,10 +27,17 @@
       if (quoted) {
         if (char !== '"') continue;
         if (text[at + 1] === '"') at += 1; else quoted = false;
-      } else if (counts.has(char)) { counts.set(char, counts.get(char) + 1); start = true; }
+      } else if (counts.has(char)) {
+        inCell = char === ',' ? inCell + 1 : 0;
+        if (inCell === 1 && /\d/.test(text[at - 1] || '') && /\d/.test(text[at + 1] || '')) decimals += 1;
+        counts.set(char, counts.get(char) + 1);
+        start = true;
+      }
       else if (char === '"' && start) { quoted = true; start = false; }
       else if (char !== ' ') start = false;
     }
+    // 1,5;2,5: beside another delimiter, commas that stand only within numbers, one in each, are decimal signs.
+    if (decimals && decimals === counts.get(',') && DELIMITERS.slice(1).some((delimiter) => counts.get(delimiter))) counts.set(',', 0);
     return DELIMITERS.reduce((best, delimiter) => (counts.get(delimiter) > counts.get(best) ? delimiter : best));
   }
 
@@ -37,10 +46,13 @@
   // An array of rows, each an array of strings. Empty lines are left out, and the
   // delimiter is worked out when none is given.
   function parse(text, delimiter) {
-    const source = text.replace(/^\uFEFF/, '');
-    const separator = delimiter || detect(source);
+    let source = text.replace(/^\uFEFF/, '');
+    // Excel's own first line, sep=;, names the delimiter and is no row.
+    const [hint, named] = /^sep=([,;\t|])(?:\r\n|\n|\r)/i.exec(source) || [];
+    if (hint) source = source.slice(hint.length);
+    const separator = delimiter || named || detect(source);
     const rows = [];
-    let line = 1;
+    let line = hint ? 2 : 1;
     let row = [];
     let value = '';
     // 'start' of a field, 'plain' text, 'quoted' text, or 'closed' after the last quote.
@@ -81,11 +93,14 @@
   function columnNames(header, width, same = (name) => name) {
     const written = new Set(header.map(same));
     const used = new Set();
+    const next = new Map(); // the number to try next for each name
     return Array.from({ length: width }, (_, index) => {
       const base = (header[index] ?? '').trim() ? header[index] : `column_${index + 1}`;
       const isWritten = base === header[index];
       let name = base;
-      for (let count = 2; used.has(same(name)) || (written.has(same(name)) && !(isWritten && name === base)); count += 1) name = `${base}_${count}`;
+      let count = next.get(same(base)) || 2;
+      for (; used.has(same(name)) || (written.has(same(name)) && !(isWritten && name === base)); count += 1) name = `${base}_${count}`;
+      next.set(same(base), count);
       used.add(same(name));
       return name;
     });

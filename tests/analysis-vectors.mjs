@@ -20,7 +20,7 @@ import zlib from 'node:zlib';
 
 // The groups are independent: a full run gives each its own process, two at a time.
 if (!process.env.ANALYSIS_ONLY) {
-  const waiting = ['hostile', 'hidden', 'damage', 'inflate', 'compare', 'binary', 'archive,types', 'har', 'har-secrets', 'http', 'log', 'patterns,ioc', 'sensitive', 'formats', 'patterns-slow', 'pcap', 'pcap-tcp', 'pcap-talk', 'programs'];
+  const waiting = ['hostile', 'har-nested', 'hidden', 'damage', 'inflate', 'compare', 'binary', 'archive,types', 'har', 'har-secrets', 'http', 'log', 'patterns,ioc', 'sensitive', 'formats', 'patterns-slow', 'pcap', 'pcap-tcp', 'pcap-talk', 'programs'];
   // A group missing here would never be run.
   const listed = new Set(waiting.join().split(','));
   const written = [...readFileSync(fileURLToPath(import.meta.url), 'utf8').matchAll(/^await run\('([\w-]+)'/gm)].map((match) => match[1]);
@@ -1984,6 +1984,19 @@ await run('hostile', async () => {
   equal('many libraries in time', performance.now() - began < 3000, true);
 });
 
+/* ---------- Keys deep inside an object with a secret name ---------- */
+
+await run('har-nested', async () => {
+  const key = 'Zq9f3Kd72LmPw8Rt5Vb1';
+  const cleaned = async (body) => (await har.clean(await har.open(new File([JSON.stringify({ log: { version: '1.2', creator: { name: 'a', version: '1' }, entries: [{ time: 1, request: { method: 'POST', url: 'https://a.test/', headers: [], postData: { mimeType: 'application/json', text: JSON.stringify(body) } }, response: { status: 200, headers: [], content: {} } }] } })], 'a.har')))).text;
+  for (const body of [{ password: { meta: { a: 1 }, value: key } }, { token: { access: { value: key } } }, { token: { note: 'a } b', list: [{ a: {} }], raw: key } },
+    { password: { policy: { min: 8 }, old: key } }, { password: { policy: [8], current: key } }, { session: { user: { name: 'mira' }, id: key } }, { accessTokens: [{ a: [] }, { value: key }] }, { token: { access: { value: ['x', key] } } },
+    { body: JSON.stringify({ token: { access: { value: key } } }) }]) equal(`removed from ${JSON.stringify(body)}`, (await cleaned(body)).includes(key), false);
+  for (const body of [{ session: { user: { id: key } } }, { token: { type: 'bearer' }, value: key }, { profile: { value: key } }, { password: { policy: { old: key } } }, { token: [{ a: 1 }], value: key },
+    { body: JSON.stringify({ token: { a: { b: 1 } }, value: key }) }]) equal(`kept in ${JSON.stringify(body)}`, (await cleaned(body)).includes(key), true);
+  equal('numbers', JSON.parse(JSON.parse(await cleaned({ pin: { value: 482913 }, otp: { meta: { value: 7 }, value: 482913 }, price: { value: 482913 } })).log.entries[0].request.postData.text), { pin: { value: 'REMOVED' }, otp: { meta: { value: 7 }, value: 'REMOVED' }, price: { value: 482913 } });
+});
+
 /* ---------- The same text in other clothes ---------- */
 
 const eachLine = (write) => (text) => text.split('\n').map(write).join('\n');
@@ -2560,11 +2573,25 @@ await run('pcap-tcp', async () => {
   const reply = (text, sequence = 501) => tcpPacket(THERE, HERE, 80, 40000, sequence, 101, 24, Buffer.from(text));
   const asked = await talk([...opened(), words(get('one') + get('two'), 101, 80), reply('HTTP/1.1 100 Continue\r\n\r\n'), reply('HTTP/1.1 204 No Content\r\n\r\n', 526), reply('HTTP/1.1 500 Error\r\n\r\n', 553)]);
   equal('two requests in one packet', asked.requests.map((item) => [item.path, item.status]), [['/one', 204], ['/two', 500]]);
+  // Recorded out of order: the answer to HEAD stands before its request, and the next answer comes one letter first.
+  const answers = 'HTTP/1.1 200 OK\r\nContent-Length: 90\r\n\r\nHTTP/1.1 404 No\r\n\r\n';
+  for (const [first, second] of [[39, 40], [39, 43], [40, 41], [41, 46], [43, 60]]) {
+    const early = await talk([...opened(), reply(answers.slice(0, first)), words('HEAD /one HTTP/1.1\r\nHost: a.example\r\n\r\n', 101, 80), words(get('two'), 141, 80), reply(answers.slice(first, second), 501 + first), reply(answers.slice(second), 501 + second)]);
+    equal(`an answer before its request, cut at ${first} and ${second}`, early.requests.map((item) => [item.path, item.status]), [['/one', 200], ['/two', 404]]);
+  }
+  // A body may begin with the same letters.
+  for (const cut of [39, 40, 42]) equal(`a body of words, cut at ${cut}`, (await talk([...opened(), words(get('one') + get('two'), 101, 80), reply('HTTP/1.1 200 OK\r\nContent-Length: 11\r\n\r\nHTT, a wordHTTP/1.1 404 No\r\n\r\n'.slice(0, cut)), reply('HTTP/1.1 200 OK\r\nContent-Length: 11\r\n\r\nHTT, a wordHTTP/1.1 404 No\r\n\r\n'.slice(cut), 501 + cut)])).requests.map((item) => item.status), [200, 404]);
   const upgraded = await talk([...opened(), words(get('socket'), 101, 80), reply('HTTP/1.1 101 Switching Protocols\r\n\r\n')]);
   equal('a change of protocol', upgraded.requests.map((item) => item.status), [101]);
   const post = (type, body) => `POST /in HTTP/1.1\r\nHost: a.example\r\nContent-Type: ${type}\r\nContent-Length: ${body.length}\r\n\r\n${body}`;
   const form = async (text) => (await talk([...opened(), words(text, 101, 80)])).logins.map((item) => [item.kind, item.user, item.packet]);
   equal('a password in a form', await form(post('application/x-www-form-urlencoded', 'email=mira%40a.example&pass=x1')), [['http-form', 'mira@a.example', 3]]);
+  const inPieces = async (text) => (await talk([...opened(), ...Array.from({ length: Math.ceil(text.length / 1400) }, (_, n) => words(text.slice(n * 1400, (n + 1) * 1400), 101 + n * 1400, 80))])).logins.map((item) => item.user);
+  for (const size of [17000, 30000, 64000]) equal(`a password after ${size} letters`, await inPieces(post('application/json', `{"note":"${'x'.repeat(size)}","email":"mira","password":"x1"}`)), ['mira']);
+  equal('a password in CDATA', await form(post('text/xml', '<l><user><![CDATA[mira]]></user><password> <![CDATA[x]1]]> </password></l>')), [['http-form', 'mira', 3]]);
+  const query = 'mutation { login(email: "mira", password: "x\\"1") { token } }';
+  equal('a password in a GraphQL query', [await form(post('application/json', JSON.stringify({ query }))), await form(post('application/graphql', query))], [[['http-form', 'mira', 3]], [['http-form', 'mira', 3]]]);
+  equal('GraphQL without a password', [await form(post('application/json', JSON.stringify({ query: 'query { user(name: "password") { password } }' }))), await form(post('application/json', JSON.stringify({ query: 'how to: "x"', note: 'password: "x1"' })))], [[], []]);
   equal('a password in an address', (await form(get('in?user=mira&password=x1'))).map((item) => item[0]), ['http-form']);
   equal('an empty password', await form(post('application/x-www-form-urlencoded', 'user=mira&password=')), []);
   equal('a form without one', await form(post('application/x-www-form-urlencoded', 'user=mira&colour=red')), []);

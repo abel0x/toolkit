@@ -120,7 +120,7 @@
       if (child.nodeType === Node.ELEMENT_NODE && BLOCKS.has(child.tagName)) {
         flush();
         const block = blockNode(child, options);
-        if (Array.isArray(block)) out.push(...block); else if (block) out.push(block);
+        if (Array.isArray(block)) for (const one of block) out.push(one); else if (block) out.push(block);
       } else {
         run += inlineNode(child, options);
       }
@@ -186,7 +186,7 @@
     // A table cell is one line: its line breaks stay as <br>.
     const cell = (td) => tidy(inline(td, options)).replace(/\\\n/g, '<br>').replace(/\|/g, '\\|');
     const matrix = rows.map((row) => [...row.children].filter((child) => child.tagName === 'TD' || child.tagName === 'TH'));
-    const width = Math.max(...matrix.map((row) => row.length));
+    const width = matrix.reduce((widest, row) => Math.max(widest, row.length), 0);
     if (!width) return null;
     const text = matrix.map((row) => Array.from({ length: width }, (_, index) => (row[index] ? cell(row[index]) : '')));
     const first = matrix[0];

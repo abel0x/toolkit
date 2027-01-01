@@ -448,6 +448,8 @@
   const STATUS = /^HTTP\/1\.[01] (\d{3})(?: [^\r\n]*)?\r?\n/;
   const LINES = [P.FTP, P.SMTP, P.POP3, P.IMAP, P.IRC, P.Redis]; // a command on each line
   const answerAt = (bytes, at) => { if (bytes[at] !== 72) return false; const text = latin(bytes, at, Math.min(bytes.length, at + 2048)); return STATUS.test(text) || (text.startsWith('HTTP/') && beginning(text)); };
+  // Less than "HTTP/" where a body is expected: what follows tells whether it is the next answer.
+  const isCut = (bytes) => bytes.length > 0 && bytes.length < 5 && 'HTTP/'.startsWith(latin(bytes, 0, bytes.length));
   const HEAD_LIMIT = 65536;
   const headerIn = (text, name) => { const match = new RegExp(`\\n${name}:[ \\t]*([^\\r\\n]*)`, 'i').exec(text); return match ? match[1].trim() : ''; };
   // Text read byte by byte, when its bytes are UTF-8.
@@ -500,10 +502,15 @@
 
   // The fields of a form, however the page sends it: [name, value].
   // Scripts send JSON as text/plain when nothing else is said, and small programs name no type at all.
-  const FORMS = /urlencoded|json|multipart\/form-data|xml|^text\/plain|^$/i;
+  const FORMS = /urlencoded|json|graphql|multipart\/form-data|xml|^text\/plain|^$/i;
+  // login(email: "…", password: "…") in a GraphQL query, alone or as the "query" of a JSON body.
+  const GRAPHQL = /^\s{0,200}(?:query|mutation|subscription|\{)/;
+  const argumentsOf = (query) => (GRAPHQL.test(query) ? Array.from(query.matchAll(/(?<![\w$])([A-Za-z_]\w{0,100})\s{0,20}:\s{0,20}"((?:[^"\\\n]|\\.){1,1000})"/g), ([, name, text]) => [name, unquoted(text)]).slice(0, 500) : []);
   function fieldsOf(type, body) {
-    if (/xml/i.test(type) || /^\s{0,20}</.test(body)) return Array.from(body.matchAll(/<(?:[\w.-]{1,60}:)?([\w.-]{1,100})(?:\s[^<>]{0,300})?>([^<>]{1,1000})<\//g), ([, name, text]) => [name, text]).slice(0, 500);
-    if (/json/i.test(type) || /^\s{0,20}[{[]/.test(body)) return Array.from(body.matchAll(/"((?:[^"\\]|\\.){1,200})"\s{0,20}:\s{0,20}(?:"((?:[^"\\]|\\.){0,1000})|(-?\d[\d.]{0,30}))/g), ([, name, text, digits]) => [unquoted(name), digits ?? unquoted(text)]).slice(0, 500);
+    if (/xml/i.test(type) || /^\s{0,20}</.test(body)) return Array.from(body.matchAll(/<(?:[\w.-]{1,60}:)?([\w.-]{1,100})(?:\s[^<>]{0,300})?>(?:([^<>]{1,1000})|\s{0,20}<!\[CDATA\[((?:[^\]]|\](?!\]>)){1,1000})\]\]>\s{0,20})<\//g), ([, name, text, data]) => [name, text ?? data]).slice(0, 500);
+    if (/graphql/i.test(type) && !/^\s{0,20}\{\s{0,20}"/.test(body)) return argumentsOf(body);
+    if (/json/i.test(type) || /^\s{0,20}[{[]/.test(body)) return Array.from(body.matchAll(/"((?:[^"\\]|\\.){1,200})"\s{0,20}:\s{0,20}(?:"((?:[^"\\]|\\.){0,1000})|(-?\d[\d.]{0,30}))/g), ([, name, text, digits]) => [unquoted(name), digits ?? unquoted(text)]).slice(0, 500)
+      .concat(Array.from(body.matchAll(/"query"\s{0,20}:\s{0,20}"((?:[^"\\]|\\.){1,20000})"/g), ([, query]) => argumentsOf(unquoted(query))).flat());
     if (/multipart/i.test(type)) return Array.from(body.matchAll(/\bname=(?:"([^"\r\n]{1,200})"|([^\s";]{1,200}))[^\r\n]{0,200}(?:\r?\n[^\r\n]{1,200}){0,5}\r?\n\r?\n([^\r\n]{0,1000})/g), ([, quoted, bare, value]) => [quoted ?? bare, value]).slice(0, 500);
     return /^text\/plain/i.test(type) ? [] : pairsOf(body);
   }
@@ -915,6 +922,8 @@
     function readNext(index, way, part, start, reply) {
       const flow = flows[index];
       const state = flow.ways[way];
+      if (state.held) { part = joined({ parts: [state.held.part, part], size: state.held.part.length + part.length }); start = state.held.start; state.held = null; }
+      if (state.body > 0 && state.answer && isCut(part)) { state.held = { part: part.slice(), start }; return; }
       let bytes = part;
       let from = start;
       let next = reply;
@@ -999,7 +1008,7 @@
           takeRequest(text, index, way, from, next);
           return go(body + (unchunked(text.slice(body)).to ?? bytes.length - body));
         }
-        const wanted = body + Math.min(size, 16384);
+        const wanted = Math.min(body + size, HEAD_LIMIT);
         if (size && text.length < wanted && FORMS.test(headerIn(text.slice(0, end.index), 'content-type'))) {
           if (bytes.length < wanted) { keep(null, wanted); if (state.kept) return; }
           text = latin(bytes, 0, Math.min(bytes.length, wanted));
@@ -1015,7 +1024,9 @@
         if (!end || size < 0) return;
         // After HEAD the size is told, but no body comes.
         const head = end.index + end[0].length;
-        return go(answerAt(bytes, head) ? head : head + size);
+        if (answerAt(bytes, head)) return go(head);
+        if (head + size > bytes.length && isCut(bytes.subarray(head))) { Object.assign(state, { body: size, answer: true, held: { part: bytes.slice(head), start: from + head } }); return; }
+        return go(head + size);
       }
       if (flow.protocol === P.TCP) {
         if (text.startsWith('SSH-')) flow.protocol = P.SSH;
@@ -1152,7 +1163,7 @@
       if (!now.window && !(flags & 7) && flags & 16) totals.zero += 1;
       const size = length + (flags & 2 ? 1 : 0) + (flags & 1 ? 1 : 0);
       let state = flow.ways[way];
-      if (!state) { state = { next: flags & 2 ? -1 : 0, holes: [], parts: [], gaps: [], body: 0, answer: false, kept: null, told: false, first: (now.sequence + (flags & 2 ? 1 : 0)) >>> 0, at: 0 }; flow.ways[way] = state; }
+      if (!state) { state = { next: flags & 2 ? -1 : 0, holes: [], parts: [], gaps: [], body: 0, answer: false, kept: null, held: null, told: false, first: (now.sequence + (flags & 2 ? 1 : 0)) >>> 0, at: 0 }; flow.ways[way] = state; }
       if (length) totals.segments += 1;
       if (!size) return mark;
       // Places as plain numbers from the first byte on: a sequence number begins again at 2^32.
@@ -1209,7 +1220,8 @@
     function skip(index, way, state, missing) {
       const flow = flows[index];
       settle(index, way, state);
-      state.body = Math.max(0, state.body - missing);
+      state.body = Math.max(0, state.body - missing - (state.held?.part.length || 0));
+      state.held = null;
       if (way !== 0 || !flow.expect) return;
       if (flow.expect === 'user') flow.user = '';
       flow.expect = flow.expect === 'user' ? 'password' : '';
@@ -1226,14 +1238,15 @@
     function late(index, way, state, from, data) {
       const gap = state.gaps.find(([start, end]) => from >= start && from < end);
       if (!gap) return;
-      const { kept, body } = state;
+      const { kept, body, held } = state;
       const part = data.subarray(0, gap[1] - from);
       state.gaps.splice(state.gaps.indexOf(gap), 1, ...[[gap[0], from], [from + part.length, gap[1]]].filter(([start, end]) => end > start));
       state.kept = null;
+      state.held = null;
       state.body = 0;
       feed(index, way, part, from, now.acknowledged);
       settle(index, way, state);
-      Object.assign(state, { kept, body });
+      Object.assign(state, { kept, body, held });
     }
 
     /* ---------- Packet by packet ---------- */

@@ -2445,6 +2445,36 @@ await withFirefox(async (page) => {
       ['rows of delimiters at the end, a byte order mark and empty lines', convert('\\uFEFF\\n \\na,b\\r\\n1,"2\\r\\n3"\\r\\n,\\r\\n'), [[{ a: '1', b: '2\\n3' }], done]],
       ['delimiters inside quotes are not counted', C.detect('"a;b;c",d\\n'), ','], ['a quote in a header does not hide the delimiter', C.detect('5" pipe;b\\n1,2,3'), ';'],
       ['names that differ only in case', C.columnNames(['ID', 'id', 'column_4'], 4, (name) => name.toLowerCase()), ['ID', 'id_2', 'column_4', 'column_4_2']]];`);
+  // A list of 200,000 items is too long to be the arguments of one call.
+  await check('jsonpath-tester', `
+    const list = Array(200000).fill({ a: 1 });
+    return [['every item of a long list', window.ToolkitJsonPath.evaluate(list, '$[*]').length, 200000], ['the same further in', window.ToolkitJsonPath.evaluate({ list }, '$..[*]').length, 400001]];`);
+  await check('html-to-markdown', `
+    const lines = (html) => window.ToolkitHtmlToMarkdown.convert(html).split('\\n').length;
+    return [['a table of 150,000 rows', lines('<table>' + '<tr><td>1</td></tr>'.repeat(150000) + '</table>'), 150001], ['150,000 paragraphs', lines('<div>' + '<p>a</p>'.repeat(150000) + '</div>'), 299999]];`);
+  await check('markdown-table', `
+    const table = window.ToolkitMarkdownTable.parse('a,b\\n' + '1,2\\n'.repeat(200000));
+    return [['the first 500 of 200,001 rows', [table.rows.length, table.cut, table.rows[1]], [500, true, ['1', '2']]]];`);
+  await check('csv-to-sql', `
+    const api = window.ToolkitCsvToSql; const csv = window.ToolkitCsv;
+    const sql = (text, more = {}) => api.generate(api.readInput(text, 'csv', true), { table: 'shop.items', dialect: 'sqlite', batch: 100, create: true, ...more }).sql;
+    const dotted = sql('user.name,constructor,__proto__\\nMira,Ferrari,x');
+    const many = sql('id,name\\n' + Array.from({ length: 200000 }, (_, n) => n + ',a').join('\\n'), { batch: Infinity }).split('\\n').length;
+    set('#c2sInput', 'id\\n1'); await wait(20);
+    const before = value('#c2sOutput');
+    const real = Object.hasOwn;
+    Object.hasOwn = () => { throw new RangeError('made for the test'); };
+    set('#c2sInput', 'id\\n2'); Object.hasOwn = real; await wait(20);
+    const after = [value('#c2sOutput'), $('#c2sError').hidden, text('#c2sError')]; set('#c2sInput', 'id\\n3'); await wait(20);
+    const json = api.generate(api.readInput('[{"id":1,"constructor":"Ferrari"},{"id":2}]', 'json', true), { table: 'cars', dialect: 'sqlite', batch: 100 }).sql;
+    const began = performance.now(); const names = csv.columnNames(Array(16384).fill('a'), 16384); const quick = performance.now() - began < 1000;
+    return [['a dot belongs to the column, and names of Object are names', dotted, 'CREATE TABLE "shop"."items" (\\n  "user.name" TEXT,\\n  "constructor" TEXT,\\n  "__proto__" TEXT\\n);\\n\\nINSERT INTO "shop"."items" ("user.name", "constructor", "__proto__") VALUES (\\'Mira\\', \\'Ferrari\\', \\'x\\');'],
+      ['200,000 rows', many, 200006], ['an unexpected error leaves no old result and is told', [before !== '', ...after, $('#c2sError').hidden], [true, '', false, 'The SQL could not be written: made for the test', true]],
+      ['a JSON row without a field called constructor', json, 'INSERT INTO "cars" ("id", "constructor") VALUES\\n  (1, \\'Ferrari\\'),\\n  (2, NULL);'],
+      ['one header thousands of times', [names[1], names[16383], new Set(names).size, quick], ['a_2', 'a_16384', 16384, true]], ['numbers of a name already written', csv.columnNames(['a', 'a_2', 'a', 'a'], 4), ['a', 'a_2', 'a_3', 'a_4']],
+      ['commas within numbers', csv.parse('1,5;2,5\\n3,5;4'), [['1,5', '2,5'], ['3,5', '4']]], ['commas between words', csv.parse('a,b;c,d'), [['a', 'b;c', 'd']]], ['two commas in one cell are no decimal signs', csv.parse('1,2,3;4,5'), [['1', '2', '3;4', '5']]], ['only numbers', csv.parse('1,5,2'), [['1', '5', '2']]],
+      ['the line sep= of Excel', csv.parse('sep=;\\r\\na,b;c'), [['a,b', 'c']]], ['a header called sep=', csv.parse('sep=x,b\\n1,2'), [['sep=x', 'b'], ['1', '2']]]];
+  `);
   await check('csv-to-sql', `
     const api = window.ToolkitCsvToSql;
     const read = (text) => { const { columns, rows } = api.readInput(text, 'auto', true); return [columns, rows]; };
@@ -2833,7 +2863,9 @@ await withFirefox(async (page) => {
     set('#jsgDraft', '07', 'change'); set('#jsgRequired', 'none', 'change'); set('#jsgStrict', true, 'change'); await wait(20);
     const options = JSON.parse(value('#jsgOutput'));
     const nullable = api.generate([{ v: { a: 1 } }, { v: null }], { draft: '2020-12', required: 'seen', formats: true, strict: false });
+    const named = api.generate([{ id: 1 }, { constructor: 'x' }], { draft: '2020-12', required: 'seen', formats: true, strict: false });
     return [['draft 2020-12', one.$schema, 'https://json-schema.org/draft/2020-12/schema'],
+      ['a field called constructor', [named.properties.id.type, Object.hasOwn(named.properties, 'constructor') && named.properties.constructor.type], ['integer', 'string']],
       ['types', [one.properties.id.type, one.properties.score.type, one.properties.manager.type, one.properties.roles.items.type], ['integer', 'number', 'null', 'string']],
       ['formats', [one.properties.email.format, one.properties.joined.format], ['email', 'date-time']], ['required in order', one.required, ['id', 'name', 'email', 'joined', 'roles', 'manager', 'score']],
       ['samples merged: integer and number', [many.type, many.properties.total.type], ['object', 'number']], ['only shared keys required', many.required, ['order', 'total', 'items']],

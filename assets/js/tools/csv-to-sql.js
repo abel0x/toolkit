@@ -37,7 +37,7 @@
       }
       const columns = [];
       for (const item of list) for (const key of Object.keys(item)) if (!columns.includes(key)) columns.push(key);
-      return { source: 'json', columns, rows: list.map((item) => columns.map((key) => (key in item ? item[key] : undefined))) };
+      return { source: 'json', columns, rows: list.map((item) => columns.map((key) => (Object.hasOwn(item, key) ? item[key] : undefined))) };
     }
     let rows;
     try { rows = window.ToolkitCsv.parse(text); } catch (error) { throw new InputError(error.message); }
@@ -99,13 +99,14 @@
 
   /* Writing */
 
-  function quoteName(name, dialect) {
-    return name.split('.').map((part) => {
-      if (dialect === 'mysql') return `\`${part.replace(/`/g, '``')}\``;
-      if (dialect === 'sqlserver') return `[${part.replace(/]/g, ']]')}]`;
-      return `"${part.replace(/"/g, '""')}"`;
-    }).join('.');
+  // A column keeps the dots in its name: user.name is one column.
+  function quoteName(part, dialect) {
+    if (dialect === 'mysql') return `\`${part.replace(/`/g, '``')}\``;
+    if (dialect === 'sqlserver') return `[${part.replace(/]/g, ']]')}]`;
+    return `"${part.replace(/"/g, '""')}"`;
   }
+  // A table may be named with its schema: public.users.
+  const quoteTable = (name, dialect) => name.split('.').map((part) => quoteName(part, dialect)).join('.');
 
   function quoteText(text, dialect) {
     let body = text.replace(/'/g, "''");
@@ -139,10 +140,10 @@
   // options: { table, dialect, batch, create, emptyIsNull, transaction, conflict: 'insert' | 'update' | 'skip', key, types: { column: kind } }
   function generate(data, options) {
     const dialect = options.dialect;
-    const table = quoteName(options.table.trim() || 'my_table', dialect);
+    const table = quoteTable(options.table.trim() || 'my_table', dialect);
     const rows = data.rows.map((row) => row.map((value) => normalise(value, data.source, options.emptyIsNull)));
     const types = options.types || {};
-    const kinds = data.columns.map((name, index) => types[name] || columnKind(rows.map((row) => row[index]), data.source));
+    const kinds = data.columns.map((name, index) => (Object.hasOwn(types, name) && types[name]) || columnKind(rows.map((row) => row[index]), data.source));
     const conflict = options.conflict || 'insert';
     const key = options.key && data.columns.includes(options.key) ? options.key : '';
     // MySQL finds the conflicting row through its own unique keys; the others are told which column.
@@ -153,7 +154,7 @@
       const sqlTypes = SQL_TYPES[dialect];
       const definitions = data.columns.map((name, index) => {
         const kind = kinds[index];
-        const longest = Math.max(0, ...rows.map((row) => (row[index] === null ? 0 : String(typeof row[index] === 'object' ? JSON.stringify(row[index]) : row[index]).length)));
+        const longest = rows.reduce((most, row) => Math.max(most, row[index] === null ? 0 : String(typeof row[index] === 'object' ? JSON.stringify(row[index]) : row[index]).length), 0);
         // MySQL cannot index TEXT without a length, so a text key is a VARCHAR.
         const type = kind === 'text' ? (name === key && dialect === 'mysql' ? 'VARCHAR(255)' : sqlTypes.text(longest)) : sqlTypes[kind];
         return `  ${quoteName(name, dialect)} ${type}`;
@@ -279,9 +280,9 @@
       showInferred(result.kinds);
       statsEl.textContent = t(`${data.rows.length} rows, ${data.columns.length} columns`);
     } catch (error) {
-      if (!(error instanceof InputError)) throw error;
+      // Whatever went wrong, the result of the run before must not stay.
       outputEl.value = '';
-      errorEl.textContent = t(error.message);
+      errorEl.textContent = error instanceof InputError ? t(error.message) : `${t('The SQL could not be written:')} ${error.message}`;
       errorEl.hidden = false;
     }
   }
